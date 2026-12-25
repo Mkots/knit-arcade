@@ -74,5 +74,6 @@ What the project uses today. Versions are in the linked files and are not repeat
 | Architecture and dead code | Fallow | [`boundaries`](../../fallow.toml) | [ADR-0011](adr/0011-enforce-architecture-with-fallow-and-quality-with-the-oxc.md) |
 | Secrets | Betterleaks | [`filter`](../../.betterleaks.toml) | [ADR-0011](adr/0011-enforce-architecture-with-fallow-and-quality-with-the-oxc.md) |
 | Git hooks | Lefthook | [`commit`](../../lefthook.yml) | [ADR-0011](adr/0011-enforce-architecture-with-fallow-and-quality-with-the-oxc.md) |
+| Code graph for agents | Gortex | [`gortex`](../../package.json), [`exclude`](../../.gortex.yaml) | [ADR-0015](adr/0015-give-coding-agents-a-code-graph-with-gortex.md) |
 | CI | GitHub Actions | [`jobs`](../../.github/workflows/ci.yml) | [ADR-0012](adr/0012-develop-from-specifications-with-specknit.md) |
 | Dependency updates | Dependabot | [`updates`](../../.github/dependabot.yml) | [ADR-0011](adr/0011-enforce-architecture-with-fallow-and-quality-with-the-oxc.md) |

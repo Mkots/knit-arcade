@@ -1,0 +1,7 @@
+# Gortex gives coding agents a graph of the code. It follows .gitignore, and these files are in Git but say nothing about the code.
+workspace: knit-arcade
+exclude:
+  - "apps/web/src/routeTree.gen.ts"
+  - "packages/database/src/generated/**"
+  - ".claude/skills/**"
+  - ".specify/templates/**"

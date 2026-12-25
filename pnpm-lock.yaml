@@ -323,6 +323,8 @@ importers:
         tool: true
       fallow:
         tool: true
+      gortex:
+        tool: true
       lefthook:
         tool: true
       oxfmt:
@@ -342,6 +344,9 @@ importers:
       fallow:
         specifier: 'catalog:'
         version: 4.0.0
+      gortex:
+        specifier: gh-release:zzet/gortex@0.64.14
+        version: gh-release:zzet/gortex@0.64.14
       lefthook:
         specifier: 'catalog:'
         version: 2.3.3
@@ -3168,6 +3173,69 @@ packages:
   gopd@1.2.0:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
     engines: {node: '>= 0.4'}
+
+  gortex@gh-release:zzet/gortex@0.64.14:
+    resolution:
+      type: variations
+      variants:
+        - resolution:
+            archive: tarball
+            bin:
+              gortex: gortex
+            integrity: sha256-t6+pRqZBEQjebtzGGmFLkweNiqGokcZYLZCmm045H/k=
+            type: binary
+            url: https://github.com/zzet/gortex/releases/download/v0.64.14/gortex_linux_amd64.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+            - cpu: x64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              gortex: gortex
+            integrity: sha256-oQcUClDvDoKDS8qHZNwe22HADo/r/ohBEIRsEtYK/dQ=
+            type: binary
+            url: https://github.com/zzet/gortex/releases/download/v0.64.14/gortex_linux_arm64.tar.gz
+          targets:
+            - cpu: arm64
+              os: linux
+            - cpu: arm64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              gortex: gortex
+            integrity: sha256-79y0hZlkWABpQCvsVN566YFZdidY9YdCSP+/TfoiLmE=
+            type: binary
+            url: https://github.com/zzet/gortex/releases/download/v0.64.14/gortex_darwin_amd64.tar.gz
+          targets:
+            - cpu: x64
+              os: darwin
+        - resolution:
+            archive: tarball
+            bin:
+              gortex: gortex
+            integrity: sha256-dI7PHtRvyUPA1SFrd64RLYuQZOXV/btmVVrX2mAGpSM=
+            type: binary
+            url: https://github.com/zzet/gortex/releases/download/v0.64.14/gortex_darwin_arm64.tar.gz
+          targets:
+            - cpu: arm64
+              os: darwin
+        - resolution:
+            archive: zip
+            bin:
+              gortex: gortex.exe
+            integrity: sha256-ZyoWA9M9YM59EeupdblHIeTYGvHD9zUQoIwA0MaCwDc=
+            type: binary
+            url: https://github.com/zzet/gortex/releases/download/v0.64.14/gortex_windows_amd64.zip
+          targets:
+            - cpu: x64
+              os: win32
+    version: 0.64.14
+    hasBin: true
 
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
@@ -6981,6 +7049,8 @@ snapshots:
   globrex@0.1.2: {}
 
   gopd@1.2.0: {}
+
+  gortex@gh-release:zzet/gortex@0.64.14: {}
 
   graceful-fs@4.2.12: {}
 

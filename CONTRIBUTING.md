@@ -42,6 +42,21 @@ a day, and does not run install scripts. A package that is only a command become
 `"tool": true` for it in `dependenciesMeta`. The stack is decided, so a new technology needs a decision record first. Dependabot raises
 versions every week.
 
+Gortex comes from a GitHub release and not from npm, so its version is in `package.json`, and nobody raises it automatically:
+`pnpm add --save-tool gortex@gh-release:zzet/gortex@<version>`.
+
+## Work with coding agents
+
+[AGENTS.md](AGENTS.md) has the instructions for agents. They look up code in the graph of [Gortex](https://github.com/zzet/gortex), which
+`pnpm install` installs and `.mcp.json` starts. Index your checkout once:
+
+```sh
+pnpm graph:index
+```
+
+`pnpm exec gortex doctor` shows what is missing. `pnpm exec gortex init --hooks-only` also installs the hooks that lead Claude Code to the
+graph. They stay on your machine, in `.claude/settings.local.json`.
+
 ## Generated files
 
 | Files | Source | Regenerate | In Git |
@@ -49,6 +64,7 @@ versions every week.
 | `packages/database/src/generated/types.ts` | The migrated database | `pnpm db:codegen` | yes |
 | `apps/web/src/routeTree.gen.ts` | The files in `apps/web/src/routes` | `pnpm --filter @knit-arcade/web build`, or `pnpm dev` | yes |
 | `pnpm-lock.yaml` | The manifests and the catalog | `pnpm install` | yes |
+| The marked overview at the top of `CLAUDE.md` | Gortex | `pnpm graph:overview` | yes |
 | `.claude/skills/spec*`, `.specify/templates`, the marked block in `CLAUDE.md` | Specknit | `specknit init --claude-md` | yes |
 | `.specknit/results/`, `reports/` | Test runs and Specknit | `pnpm verify` | no |
 | `dist/`, `.turbo/` | Builds | `pnpm build` | no |

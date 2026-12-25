@@ -30,6 +30,8 @@
     "db:codegen": "pnpm --filter @knit-arcade/database db:codegen",
     "infra:up": "docker compose up --detach --wait",
     "infra:down": "docker compose down",
+    "graph:index": "gortex track .",
+    "graph:overview": "gortex init --yes --analyze --no-skills --no-hooks --agents claude-code",
     "ladle": "pnpm --filter @knit-arcade/ui ladle",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm analyze && pnpm secrets && pnpm spec && turbo run test:unit test:contract test:tooling --continue",
     "verify": "pnpm check && pnpm build && turbo run test:integration test:e2e --continue && specknit gate",
@@ -38,6 +40,7 @@
   "devDependencies": {
     "betterleaks": "catalog:",
     "fallow": "catalog:",
+    "gortex": "gh-release:zzet/gortex@0.64.14",
     "lefthook": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
@@ -51,6 +54,9 @@
       "tool": true
     },
     "fallow": {
+      "tool": true
+    },
+    "gortex": {
       "tool": true
     },
     "lefthook": {

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { read, root } from "./repository.ts";
 
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
+const EXACT_RELEASE = /^gh-release:[\w.-]+\/[\w.-]+@\d+\.\d+\.\d+$/;
 
 const versionsSchema = z.record(z.string(), z.string());
 const manifestSchema = z.object({
@@ -17,6 +18,7 @@ const manifestSchema = z.object({
   dependencies: versionsSchema.default({}),
   devDependencies: versionsSchema.default({}),
   optionalDependencies: versionsSchema.default({}),
+  dependenciesMeta: z.record(z.string(), z.object({ tool: z.boolean().optional() })).default({}),
 });
 
 async function readManifest(path: string): Promise<z.infer<typeof manifestSchema>> {
@@ -69,7 +71,7 @@ describe("The toolchain", () => {
     }
   });
 
-  it("lets packages only use the catalog and each other", async () => {
+  it("lets packages only use the catalog, each other and exact releases of tools", async () => {
     const paths = await Array.fromAsync(
       glob(["package.json", "{apps,games,packages,tests}/*/package.json"], { cwd: root }),
     );
@@ -82,6 +84,8 @@ describe("The toolchain", () => {
         ...manifest.optionalDependencies,
       };
       for (const [name, version] of Object.entries(versions)) {
+        const isTool = manifest.dependenciesMeta[name]?.tool === true;
+        if (isTool && EXACT_RELEASE.test(version)) continue;
         expect(["catalog:", "workspace:*"], `${name} in ${path}`).toContain(version);
       }
     }

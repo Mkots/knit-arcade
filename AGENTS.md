@@ -17,6 +17,7 @@ For every coding agent in this repository. People read [CONTRIBUTING.md](CONTRIB
 | Everything, with Docker and a browser | `pnpm verify` |
 | One suite | `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:e2e` |
 | Format | `pnpm format` |
+| Index the code for Gortex, once per checkout | `pnpm graph:index` |
 | Local services and schema | `pnpm infra:up`, `pnpm db:migrate`, `pnpm db:codegen` |
 
 Set `CHROMIUM_PATH` to use an installed browser in the end-to-end tests.

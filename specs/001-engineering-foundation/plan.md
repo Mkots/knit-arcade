@@ -30,7 +30,7 @@ constitution that a tool can check gets a check, and all tests report to Speckni
 [web](../../.specify/memory/stack.md#web), [backend](../../.specify/memory/stack.md#backend),
 [data](../../.specify/memory/stack.md#data), [games](../../.specify/memory/stack.md#games),
 [testing](../../.specify/memory/stack.md#testing), [quality](../../.specify/memory/stack.md#quality). All
-[decision records](../../.specify/memory/adr/) from 0001 to 0014 apply.
+[decision records](../../.specify/memory/adr/) from 0001 to 0015 apply.
 
 **Scale/Scope**: 3 applications, 6 packages with code, 4 suites across packages
 
