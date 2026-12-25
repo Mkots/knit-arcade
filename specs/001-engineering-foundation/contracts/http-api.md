@@ -16,4 +16,5 @@ The schemas are in [`packages/contracts`](../../../packages/contracts/src/index.
 
 - Each response has the header `x-request-id`. The backend creates the identifier and does not take one from the client.
 - Browsers may read responses only from the configured origin of the web application.
+- The HTTP server refuses a request that is not valid HTTP by itself, with the status 400 and without a body.
 - A readiness check waits at most 2 seconds for a dependency.

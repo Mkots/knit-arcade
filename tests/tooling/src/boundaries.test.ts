@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { root, runTool } from "./repository.ts";
+import { read, root, runTool } from "./repository.ts";
 
 const PACKAGES = [
   "apps/web",
@@ -20,6 +20,7 @@ const PACKAGES = [
   "packages/game-sdk",
   "packages/game-host",
   "packages/ui",
+  "tests/services",
 ];
 
 const reportSchema = z.object({
@@ -40,7 +41,10 @@ async function findViolations(files: Files): Promise<string[]> {
     await cp(join(root, path), join(directory.path, path));
   }
   await write("package.json", JSON.stringify({ name: "planted", private: true }));
-  await write("pnpm-workspace.yaml", "packages:\n  - apps/*\n  - games/*\n  - packages/*\n");
+  await write(
+    "pnpm-workspace.yaml",
+    "packages:\n  - apps/*\n  - games/*\n  - packages/*\n  - tests/*\n",
+  );
   for (const path of PACKAGES) {
     const name = path.slice(path.indexOf("/") + 1);
     await write(
@@ -91,7 +95,16 @@ describe("The architecture", () => {
     ["the host imports the SDK", "packages/game-host", "@knit-arcade/game-sdk"],
     ["the protocol imports the SDK", "packages/game-protocol", "@knit-arcade/game-sdk"],
     ["the protocol imports the host", "packages/game-protocol", "@knit-arcade/game-host"],
-    ["a shared package imports an application", "packages/ui", "@knit-arcade/web"],
+    ["the API imports a game", "apps/api", "@knit-arcade/meteor-rush"],
+    ["the API imports the web application", "apps/api", "@knit-arcade/web"],
+    ["the design system imports an application", "packages/ui", "@knit-arcade/web"],
+    ["the database package imports the API", "packages/database", "@knit-arcade/api"],
+    ["the contracts import an application", "packages/contracts", "@knit-arcade/api"],
+    ["the contracts import a game", "packages/contracts", "@knit-arcade/memory-grid"],
+    ["the protocol imports an application", "packages/game-protocol", "@knit-arcade/web"],
+    ["the SDK imports an application", "packages/game-sdk", "@knit-arcade/game-sandbox"],
+    ["the host imports an application", "packages/game-host", "@knit-arcade/web"],
+    ["code of the product imports a test", "packages/game-sdk", "@knit-arcade/services"],
     ["a file is reached by its path", "apps/web", "../../../games/meteor-rush/src/index.ts"],
   ])("refuses it when %s", async (_, importer, specifier) => {
     const path = `${importer}/src/index.ts`;
@@ -103,7 +116,12 @@ describe("The architecture", () => {
   it.each([
     ["a user interface framework in the protocol", "packages/game-protocol", "react"],
     ["a server framework in the protocol", "packages/game-protocol", "hono"],
+    ["another user interface framework in the protocol", "packages/game-protocol", "vue"],
     ["a database client in the web application", "apps/web", "kysely"],
+    ["another database client in the web application", "apps/web", "postgres"],
+    ["a database client in a game", "games/dungeon-run", "pg"],
+    ["a game engine in the API", "apps/api", "phaser"],
+    ["a game engine in the design system", "packages/ui", "three"],
     ["a game engine in the web application", "apps/web", "phaser"],
     ["a game engine in a shared package", "packages/game-sdk", "pixi.js"],
     ["the engine of another game", "games/meteor-rush", "pixi.js"],
@@ -129,5 +147,24 @@ describe("The architecture", () => {
     expect(await findViolations({ "packages/new/src/index.ts": "export {};\n" })).toEqual([
       "boundary-coverage in packages/new/src/index.ts",
     ]);
+  });
+
+  it("lets the connection of games depend on nothing but schemas", async () => {
+    const dependencies = await Promise.all(
+      ["game-protocol", "game-sdk", "game-host"].map(async (name) => {
+        const manifest: unknown = JSON.parse(await read(`packages/${name}/package.json`));
+        const schema = z.object({ dependencies: z.record(z.string(), z.string()) });
+        return Object.keys(schema.parse(manifest).dependencies);
+      }),
+    );
+    expect(new Set(dependencies.flat())).toEqual(new Set(["@knit-arcade/game-protocol", "zod"]));
+  });
+
+  it("keeps every game away from the database", async () => {
+    const zones = (await read("fallow.toml")).matchAll(/^name = "(games\/.+)"$/gm);
+    const [, rule] = (await read("tools/fallow-rules.jsonc")).split(
+      '"database-access-in-the-backend"',
+    );
+    for (const [, zone] of zones) expect(rule).toContain(`"${zone}"`);
   });
 });

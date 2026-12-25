@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { expect, type Frame, type Page, test } from "@playwright/test";
+import { z } from "zod";
 
 import { SANDBOX, WEB } from "./addresses.ts";
 import { registerGame } from "./registry.ts";
@@ -47,14 +48,62 @@ const LISTENER_COUNTER = `
   window.countMessageListeners = () => listeners.size;
 `;
 
-// [test:engineering-foundation/fr-010-browser#1]
-test("A game from another origin connects", async ({ page }) => {
-  await openSandbox(page);
-  expect(new URL(findSandboxFrame(page).url()).origin).toBe(SANDBOX);
-  await expect(sandbox(page).getByRole("status")).toHaveText("Connected with version 1");
+/** Asks as the game for the session that the platform gives it. */
+async function readSession(page: Page): Promise<unknown> {
+  return exchange(findSandboxFrame(page), {
+    protocol: "knit-arcade",
+    version: 1,
+    kind: "request",
+    id: "again",
+    method: "handshake",
+    payload: { supportedVersions: [1], requestedCapabilities: ["diagnostics"] },
+  });
+}
 
-  await sandbox(page).getByRole("button", { name: "Ping the platform" }).click();
-  await expect(sandbox(page).getByRole("status")).toHaveText("The platform answered");
+// [test:engineering-foundation/fr-010-browser#1]
+test.describe("A game from another origin", () => {
+  test("connects", async ({ page }) => {
+    await openSandbox(page);
+    expect(new URL(findSandboxFrame(page).url()).origin).toBe(SANDBOX);
+    await expect(sandbox(page).getByRole("status")).toHaveText("Connected with version 1");
+
+    await sandbox(page).getByRole("button", { name: "Ping the platform" }).click();
+    await expect(sandbox(page).getByRole("status")).toHaveText("The platform answered");
+  });
+
+  test("keeps its session when it reloads", async ({ page }) => {
+    await openSandbox(page);
+    const before = await readSession(page);
+    expect(before).toMatchObject({ ok: true, result: { sessionId: expect.any(String) } });
+
+    const reconnected = page.waitForEvent("console", (entry) =>
+      entry.text().startsWith("Connected"),
+    );
+    await sandbox(page)
+      .locator("html")
+      .evaluate(() => window.location.reload());
+    await reconnected;
+    const { result } = z.object({ result: z.unknown() }).parse(before);
+    expect(await readSession(page)).toMatchObject({ ok: true, result });
+  });
+});
+
+// [test:engineering-foundation/fr-011-browser#1]
+test("A game in an unsupported version is ended with a reason", async ({ page }) => {
+  const told = page.waitForEvent("console", (entry) => entry.text().startsWith("Not connected"));
+  await page.goto("/play/futuristic");
+  await expect(platformStatus(page)).toHaveText("The game does not fit this version of the arcade");
+  expect((await told).text()).toBe("Not connected: unsupported_version");
+  await expect(page.locator("iframe")).toHaveCount(0);
+});
+
+// [test:engineering-foundation/fr-020-browser#1]
+test("The address of a game only tells it the origin of the platform", async ({ page }) => {
+  await openSandbox(page);
+  const address = new URL(findSandboxFrame(page).url());
+  expect(`${address.origin}${address.pathname}`).toBe(`${SANDBOX}/`);
+  expect([...address.searchParams]).toEqual([["knit-host", WEB]]);
+  expect(address.hash).toBe("");
 });
 
 // [test:engineering-foundation/fr-012-browser#1]
@@ -89,19 +138,30 @@ test("The platform gives up on a silent game", async ({ page }) => {
 });
 
 // [test:engineering-foundation/fr-018-browser#1]
-test("Closing a game tells the game, and removes everything of it", async ({ page }) => {
-  await page.addInitScript({ content: LISTENER_COUNTER });
-  const countListeners = () => page.evaluate("window.countMessageListeners()");
+test.describe("The end of a game", () => {
+  test("tells the game, and removes everything of it", async ({ page }) => {
+    await page.addInitScript({ content: LISTENER_COUNTER });
+    const countListeners = () => page.evaluate("window.countMessageListeners()");
 
-  await openSandbox(page);
-  expect(await countListeners()).toBe(1);
+    await openSandbox(page);
+    expect(await countListeners()).toBe(1);
 
-  const farewell = page.waitForEvent("console", (entry) => entry.text().startsWith("Session"));
-  await page.getByRole("button", { name: "Close the game" }).click();
-  expect((await farewell).text()).toBe("Session ended: closed");
-  await expect(platformStatus(page)).toHaveText("The game is closed");
-  await expect(page.locator("iframe")).toHaveCount(0);
-  expect(await countListeners()).toBe(0);
+    const farewell = page.waitForEvent("console", (entry) => entry.text().startsWith("Session"));
+    await page.getByRole("button", { name: "Close the game" }).click();
+    expect((await farewell).text()).toBe("Session ended: closed");
+    await expect(platformStatus(page)).toHaveText("The game is closed");
+    await expect(page.locator("iframe")).toHaveCount(0);
+    expect(await countListeners()).toBe(0);
+  });
+
+  test("also reaches the game when the visitor follows a link", async ({ page }) => {
+    await openSandbox(page);
+    const farewell = page.waitForEvent("console", (entry) => entry.text().startsWith("Session"));
+    await page.getByRole("link", { name: "Knit Arcade" }).click();
+    expect((await farewell).text()).toBe("Session ended: closed");
+    await expect(page).toHaveURL("/");
+    await expect(page.locator("iframe")).toHaveCount(0);
+  });
 });
 
 // [test:engineering-foundation/fr-019#1]
@@ -141,6 +201,7 @@ test.describe("The platform refuses a game", () => {
 
 // [test:engineering-foundation/sc-001#1]
 test("A game is connected within 5 seconds", async ({ page }) => {
-  await page.goto("/play/sandbox", { waitUntil: "commit" });
-  await expect(platformStatus(page)).toHaveText("Connected", { timeout: 5000 });
+  const startedAt = performance.now();
+  await openSandbox(page);
+  expect(performance.now() - startedAt).toBeLessThan(5000);
 });

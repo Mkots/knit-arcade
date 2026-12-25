@@ -24,6 +24,7 @@ const INITIAL_ENTRIES: readonly unknown[] = [
   sandbox,
   { id: "incomplete", title: "A manifest without an address" },
   { ...sandbox, id: "stranger", entryUrl: "http://localhost:4999/" },
+  { ...sandbox, id: "futuristic", protocolVersions: [99] },
   { ...sandbox, id: "insider", entryUrl: `${WEB}/` },
 ];
 

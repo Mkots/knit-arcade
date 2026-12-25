@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { findAccessibilityViolations } from "./accessibility.ts";
-import { API } from "./addresses.ts";
+import { API, WEB } from "./addresses.ts";
 
 // [test:engineering-foundation/fr-007#1]
 test.describe("The start page", () => {
@@ -24,11 +24,40 @@ test.describe("The start page", () => {
 });
 
 // [test:engineering-foundation/fr-007-unavailable#1]
-test("The start page works without the backend", async ({ page }) => {
-  await page.route(`${API}/**`, (route) => route.abort());
-  await page.goto("/");
-  await expect(page.getByRole("status")).toHaveText("The workshop is closed right now");
-  await expect(page.getByRole("heading", { name: "Knit Arcade" })).toBeVisible();
+test.describe("The start page tells that the platform is not ready", () => {
+  const open = "The workshop is open";
+  const closed = "The workshop is closed right now";
+
+  test("while the backend cannot be reached", async ({ page }) => {
+    await page.route(`${API}/**`, (route) => route.abort());
+    await page.goto("/");
+    await expect(page.getByRole("status")).toHaveText(closed);
+    await expect(page.getByRole("heading", { name: "Knit Arcade" })).toBeVisible();
+  });
+
+  test("while the backend misses a store", async ({ page }) => {
+    await page.route(`${API}/health/ready`, (route) =>
+      route.fulfill({
+        status: 503,
+        headers: { "access-control-allow-origin": WEB },
+        json: { status: "unavailable", dependencies: { database: "down", valkey: "up" } },
+      }),
+    );
+    await page.goto("/");
+    await expect(page.getByRole("status")).toHaveText(closed);
+  });
+
+  test("after the backend went away, and when it is back", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/");
+    await expect(page.getByRole("status")).toHaveText(open);
+    await page.route(`${API}/**`, (route) => route.abort());
+    await page.clock.fastForward("00:16");
+    await expect(page.getByRole("status")).toHaveText(closed);
+    await page.unroute(`${API}/**`);
+    await page.clock.fastForward("00:16");
+    await expect(page.getByRole("status")).toHaveText(open);
+  });
 });
 
 // [test:engineering-foundation/fr-007-phone#1]

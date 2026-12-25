@@ -42,7 +42,7 @@ constitution that a tool can check gets a check, and all tests report to Speckni
 | II. Verification Is Evidence | Pass. Test tasks are not cached, and each suite is an expected source |
 | III. Modular by Capability | Pass. The API has one module, `health`. No package without a consumer |
 | IV. Server Authority | Pass. No value is moved. Valkey is only pinged |
-| V. Games Are Independent and Untrusted | Pass. The sandbox only depends on the SDK, and the web application only on the host |
+| V. Games Are Independent and Untrusted | Pass. The sandbox only depends on the SDK, and the web application only on the host and the protocol |
 | VI. Strict and Explicit TypeScript | Pass. The shared configuration and Oxlint enforce it |
 | VII. Accessible, Server-Rendered Interfaces | Pass. Checked with axe and with a stopped backend |
 

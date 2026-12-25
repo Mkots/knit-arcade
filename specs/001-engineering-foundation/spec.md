@@ -134,7 +134,7 @@ Needs: impl, test
 An application MUST refuse to start with an invalid configuration, and MUST name every invalid setting without showing its
 value.
 
-Needs: impl, test, test:engineering-foundation/fr-003-web
+Needs: impl, test, test:engineering-foundation/fr-003-start, test:engineering-foundation/fr-003-web
 
 #### FR-004: Liveness
 
@@ -160,7 +160,7 @@ Needs: impl, test, test:engineering-foundation/fr-005-unavailable, test:engineer
 When the backend is told to stop, it MUST answer the requests in progress, close its connections and exit successfully. It MUST
 exit after at most 10 seconds.
 
-Needs: impl, test
+Needs: impl, test, test:engineering-foundation/fr-006-limits
 
 #### FR-007: Start page
 
@@ -184,8 +184,8 @@ Needs: impl, test
 
 `req:engineering-foundation/fr-009#1`
 
-The backend MUST answer every failed request with a code, a message and the identifier of the request, and MUST NOT reveal
-internal details of an unexpected error.
+The backend MUST answer every request that fails in the application with a code, a message and the identifier of the request, and
+MUST NOT reveal internal details of an unexpected error. A readiness that is not ready is an answer and no failed request.
 
 Needs: impl, test
 
@@ -197,7 +197,7 @@ A game in a frame from another origin MUST be able to connect to the platform. B
 version that they have in common and the same session identifier. A game that connects again in the same frame MUST keep its
 session.
 
-Needs: impl, test, test:engineering-foundation/fr-010-browser
+Needs: impl, test, test:engineering-foundation/fr-010-browser, test:engineering-foundation/fr-010-highest
 
 #### FR-011: Unsupported versions
 
@@ -206,7 +206,7 @@ Needs: impl, test, test:engineering-foundation/fr-010-browser
 If there is no common protocol version, the platform MUST refuse the connection with an error that names the versions that it
 supports. After the handshake, a message in another version than the agreed one MUST be refused.
 
-Needs: impl, test
+Needs: impl, test, test:engineering-foundation/fr-011-browser
 
 #### FR-012: Rejection of invalid messages
 
@@ -286,7 +286,7 @@ Needs: impl, test, test:engineering-foundation/fr-019-refused
 The platform MUST NOT give a game anything but the address of the platform's origin, the protocol version, the session identifier
 and the granted capabilities.
 
-Needs: impl, test
+Needs: impl, test, test:engineering-foundation/fr-020-browser
 
 #### FR-021: Migrations
 

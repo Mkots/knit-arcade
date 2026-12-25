@@ -17,7 +17,7 @@ describe("handshake", () => {
     expect(game).toMatchObject(agreement);
   });
 
-  it("picks the highest version that both sides know", async () => {
+  it("skips versions that only one side knows", async () => {
     const platform = startPlatform({ protocolVersions: [1, 2] });
     const [response] = await exchange(platform, handshake({ supportedVersions: [2, 1, 7] }));
     expect(response).toMatchObject({ ok: true, result: { version: 1 } });
@@ -40,6 +40,17 @@ describe("unsupported versions", () => {
     await expect(connectSdk(platform.windows)).rejects.toMatchObject({
       code: "unsupported_version",
       supportedVersions: [1],
+    });
+    expect(platform.refusals()).toBe(1);
+    expect(platform.agreements).toEqual([]);
+  });
+
+  it("refuses a game that offers no version of the platform", async () => {
+    const platform = startPlatform();
+    const [response] = await exchange(platform, handshake({ supportedVersions: [2] }));
+    expect(response).toMatchObject({
+      ok: false,
+      error: { code: "unsupported_version", supportedVersions: [1] },
     });
     expect(platform.refusals()).toBe(1);
     expect(platform.agreements).toEqual([]);
@@ -110,6 +121,28 @@ describe("invalid messages", () => {
       GAME_ORIGIN,
     );
     await expect(connecting).rejects.toMatchObject({ code: "invalid_response" });
+  });
+
+  it.each([
+    ["nothing", () => null],
+    ["no ID", (valid: object) => ({ ...valid, id: undefined })],
+    ["an outcome that is no boolean", (valid: object) => ({ ...valid, ok: "yes" })],
+    ["a failure without an error", (valid: object) => ({ ...valid, ok: false })],
+    ["another protocol", (valid: object) => ({ ...valid, protocol: "other" })],
+    ["another version", (valid: object) => ({ ...valid, version: 2 })],
+  ])("makes the game ignore a response with %s", async (_name, spoil) => {
+    const { windows, connection } = startPlatform();
+    const game = await connectSdk(windows);
+    connection.dispose();
+    const settled = vi.fn();
+    const ping = game.ping().finally(settled);
+    const valid = responseTo(windows.platform.received.at(-1)?.data, { ok: true, result: {} });
+
+    windows.gameHandle.postMessage(spoil(valid), GAME_ORIGIN);
+    await settle();
+    expect(settled).not.toHaveBeenCalled();
+    windows.gameHandle.postMessage(valid, GAME_ORIGIN);
+    await expect(ping).resolves.toBeUndefined();
   });
 });
 
@@ -303,6 +336,20 @@ describe("cleanup", () => {
     expect(await exchange(platform, request())).toEqual([]);
   });
 
+  it("tells a listener that comes too late", async () => {
+    const { windows, connection } = startPlatform();
+    const game = await connectSdk(windows);
+    connection.sendEnded("failed");
+    await settle();
+    const ended = vi.fn();
+    const removed = vi.fn();
+    game.onSessionEnded(ended);
+    game.onSessionEnded(removed)();
+    await settle();
+    expect(ended).toHaveBeenCalledExactlyOnceWith("failed");
+    expect(removed).not.toHaveBeenCalled();
+  });
+
   it("does not call a listener that was removed", async () => {
     const { windows, connection } = startPlatform();
     const game = await connectSdk(windows);
@@ -316,16 +363,30 @@ describe("cleanup", () => {
 
 // [test:engineering-foundation/fr-020#1]
 it("tells the game nothing but version, session and capabilities", async () => {
-  const [response] = await exchange(startPlatform(), handshake());
-  expect(response).toEqual({
-    protocol: "knit-arcade",
-    version: 1,
-    kind: "response",
-    id: expect.any(String),
-    correlationId: "request-1",
-    ok: true,
-    result: { version: 1, sessionId: "session-1", capabilities: ["diagnostics"] },
-  });
+  const platform = startPlatform();
+  await exchange(platform, handshake());
+  await exchange(platform, request({ id: "request-2" }));
+  await exchange(platform, request({ id: "request-3", method: "unknown" }));
+  platform.connection.sendEnded("closed");
+
+  const envelope = { protocol: "knit-arcade", version: 1, id: expect.any(String) };
+  const response = { ...envelope, kind: "response" };
+  expect(platform.windows.game.received.map(({ data }) => data)).toEqual([
+    {
+      ...response,
+      correlationId: "request-1",
+      ok: true,
+      result: { version: 1, sessionId: "session-1", capabilities: ["diagnostics"] },
+    },
+    { ...response, correlationId: "request-2", ok: true, result: {} },
+    {
+      ...response,
+      correlationId: "request-3",
+      ok: false,
+      error: { code: "unknown_method", message: "There is no such method" },
+    },
+    { ...envelope, kind: "event", name: "session.ended", payload: { reason: "closed" } },
+  ]);
 });
 
 function targets(messages: readonly { targetOrigin: string }[]): string[] {

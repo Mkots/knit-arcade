@@ -8,10 +8,19 @@ import {
   readRequestId,
 } from "./index.ts";
 
+// The platform only knows one version so far, so several can only be compared here.
+// [test:engineering-foundation/fr-010-highest#1]
 describe("negotiateVersion", () => {
-  it("picks the highest version that all sides know", () => {
-    expect(negotiateVersion([1, 2, 3], [3, 2], [1, 2])).toBe(2);
-  });
+  it.each([
+    [[1, 2, 3], [1, 2, 3], [1, 2], 2],
+    [[3, 1, 2], [2, 3, 1], [1, 2, 3], 3],
+    [[1, 2], [1], [1, 2], 1],
+  ])(
+    "picks the highest version that %j, %j and %j have in common",
+    (first, second, third, expected) => {
+      expect(negotiateVersion(first, second, third)).toBe(expected);
+    },
+  );
 
   it("finds nothing if one side has no common version", () => {
     expect(negotiateVersion([1, 2], [1, 2], [3])).toBeUndefined();

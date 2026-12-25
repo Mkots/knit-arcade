@@ -1,38 +1,70 @@
-import { glob } from "node:fs/promises";
-import { dirname } from "node:path";
+import { cp, glob, mkdir, mkdtempDisposable, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-import { expect, it } from "vitest";
-import { z } from "zod";
+import { describe, expect, it } from "vitest";
 
-import { read, root } from "./repository.ts";
+import { findPackages, read, root, runTool } from "./repository.ts";
 
-const manifestSchema = z.object({ scripts: z.record(z.string(), z.string()).default({}) });
-
-/** The packages that have a test script, with the `sourceId` of their configuration. */
-async function findSuites(): Promise<string[]> {
-  const suites: string[] = [];
-  for await (const path of glob("{apps,games,packages,tests}/*/package.json", { cwd: root })) {
-    const { scripts } = manifestSchema.parse(JSON.parse(await read(path)));
-    if (!Object.keys(scripts).some((name) => name.startsWith("test"))) continue;
-    const directory = dirname(path);
-    suites.push(`${await readSourceId(directory)} in ${directory}`);
-  }
-  return suites.toSorted();
+interface Suite {
+  readonly source: string | undefined;
+  readonly directory: string;
+  readonly projects: readonly string[];
 }
 
-async function readSourceId(directory: string): Promise<string | undefined> {
-  for await (const path of glob(`${directory}/{vitest,playwright}.config.ts`, { cwd: root })) {
-    const id = /sourceId: "(.+?)"/.exec(await read(path))?.[1];
-    if (id !== undefined) return id;
+/** The suites that the configurations of the test runners define. */
+async function findSuites(): Promise<Suite[]> {
+  const suites: Suite[] = [];
+  for (const { directory, scripts } of await findPackages()) {
+    if (!Object.keys(scripts).some((name) => name.startsWith("test"))) continue;
+    suites.push(await readSuite(directory));
   }
-  return undefined;
+  return suites;
+}
+
+async function readSuite(directory: string): Promise<Suite> {
+  for await (const path of glob(`${directory}/{vitest,playwright}.config.ts`, { cwd: root })) {
+    const content = await read(path);
+    const source = /sourceId: "(.+?)"/.exec(content)?.[1];
+    const projects = content.matchAll(/\{ name: "(.+?)", use: /g).map(([, name = ""]) => name);
+    if (source !== undefined) return { source, directory, projects: projects.toArray() };
+  }
+  return { source: undefined, directory, projects: [] };
+}
+
+/** The suites that Specknit expects a report from. */
+async function readDeclaredSuites(): Promise<Suite[]> {
+  return (await read("specknit.toml"))
+    .matchAll(/^source = "(.+)"\nroot = "(.+)"(?:\nprojects = \[(.+)\])?$/gm)
+    .map(([, source, directory = "", projects = ""]) => ({
+      source,
+      directory,
+      projects: projects
+        .matchAll(/"(.+?)"/g)
+        .map(([, name = ""]) => name)
+        .toArray(),
+    }))
+    .toArray();
+}
+
+function sort(suites: readonly Suite[]): Suite[] {
+  return suites.toSorted((a, b) => a.directory.localeCompare(b.directory));
 }
 
 // [test:engineering-foundation/fr-025#1]
-it("expects a report from every test suite", async () => {
-  const declared = (await read("specknit.toml"))
-    .matchAll(/^source = "(?<source>.+)"\nroot = "(?<directory>.+)"$/gm)
-    .map(({ groups }) => `${groups?.["source"]} in ${groups?.["directory"]}`)
-    .toArray();
-  expect(declared.toSorted()).toEqual(await findSuites());
+describe("The evidence", () => {
+  it("is expected from every test suite and every browser", async () => {
+    expect(sort(await readDeclaredSuites())).toEqual(sort(await findSuites()));
+  });
+
+  it("gives no verdict if nothing ran", async () => {
+    await using directory = await mkdtempDisposable(join(tmpdir(), "knit-arcade-evidence-"));
+    await cp(join(root, "specknit.toml"), join(directory.path, "specknit.toml"));
+    await mkdir(join(directory.path, ".specify"));
+    await writeFile(join(directory.path, "README.md"), "Nothing ran here.\n");
+
+    const { exitCode, errors } = await runTool("specknit", ["verify"], directory.path);
+    expect(exitCode).not.toBe(0);
+    expect(errors).toContain("no usable test results");
+  });
 });

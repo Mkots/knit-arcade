@@ -2,36 +2,33 @@ import { getValkeyUrl, startPostgres, startValkey } from "@knit-arcade/test-serv
 import { expect, it } from "vitest";
 
 import { startApi } from "./api-process.ts";
-import { startHangingServer } from "./hanging-server.ts";
+import { startProxy } from "./proxy.ts";
+
+/** The message of the PostgreSQL protocol that ends a connection in an orderly way. */
+const TERMINATE = Buffer.from([0x58, 0, 0, 0, 4]);
 
 // [test:engineering-foundation/fr-006#1]
-it("answers the request in progress, takes no new ones and exits successfully", async () => {
-  // The hanging database keeps the request open while the signal arrives.
-  await using hanging = await startHangingServer();
-  await using api = await startApi(
-    `postgres://knit:knit@127.0.0.1:${hanging.port}/knit`,
-    "redis://127.0.0.1:1",
-  );
+it("answers the request in progress, takes no new ones, closes its connections and exits", async () => {
+  const [postgres, valkey] = await Promise.all([startPostgres(), startValkey()]);
+  const databaseUrl = new URL(postgres.getConnectionUri());
+  await using proxy = await startProxy(databaseUrl);
+  databaseUrl.hostname = "127.0.0.1";
+  databaseUrl.port = String(proxy.port);
+  await using api = await startApi(databaseUrl.href, getValkeyUrl(valkey));
+  expect((await fetch(`${api.url}/health/ready`)).status).toBe(200);
 
-  const startedAt = performance.now();
+  // The query of this request does not reach the database before the signal.
+  const isWaiting = proxy.hold();
   const inProgress = fetch(`${api.url}/health/ready`);
-  // The API connects to the database for the first request, and not before.
-  await hanging.connected;
+  await isWaiting;
   const stopping = api.waitForLog("shutting down");
   api.process.kill("SIGTERM");
   await stopping;
   await expect(fetch(`${api.url}/health/live`)).rejects.toThrow("fetch failed");
 
-  expect((await inProgress).status).toBe(503);
+  proxy.release();
+  expect((await inProgress).status).toBe(200);
   expect(await api.exited).toBe(0);
-  expect(performance.now() - startedAt).toBeLessThan(10_000);
-});
-
-it("closes its connections to real stores", async () => {
-  const [postgres, valkey] = await Promise.all([startPostgres(), startValkey()]);
-  await using api = await startApi(postgres.getConnectionUri(), getValkeyUrl(valkey));
-  expect((await fetch(`${api.url}/health/ready`)).status).toBe(200);
-  api.process.kill("SIGTERM");
-  expect(await api.exited).toBe(0);
+  expect(proxy.lastSent()).toEqual(TERMINATE);
   await Promise.all([postgres.stop(), valkey.stop()]);
 });

@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
 
-const entry = fileURLToPath(new URL("../../../apps/api/src/main.ts", import.meta.url));
+/** The file that starts the API. */
+export const API_ENTRY = fileURLToPath(new URL("../../../apps/api/src/main.ts", import.meta.url));
 const logSchema = z.object({ msg: z.string(), port: z.number().optional() });
 
 interface ApiProcess {
@@ -22,7 +23,7 @@ export async function startApi(
   databaseUrl: string,
   valkeyUrl: string,
 ): Promise<ApiProcess & AsyncDisposable> {
-  const api = spawn(process.execPath, [entry], {
+  const api = spawn(process.execPath, [API_ENTRY], {
     env: {
       DATABASE_URL: databaseUrl,
       VALKEY_URL: valkeyUrl,

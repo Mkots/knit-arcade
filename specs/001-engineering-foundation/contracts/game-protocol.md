@@ -71,4 +71,5 @@ A message is dropped without an answer if it comes from another window or origin
 | Request | 5 seconds | game |
 
 When the platform ends a session, it sends `session.ended`, stops listening at once and removes the frame 250 milliseconds later. A removed
-frame receives no messages, so this is the time in which the game can react.
+frame receives no messages, so this is the time in which the game can react. The platform also waits that long when the visitor follows a link. If the browser
+closes or reloads the page, the message may not arrive, so a game must not rely on it for saving.

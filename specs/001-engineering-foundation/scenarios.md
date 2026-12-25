@@ -14,7 +14,9 @@ What a visitor can see, and which tests show it. `specknit scenarios` reads the 
 | A connected game survives an invalid message | validation | yes | FR-012 | contracts/game-protocol.md | test:engineering-foundation/fr-012-browser | | no |
 | Closing a game removes it | success | yes | FR-018 | contracts/game-protocol.md | test:engineering-foundation/fr-018-browser | | no |
 | An operator registers a game while the platform runs | success | yes | FR-019 | contracts/game-manifest.md | test:engineering-foundation/fr-019 | | no |
-| A game from an untrusted origin is refused | authorization | yes | FR-019 | contracts/game-manifest.md | test:engineering-foundation/fr-019-refused | | no |
+| A game with an invalid manifest, an untrusted origin or the origin of the platform is refused | authorization | yes | FR-019 | contracts/game-manifest.md | test:engineering-foundation/fr-019-refused | | no |
+| A game that never connects is given up | failure | yes | FR-016 | contracts/game-protocol.md | test:engineering-foundation/fr-016-handshake | | no |
+| A game in an unsupported version is ended with a reason | failure | yes | FR-011 | contracts/game-protocol.md | test:engineering-foundation/fr-011-browser | | no |
 | There is no data yet | empty | no | | | | | no |
 
 - **Reviewed** is for people. Record a review with `specknit scenarios approve`.

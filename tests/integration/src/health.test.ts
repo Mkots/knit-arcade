@@ -1,9 +1,10 @@
 import { livenessSchema, type Readiness, readinessSchema } from "@knit-arcade/contracts";
 import { getValkeyUrl, startPostgres, startValkey } from "@knit-arcade/test-services";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { startApi } from "./api-process.ts";
 import { startHangingServer } from "./hanging-server.ts";
+import { startProxy } from "./proxy.ts";
 
 let postgres: Awaited<ReturnType<typeof startPostgres>>;
 let valkey: Awaited<ReturnType<typeof startValkey>>;
@@ -31,14 +32,37 @@ it("is ready while both stores answer", async () => {
 });
 
 // [test:engineering-foundation/fr-005-unavailable#1]
-it("stops being ready when a store goes away, and names it", async () => {
-  const temporary = await startValkey();
-  await using api = await startApi(postgres.getConnectionUri(), getValkeyUrl(temporary));
-  expect((await readReadiness(api.url)).status).toBe(200);
-  await temporary.stop();
-  expect(await readReadiness(api.url)).toEqual({
-    status: 503,
-    body: { status: "unavailable", dependencies: { database: "up", valkey: "down" } },
+describe("The readiness", () => {
+  it("names a store that goes away", async () => {
+    const temporary = await startValkey();
+    await using api = await startApi(postgres.getConnectionUri(), getValkeyUrl(temporary));
+    expect((await readReadiness(api.url)).status).toBe(200);
+    await temporary.stop();
+    expect(await readReadiness(api.url)).toEqual({
+      status: 503,
+      body: { status: "unavailable", dependencies: { database: "up", valkey: "down" } },
+    });
+  });
+
+  it("recovers after connections went silent without being closed", async () => {
+    const databaseUrl = new URL(postgres.getConnectionUri());
+    const valkeyUrl = new URL(getValkeyUrl(valkey));
+    await using databaseProxy = await startProxy(databaseUrl);
+    await using valkeyProxy = await startProxy(valkeyUrl);
+    databaseUrl.port = String(databaseProxy.port);
+    valkeyUrl.port = String(valkeyProxy.port);
+    await using api = await startApi(databaseUrl.href, valkeyUrl.href);
+    expect((await readReadiness(api.url)).status).toBe(200);
+
+    databaseProxy.silence();
+    valkeyProxy.silence();
+    expect((await readReadiness(api.url)).body.dependencies).toEqual({
+      database: "down",
+      valkey: "down",
+    });
+    await vi.waitFor(async () => expect((await readReadiness(api.url)).status).toBe(200), {
+      timeout: 20_000,
+    });
   });
 });
 

@@ -1,5 +1,6 @@
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 import { createDatabase, type Database } from "@knit-arcade/database";
 import { migrate, startPostgres } from "@knit-arcade/test-services";
@@ -23,6 +24,15 @@ afterEach(async () => {
   await postgres.stop();
 });
 
+/** The command that a contributor uses, as a process of its own. */
+async function runMigrations(): Promise<string> {
+  const { stdout } = await promisify(execFile)("pnpm", ["--silent", "run", "db:migrate"], {
+    cwd: databasePackage,
+    env: { ...process.env, DATABASE_URL: url },
+  });
+  return stdout.trim();
+}
+
 function verifyTypes(): { status: number | null; output: string } {
   const { status, stdout, stderr } = spawnSync("pnpm", ["run", "db:codegen:check"], {
     cwd: databasePackage,
@@ -34,9 +44,13 @@ function verifyTypes(): { status: number | null; output: string } {
 
 // [test:engineering-foundation/fr-021#1]
 it("applies each migration once, also if several processes migrate at the same time", async () => {
-  const runs = await Promise.all([migrate(url), migrate(url), migrate(url)]);
-  expect(runs.flat()).toEqual(["0001-create-platform-schema"]);
-  expect(await migrate(url)).toEqual([]);
+  const runs = await Promise.all([runMigrations(), runMigrations(), runMigrations()]);
+  expect(runs.toSorted()).toEqual([
+    "Applied 0001-create-platform-schema",
+    "The schema is current",
+    "The schema is current",
+  ]);
+  expect(await runMigrations()).toBe("The schema is current");
   const { rows } = await sql`
     select schema_name from information_schema.schemata where schema_name = 'platform'
   `.execute(database);
