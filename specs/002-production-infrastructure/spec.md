@@ -176,7 +176,7 @@ Needs: impl, test
 
 A deployment MUST stop before it changes anything if a required setting or secret is missing or empty. It MUST name each one without showing its value, and no output of a script may contain a secret.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-005-pier, test:production-infrastructure/fr-005-token
 
 #### FR-006: Private services
 
@@ -200,7 +200,7 @@ Needs: impl, test
 
 Every service MUST have a limit for memory and for its logs, and MUST start again after a crash and after a restart of the server.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-008-dependencies
 
 #### FR-009: Minimal images
 
@@ -240,7 +240,7 @@ Needs: impl, test, test:production-infrastructure/fr-012-failure
 
 The ephemeral store MUST demand a password and MUST have a memory limit with eviction. After the loss of all its data, the platform MUST become ready again without help.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-013-start
 
 #### FR-014: Private and public objects
 
@@ -296,7 +296,7 @@ Needs: impl, test
 
 A static release MUST become visible in one step, only after all its files are complete. A failed or interrupted publication MUST leave the current release unchanged. Neither the static server nor another application may restart.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-020-interrupted
 
 #### FR-021: Sessions during a release
 
@@ -336,7 +336,7 @@ Needs: impl, test
 
 Images MUST only be built and published for a release that the owner published on GitHub, from a commit of the main branch whose checks all passed. Production MUST only run images of such a release. A release MUST be identified by its version and the full commit, and its images by their digest. The images that were checked are the ones that are deployed.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-025-refused
 
 #### FR-026: One deployment at a time
 
@@ -352,7 +352,7 @@ Needs: impl, test
 
 If a new release does not become ready within its time limit, the deployment MUST bring back the previous release of that application and MUST report a failure.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-027-schema, test:production-infrastructure/fr-027-registry
 
 #### FR-028: Rollback
 
@@ -368,7 +368,7 @@ Needs: impl, test, test:production-infrastructure/fr-028-schema
 
 Each deployment MUST leave a record of the application, commit, digest, time and result. After an interruption, repeating the deployment MUST lead to a complete state.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-029-interrupted
 
 #### FR-030: Scheduled backups
 
@@ -392,7 +392,7 @@ Needs: impl, test, test:production-infrastructure/fr-031-corrupted
 
 The latest 7 daily, 4 weekly and 3 monthly backups MUST be kept and older ones removed. The latest successful backup MUST never be removed, and a failed removal MUST NOT remove anything else.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-032-failure
 
 #### FR-033: Backup failures
 
@@ -400,7 +400,7 @@ Needs: impl, test
 
 A failed backup, and a latest successful backup that is older than 26 hours, MUST be visible in the status and MUST make the check of production fail.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-033-storage
 
 #### FR-034: Safe restoration
 
@@ -416,7 +416,7 @@ Needs: impl, test, test:production-infrastructure/fr-034-refused
 
 An operator MUST be able to configure a second object storage at another place, to which each successful backup is copied. Without it, the status MUST say that the backups do not survive the loss of the server.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-035-recovery
 
 #### FR-036: Status
 
@@ -424,7 +424,7 @@ Needs: impl, test
 
 One command MUST show the state of every service, the deployed releases, the use of the disk and the object storage, and the age of the latest backup, without changing anything.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-036-failure
 
 #### FR-037: Check of production
 
@@ -432,7 +432,7 @@ Needs: impl, test
 
 One command MUST check the names, certificates, redirects, pages, readiness, object storage, error tracking and the connection of an embedded game against the real addresses, without changing data of players.
 
-Needs: impl, test
+Needs: impl, test, test:production-infrastructure/fr-037-certificate
 
 #### FR-038: Checks of proposed changes
 
