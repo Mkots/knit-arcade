@@ -5,16 +5,16 @@ change follows, and the [conventions](docs/conventions.md) the smaller ones.
 
 ## Add a feature
 
-Behaviour is specified before it is built. The skills of Specknit and Spec Kit lead through the steps in Claude Code, and every file can
+Behaviour is specified before it is built. The skills of Specknit lead through the steps in Claude Code, and every file can
 also be written by hand:
 
 | Step | Skill | Result in `specs/<feature>/` |
 |---|---|---|
-| 1. Describe what is needed and why | `/speckit-specify` | `spec.md` with requirements |
-| 2. Resolve open questions | `/speckit-clarify` | |
-| 3. Decide how | `/speckit-plan` | `plan.md`, `research.md`, `contracts/`, and decision records |
-| 4. Cut it into tasks | `/speckit-tasks` | `tasks.md` |
-| 5. Build it | `/speckit-implement` | Code and tests with the identifiers of the requirements |
+| 1. Describe what is needed and why | `/specknit-specify` | `spec.md` with requirements |
+| 2. Resolve open questions | `/specknit-clarify` | |
+| 3. Decide how | `/specknit-plan` | `plan.md`, `research.md`, `contracts/`, and decision records |
+| 4. Cut it into tasks | `/specknit-tasks` | `tasks.md` |
+| 5. Build it | `/specknit-implement` | Code and tests with the identifiers of the requirements |
 | 6. Prove it | `pnpm verify` | Reports in `.specknit/results/` |
 
 A decision that concerns more than one feature becomes a record in `.specify/memory/adr/`. If the required behaviour changes, raise the
@@ -48,7 +48,7 @@ versions every week.
 | `packages/database/src/generated/types.ts` | The migrated database | `pnpm db:codegen` | yes |
 | `apps/web/src/routeTree.gen.ts` | The files in `apps/web/src/routes` | `pnpm --filter @knit-arcade/web build`, or `pnpm dev` | yes |
 | `pnpm-lock.yaml` | The manifests and the catalog | `pnpm install` | yes |
-| `.claude/skills/spec*`, `.specify/templates`, `.specify/scripts`, the marked block in `CLAUDE.md` | Specknit | `specknit init --claude-md` | yes |
+| `.claude/skills/spec*`, `.specify/templates`, the marked block in `CLAUDE.md` | Specknit | `specknit init --claude-md` | yes |
 | `.specknit/results/`, `reports/` | Test runs and Specknit | `pnpm verify` | no |
 | `dist/`, `.turbo/` | Builds | `pnpm build` | no |
 

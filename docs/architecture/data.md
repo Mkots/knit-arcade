@@ -58,7 +58,8 @@ unit. The sum of the rows explains each balance.
 
 | Failure | Behaviour |
 |---|---|
-| PostgreSQL is down | Readiness answers 503. The pool connects again by itself |
+| PostgreSQL is down | Readiness answers 503. The pool replaces closed connections by itself |
+| A connection goes silent | Valkey: replaced after 3 seconds. PostgreSQL: found by TCP keep-alive, and the pool opens others meanwhile |
 | Valkey is down | Readiness answers 503. A feature decides whether it can work without a cache |
 | Valkey is empty | Nothing is lost. Caches fill again |
 | The process stops in a transaction | PostgreSQL rolls it back. The caller repeats the request with the same key |
