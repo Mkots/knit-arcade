@@ -53,6 +53,7 @@
       "cache": false
     },
     "test:infrastructure": {
+      "dependsOn": ["^build"],
       "cache": false
     },
     "test:e2e": {

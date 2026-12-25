@@ -54,10 +54,10 @@
 
 **Goal**: Backups that are known to work. **Independent test**: back up, damage, restore.
 
-- [ ] T026 [US5] Create, verify and copy backups, and enforce the retention, in infrastructure/jobs/src/backup.ts and infrastructure/jobs/src/retention.ts (`req:production-infrastructure/fr-030#2`, `req:production-infrastructure/fr-031#1`, `req:production-infrastructure/fr-032#1`, `req:production-infrastructure/fr-035#1`) (tag)
-- [ ] T027 [US5] Restore into an isolated database or into production in infrastructure/jobs/src/restore.ts (`req:production-infrastructure/fr-034#1`) (tag)
-- [ ] T028 [US5] Define the schedule and its health in infrastructure/stacks/jobs.yaml and infrastructure/jobs/src/schedule.ts (`req:production-infrastructure/fr-033#1`) (tag)
-- [ ] T029 [US5] Test backup, damage, retention, failure, restoration and recovery in tests/infrastructure/src/backup.test.ts (`req:production-infrastructure/fr-030#2`, `req:production-infrastructure/fr-031#1`, `req:production-infrastructure/fr-032#1`, `req:production-infrastructure/fr-033#1`, `req:production-infrastructure/fr-034#1`, `req:production-infrastructure/fr-035#1`, `req:production-infrastructure/sc-002#1`) (tag)
+- [X] T026 [US5] Create, verify and copy backups, and enforce the retention, in infrastructure/jobs/src/backup.ts and infrastructure/jobs/src/retention.ts (`req:production-infrastructure/fr-030#2`, `req:production-infrastructure/fr-031#1`, `req:production-infrastructure/fr-032#1`, `req:production-infrastructure/fr-035#1`) (tag)
+- [X] T027 [US5] Restore into an isolated database or into production in infrastructure/jobs/src/restore.ts (`req:production-infrastructure/fr-034#1`) (tag)
+- [X] T028 [US5] Define the schedule and its health in infrastructure/stacks/jobs.yaml and infrastructure/jobs/src/schedule.ts (`req:production-infrastructure/fr-033#1`) (tag)
+- [X] T029 [US5] Test backup, damage, retention, failure, restoration and recovery in tests/infrastructure/src/backup.test.ts and tests/infrastructure/src/retention.test.ts (`req:production-infrastructure/fr-030#2`, `req:production-infrastructure/fr-031#1`, `req:production-infrastructure/fr-032#1`, `req:production-infrastructure/fr-033#1`, `req:production-infrastructure/fr-034#1`, `req:production-infrastructure/fr-035#1`, `req:production-infrastructure/sc-002#1`) (tag)
 
 ## Phase 7: User Story 6 - Notice and explain a failure (P2)
 
@@ -65,7 +65,7 @@
 
 - [ ] T030 [P] [US6] Report errors of the API in apps/api/src/error-reports.ts (`req:production-infrastructure/fr-016#1`, `req:production-infrastructure/fr-017#1`, `req:production-infrastructure/fr-018#1`) (tag)
 - [ ] T031 [P] [US6] Report errors of the web application in apps/web/src/error-reports.ts, and of the sandbox in apps/game-sandbox/src/error-reports.ts
-- [ ] T032 [P] [US6] Show the state in infrastructure/operations/src/status.ts, and test it in tests/infrastructure/src/status.test.ts (`req:production-infrastructure/fr-036#1`) (tag)
+- [X] T032 [P] [US6] Show the state in infrastructure/operations/src/status.ts, and test it in tests/infrastructure/src/backup.test.ts (`req:production-infrastructure/fr-036#1`) (tag)
 - [ ] T033 [US6] Test reports, scrubbing and an unavailable tracker in tests/infrastructure/src/errors.test.ts and tests/e2e/src/error-reports.spec.ts (`req:production-infrastructure/fr-016#1`, `req:production-infrastructure/fr-017#1`, `req:production-infrastructure/fr-018#1`) (tag)
 
 ## Phase 8: User Story 2 - Use the platform in production (P1)

@@ -510,6 +510,25 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
+  infrastructure/jobs:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.12(typescript@7.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
   infrastructure/operations:
     dependencies:
       zod:
@@ -728,6 +747,9 @@ importers:
 
   tests/infrastructure:
     devDependencies:
+      '@knit-arcade/jobs':
+        specifier: workspace:*
+        version: link:../../infrastructure/jobs
       '@knit-arcade/operations':
         specifier: workspace:*
         version: link:../../infrastructure/operations

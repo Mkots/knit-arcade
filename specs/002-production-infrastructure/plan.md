@@ -115,6 +115,12 @@ before it runs a one-off service, so in a common stack a failed migration stoppe
 An artifact is an image with the files and a small publisher. It runs once in the stack of the application, copies the files into a new
 directory, compares them, adds hashed files to the pool `assets`, and replaces `current` with a rename. Caddy looks for a hashed file in `current` and then in the pool.
 
+### Jobs
+
+The image of the jobs has PostgreSQL for `pg_dump` and for the isolated restoration, `rc` for the object storage, and one bundled program for
+Node.js. The stack `knit-arcade-jobs` always has the service `schedule`, whose health is the health of the backups. An operation on demand adds
+the service `task` to the definition, waits until it ended, reads its output, and removes it again, so nothing can start it a second time.
+
 ### Reports of errors
 
 Web and API get the address of their project from the environment, so one image fits every environment. The sandbox and the browser part of

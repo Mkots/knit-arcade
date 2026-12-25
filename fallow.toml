@@ -68,12 +68,25 @@ name = "operations"
 patterns = ["infrastructure/operations/**"]
 
 [[boundaries.zones]]
+name = "jobs"
+patterns = ["infrastructure/jobs/**"]
+
+[[boundaries.zones]]
 name = "tests"
 patterns = ["tests/**"]
 
 [[boundaries.rules]]
 from = "tests"
-allow = ["api", "contracts", "database", "game-protocol", "game-sdk", "game-host", "operations"]
+allow = [
+  "api",
+  "contracts",
+  "database",
+  "game-protocol",
+  "game-sdk",
+  "game-host",
+  "jobs",
+  "operations",
+]
 
 [[boundaries.rules]]
 from = "web"
@@ -125,6 +138,10 @@ allow = []
 
 [[boundaries.rules]]
 from = "operations"
+allow = []
+
+[[boundaries.rules]]
+from = "jobs"
 allow = []
 
 [duplication]

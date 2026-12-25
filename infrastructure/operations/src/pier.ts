@@ -16,6 +16,9 @@ const metricsSchema = z.object({
   memory_used: z.number(),
   disks: z.array(z.object({ mount: z.string(), total: z.number(), available: z.number() })),
 });
+const usageSchema = z.object({
+  volumes: z.array(z.object({ name: z.string(), size: z.number() })),
+});
 const healthSchema = z.object({ version: z.string(), docker: z.boolean() });
 const domainSchema = z.object({
   id: z.string(),
@@ -29,6 +32,7 @@ const createdSchema = z.object({ id: z.string() });
 type Stack = z.infer<typeof stackSchema>;
 type Container = z.infer<typeof containerSchema>;
 type Metrics = z.infer<typeof metricsSchema>;
+type Usage = z.infer<typeof usageSchema>;
 type Health = z.infer<typeof healthSchema>;
 type Domain = z.infer<typeof domainSchema>;
 
@@ -60,6 +64,8 @@ export interface Pier {
   /** Also works for a container that ended. */
   readonly readLogs: (container: string, lines: number) => Promise<string[]>;
   readonly readMetrics: () => Promise<Metrics>;
+  /** Measures every volume, so it takes a moment. */
+  readonly readUsage: () => Promise<Usage>;
   readonly readHealth: () => Promise<Health>;
   readonly listDomains: () => Promise<Domain[]>;
   /** The name has no route until it is activated. */
@@ -139,6 +145,7 @@ export function createPier({ url, token, fetch: send = fetch }: PierOptions): Pi
     readLogs: (container, lines) =>
       request("GET", `/containers/${container}/logs?tail=${lines}`, z.array(z.string())),
     readMetrics: () => request("GET", "/system/metrics", metricsSchema),
+    readUsage: () => request("GET", "/system/disk-usage", usageSchema),
     readHealth: () => request("GET", "/health", healthSchema),
     listDomains: () => request("GET", "/domains", z.array(domainSchema)),
     async createDomain(domain, stackId, service) {

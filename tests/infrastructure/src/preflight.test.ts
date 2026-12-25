@@ -38,7 +38,7 @@ const entry = { commit: "0".repeat(40), image: "image" };
 const release: Release = {
   version: "v1.0.0",
   commit: entry.commit,
-  applications: { api: entry, web: entry, sandbox: entry, ui: entry },
+  applications: { api: entry, web: entry, sandbox: entry, ui: entry, jobs: entry },
 };
 const silent = { mask: () => {}, report: () => {} };
 const lead = async () => [SERVER];

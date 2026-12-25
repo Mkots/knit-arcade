@@ -67,6 +67,17 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
   },
 ];
 
+/** The services of a definition that always run, with their limit for memory in megabytes. */
+export function findServices(definition: string): { name: string; megabytes: number }[] {
+  return definition
+    .split(/\n(?= {2}\w)/)
+    .filter((service) => service.includes("restart: unless-stopped"))
+    .map((service) => ({
+      name: /^ {2}([\w-]+):$/m.exec(service)?.[1] ?? "",
+      megabytes: Number(/mem_limit: (\d+)m/.exec(service)?.[1] ?? 0),
+    }));
+}
+
 export function readDefinition(file: string): Promise<string> {
   return readFile(new URL(file, stacks), "utf8");
 }
@@ -82,7 +93,7 @@ export interface ApplicationStack {
 }
 
 /** The names of the applications of a release, in the order of their deployment. */
-export const APPLICATION_NAMES = ["api", "web", "sandbox", "ui"] as const;
+export const APPLICATION_NAMES = ["api", "web", "sandbox", "ui", "jobs"] as const;
 export type ApplicationName = (typeof APPLICATION_NAMES)[number];
 
 /** The stacks of each application, in their order. A failure stops before the next one. */
@@ -110,6 +121,23 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
   ],
   sandbox: [{ name: "knit-arcade-sandbox", file: "sandbox.yaml", job: "publish" }],
   ui: [{ name: "knit-arcade-ui", file: "ui.yaml", job: "publish" }],
+  jobs: [
+    {
+      name: "knit-arcade-jobs",
+      file: "jobs.yaml",
+      // Only a restoration gets more than the credentials for backups, see `task.yaml`.
+      borrowed: {
+        "knit-arcade-data": ["POSTGRES_BACKUP_PASSWORD", "POSTGRES_MIGRATIONS_PASSWORD"],
+        "knit-arcade-storage": [
+          "STORAGE_BACKUP_USER",
+          "STORAGE_BACKUP_PASSWORD",
+          "STORAGE_ADMIN_USER",
+          "STORAGE_ADMIN_PASSWORD",
+        ],
+        "knit-arcade-errors": ["ERRORS_WEB_KEY", "ERRORS_API_KEY", "ERRORS_SANDBOX_KEY"],
+      },
+    },
+  ],
 };
 
 /** Puts the image of a release into the definition of its application. */

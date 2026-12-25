@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - games/*
+  - infrastructure/jobs
   - infrastructure/operations
   - packages/*
   - tests/*

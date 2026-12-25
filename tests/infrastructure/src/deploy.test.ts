@@ -16,7 +16,13 @@ function createRelease(version: string, images: { api: string; web: string }): R
   return {
     version,
     commit: COMMIT,
-    applications: { api: entry(images.api), web: entry(images.web), sandbox: unused, ui: unused },
+    applications: {
+      api: entry(images.api),
+      web: entry(images.web),
+      sandbox: unused,
+      ui: unused,
+      jobs: unused,
+    },
   };
 }
 

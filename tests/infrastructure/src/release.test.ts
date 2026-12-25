@@ -8,7 +8,13 @@ const entry = (digit: string) => ({
 const release: Release = {
   version: "v1.0.0",
   commit: "a".repeat(40),
-  applications: { api: entry("1"), web: entry("2"), sandbox: entry("3"), ui: entry("4") },
+  applications: {
+    api: entry("1"),
+    web: entry("2"),
+    sandbox: entry("3"),
+    ui: entry("4"),
+    jobs: entry("5"),
+  },
 };
 
 describe("The affected applications", () => {
@@ -23,11 +29,11 @@ describe("The affected applications", () => {
       },
     });
     expect(affected).toEqual(["web"]);
-    expect(asked).toEqual(["api 1", "web 2", "sandbox 3", "ui 4"]);
+    expect(asked).toEqual(["api 1", "web 2", "sandbox 3", "ui 4", "jobs 5"]);
   });
 
   it("are all of them if the release before or one answer is unknown", async () => {
-    const all = ["api", "web", "sandbox", "ui"];
+    const all = ["api", "web", "sandbox", "ui", "jobs"];
     expect(await findAffected({ before: undefined, hasChanged: async () => false })).toEqual(all);
     expect(
       await findAffected({

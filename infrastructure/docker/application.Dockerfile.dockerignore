@@ -6,7 +6,7 @@
 !apps
 !packages
 !infrastructure/games
-!infrastructure/operations/package.json
+!infrastructure/*/package.json
 !tests/*/package.json
 **/node_modules
 **/dist

@@ -1,4 +1,4 @@
-import { APPLICATIONS, INFRASTRUCTURE, readDefinition } from "./inventory.ts";
+import { APPLICATIONS, findServices, INFRASTRUCTURE, readDefinition } from "./inventory.ts";
 import type { Pier } from "./pier.ts";
 
 const GIGABYTE = 1024 ** 3;
@@ -64,12 +64,9 @@ async function describeMemory(
   return `Only ${free} MB of memory are free, the new services need ${needed} MB`;
 }
 
-/** Services that end give their memory back, so only those that start again count. */
+/** Services that end give their memory back, so only those that always run count. */
 function sumLimits(definition: string): number {
-  return definition
-    .split(/\n(?= {2}\w)/)
-    .filter((service) => service.includes("restart: unless-stopped"))
-    .reduce((sum, service) => sum + Number(/mem_limit: (\d+)m/.exec(service)?.[1] ?? 0), 0);
+  return findServices(definition).reduce((sum, { megabytes }) => sum + megabytes, 0);
 }
 
 /** The certificates can only be issued for names that lead to the server, which is where the panel is. */
