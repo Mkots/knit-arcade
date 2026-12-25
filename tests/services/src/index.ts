@@ -14,6 +14,10 @@ const composeSchema = z.object({
   services: z.object({ postgres: imageSchema, valkey: imageSchema }),
 });
 
+const productionSchema = z.object({
+  services: z.object({ valkey: imageSchema.extend({ command: z.array(z.string()) }) }),
+});
+
 /** Tests use the same images as local development. */
 async function readImages(): Promise<{ postgres: string; valkey: string }> {
   const { services } = composeSchema.parse(
@@ -37,6 +41,23 @@ export async function startValkey(): Promise<StartedTestContainer> {
       { source: fileURLToPath(new URL("infrastructure/docker/valkey.conf", root)), target },
     ])
     .withCommand(["valkey-server", target])
+    .withWaitStrategy(Wait.forLogMessage("Ready to accept connections"))
+    .start();
+}
+
+/** An empty Valkey with the settings of production, and with this password. */
+export async function startProductionValkey(password: string): Promise<StartedTestContainer> {
+  const file = new URL("infrastructure/stacks/data.yaml", root);
+  const { valkey } = productionSchema.parse(parse(await readFile(file, "utf8"))).services;
+  return new GenericContainer(valkey.image)
+    .withExposedPorts(VALKEY_PORT)
+    .withEnvironment({ VALKEYCLI_AUTH: password })
+    .withCommand(
+      // The private network does not exist here, and Compose needs a second dollar sign.
+      valkey.command.map((word) =>
+        word.replace("--bind 10.87.10.3 127.0.0.1", "--bind 0.0.0.0").replaceAll("$$", () => "$"),
+      ),
+    )
     .withWaitStrategy(Wait.forLogMessage("Ready to accept connections"))
     .start();
 }

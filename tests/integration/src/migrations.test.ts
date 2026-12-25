@@ -56,7 +56,7 @@ describe("The schema of a later release", () => {
     expect(await migrateToLatest(database, { ...before, "2-expand": expand })).toEqual([]);
   });
 
-  // [test:production-infrastructure/fr-028-schema]
+  // [test:production-infrastructure/fr-028-schema#1]
   it("is refused by the release before if it was contracted, and names the migration", async () => {
     const before = { "1-create": create, "2-expand": expand };
     const later = { ...before, "3-contract": contract };

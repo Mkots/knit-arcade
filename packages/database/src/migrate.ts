@@ -60,7 +60,6 @@ function markContractions(
 }
 
 /** Finds the applied migrations that this release does not know, or throws if one of them contracted the schema. */
-// [impl:production-infrastructure/fr-028#1]
 async function readLaterMigrations(
   database: Database,
   known: Readonly<Record<string, SchemaChange>>,

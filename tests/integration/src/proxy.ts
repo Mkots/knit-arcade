@@ -14,7 +14,10 @@ interface Proxy {
 }
 
 /** Stands between the API and a store, and disturbs their connection. */
-export async function startProxy({ hostname, port }: URL): Promise<Proxy & AsyncDisposable> {
+export async function startProxy(
+  { hostname, port }: URL,
+  ownPort = 0,
+): Promise<Proxy & AsyncDisposable> {
   const sockets = new Set<Socket>();
   const silenced = new Set<Socket>();
   let held: { readonly flush: (() => void)[]; readonly onFirst: () => void } | undefined;
@@ -44,7 +47,7 @@ export async function startProxy({ hostname, port }: URL): Promise<Proxy & Async
       if (!silenced.has(store)) client.write(data);
     });
   });
-  server.listen(0, "127.0.0.1");
+  server.listen(ownPort, "127.0.0.1");
   await once(server, "listening");
   const address: AddressInfo | string | null = server.address();
   if (address === null || typeof address === "string") throw new Error("No port");
