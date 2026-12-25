@@ -1,5 +1,5 @@
 # Dead code, dependencies, duplication, complexity and architecture. See ADR-0011.
-"$schema" = "./node_modules/fallow/schema.json"
+"$schema" = "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json"
 
 # Ladle finds its settings and the stories by itself.
 entry = ["packages/ui/src/**/*.stories.tsx", "packages/ui/.ladle/*"]

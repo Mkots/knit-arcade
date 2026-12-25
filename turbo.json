@@ -1,6 +1,6 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalDependencies": ["mise.toml"],
+  "globalDependencies": ["package.json"],
   "globalPassThroughEnv": [
     "CI",
     "CHROMIUM_PATH",

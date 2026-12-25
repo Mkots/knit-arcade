@@ -4,7 +4,8 @@ packages:
   - packages/*
   - tests/*
 
-# Every version is exact and declared once. Dependabot raises them.
+# Every version is exact and declared once. Dependabot raises them. The versions of Node.js and pnpm are in package.json.
+# [impl:engineering-foundation/fr-001#1]
 catalogMode: strict
 catalog:
   "@axe-core/playwright": 4.14.1

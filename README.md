@@ -11,10 +11,9 @@ from specifications: each requirement leads to its decisions, its code, and the 
 
 ## Start
 
-Needs Docker and [mise](https://mise.jdx.dev), which installs the pinned versions of Node.js and pnpm.
+Needs Docker and [pnpm](https://pnpm.io/installation) 12. pnpm installs everything else, also Node.js, in the pinned versions.
 
 ```sh
-mise install
 pnpm install
 cp .env.example .env
 pnpm infra:up      # PostgreSQL and Valkey

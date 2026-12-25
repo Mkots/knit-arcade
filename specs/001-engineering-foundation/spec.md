@@ -368,7 +368,7 @@ Needs: test
 
 ### Outcomes Checked by Hand
 
-- **Start of work**: a contributor with Docker and mise reaches the running start page with at most six commands.
+- **Start of work**: a contributor with Docker and pnpm reaches the running start page with at most six commands.
 - **Scope**: the repository contains no game and no business feature.
 
 ## Assumptions

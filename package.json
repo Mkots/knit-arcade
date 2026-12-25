@@ -47,10 +47,28 @@
     "typescript": "catalog:"
   },
   "dependenciesMeta": {
-    "turbo": {
+    "betterleaks": {
+      "tool": true
+    },
+    "fallow": {
+      "tool": true
+    },
+    "lefthook": {
+      "tool": true
+    },
+    "oxfmt": {
+      "tool": true
+    },
+    "oxlint": {
+      "tool": true
+    },
+    "oxlint-tsgolint": {
       "tool": true
     },
     "specknit": {
+      "tool": true
+    },
+    "turbo": {
       "tool": true
     }
   },

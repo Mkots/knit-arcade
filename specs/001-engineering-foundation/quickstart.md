@@ -1,12 +1,10 @@
 # Quickstart: Engineering Foundation
 
-Needs Docker and [mise](https://mise.jdx.dev). Without mise, install the versions of Node.js and pnpm from
-[`mise.toml`](../../mise.toml).
+Needs Docker and [pnpm](https://pnpm.io/installation) 12. pnpm installs everything else, also Node.js, in the pinned versions.
 
 ## Start
 
 ```sh
-mise install
 pnpm install
 cp .env.example .env
 pnpm infra:up

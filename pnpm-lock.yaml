@@ -319,6 +319,18 @@ importers:
         specifier: runtime:26.15.1
         version: runtime:26.15.1
     dependenciesMeta:
+      betterleaks:
+        tool: true
+      fallow:
+        tool: true
+      lefthook:
+        tool: true
+      oxfmt:
+        tool: true
+      oxlint:
+        tool: true
+      oxlint-tsgolint:
+        tool: true
       specknit:
         tool: true
       turbo:

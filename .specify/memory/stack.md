@@ -6,15 +6,15 @@ What the project uses today. Versions are in the linked files and are not repeat
 
 | Area | Technology | Evidence | Decision |
 |---|---|---|---|
-| Packages and workspace | pnpm | [`pnpm`](../../mise.toml), [`catalog`](../../pnpm-workspace.yaml) | [ADR-0001](adr/0001-use-one-pnpm-and-turborepo-monorepo-with-narrow-source.md) |
+| Packages and workspace | pnpm | [`pnpm`](../../package.json), [`catalog`](../../pnpm-workspace.yaml) | [ADR-0001](adr/0001-use-one-pnpm-and-turborepo-monorepo-with-narrow-source.md) |
 | Tasks | Turborepo | [`turbo`](../../pnpm-workspace.yaml), [`tasks`](../../turbo.json) | [ADR-0001](adr/0001-use-one-pnpm-and-turborepo-monorepo-with-narrow-source.md) |
-| Tool versions | mise | [`tools`](../../mise.toml) | [ADR-0002](adr/0002-run-typescript-7-natively-on-the-active-node-js-lts.md) |
+| Command line tools | pnpm tools | [`tool`](../../package.json) | [ADR-0002](adr/0002-run-typescript-7-natively-on-the-active-node-js-lts.md) |
 
 ## Platform
 
 | Area | Technology | Evidence | Decision |
 |---|---|---|---|
-| Runtime | Node.js, active LTS | [`node`](../../mise.toml) | [ADR-0002](adr/0002-run-typescript-7-natively-on-the-active-node-js-lts.md) |
+| Runtime | Node.js, active LTS | [`runtime`](../../package.json) | [ADR-0002](adr/0002-run-typescript-7-natively-on-the-active-node-js-lts.md) |
 | Language | TypeScript, strict, ES modules | [`typescript`](../../pnpm-workspace.yaml), [`strict`](../../packages/typescript-config/base.json) | [ADR-0002](adr/0002-run-typescript-7-natively-on-the-active-node-js-lts.md) |
 | Validation at run time | Zod | [`zod`](../../pnpm-workspace.yaml) | [ADR-0008](adr/0008-connect-games-through-a-versioned-postmessage-protocol.md) |
 

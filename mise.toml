@@ -1,5 +1,0 @@
-# Tool versions for local development and CI. Everything else is pinned in pnpm-lock.yaml.
-# [impl:engineering-foundation/fr-001#1]
-[tools]
-node = "26.15.1"
-pnpm = "12.30.1"

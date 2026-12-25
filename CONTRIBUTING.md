@@ -38,7 +38,8 @@ See [games/README.md](games/README.md).
 ## Add a dependency
 
 Add the exact version to the catalog in `pnpm-workspace.yaml`, and refer to it with `catalog:`. pnpm refuses versions that are younger than
-a day, and does not run install scripts. The stack is decided, so a new technology needs a decision record first. Dependabot raises
+a day, and does not run install scripts. A package that is only a command becomes a [pnpm tool](https://pnpm.io/tools): set
+`"tool": true` for it in `dependenciesMeta`. The stack is decided, so a new technology needs a decision record first. Dependabot raises
 versions every week.
 
 ## Generated files

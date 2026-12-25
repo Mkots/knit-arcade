@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Pin tools and dependencies in mise.toml, package.json, pnpm-workspace.yaml and pnpm-lock.yaml (`req:engineering-foundation/fr-001#1`) (tag)
+- [X] T001 Pin tools and dependencies in package.json, pnpm-workspace.yaml and pnpm-lock.yaml (`req:engineering-foundation/fr-001#1`) (tag)
 - [X] T002 Create the shared compiler settings in packages/typescript-config/base.json
 - [X] T003 [P] Configure lint and format in .oxlintrc.json and .oxfmtrc.json
 - [X] T004 [P] Define tasks and caching in turbo.json, and prove the caching in tests/tooling/src/tasks.test.ts (`req:engineering-foundation/fr-024#1`) (tag)

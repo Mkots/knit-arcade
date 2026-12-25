@@ -22,11 +22,13 @@ erasable TypeScript without a build step.
 - `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are on for everything.
 - `verbatimModuleSyntax` is on, except in `apps/web`: TanStack Start advises against it, because it can keep server code in
   the bundle of the browser.
-- [`mise.toml`](../../../mise.toml) pins Node.js and pnpm, and `package.json` repeats both for tools that do not know mise.
+- [`package.json`](../../../package.json) pins pnpm in `packageManager` and Node.js in `engines.runtime`. pnpm installs that
+  Node.js, and every command line tool as a [pnpm tool](https://pnpm.io/tools), so the lockfile has the checksum of each.
 
 ## Alternatives
 
 - **TypeScript 6 or the preview package.** The stable release of version 7 exists and works with the chosen tools.
+- **mise for the tools.** A second installer and a second place for versions, for something that pnpm 12 does itself.
 - **tsx or ts-node.** One more loader for something that Node.js does itself.
 
 ## Consequences
