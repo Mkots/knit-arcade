@@ -119,7 +119,9 @@ jobs:
           pattern: results-*
           path: .specknit/results/
           merge-multiple: true
+      - run: mkdir reports
       - run: pnpm exec specknit --profile ci lint
+        if: ${{ !cancelled() }}
       - run: pnpm exec specknit --profile ci trace --html-report reports/traceability.html
         if: ${{ !cancelled() }}
       - run: pnpm exec specknit --profile ci gate --html-report reports/gate.html
