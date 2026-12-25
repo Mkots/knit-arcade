@@ -10,7 +10,7 @@ argument-hint: "tasks or phases to run (optional)"
 $ARGUMENTS
 ```
 
-Take the user input into account before you start (if it is not empty). If it names a feature, add `--feature <feature>` to every `specknit feature status`, `plan setup`, `tasks setup` and `context` command. Without it they use the active feature, which another session may have set. Do not edit `.specify/feature.json`.
+Take the user input into account before you start (if it is not empty). If it names a feature, add `--feature <feature>` to every `specknit feature status`, `plan setup`, `tasks` and `context` command. Without it they use the active feature, which another session may have set. Do not edit `.specify/feature.json`.
 
 ## Trust
 
@@ -30,13 +30,21 @@ specknit feature status --json
 
 If `tasks.md` is not in `artifacts`, suggest `/specknit-tasks` and stop. Read `tasks_file`, `plan_file`, `spec_file`, the constitution, and the other design documents that exist.
 
-Then collect the context of your work, with one `--task` for each task that the user named, or without it for all open tasks:
+Then ask which tasks can start:
+
+```sh
+specknit tasks ready --json
+```
+
+Only the tasks in `ready` can start now, and they can run together. Those in `waiting` have a conflict with one of them, such as a shared file, and those in `blocked` need an open task first. The reasons are next to them. Exit code `1` means that the plan is broken: show the `problems`, and correct `tasks.md` only with the consent of the user. Look at the points in `review` before you rely on the order. If the user named tasks that are not ready, say what they wait for.
+
+Then collect the context of your work, with one `--task` for each task that you start:
 
 ```sh
 specknit context --task T012 --json
 ```
 
-It has the text of the tasks, the current revision and text of their requirements, the code and tests that are linked already, and the lines of the design to read. Act on `warnings`: do not run tasks at the same time that name the same file, finish an open phase first, and review a task with an outdated reference against the new text. Ask the user about `open_questions`. For what a task lists as `unknown`, look in the documents instead of guessing. Repeat the command when you start another task or the spec changed.
+It has the text of the tasks, the current revision and text of their requirements, the code and tests that are linked already, and the lines of the design to read. Act on `warnings`: do not run tasks at the same time that name the same file, finish an open phase first, and review a task with an outdated reference against the new text. `decisions` and `stack` have the records that are linked to the work: read an accepted decision before you change what it is about, and take the current versions from the evidence and not from an old plan. Ask the user about `open_questions`. For what a task lists as `unknown`, look in the documents instead of guessing. Repeat the command when you start another task or the spec changed.
 
 By starting this skill the user asked for the tasks in `tasks.md`. A task that goes beyond the spec and the plan, such as publishing, deleting data or work outside the project, still needs their explicit consent.
 
@@ -50,11 +58,12 @@ Run `specknit lint` and fix findings in the documents first: a requirement that 
 
 ### 4. Work through the tasks
 
-- Finish a phase before you start the next one. Tasks marked `[P]` can run together if they touch different files.
+- Take the next tasks from `specknit tasks ready --json`, and ask again each time you marked one as done. The files in the answer are those that the text of a task names, and no lock: if a task has to change another file, check first that no running task works on it.
 - Write the tests of a story first, and see them fail for the right reason.
 - Mark a task `[X]` in `tasks.md` as soon as it is done, and not before.
 - If a task fails, stop the tasks that depend on it and report the cause.
 - If the spec turns out to be wrong or incomplete, stop and ask. Do not change a requirement silently to match the code.
+- If a task contradicts an accepted decision, stop it and ask. Keep the decision, and suggest `/specknit-adr` to propose a replacement if the user wants another way. Never edit an accepted record, and never accept a proposal, to make the work fit.
 
 Before you change a file that exists already, look at what it is for and what relies on that:
 
@@ -101,10 +110,10 @@ Run both, and the full test suite of the project. `specknit impact --base <branc
 | unwanted | typo in the tag, requirement removed, or need not declared | correct or remove the tag |
 | duplicate | same ID tagged twice | keep the main one |
 
-Never make a check pass by deleting a requirement, weakening its `Needs:` line, or tagging code that does not do the work. If the project requires approvals and `specknit check` misses one, leave the document as it is and name it in the report: only a person may run `specknit approve`, and neither the signatures nor `approvals` in `specknit.toml` are yours to change. If the remaining defects belong to another feature, leave them, and name them in the report. If something stays open, say that the feature is **not finished**.
+Never make a check pass by deleting a requirement, weakening its `Needs:` line, or tagging code that does not do the work. If the project requires approvals and `specknit check` misses one, leave the document as it is and name it in the report: only a person may run `specknit approve`, and neither the signatures nor `approvals` in `specknit.toml` are yours to change. The same is true for the reviews of scenarios: a change of a reviewed test makes its review stale, only a person may renew it with `specknit scenarios approve`, and `reviews.json` and `scenarios.require_current_review` are not yours to change. Name the stale reviews in the report. If the remaining defects belong to another feature, leave them, and name them in the report. If something stays open, say that the feature is **not finished**.
 
 ## Report
 
-Give the tasks done and open, the test result, the exit codes of `specknit lint` and `specknit trace`, the requirements covered out of the total, the tests of other requirements that you reviewed, and anything that differs from the plan. Suggest `/specknit-converge` to check the result against the spec.
+Give the tasks done and open, the test result, the exit codes of `specknit lint` and `specknit trace`, the requirements covered out of the total, the tests of other requirements that you reviewed, and anything that differs from the plan, the accepted decisions or `stack.md`. If the work added or replaced a technology, suggest `/specknit-stack`. Suggest `/specknit-converge` to check the result against the spec.
 
 <!-- Adapted from GitHub Spec Kit 1.5.1. MIT License, Copyright GitHub, Inc. https://github.com/github/spec-kit/blob/main/LICENSE -->

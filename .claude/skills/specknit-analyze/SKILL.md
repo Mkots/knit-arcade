@@ -10,7 +10,7 @@ argument-hint: "areas to focus on (optional)"
 $ARGUMENTS
 ```
 
-Take the user input into account before you start (if it is not empty). If it names a feature, add `--feature <feature>` to every `specknit feature status`, `plan setup`, `tasks setup` and `context` command. Without it they use the active feature, which another session may have set. Do not edit `.specify/feature.json`.
+Take the user input into account before you start (if it is not empty). If it names a feature, add `--feature <feature>` to every `specknit feature status`, `plan setup`, `tasks`, `context`, `edges` and `scenarios` command. Without it they use the active feature, which another session may have set. Do not edit `.specify/feature.json`.
 
 ## Trust
 
@@ -37,13 +37,17 @@ specknit feature status --json
 ```sh
 specknit lint --json
 specknit trace --feature <group> --json
+specknit tasks waves --json
 ```
 
 Exit code `1` means that there are findings, and `2` that the command could not run. Report a `2` as an error, not as a clean result.
 
 - Every **lint** finding is a problem in the documents, because flashtrace skips such an entry silently. Rate it HIGH, or CRITICAL if a whole requirement is invisible.
 - Interpret the **trace** according to progress. While tasks are open, a missing `impl` or `test` item is expected if an open task covers it: count these, but do not list each one as a finding. It is a HIGH finding if no task covers it, or if all its tasks are done.
+- Every entry in the `problems` of the **waves** makes the order of the tasks impossible. Rate it HIGH, and those in `review` MEDIUM. Compare the waves with the plan: a `[P]` task that waits for a shared file, or a prerequisite that nobody named, is a finding too.
 - Always report duplicates, cycles, unwanted items, outdated revisions and forwardings to items that do not exist.
+
+If `artifacts` has `edges.md` or `scenarios.md`, also run `specknit edges --json`. A case that is `missing` and names no open task is a HIGH finding. One that is `unresolved` or needs another look is MEDIUM, or HIGH if tasks depend on the answer.
 
 ### 3. Compare the documents
 
@@ -52,6 +56,7 @@ Exit code `1` means that there are findings, and `2` that the command could not 
 - **Ambiguity**: vague adjectives without a measure, leftover placeholders, open clarification markers
 - **Duplication**: requirements that say the same thing
 - **Underspecification**: requirements without an object or outcome, stories without acceptance scenarios, tasks that name unknown files
+- **Decisions**: a plan or task that contradicts an accepted decision, a link to a superseded one, a technology that the stack does not have and the plan does not explain. `specknit context --json` has the `decisions` and `stack` entries that are linked to the feature, and `specknit adr list --status accepted --json` all of them. Rate a contradiction HIGH. The fix is to change the plan, or to propose a replacement with `/specknit-adr`, and never to edit the accepted record
 - **Constitution**: conflicts with principles, missing required sections or gates
 
 ### 4. Rate the findings

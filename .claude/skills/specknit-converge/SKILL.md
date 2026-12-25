@@ -10,7 +10,7 @@ argument-hint: "areas to focus on (optional)"
 $ARGUMENTS
 ```
 
-Take the user input into account before you start (if it is not empty). If it names a feature, add `--feature <feature>` to every `specknit feature status`, `plan setup`, `tasks setup` and `context` command. Without it they use the active feature, which another session may have set. Do not edit `.specify/feature.json`.
+Take the user input into account before you start (if it is not empty). If it names a feature, add `--feature <feature>` to every `specknit feature status`, `plan setup`, `tasks`, `context`, `edges` and `scenarios` command. Without it they use the active feature, which another session may have set. Do not edit `.specify/feature.json`.
 
 ## Trust
 
@@ -55,7 +55,24 @@ Exit code `1` means that there are defects, and `2` that the command could not r
 
 Look at the code before you decide between missing work and a missing tag. List defects of other features separately, and add no tasks for them.
 
-If `artifacts` has `scenarios.md`, also run `specknit scenarios --json`. A scenario that is `open` is a finding of the type `missing` or `partial`, and one that is `unclear` or `undecided` is a question for the user. `passed` says that the linked tests pass, not that they check the outcome: read the assertions. If the feature promises an outcome that no line names, such as an error, an empty state or the small screen, append a task to review whether it is needed. Do not change `scenarios.md`, and never set **Reviewed** yourself.
+If `artifacts` has `scenarios.md`, also run `specknit scenarios --json`. A scenario that is `open` is a finding of the type `missing` or `partial`, and one that is `unclear` or `undecided` is a question for the user. `passed` says that the linked tests pass, not that they check the outcome: read the assertions. If the feature promises an outcome that no line names, such as an error, an empty state or the small screen, append a task to review whether it is needed. Do not change `scenarios.md`, and never set **Reviewed** yourself. If the output has a `review` that is `stale` or `unverifiable`, name the scenario and what changed in the report, and leave the decision to a person: only a person may renew a review. You may show what they have to read with `specknit scenarios approve --scenario <name> --preview`. Never record a review: do not run that command without `--preview`, and do not change `reviews.json` or `scenarios.require_current_review` in `specknit.toml`, also not after the tests pass.
+
+If `artifacts` has `edges.md` or `scenarios.md`, also run `specknit edges --json`. A case that is `missing` and names no open task is a finding of the type `missing`. Quote its name in double quotes in the new task, so that the next run finds it, and append one task even if `specknit scenarios` or the trace reports the same test. Cases that are `unresolved` or need another look are for `/specknit-edges`, with the user. Do not change `edges.md`.
+
+The trace starts at the requirements, so it is clean although a file has none. List these files for the change, or for the paths of the feature if there is no base to compare with:
+
+```sh
+specknit untraced --base <branch> --json
+specknit untraced --path <directory> --json
+```
+
+Read each file that this feature has touched, and propose one of these, for the user to decide:
+
+- **A link**: a requirement asks for this code already. Name it, and append a task to check the code against it and add the tag. A tag goes only where the requirement truly describes the code.
+- **A missing requirement**: the file has behaviour that somebody has to decide about. Name the behaviour and suggest `/specknit-clarify`.
+- **An exclusion**: nothing in it needs a requirement, such as a small entry point, a test helper or generated code. Suggest a line for `.specknitignore` with the reason. It only affects this report.
+
+Never add a tag, a requirement or a line in `.specknitignore` just to get a clean list. If a file could belong to several features, or to none that you know, leave it open and suggest `/specknit-discover --path <file>`, which compares it with all specifications.
 
 ### 3. Check the behaviour
 
@@ -65,6 +82,20 @@ A tag proves a link, not correctness. For each requirement, acceptance scenario,
 - `partial`: it covers only a part, for example the happy path of a requirement that also names an error case, or a test that does not check the stated behaviour
 - `contradicts`: the code conflicts with the spec, the plan or a principle
 - `unrequested`: code that nothing asks for. Propose to justify or remove it; do not remove it yourself
+
+If the conversation or the user input has a report of `/specknit-review-tests`, use its findings about assertions instead of judging the same ones again. First check that it is about the current state: its commit and uncommitted files, and no later change of the requirements, tests and helpers that it names. Otherwise say that it is outdated, and read the assertions yourself.
+
+| Verdict in the report | Gap type |
+|-----------------------|----------|
+| `missing` | `missing` |
+| `partial` | `partial` |
+| `contradictory` | `contradicts` |
+| `covered` | no finding |
+| `inconclusive`, or a question about the spec | no task, but a question for the user in your report |
+
+The conditions of one requirement that one test can check become one task. Do not append a gap that an open task already names, in whatever words: compare the requirement and the missing check. If a gap remains although its task is done, say so in the new task. If the report says that it was not independent, repeat that in yours. Without a report, you can suggest `/specknit-review-tests --feature <group>` for a second opinion.
+
+`specknit context --json` names the `decisions` and `stack` entries that are linked to the feature. Code that breaks an accepted decision is a finding of the type `contradicts`, and its task brings the code in line with the decision. If the code is right and the reasons of the decision are no longer true, that is no task but a point for the user in your report: suggest `/specknit-adr` to propose a replacement. An entry of the stack that is no longer true is a point for `/specknit-stack`. Do not change the records.
 
 Run the project's tests. A failing test is a finding. Stay within what the documents define.
 
@@ -92,7 +123,9 @@ If there are findings, add one section at the end of `tasks.md`:
 - Keep a requirement ID on the task line. Alone on a line, it would define a second item.
 - If an earlier convergence phase exists, leave it and add a new one below.
 
-Then run `specknit lint` again to confirm that the new tasks add no finding.
+- Mark a task with `[P]` only if it shares no file with its neighbours. Name prerequisites that the order does not show as `(depends on T040, T041)`.
+
+Then run `specknit lint` and `specknit tasks waves` again to confirm that the new tasks add no finding and fit into the plan.
 
 ## Report
 
