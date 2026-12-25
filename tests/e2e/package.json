@@ -1,0 +1,26 @@
+{
+  "name": "@knit-arcade/e2e-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test:e2e": "playwright test",
+    "browsers": "playwright install --with-deps chromium"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@knit-arcade/api": "workspace:*",
+    "@knit-arcade/game-protocol": "workspace:*",
+    "@knit-arcade/game-sandbox": "workspace:*",
+    "@knit-arcade/test-services": "workspace:*",
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@knit-arcade/ui": "workspace:*",
+    "@knit-arcade/web": "workspace:*",
+    "@mkots/specknit-playwright": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  }
+}

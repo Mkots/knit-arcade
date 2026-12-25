@@ -1,0 +1,71 @@
+import { defineConfig, devices } from "@playwright/test";
+
+import { API, CATALOG, SANDBOX, WEB } from "./src/addresses.ts";
+import { REGISTRY_FILE } from "./src/registry.ts";
+
+const CONTAINERS_START_MS = 180_000;
+const gracefulShutdown = { signal: "SIGTERM", timeout: 15_000 } as const;
+const sandboxBuild = "--outDir node_modules/.e2e";
+const chromium = process.env["CHROMIUM_PATH"];
+
+export default defineConfig({
+  testDir: "src",
+  globalSetup: "./src/setup.ts",
+  forbidOnly: process.env["CI"] !== undefined,
+  retries: 0,
+  // Tests register games in the same file.
+  workers: 1,
+  reporter: [
+    ["list"],
+    ["html", { open: "never" }],
+    ["@mkots/specknit-playwright", { sourceId: "e2e" }],
+  ],
+  use: {
+    baseURL: WEB,
+    trace: "retain-on-failure",
+    // For machines that have a browser already.
+    ...(chromium === undefined ? {} : { launchOptions: { executablePath: chromium } }),
+  },
+  // Each test runs in both, and has to pass in both.
+  projects: [
+    { name: "desktop", use: devices["Desktop Chrome"] },
+    { name: "phone", use: devices["Pixel 7"] },
+  ],
+  webServer: [
+    {
+      name: "api",
+      command: "node src/api-server.ts",
+      url: `${API}/health/ready`,
+      timeout: CONTAINERS_START_MS,
+      gracefulShutdown,
+    },
+    {
+      name: "web",
+      command: "pnpm --filter @knit-arcade/web start",
+      url: WEB,
+      env: {
+        PORT: new URL(WEB).port,
+        API_URL: API,
+        GAME_MANIFESTS_FILE: REGISTRY_FILE,
+        TRUSTED_GAME_ORIGINS: `${SANDBOX},${WEB}`,
+      },
+      gracefulShutdown,
+    },
+    {
+      // The build contains the origin of the platform, so these tests need one of their own.
+      name: "sandbox",
+      command: `pnpm exec vite build ${sandboxBuild} && pnpm exec vite preview ${sandboxBuild} --port ${new URL(SANDBOX).port}`,
+      cwd: "../../apps/game-sandbox",
+      url: SANDBOX,
+      env: { VITE_TRUSTED_HOST_ORIGINS: WEB },
+      gracefulShutdown,
+    },
+    {
+      name: "catalog",
+      command: `pnpm exec ladle preview --port ${new URL(CATALOG).port}`,
+      cwd: "../../packages/ui",
+      url: CATALOG,
+      gracefulShutdown,
+    },
+  ],
+});

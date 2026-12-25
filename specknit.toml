@@ -1,0 +1,53 @@
+# Settings of Specknit for the whole repository.
+#
+# Each source below is the `sourceId` of a Vitest or Playwright configuration. `specknit verify` and `specknit gate` refuse to
+# give a verdict while a report is missing. tests/tooling checks that this list is complete.
+
+[gate]
+require_scenarios = true
+
+# [impl:engineering-foundation/fr-025#1]
+[[verify.reports]]
+runner = "specknit"
+source = "game-protocol"
+root = "packages/game-protocol"
+
+[[verify.reports]]
+runner = "specknit"
+source = "api"
+root = "apps/api"
+
+[[verify.reports]]
+runner = "specknit"
+source = "web"
+root = "apps/web"
+
+[[verify.reports]]
+runner = "specknit"
+source = "contract"
+root = "tests/contract"
+
+[[verify.reports]]
+runner = "specknit"
+source = "integration"
+root = "tests/integration"
+
+[[verify.reports]]
+runner = "specknit"
+source = "tooling"
+root = "tests/tooling"
+
+[[verify.reports]]
+runner = "specknit"
+source = "e2e"
+root = "tests/e2e"
+projects = ["desktop", "phone"]
+
+[profiles.ci.lint]
+fail_on = "warning"
+
+[profiles.ci.untraced]
+strict = false
+
+[profiles.ci.reports.github_actions]
+enabled = true

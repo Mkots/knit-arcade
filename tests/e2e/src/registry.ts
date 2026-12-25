@@ -1,0 +1,46 @@
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
+import { gameManifestSchema } from "@knit-arcade/game-protocol";
+import { z } from "zod";
+
+import { SANDBOX, WEB } from "./addresses.ts";
+
+const directory = new URL("../.registry/", import.meta.url);
+const file = new URL("games.json", directory);
+
+/** The file that the platform reads its games from. */
+export const REGISTRY_FILE = fileURLToPath(file);
+
+const sandbox = {
+  id: "sandbox",
+  title: "Game Sandbox",
+  entryUrl: `${SANDBOX}/`,
+  protocolVersions: [1],
+  capabilities: ["diagnostics"],
+};
+
+const INITIAL_ENTRIES: readonly unknown[] = [
+  sandbox,
+  { id: "incomplete", title: "A manifest without an address" },
+  { ...sandbox, id: "stranger", entryUrl: "http://localhost:4999/" },
+  { ...sandbox, id: "insider", entryUrl: `${WEB}/` },
+];
+
+export async function resetRegistry(): Promise<void> {
+  await mkdir(directory, { recursive: true });
+  await writeEntries(INITIAL_ENTRIES);
+}
+
+/** Registers the sandbox under another identifier, as an operator would. */
+export async function registerGame(id: string): Promise<void> {
+  const entries = z.array(z.unknown()).parse(JSON.parse(await readFile(file, "utf8")));
+  await writeEntries([...entries, gameManifestSchema.parse({ ...sandbox, id })]);
+}
+
+/** Replaces the file at once, so that the platform never reads half of it. */
+async function writeEntries(entries: readonly unknown[]): Promise<void> {
+  const draft = new URL("games.draft.json", directory);
+  await writeFile(draft, JSON.stringify(entries));
+  await rename(draft, file);
+}

@@ -1,0 +1,133 @@
+import { cp, mkdir, mkdtempDisposable, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+
+import { root, runTool } from "./repository.ts";
+
+const PACKAGES = [
+  "apps/web",
+  "apps/api",
+  "apps/game-sandbox",
+  "games/meteor-rush",
+  "games/memory-grid",
+  "games/dungeon-run",
+  "packages/contracts",
+  "packages/database",
+  "packages/game-protocol",
+  "packages/game-sdk",
+  "packages/game-host",
+  "packages/ui",
+];
+
+const reportSchema = z.object({
+  findings: z.array(z.object({ rule: z.string(), location: z.object({ path: z.string() }) })),
+});
+
+type Files = Readonly<Record<string, string>>;
+
+/** Checks a repository with the committed rules, the parts of this one, and these files. */
+async function findViolations(files: Files): Promise<string[]> {
+  await using directory = await mkdtempDisposable(join(tmpdir(), "knit-arcade-boundaries-"));
+  const write = async (path: string, content: string): Promise<void> => {
+    await mkdir(dirname(join(directory.path, path)), { recursive: true });
+    await writeFile(join(directory.path, path), content);
+  };
+
+  for (const path of ["fallow.toml", "tools/fallow-rules.jsonc"]) {
+    await cp(join(root, path), join(directory.path, path));
+  }
+  await write("package.json", JSON.stringify({ name: "planted", private: true }));
+  await write("pnpm-workspace.yaml", "packages:\n  - apps/*\n  - games/*\n  - packages/*\n");
+  for (const path of PACKAGES) {
+    const name = path.slice(path.indexOf("/") + 1);
+    await write(
+      `${path}/package.json`,
+      JSON.stringify({ name: `@knit-arcade/${name}`, exports: "./src/index.ts" }),
+    );
+    await write(`${path}/src/index.ts`, "export const value = 1;\n");
+  }
+  for (const [path, content] of Object.entries(files)) await write(path, content);
+
+  const { exitCode, output } = await runTool(
+    "fallow",
+    ["architecture", "--format", "json", "--quiet"],
+    directory.path,
+  );
+  const { findings } = reportSchema.parse(JSON.parse(output));
+  expect(exitCode).toBe(findings.length === 0 ? 0 : 1);
+  return findings.map(({ rule, location }) => `${rule} in ${location.path}`);
+}
+
+function importing(specifier: string): string {
+  return `import * as other from "${specifier}";\nexport const value = other;\n`;
+}
+
+// [test:engineering-foundation/fr-023#1]
+describe("The architecture", () => {
+  it("accepts the intended imports", async () => {
+    expect(
+      await findViolations({
+        "apps/web/src/index.ts": importing("@knit-arcade/game-host"),
+        "apps/api/src/index.ts": importing("@knit-arcade/database"),
+        "games/meteor-rush/src/index.ts": importing("@knit-arcade/game-sdk"),
+        "packages/game-sdk/src/index.ts": importing("@knit-arcade/game-protocol"),
+        "packages/game-host/src/index.ts": importing("@knit-arcade/game-protocol"),
+      }),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["the web application imports a game", "apps/web", "@knit-arcade/meteor-rush"],
+    ["the web application imports the database", "apps/web", "@knit-arcade/database"],
+    ["the web application imports the API", "apps/web", "@knit-arcade/api"],
+    ["a game imports another game", "games/meteor-rush", "@knit-arcade/dungeon-run"],
+    ["a game imports an application", "games/meteor-rush", "@knit-arcade/web"],
+    ["a game goes around the SDK", "games/memory-grid", "@knit-arcade/game-protocol"],
+    ["a game imports the design system", "games/dungeon-run", "@knit-arcade/ui"],
+    ["the SDK imports the host", "packages/game-sdk", "@knit-arcade/game-host"],
+    ["the host imports the SDK", "packages/game-host", "@knit-arcade/game-sdk"],
+    ["the protocol imports the SDK", "packages/game-protocol", "@knit-arcade/game-sdk"],
+    ["the protocol imports the host", "packages/game-protocol", "@knit-arcade/game-host"],
+    ["a shared package imports an application", "packages/ui", "@knit-arcade/web"],
+    ["a file is reached by its path", "apps/web", "../../../games/meteor-rush/src/index.ts"],
+  ])("refuses it when %s", async (_, importer, specifier) => {
+    const path = `${importer}/src/index.ts`;
+    expect(await findViolations({ [path]: importing(specifier) })).toEqual([
+      `boundary-violation in ${path}`,
+    ]);
+  });
+
+  it.each([
+    ["a user interface framework in the protocol", "packages/game-protocol", "react"],
+    ["a server framework in the protocol", "packages/game-protocol", "hono"],
+    ["a database client in the web application", "apps/web", "kysely"],
+    ["a game engine in the web application", "apps/web", "phaser"],
+    ["a game engine in a shared package", "packages/game-sdk", "pixi.js"],
+    ["the engine of another game", "games/meteor-rush", "pixi.js"],
+  ])("refuses %s", async (_, importer, specifier) => {
+    const path = `${importer}/src/index.ts`;
+    expect(await findViolations({ [path]: importing(specifier) })).toEqual([
+      `policy-violation in ${path}`,
+    ]);
+  });
+
+  it("refuses a cycle", async () => {
+    const violations = await findViolations({
+      "packages/ui/src/index.ts": 'export { first } from "./first.ts";\n',
+      "packages/ui/src/first.ts":
+        'import { second } from "./second.ts";\nexport const first = (): unknown => second;\n',
+      "packages/ui/src/second.ts":
+        'import { first } from "./first.ts";\nexport const second = (): unknown => first;\n',
+    });
+    expect(violations).toEqual(["circular-dependency in packages/ui/src/first.ts"]);
+  });
+
+  it("refuses a file that belongs to no part", async () => {
+    expect(await findViolations({ "packages/new/src/index.ts": "export {};\n" })).toEqual([
+      "boundary-coverage in packages/new/src/index.ts",
+    ]);
+  });
+});

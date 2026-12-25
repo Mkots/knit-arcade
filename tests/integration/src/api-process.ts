@@ -1,0 +1,60 @@
+import { type ChildProcess, spawn } from "node:child_process";
+import { once } from "node:events";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+
+import { z } from "zod";
+
+const entry = fileURLToPath(new URL("../../../apps/api/src/main.ts", import.meta.url));
+const logSchema = z.object({ msg: z.string(), port: z.number().optional() });
+
+interface ApiProcess {
+  readonly url: string;
+  readonly process: ChildProcess;
+  /** Resolves with the exit code. */
+  readonly exited: Promise<number | null>;
+  /** Resolves when the API writes this message to its log. */
+  waitForLog(message: string): Promise<void>;
+}
+
+/** Starts the API as a process of its own on a free port. */
+export async function startApi(
+  databaseUrl: string,
+  valkeyUrl: string,
+): Promise<ApiProcess & AsyncDisposable> {
+  const api = spawn(process.execPath, [entry], {
+    env: {
+      DATABASE_URL: databaseUrl,
+      VALKEY_URL: valkeyUrl,
+      API_PORT: "0",
+      WEB_ORIGIN: "http://localhost:3000",
+    },
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  const exited = once(api, "exit").then(([code]) => z.number().nullable().parse(code));
+  const waiting = new Map<string, () => void>();
+  const listening = Promise.withResolvers<number>();
+  // Has no effect once the API listens.
+  void exited.then((code) => listening.reject(new Error(`The API exited with ${code}`)));
+
+  createInterface({ input: api.stdout }).on("line", (line) => {
+    const { msg, port } = logSchema.parse(JSON.parse(line));
+    if (msg === "listening" && port !== undefined) listening.resolve(port);
+    waiting.get(msg)?.();
+  });
+
+  const port = await listening.promise;
+  return {
+    url: `http://127.0.0.1:${port}`,
+    process: api,
+    exited,
+    waitForLog: (message) =>
+      new Promise((resolve) => {
+        waiting.set(message, resolve);
+      }),
+    [Symbol.asyncDispose]: async () => {
+      api.kill("SIGKILL");
+      await exited;
+    },
+  };
+}
