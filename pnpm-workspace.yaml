@@ -1,0 +1,5 @@
+minimumReleaseAgeExclude:
+  - '@mkots/specknit-darwin-arm64@0.3.0'
+  - '@mkots/specknit-darwin-x64@0.3.0'
+  - '@mkots/specknit-linux-x64@0.3.0'
+  - specknit@0.3.0
