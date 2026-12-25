@@ -13,6 +13,7 @@ if [ -f /sys/fs/cgroup/cgroup.controllers ]; then
 fi
 
 rm -f /var/run/docker.pid /run/containerd/containerd.pid
-dockerd >/var/log/dockerd.log 2>&1 &
+# Every server starts without images, and Docker Hub limits downloads. Digests make sure that the content is the same.
+dockerd --registry-mirror https://mirror.gcr.io >/var/log/dockerd.log 2>&1 &
 until docker info >/dev/null 2>&1; do sleep 0.3; done
 cd /opt/pier && exec /opt/pier/bin/pier

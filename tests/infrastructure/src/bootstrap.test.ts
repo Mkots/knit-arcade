@@ -50,6 +50,7 @@ describe("Provisioning", () => {
       "knit-arcade-data: unchanged",
       "knit-arcade-storage: unchanged",
       "knit-arcade-errors: unchanged",
+      "knit-arcade-static: unchanged",
     ]);
     expect(await readStarts()).toBe(starts);
     const sql = "select count(*) from kept";

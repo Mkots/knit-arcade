@@ -17,9 +17,10 @@ export interface Server extends AsyncDisposable {
 }
 
 export async function startServer(): Promise<Server> {
+  // Without a name of its own, a build that fails would leave the tests with an earlier image.
   const image = await GenericContainer.fromDockerfile(
     fileURLToPath(new URL(".", import.meta.url)),
-  ).build("knit-arcade-test-server", { deleteOnExit: false });
+  ).build();
   const container = await image
     .withPrivilegedMode()
     .withExposedPorts(PORT)

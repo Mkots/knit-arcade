@@ -46,9 +46,9 @@
 
 **Goal**: Static applications are switched in one step. **Independent test**: publish twice while a page is open.
 
-- [ ] T023 [P] [US4] Write the publisher in infrastructure/docker/publish.sh (`req:production-infrastructure/fr-020#1`, `req:production-infrastructure/fr-021#1`) (tag)
-- [ ] T024 [P] [US4] Configure names, headers and the redirect in infrastructure/caddy/Caddyfile, with infrastructure/stacks/static.yaml (`req:production-infrastructure/fr-010#1`, `req:production-infrastructure/fr-019#1`, `req:production-infrastructure/fr-022#1`) (tag)
-- [ ] T025 [US4] Test names, headers, source maps, switching, open sessions and constant requests in tests/infrastructure/src/static.test.ts (`req:production-infrastructure/fr-010#1`, `req:production-infrastructure/fr-019#1`, `req:production-infrastructure/fr-020#1`, `req:production-infrastructure/fr-021#1`, `req:production-infrastructure/fr-022#1`, `req:production-infrastructure/fr-040#1`, `req:production-infrastructure/sc-001#1`) (tag)
+- [X] T023 [P] [US4] Write the publisher in infrastructure/docker/publish.sh (`req:production-infrastructure/fr-020#1`, `req:production-infrastructure/fr-021#1`) (tag)
+- [X] T024 [P] [US4] Configure names, headers and the redirect in infrastructure/stacks/static.yaml (`req:production-infrastructure/fr-010#1`, `req:production-infrastructure/fr-019#1`, `req:production-infrastructure/fr-022#1`) (tag)
+- [X] T025 [US4] Test names, headers, source maps, switching, open sessions and constant requests in tests/infrastructure/src/static.test.ts (`req:production-infrastructure/fr-010#1`, `req:production-infrastructure/fr-019#1`, `req:production-infrastructure/fr-020#1`, `req:production-infrastructure/fr-021#1`, `req:production-infrastructure/fr-022#1`, `req:production-infrastructure/fr-040#1`, `req:production-infrastructure/sc-001#1`) (tag)
 
 ## Phase 6: User Story 5 - Recover from a loss (P1)
 

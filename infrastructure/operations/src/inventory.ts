@@ -46,8 +46,17 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       ERRORS_SANDBOX_KEY: 16,
     },
   },
+  { name: "knit-arcade-static", file: "static.yaml", credentials: {} },
 ];
 
 export function readDefinition(file: string): Promise<string> {
   return readFile(new URL(file, stacks), "utf8");
+}
+
+/** Puts the image of a release into the definition of its application. */
+export function insertImage(definition: string, image: string): string {
+  const placeholder = "{{image}}";
+  if (!definition.includes(placeholder))
+    throw new Error("The definition has no place for an image");
+  return definition.replaceAll(placeholder, image);
 }

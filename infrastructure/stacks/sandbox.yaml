@@ -1,0 +1,34 @@
+# Publishes the files of the application once, and ends.
+services:
+  publish:
+    image: "{{image}}"
+    network_mode: none
+    read_only: true
+    volumes:
+      - static:/srv:nocopy
+    mem_limit: 64m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      publish:
+        condition: service_completed_successfully
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+volumes:
+  static:
+    name: knit-arcade-static
+    external: true
