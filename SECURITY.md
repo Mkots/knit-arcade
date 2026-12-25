@@ -27,4 +27,5 @@ Settings with secrets live in `.env`, which Git ignores. `.env.example` only has
 commit, and CI scans the files and the whole history.
 
 If a scan finds a real secret, revoke it first. Removing it from a commit does not make it secret again. If the finding is wrong, make the
-filter in `.betterleaks.toml` more exact, for that one value. Do not exclude files.
+filter in `.betterleaks.toml` more exact, for that one value. Do not exclude files. The only file left out is `.env` on
+your disk. It is still found in a commit.

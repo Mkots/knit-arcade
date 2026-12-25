@@ -7,7 +7,21 @@
     {
       "id": "framework-independent-connection",
       "kind": "banned-import",
-      "specifiers": ["react", "react-dom", "@tanstack", "hono", "phaser", "pixi.js"],
+      "specifiers": [
+        "react",
+        "react-dom",
+        "preact",
+        "vue",
+        "svelte",
+        "solid-js",
+        "@tanstack",
+        "hono",
+        "phaser",
+        "pixi.js",
+        "@pixi",
+        "three",
+        "@babylonjs",
+      ],
       "zones": ["game-protocol", "game-sdk", "game-host"],
       "message": "Both ends of the game connection work with every framework and engine.",
       "severity": "error",
@@ -15,7 +29,7 @@
     {
       "id": "engines-stay-in-their-games",
       "kind": "banned-import",
-      "specifiers": ["phaser", "pixi.js"],
+      "specifiers": ["phaser", "pixi.js", "@pixi", "three", "@babylonjs"],
       "zones": ["web", "api", "game-sandbox", "games/memory-grid", "contracts", "database", "ui"],
       "message": "A game engine belongs to the game that uses it.",
       "severity": "error",
@@ -31,7 +45,7 @@
     {
       "id": "pixi-only-in-dungeon-run",
       "kind": "banned-import",
-      "specifiers": ["pixi.js"],
+      "specifiers": ["pixi.js", "@pixi"],
       "zones": ["games/meteor-rush"],
       "message": "Meteor Rush uses Phaser.",
       "severity": "error",
@@ -39,7 +53,7 @@
     {
       "id": "database-access-in-the-backend",
       "kind": "banned-import",
-      "specifiers": ["kysely", "pg", "iovalkey"],
+      "specifiers": ["kysely", "pg", "postgres", "iovalkey", "ioredis", "redis"],
       "zones": [
         "web",
         "game-sandbox",

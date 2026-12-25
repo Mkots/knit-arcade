@@ -10,10 +10,12 @@ matchesAny(attributes["path"], [
 ])
 '''
 
-# The documented credentials of the local database. They only open a container on the machine of a developer.
+# 1. The documented credentials of the local database. They only open a container on the machine of a developer.
+# 2. The local .env, which may have secrets on the disk. In a commit, they are found.
 filter = '''
-finding.rule_id == "generic-credential-uri"
-  && matchesAny(finding.match, [`^[a-z]+://knit:knit@(?:localhost|127\.0\.0\.1)["':/]`])
+(finding.rule_id == "generic-credential-uri"
+  && matchesAny(finding.match, [`^[a-z]+://knit:knit@(?:localhost|127\.0\.0\.1)["':/]`]))
+|| (attributes["resource"] == "fs.content" && matchesAny(attributes["path"], [`(?:^|/)\.env$`]))
 '''
 
 [extend]

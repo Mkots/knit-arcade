@@ -18,7 +18,7 @@ reasons, and `pnpm analyze` enforces it.
 
 ## Add a game
 
-1. Write its specification with `/speckit-specify`. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+1. Write its specification with `/specknit-specify`. See [CONTRIBUTING.md](../CONTRIBUTING.md).
 2. Create `games/<id>` with a `package.json` and a Vite configuration. [`apps/game-sandbox`](../apps/game-sandbox) is the smallest
    example. Choose a free port.
 3. Connect it:
@@ -33,7 +33,8 @@ reasons, and `pnpm analyze` enforces it.
    connection.onSessionEnded(() => stopTheGame());
    ```
 
-4. Add its zone to [`fallow.toml`](../fallow.toml). The three planned games have one already.
+4. Add its zone to [`fallow.toml`](../fallow.toml), and to the rules in [`tools/fallow-rules.jsonc`](../tools/fallow-rules.jsonc). The three
+   planned games are there already.
 5. If it has tests, give their configuration a `sourceId` and add that to [`specknit.toml`](../specknit.toml).
 6. Register it: add its [manifest](../specs/001-engineering-foundation/contracts/game-manifest.md) to
    [`infrastructure/games/local.json`](../infrastructure/games/local.json) and its origin to `TRUSTED_GAME_ORIGINS`. Only a changed

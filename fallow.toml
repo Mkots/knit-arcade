@@ -13,11 +13,7 @@ rulePacks = ["tools/fallow-rules.jsonc"]
 # Every zone lists what it may import. Everything else is a violation, and so is a file outside of all zones.
 # [impl:engineering-foundation/fr-023#1]
 [boundaries]
-coverage = { requireAllFiles = true, allowUnmatched = [
-  "**/*.config.ts",
-  "**/*.config.mjs",
-  "tests/**",
-] }
+coverage = { requireAllFiles = true, allowUnmatched = ["**/*.config.ts", "**/*.config.mjs"] }
 
 [[boundaries.zones]]
 name = "web"
@@ -66,6 +62,14 @@ patterns = ["packages/game-host/**"]
 [[boundaries.zones]]
 name = "ui"
 patterns = ["packages/ui/**"]
+
+[[boundaries.zones]]
+name = "tests"
+patterns = ["tests/**"]
+
+[[boundaries.rules]]
+from = "tests"
+allow = ["api", "contracts", "database", "game-protocol", "game-sdk", "game-host"]
 
 [[boundaries.rules]]
 from = "web"
