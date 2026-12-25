@@ -34,7 +34,7 @@
 **Goal**: A published release replaces what it affects. **Independent test**: release one application and compare the start times of the others.
 
 - [ ] T015 [P] [US3] Write the Dockerfiles of web, API, static applications and jobs in infrastructure/docker/, and test their rules in tests/infrastructure/src/images.test.ts (`req:production-infrastructure/fr-009#1`, `req:production-infrastructure/fr-040#1`) (tag)
-- [ ] T016 [P] [US3] Mark contracting migrations and check the schema in packages/database/src/migrate.ts, with the entry apps/api/src/migrate.ts (`req:production-infrastructure/fr-012#1`, `req:production-infrastructure/fr-028#1`) (tag)
+- [X] T016 [P] [US3] Mark contracting migrations and check the schema in packages/database/src/migrate.ts, with the entry apps/api/src/migrate.ts (`req:production-infrastructure/fr-012#1`, `req:production-infrastructure/fr-028#1`) (tag)
 - [ ] T017 [P] [US3] Define the stacks of the API and the web application in infrastructure/stacks/api.yaml and infrastructure/stacks/web.yaml (`req:production-infrastructure/fr-008#1`) (tag)
 - [ ] T018 [US3] Write the manifest and the selection of affected applications in infrastructure/operations/src/release.ts, with tests beside it (`req:production-infrastructure/fr-024#2`, `req:production-infrastructure/fr-025#2`) (tag)
 - [ ] T019 [US3] Deploy and roll back in infrastructure/operations/src/deploy.ts (`req:production-infrastructure/fr-023#1`, `req:production-infrastructure/fr-029#1`) (tag)

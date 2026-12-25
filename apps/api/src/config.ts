@@ -22,14 +22,12 @@ interface ApiConfig {
   readonly logLevel: string;
 }
 
+type Environment = Readonly<Record<string, string | undefined>>;
+
 /** Reads the settings, or throws an error that names every invalid one without its value. */
 // [impl:engineering-foundation/fr-003#1]
-export function readConfig(environment: Readonly<Record<string, string | undefined>>): ApiConfig {
-  const parsed = environmentSchema.safeParse(environment);
-  if (!parsed.success) {
-    throw new Error(`Invalid configuration\n${z.prettifyError(parsed.error)}`);
-  }
-  const { data } = parsed;
+export function readConfig(environment: Environment): ApiConfig {
+  const data = parse(environmentSchema, environment);
   return {
     databaseUrl: data.DATABASE_URL,
     valkeyUrl: data.VALKEY_URL,
@@ -37,4 +35,24 @@ export function readConfig(environment: Readonly<Record<string, string | undefin
     webOrigin: data.WEB_ORIGIN,
     logLevel: data.LOG_LEVEL,
   };
+}
+
+/** Reads the settings of the migrations, which need neither Valkey nor an address. */
+export function readMigrationConfig(
+  environment: Environment,
+): Pick<ApiConfig, "databaseUrl" | "logLevel"> {
+  const schema = environmentSchema.pick({ DATABASE_URL: true, LOG_LEVEL: true });
+  const data = parse(schema, environment);
+  return { databaseUrl: data.DATABASE_URL, logLevel: data.LOG_LEVEL };
+}
+
+function parse<Schema extends z.ZodType>(
+  schema: Schema,
+  environment: Environment,
+): z.output<Schema> {
+  const parsed = schema.safeParse(environment);
+  if (!parsed.success) {
+    throw new Error(`Invalid configuration\n${z.prettifyError(parsed.error)}`);
+  }
+  return parsed.data;
 }
