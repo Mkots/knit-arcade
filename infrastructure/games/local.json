@@ -1,0 +1,9 @@
+[
+  {
+    "id": "sandbox",
+    "title": "Game Sandbox",
+    "entryUrl": "http://localhost:4100/",
+    "protocolVersions": [1],
+    "capabilities": ["diagnostics"]
+  }
+]
