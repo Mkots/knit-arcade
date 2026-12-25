@@ -1,0 +1,67 @@
+# Data, Transactions and Recovery
+
+Principles for every feature that stores something. The foundation only creates the connection, the migrations and an empty schema, so
+most of this binds future features. It follows from [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-postgresql-behind-kysely.md),
+[ADR-0006](../../.specify/memory/adr/0006-use-valkey-only-for-ephemeral-data-that-can-be-rebuilt.md) and
+[ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md).
+
+## Where data lives
+
+| Data | Store | After its loss |
+|---|---|---|
+| Accounts, balances, transactions, rewards, progression, items, achievements | PostgreSQL | Restored from a backup |
+| Caches, projections such as leaderboards | Valkey | Rebuilt from PostgreSQL |
+| Rate limits, presence, launch tickets | Valkey | Starts again from nothing |
+
+A feature that writes to Valkey says in its plan what happens when Valkey is empty. If the answer is that a player loses something or gets
+something twice, the data belongs in PostgreSQL.
+
+## Transactions
+
+- An operation that changes more than one row runs in one transaction. A debit and the item it pays for are committed together or not at
+  all.
+- The operation opens the transaction and passes it to the functions that take part. These never open their own.
+- Nothing in a transaction waits for the network, except for the database. Valkey is updated after the commit.
+- `READ COMMITTED` is the default. An operation that needs more says why.
+
+## Concurrency
+
+Two requests for the same player arrive at the same time sooner or later. The database decides, not the order of the code:
+
+- Prefer one conditional statement, such as an update that only matches while the balance is sufficient.
+- Otherwise lock the row with `select … for update`, and lock several rows always in the same order.
+- Constraints back up each rule: a balance has a check, a reward has a unique key.
+- Do not read a value, compute in the application and write it back without a lock.
+
+## Idempotency
+
+A request can arrive twice because of a retry, a double click or a game that connects again.
+
+- An operation that moves value takes a key from its caller, and stores it with a unique constraint in the same transaction.
+- A repeated key returns the first result. The same key with other content is an error.
+- A key in Valkey can only save work. It never decides whether a reward is paid.
+
+## Ledger
+
+Balances change only through rows that are never updated or deleted. A correction is another row. Amounts are integers in the smallest
+unit. The sum of the rows explains each balance.
+
+## Migrations
+
+- One file for each change in `packages/database/src/migrations`, in order, listed in `migrate.ts`. A merged migration is never edited.
+- The tables of the platform live in the schema `platform`. Run `pnpm db:migrate` and `pnpm db:codegen`, and commit the types.
+- While a release is under way, old and new code use the same schema. Removing or renaming takes two releases: first the code stops using
+  it, then it goes.
+- Errors are fixed with a new migration. There are no `down` functions, because undoing one on real data is a change of its own.
+
+## Recovery
+
+| Failure | Behaviour |
+|---|---|
+| PostgreSQL is down | Readiness answers 503. The pool connects again by itself |
+| Valkey is down | Readiness answers 503. A feature decides whether it can work without a cache |
+| Valkey is empty | Nothing is lost. Caches fill again |
+| The process stops in a transaction | PostgreSQL rolls it back. The caller repeats the request with the same key |
+| A migration fails | It is rolled back, and the older schema stays |
+
+Backups, retention and the recovery time are decided with the first production deployment, which does not exist yet.
