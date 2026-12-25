@@ -1,2 +1,102 @@
-# knit-arcade
-See Specknit in action  Knit Arcade is a fully playable browser gaming platform built entirely with Specknit. Explore its specifications, implementation, tests and verification reports.
+# Knit Arcade
+
+Knit Arcade is a browser gaming platform with a hand-knitted look: small original games, one profile, and one wallet of virtual currency.
+There is never any real money in it.
+
+It is also the reference implementation of [Specknit](https://github.com/Mkots/specknit). The repository shows how a real product grows
+from specifications: each requirement leads to its decisions, its code, and the tests that ran for it.
+
+> **Status: foundation.** You can open a start page, ask the backend for its health, and connect a sandbox from another origin. There are
+> no games, accounts or currency yet. The [roadmap](docs/roadmap.md) has the plan.
+
+## Start
+
+Needs Docker and [mise](https://mise.jdx.dev), which installs the pinned versions of Node.js and pnpm.
+
+```sh
+mise install
+pnpm install
+cp .env.example .env
+pnpm infra:up      # PostgreSQL and Valkey
+pnpm db:migrate
+pnpm dev
+```
+
+| Address | What it is |
+|---|---|
+| <http://localhost:3000> | The start page |
+| <http://localhost:3000/play/sandbox> | The sandbox in a frame from another origin |
+| <http://localhost:3001/health/ready> | The state of the backend and its stores |
+
+`pnpm ladle` opens the component catalog on port 61000. `pnpm infra:down` stops the services and keeps the data of PostgreSQL.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph browser[Browser]
+    page[Platform] <-->|versioned protocol| game[Game in an iframe<br/>from another origin]
+  end
+  page --> web[Web<br/>TanStack Start]
+  page --> api[API<br/>Hono]
+  api --> pg[(PostgreSQL)]
+  api --> vk[(Valkey)]
+```
+
+- The **server** decides about everything that has a value. PostgreSQL is the only source of truth, and Valkey can be emptied at any time.
+- **Games** are guests. Each one is built and deployed alone, and talks to the platform only through a versioned protocol.
+- **Boundaries** between the parts are enforced by checks, and the checks are tested.
+
+[More about the architecture](docs/architecture/overview.md), and about [data and transactions](docs/architecture/data.md).
+
+## Stack
+
+TypeScript, Node.js, pnpm and Turborepo. React, TanStack Start, Router and Query, and Tailwind CSS. Hono, Kysely, PostgreSQL and Valkey.
+Vitest, Playwright and Testcontainers. Oxlint, Oxfmt, Fallow, Betterleaks and Lefthook. [The full list with evidence and
+decisions](.specify/memory/stack.md).
+
+## Repository
+
+| Path | Content |
+|---|---|
+| `apps/web`, `apps/api` | The platform |
+| `apps/game-sandbox` | A stand-in for a game, for development and tests |
+| `games/` | [The future games](games/README.md) |
+| `packages/contracts`, `packages/database`, `packages/ui` | HTTP schemas, database access, design system |
+| `packages/game-protocol`, `packages/game-sdk`, `packages/game-host` | The language between platform and games, and its two ends |
+| `tests/` | Contract, integration, end-to-end and tooling tests |
+| `infrastructure/` | Settings of local services and the list of games |
+| `specs/` | [Specifications](specs/001-engineering-foundation/spec.md), plans and tasks |
+| `.specify/memory/` | [Constitution](.specify/memory/constitution.md), [stack](.specify/memory/stack.md) and [decision records](.specify/memory/adr/) |
+| `docs/` | [Product](docs/product-brief.md), [roadmap](docs/roadmap.md), architecture and [conventions](docs/conventions.md) |
+
+## Check
+
+| Command | What it does |
+|---|---|
+| `pnpm check` | Types, lint, format, architecture, secrets, specification, and all tests that need no services |
+| `pnpm verify` | All of `check`, the builds, integration and end-to-end tests, and the Specknit gate |
+| `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:e2e` | One layer of tests |
+| `pnpm format` | Formats everything |
+
+Integration and end-to-end tests start their own services in Docker. The end-to-end tests need a browser once:
+`pnpm --filter @knit-arcade/e2e-tests browsers`.
+
+## From requirement to evidence
+
+Each requirement has an identifier such as `engineering-foundation/fr-010`. A comment with this identifier marks the code that implements
+it and the test that proves it. The test runners write a report, and Specknit compares all three:
+
+```sh
+pnpm exec specknit trace     # Does every requirement have its code and its tests?
+pnpm exec specknit gate      # Did those tests pass, on exactly these sources?
+pnpm exec specknit query --help
+```
+
+CI does the same for each pull request and keeps the HTML reports as the artifact `specknit-reports`. A missing or outdated report fails
+the gate. A passing gate says that the linked tests passed. It does not say that they are good tests, which is why people review them.
+
+## Contribute
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a feature, a game or a migration, and which files are generated.
+[SECURITY.md](SECURITY.md) says how to report a vulnerability. The code is in the public domain, see [LICENSE](LICENSE).

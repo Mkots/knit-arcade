@@ -30,6 +30,8 @@ These are not suggestions — run each step at the trigger.
 
 <!-- gortex:communities:end -->
 
+@AGENTS.md
+
 <!-- specknit:begin -->
 ## Specknit
 

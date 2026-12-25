@@ -1,0 +1,35 @@
+# Instructions for Agents
+
+For every coding agent in this repository. People read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Before you change something
+
+- The [constitution](.specify/memory/constitution.md) wins over everything else in the repository.
+- Behaviour is specified first. Find the requirement in `specs/`, or get a brief with
+  `pnpm exec specknit context --feature <feature> --brief --markdown`.
+- Read [the architecture](docs/architecture/overview.md) and [the conventions](docs/conventions.md) once.
+
+## Commands
+
+| Purpose | Command |
+|---|---|
+| Fast feedback | `pnpm check` |
+| Everything, with Docker and a browser | `pnpm verify` |
+| One suite | `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:e2e` |
+| Format | `pnpm format` |
+| Local services and schema | `pnpm infra:up`, `pnpm db:migrate`, `pnpm db:codegen` |
+
+Set `CHROMIUM_PATH` to use an installed browser in the end-to-end tests.
+
+## Rules that are easy to miss
+
+- A tag `[impl:…]` or `[test:…]` exists exactly once, directly above code or a test that really does what the requirement says.
+- Reports count as evidence only after a full run. A filter such as `-t` or `--grep` makes them unusable for the gate, so run the suite again
+  without it.
+- Never edit `.specknit/results/`, never write `reviews.json`, and never set `Reviewed` in `scenarios.md`. A review is the statement of a
+  person.
+- Never weaken a check to make it pass: no skipped tests, no wider filters for secrets, no new exceptions in `fallow.toml`.
+- Do not edit [generated files](CONTRIBUTING.md#generated-files).
+- Real money, business rules in the browser, and code of games in the platform are out of the question.
+- Ask before you push, publish or deploy.
+- Say what you did not verify.
