@@ -1,0 +1,149 @@
+# Dead code, dependencies, duplication, complexity and architecture. See ADR-0011.
+"$schema" = "./node_modules/fallow/schema.json"
+
+# Ladle finds its settings and the stories by itself.
+entry = ["packages/ui/src/**/*.stories.tsx", "packages/ui/.ladle/*"]
+# Hidden directories are skipped otherwise.
+ignorePatterns = ["!packages/ui/.ladle/**"]
+supportEntry = ["packages/database/scripts/*.ts"]
+# Test suites start built applications. The dependencies order the tasks of Turborepo and are never imported.
+ignoreDependencies = ["@knit-arcade/api", "@knit-arcade/web", "@knit-arcade/game-sandbox"]
+rulePacks = ["tools/fallow-rules.jsonc"]
+
+# Every zone lists what it may import. Everything else is a violation, and so is a file outside of all zones.
+# [impl:engineering-foundation/fr-023#1]
+[boundaries]
+coverage = { requireAllFiles = true, allowUnmatched = [
+  "**/*.config.ts",
+  "**/*.config.mjs",
+  "tests/**",
+] }
+
+[[boundaries.zones]]
+name = "web"
+patterns = ["apps/web/**"]
+
+[[boundaries.zones]]
+name = "api"
+patterns = ["apps/api/**"]
+
+[[boundaries.zones]]
+name = "game-sandbox"
+patterns = ["apps/game-sandbox/**"]
+
+[[boundaries.zones]]
+name = "games/meteor-rush"
+patterns = ["games/meteor-rush/**"]
+
+[[boundaries.zones]]
+name = "games/memory-grid"
+patterns = ["games/memory-grid/**"]
+
+[[boundaries.zones]]
+name = "games/dungeon-run"
+patterns = ["games/dungeon-run/**"]
+
+[[boundaries.zones]]
+name = "contracts"
+patterns = ["packages/contracts/**"]
+
+[[boundaries.zones]]
+name = "database"
+patterns = ["packages/database/**"]
+
+[[boundaries.zones]]
+name = "game-protocol"
+patterns = ["packages/game-protocol/**"]
+
+[[boundaries.zones]]
+name = "game-sdk"
+patterns = ["packages/game-sdk/**"]
+
+[[boundaries.zones]]
+name = "game-host"
+patterns = ["packages/game-host/**"]
+
+[[boundaries.zones]]
+name = "ui"
+patterns = ["packages/ui/**"]
+
+[[boundaries.rules]]
+from = "web"
+allow = ["contracts", "game-host", "game-protocol", "ui"]
+
+[[boundaries.rules]]
+from = "api"
+allow = ["contracts", "database"]
+
+[[boundaries.rules]]
+from = "game-sandbox"
+allow = ["game-sdk"]
+
+[[boundaries.rules]]
+from = "games/meteor-rush"
+allow = ["game-sdk"]
+
+[[boundaries.rules]]
+from = "games/memory-grid"
+allow = ["game-sdk"]
+
+[[boundaries.rules]]
+from = "games/dungeon-run"
+allow = ["game-sdk"]
+
+[[boundaries.rules]]
+from = "contracts"
+allow = []
+
+[[boundaries.rules]]
+from = "database"
+allow = []
+
+[[boundaries.rules]]
+from = "game-protocol"
+allow = []
+
+[[boundaries.rules]]
+from = "game-sdk"
+allow = ["game-protocol"]
+
+[[boundaries.rules]]
+from = "game-host"
+allow = ["game-protocol"]
+
+[[boundaries.rules]]
+from = "ui"
+allow = []
+
+[duplication]
+mode = "structural"
+threshold = 3
+
+[health]
+maxCyclomatic = 12
+maxCognitive = 12
+maxUnitSize = 80
+
+[rules]
+boundary-violation = "error"
+boundary-coverage = "error"
+policy-violation = "error"
+circular-dependency = "error"
+re-export-cycle = "error"
+package-cycle = "error"
+unused-file = "error"
+unused-export = "error"
+unused-type = "error"
+unused-dependency = "error"
+unused-dev-dependency = "error"
+unlisted-dependency = "error"
+unresolved-import = "error"
+unused-catalog-entry = "error"
+unresolved-catalog-reference = "error"
+unused-dependency-override = "error"
+high-cyclomatic-complexity = "error"
+high-cognitive-complexity = "error"
+# Without coverage data, this score is a guess.
+high-crap-score = "off"
+stale-suppression = "error"
+missing-suppression-reason = "error"

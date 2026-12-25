@@ -1,0 +1,20 @@
+# The default rules of Betterleaks, with as few exceptions as possible.
+# Never add a file here because it has a finding: see SECURITY.md.
+# [impl:engineering-foundation/fr-026#1]
+minVersion = "v2.0.0"
+
+# Generated output, which Git ignores as well.
+prefilter = '''
+matchesAny(attributes["path"], [
+  `(?:^|/)(?:dist|\.turbo|\.specknit|\.fallow|test-results|playwright-report)/`,
+])
+'''
+
+# The documented credentials of the local database. They only open a container on the machine of a developer.
+filter = '''
+finding.rule_id == "generic-credential-uri"
+  && matchesAny(finding.match, [`^[a-z]+://knit:knit@(?:localhost|127\.0\.0\.1)["':/]`])
+'''
+
+[extend]
+useDefault = true

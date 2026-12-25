@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "sortImports": true,
+  "ignorePatterns": [
+    ".claude",
+    ".specify",
+    "specs",
+    "**/*.md",
+    "**/generated/**",
+    "**/*.gen.ts",
+    "pnpm-lock.yaml"
+  ]
+}
