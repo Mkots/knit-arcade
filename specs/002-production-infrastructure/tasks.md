@@ -21,8 +21,8 @@
 **Goal**: One command provides every service. **Independent test**: run it twice on an empty Pier.
 
 - [X] T007 [P] [US1] Define PostgreSQL with its roles, and Valkey, in infrastructure/stacks/data.yaml and infrastructure/docker/ (`req:production-infrastructure/fr-006#2`, `req:production-infrastructure/fr-011#1`, `req:production-infrastructure/fr-013#1`) (tag)
-- [ ] T008 [P] [US1] Define RustFS with buckets, users and policies in infrastructure/stacks/storage.yaml (`req:production-infrastructure/fr-014#1`, `req:production-infrastructure/fr-015#1`) (tag)
-- [ ] T009 [P] [US1] Define Rustrak with its projects in infrastructure/stacks/errors.yaml
+- [X] T008 [P] [US1] Define RustFS with buckets, users and policies in infrastructure/stacks/storage.yaml (`req:production-infrastructure/fr-014#1`, `req:production-infrastructure/fr-015#1`) (tag)
+- [X] T009 [P] [US1] Define Rustrak with its projects in infrastructure/stacks/errors.yaml
 - [ ] T010 [US1] Create missing credentials, mask them, and check settings in infrastructure/operations/src/credentials.ts and infrastructure/operations/src/settings.ts (`req:production-infrastructure/fr-004#2`, `req:production-infrastructure/fr-005#1`) (tag)
 - [ ] T011 [US1] Check the prerequisites and the disk in infrastructure/operations/src/preflight.ts (`req:production-infrastructure/fr-002#1`, `req:production-infrastructure/fr-039#1`) (tag)
 - [ ] T012 [US1] Provision stacks and domains in infrastructure/operations/src/bootstrap.ts (`req:production-infrastructure/fr-003#1`, `req:production-infrastructure/fr-007#1`) (tag)

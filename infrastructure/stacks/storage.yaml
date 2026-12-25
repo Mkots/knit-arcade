@@ -1,0 +1,138 @@
+# Objects of the platform. The console is off, so only the S3 interface can be reached.
+services:
+  rustfs:
+    image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ADMIN_USER:?}
+      RUSTFS_SECRET_KEY: ${STORAGE_ADMIN_PASSWORD:?}
+      RUSTFS_CONSOLE_ENABLE: "false"
+      # Logs go to the standard output, where their size is limited.
+      RUSTFS_OBS_LOG_DIRECTORY: ""
+    ports:
+      - "127.0.0.1:19000:9000"
+    volumes:
+      - objects:/data
+    networks:
+      - storage
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - --output
+        - /dev/null
+        - http://127.0.0.1:9000/health/ready
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    stop_grace_period: 30s
+    mem_limit: 1024m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # Runs with every change of this stack, so it can be repeated.
+  # [impl:production-infrastructure/fr-014#1]
+  setup:
+    image: rustfs/rc:v0.1.40@sha256:2efea3a709947d58b6d501aa62272dad09970de8225664875e7b3f733d558f43
+    entrypoint:
+      - sh
+      - -eu
+      - /setup.sh
+    environment:
+      RC_HOST_storage: http://${STORAGE_ADMIN_USER}:${STORAGE_ADMIN_PASSWORD}@rustfs:9000
+      BACKUP_USER: ${STORAGE_BACKUP_USER:?}
+      BACKUP_PASSWORD: ${STORAGE_BACKUP_PASSWORD:?}
+    configs:
+      - source: setup
+        target: /setup.sh
+      - source: backup-policy
+        target: /backup-policy.json
+      - source: assets-policy
+        target: /assets-policy.json
+    networks:
+      - storage
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+configs:
+  setup:
+    content: |
+      for bucket in knit-arcade-backups knit-arcade-releases knit-arcade-assets; do
+        rc bucket create --ignore-existing "storage/$$bucket"
+      done
+      rc bucket anonymous set-json /assets-policy.json storage/knit-arcade-assets
+      rc admin policy create storage knit-arcade-backup /backup-policy.json
+      rc admin user add --secret-from-env BACKUP_PASSWORD storage "$$BACKUP_USER"
+      rc admin policy attach storage knit-arcade-backup --user "$$BACKUP_USER"
+  # [impl:production-infrastructure/fr-015#1]
+  backup-policy:
+    content: |
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": ["s3:ListBucket"],
+            "Resource": ["arn:aws:s3:::knit-arcade-backups", "arn:aws:s3:::knit-arcade-assets"]
+          },
+          {
+            "Effect": "Allow",
+            "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+            "Resource": ["arn:aws:s3:::knit-arcade-backups/*"]
+          },
+          {
+            "Effect": "Allow",
+            "Action": ["s3:GetObject"],
+            "Resource": ["arn:aws:s3:::knit-arcade-assets/*"]
+          }
+        ]
+      }
+  assets-policy:
+    content: |
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "AWS": ["*"] },
+            "Action": ["s3:GetObject"],
+            "Resource": ["arn:aws:s3:::knit-arcade-assets/public/*"]
+          }
+        ]
+      }
+
+volumes:
+  objects:
+    name: knit-arcade-objects
+
+networks:
+  storage:
+    name: knit-arcade-storage
+    internal: true

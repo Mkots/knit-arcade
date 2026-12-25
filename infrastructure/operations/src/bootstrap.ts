@@ -17,7 +17,7 @@ export async function bootstrap({ pier, mask, report }: BootstrapOptions): Promi
     // Each stack may need the one before it.
     /* oxlint-disable eslint/no-await-in-loop */
     const id = (await pier.findStack(name))?.id ?? (await createStack(pier, name, placeholder));
-    const created = await ensureCredentials(pier, id, { names: credentials, mask });
+    const created = await ensureCredentials(pier, id, { credentials, mask });
     for (const credential of created) report(`${name}: created the credential ${credential}`);
 
     const update = await updateStack(pier, name, await readDefinition(file));

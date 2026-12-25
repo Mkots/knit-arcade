@@ -3,7 +3,8 @@ import { randomBytes } from "node:crypto";
 import type { Pier } from "./pier.ts";
 
 interface CredentialOptions {
-  readonly names: readonly string[];
+  /** The names, with their number of random bytes. */
+  readonly credentials: Readonly<Record<string, number>>;
   /** Hears each value before it is used, so that GitHub can hide it in every log. */
   readonly mask: (value: string) => void;
 }
@@ -13,18 +14,18 @@ interface CredentialOptions {
 export async function ensureCredentials(
   pier: Pier,
   stackId: string,
-  { names, mask }: CredentialOptions,
+  { credentials, mask }: CredentialOptions,
 ): Promise<string[]> {
   const environment = await pier.readEnvironment(stackId);
-  for (const name of names) if (environment[name]) mask(environment[name]);
+  for (const name of Object.keys(credentials)) if (environment[name]) mask(environment[name]);
 
-  const missing = names.filter((name) => !environment[name]);
+  const missing = Object.entries(credentials).filter(([name]) => !environment[name]);
   if (missing.length === 0) return [];
   // Hexadecimal digits need no escaping in a URL, a definition or a shell.
   const created = Object.fromEntries(
-    missing.map((name) => [name, randomBytes(32).toString("hex")]),
+    missing.map(([name, bytes]) => [name, randomBytes(bytes).toString("hex")]),
   );
   for (const value of Object.values(created)) mask(value);
   await pier.writeEnvironment(stackId, { ...environment, ...created });
-  return missing;
+  return Object.keys(created);
 }
