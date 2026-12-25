@@ -134,7 +134,9 @@ describe("A release", () => {
     readonly releases?: readonly { version: string; manifest?: string }[];
   }
   /** Uses Git and Turborepo in the repository of the test, and answers for GitHub. */
-  const createRun = ({ conclusion, releases = [] }: GitHub, calls: string[] = []): Run => {
+  const createRun = ({ conclusion, releases }: GitHub, calls: string[] = []): Run => {
+    // The newest first. A release that is built is published, but has no manifest yet.
+    const published = releases ?? [{ version: "v1.0.0" }];
     return async (program, options, settings) => {
       calls.push([program, ...options].join(" "));
       if (program === "git") return run("git", ["-C", repository, ...options], settings);
@@ -145,7 +147,7 @@ describe("A release", () => {
       }
       if (options[0] === "api") {
         return JSON.stringify(
-          releases.map(({ version, manifest }, index) => ({
+          published.map(({ version, manifest }, index) => ({
             tag_name: version,
             draft: false,
             published_at: `2027-01-0${9 - index}T00:00:00Z`,
@@ -154,7 +156,7 @@ describe("A release", () => {
         );
       }
       if (options[1] === "download") {
-        return releases.find(({ version }) => version === options[2])?.manifest ?? "";
+        return published.find(({ version }) => version === options[2])?.manifest ?? "";
       }
       return "";
     };
@@ -164,8 +166,14 @@ describe("A release", () => {
 
   // [test:production-infrastructure/fr-025#2]
   it("is built from a checked commit of main, and names each image by its digest", async () => {
-    const { context, outputs } = createContext(createRun({ conclusion: "success" }));
+    const asked: string[] = [];
+    const { context, outputs } = createContext(createRun({ conclusion: "success" }, asked));
     await execute(["release-plan", "v1.0.0"], context);
+    const question = asked.find((call) => call.startsWith("gh run list")) ?? "";
+    // The checks of this commit on the main branch, and not those of a pull request.
+    expect(question.split(" ")).toEqual(
+      expect.arrayContaining(["--branch=main", "--event=push", `--commit=${checked}`]),
+    );
     expect(outputs.get("commit")).toBe(checked);
     expect(outputs.get("applications")).toBe(JSON.stringify(NAMES));
 
@@ -174,7 +182,12 @@ describe("A release", () => {
     const web = { commit: outside, image: `ghcr.io/mkots/knit-arcade-web@sha256:${digest("b")}` };
     await writeFile(join(directory, "web.json"), JSON.stringify(web));
     const calls: string[] = [];
-    const releases = [{ version: "v1.0.0", manifest: createManifest("v1.0.0", checked) }];
+    const releases = [
+      // Published later, so its images do not belong into this release.
+      { version: "v1.0.2", manifest: createManifest("v1.0.2", "e".repeat(40)) },
+      { version: "v1.0.1" },
+      { version: "v1.0.0", manifest: createManifest("v1.0.0", checked) },
+    ];
     const { context: second, reports } = createContext(createRun({ releases }, calls));
     const before = process.cwd();
     process.chdir(directory);
@@ -188,7 +201,13 @@ describe("A release", () => {
     expect(manifest).toMatchObject({
       version: "v1.0.1",
       commit: outside,
-      applications: { web, api: { commit: checked } },
+      applications: {
+        web,
+        api: {
+          commit: checked,
+          image: `ghcr.io/mkots/knit-arcade-api@sha256:${digest("a")}`,
+        },
+      },
     });
     expect(calls.at(-1)).toBe("gh release upload v1.0.1 release.json");
   });
@@ -221,6 +240,18 @@ describe("A release", () => {
     expect(Object.fromEntries(outputs)).toMatchObject({ applications: "[]", "is-built": "true" });
   });
 
+  it("is not deployed by its workflow if a newer one exists", async () => {
+    const releases = ["v1.0.1", "v1.0.0"].map((version) => ({
+      version,
+      manifest: createManifest(version, checked),
+    }));
+    const { context } = createContext(createRun({ releases }));
+    await expect(execute(["release-confirm", "v1.0.1"], context)).resolves.toBeUndefined();
+    await expect(execute(["release-confirm", "v1.0.0"], context)).rejects.toThrow(
+      "v1.0.1 is newer than v1.0.0",
+    );
+  });
+
   it("finds changes in a package, in what it depends on, and in the files of its image", async () => {
     expect(await check(checked)).toEqual([false, false]);
     const database = await commit({ "packages/database/index.js": "changed" });
@@ -229,6 +260,54 @@ describe("A release", () => {
     expect(await check(database)).toEqual([false, true]);
     // The commit is not in the history, for example after a force push.
     expect(await check("1".repeat(40))).toEqual([undefined, undefined]);
+  });
+});
+
+describe("The build of an image", () => {
+  const commit = "c".repeat(40);
+  /** A Docker whose image runs as this user. */
+  const createDocker = (user: string, calls: string[]): Run => {
+    return async (program, options) => {
+      const call = [program, ...options].join(" ");
+      calls.push(call);
+      if (call.includes("{{json .Config}}")) {
+        const Labels = { "org.opencontainers.image.revision": commit };
+        return JSON.stringify({ User: user, Labels });
+      }
+      if (!call.includes("{{json .RepoDigests}}")) return "";
+      return JSON.stringify([`ghcr.io/mkots/knit-arcade-api@sha256:${digest("d")}`]);
+    };
+  };
+
+  it("publishes only what passed the inspection, and names what it published", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "knit-images-"));
+    const words = ["release-build", "api", commit, directory, directory];
+    const refused: string[] = [];
+    const root = createContext(createDocker("", refused)).context;
+    await expect(execute(words, root)).rejects.toThrow('It runs as ""');
+    expect(refused.filter((call) => call.startsWith("docker push"))).toEqual([]);
+
+    const calls: string[] = [];
+    await execute(words, createContext(createDocker("1000:1000", calls)).context);
+    const image = `ghcr.io/mkots/knit-arcade-api:${commit}`;
+    expect(calls.filter((call) => call.startsWith("docker push"))).toEqual([
+      `docker push --quiet ${image}`,
+    ]);
+    expect(JSON.parse(await readFile(join(directory, "api.json"), "utf8"))).toEqual({
+      commit,
+      image: `ghcr.io/mkots/knit-arcade-api@sha256:${digest("d")}`,
+    });
+    await rm(directory, { recursive: true });
+  });
+});
+
+describe("The validation", () => {
+  it.each(["compose", "--check", "rhysd/actionlint"])("fails if %s refuses", async (word) => {
+    const runner: Run = async (_, options) => {
+      if (options.some((option) => option.startsWith(word))) throw new Error("Not valid");
+      return "";
+    };
+    await expect(execute(["validate"], createContext(runner).context)).rejects.toThrow("Not valid");
   });
 });
 

@@ -32,7 +32,9 @@ export async function validate(run: Run, report: (line: string) => void): Promis
 
 /** The task is only valid inside of the stack that it is added to. */
 async function completeTask(task: string): Promise<string> {
-  return addTask(insertImage(await readDefinition("jobs.yaml"), "jobs"), task, ["backup"]);
+  const jobs = insertImage(await readDefinition("jobs.yaml"), "jobs");
+  // The command that gets every setting of the task.
+  return addTask(jobs, task, ["restore", "production"]);
 }
 
 async function checkStack(definition: string, run: Run): Promise<void> {

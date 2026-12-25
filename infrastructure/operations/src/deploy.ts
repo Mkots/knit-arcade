@@ -20,7 +20,7 @@ interface Deployment {
   readonly commit: string;
   readonly image: string;
   readonly time: string;
-  readonly result: "unchanged" | "updated" | "returned" | "failed";
+  readonly result: "unchanged" | "updated" | "returned" | "failed" | "unknown";
   readonly reason?: string;
 }
 
@@ -117,12 +117,13 @@ async function replaceStack(
     await pier.writeEnvironment(id, { ...present, ...environment });
   }
   const definition = insertImage(await read(file), image);
-  const update = await updateStack(pier, name, definition, async () => {
+  const explain = async () => {
     if (job === undefined) return "";
     // Without the container, the failure happened before it, for example in the registry.
     const lines = await pier.readLogs(`pier-${name}-${job}-1`, 20).catch(() => []);
     return lines.join("\n");
-  });
+  };
+  const update = await updateStack(pier, name, definition, { explain });
   if (route === undefined || "reason" in update) return update;
   const refused = await attempt(() => ensureDomains(pier, id, route));
   return refused === undefined ? update : { status: "failed" as const, reason: refused };

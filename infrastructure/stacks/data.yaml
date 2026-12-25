@@ -50,6 +50,7 @@ services:
       - --quiet
       - --file=/roles.sql
     environment:
+      CONFIGS: "{{configs}}"
       PGHOST: 10.87.10.2
       PGUSER: postgres
       PGDATABASE: knit_arcade

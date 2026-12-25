@@ -66,8 +66,8 @@ describe("Provisioning", () => {
     const before = await readAll();
     const values = before.flatMap((environment) => Object.values(environment));
 
-    expect(values).toHaveLength(15);
-    expect(new Set(values).size).toBe(15);
+    expect(values).toHaveLength(17);
+    expect(new Set(values).size).toBe(17);
     for (const value of values) expect(value).toMatch(/^[\da-f]{20,}$/);
     expect([...masked].toSorted()).toEqual(values.toSorted());
     await provision();
@@ -118,7 +118,7 @@ describe("Provisioning", () => {
   });
 
   /** Uses the object storage as one of its users. */
-  const store = async (user: "ADMIN" | "BACKUP", ...command: string[]) => {
+  const store = async (user: "ADMIN" | "BACKUP" | "RESTORE", ...command: string[]) => {
     const environment = await readEnvironment("knit-arcade-storage");
     const login = [environment[`STORAGE_${user}_USER`], environment[`STORAGE_${user}_PASSWORD`]];
     const host = `RC_HOST_storage=http://${login.join(":")}@rustfs:9000`;
@@ -156,6 +156,13 @@ describe("Provisioning", () => {
     await expect(copy("storage/knit-arcade-assets/b.txt")).rejects.toThrow("failed");
     await expect(copy("storage/knit-arcade-releases/b.txt")).rejects.toThrow("failed");
     await expect(store("BACKUP", "admin", "user", "ls", "storage")).rejects.toThrow("failed");
+
+    // A restoration writes the assets, and can neither replace nor read a backup.
+    const restored = (target: string) => store("RESTORE", "object", "copy", "/tmp/file", target);
+    await restored("storage/knit-arcade-assets/private/r.txt");
+    await expect(restored("storage/knit-arcade-backups/b.txt")).rejects.toThrow("failed");
+    const read = store("RESTORE", "object", "show", "storage/knit-arcade-backups/b.txt");
+    await expect(read).rejects.toThrow("failed");
   });
 
   /** Asks the proxy as a visitor does, without a valid certificate. */
@@ -166,7 +173,9 @@ describe("Provisioning", () => {
       ),
     );
 
-  it("leads every public name to its service", async () => {
+  // The certificates are only real in production, where `infra:smoke` checks them.
+  // [test:production-infrastructure/fr-010#1]
+  it("leads every public name to its service, and always to HTTPS", async () => {
     await expect.poll(() => visit("s3.knit-arcade.win"), { timeout: 30_000 }).toMatch(/^403/);
     await expect
       .poll(() => visit("errors.knit-arcade.win", "/health"), { timeout: 30_000 })
@@ -174,6 +183,17 @@ describe("Provisioning", () => {
     await expect
       .poll(() => visit("www.knit-arcade.win", "/a?b=c"), { timeout: 30_000 })
       .toBe("301|https://knit-arcade.win/a?b=c");
+
+    const names = (await server.pier.listDomains()).map(({ domain }) => domain);
+    expect(names.toSorted()).toEqual(
+      ["errors", "s3", "sandbox", "ui", "www"].map((name) => `${name}.knit-arcade.win`),
+    );
+    for (const name of names) {
+      const options = ["-s", "-o", "/dev/null", "-w", "%{redirect_url}"];
+      const target = ["--resolve", `${name}:80:127.0.0.1`, `http://${name}/a?b=c`];
+      // oxlint-disable-next-line eslint/no-await-in-loop -- one name after the other
+      expect(await server.run(["curl", ...options, ...target])).toBe(`https://${name}/a?b=c`);
+    }
   });
 
   it("cannot order certificates for the public names from here", async () => {
@@ -247,7 +267,6 @@ describe("Provisioning", () => {
     await expect(replace("POSTGRES_ADMIN_PASSWORD")).rejects.toThrow("cannot be rotated");
   });
 
-  // [test:production-infrastructure/fr-005-token#1]
   it("refuses a token that is not valid, and changes nothing", async () => {
     const starts = await readStarts();
     await expect(provision(server.connect("wrong"))).rejects.toThrow("Pier refused the token");

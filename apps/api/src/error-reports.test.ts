@@ -124,4 +124,20 @@ describe("error reports", () => {
     expect(alive.status).toBe(200);
     await expect(reports.close()).resolves.not.toThrow();
   });
+
+  it("do not make the API wait for an error tracking that never answers", async () => {
+    const server = createServer(() => {});
+    await new Promise<void>((resolve) => void server.listen(0, "127.0.0.1", resolve));
+    cleanups.push(async () => {
+      server.closeAllConnections();
+      server.close();
+    });
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the server listens on a port
+    const { port } = server.address() as AddressInfo;
+    const app = createBrokenApp(start(`http://publickey@127.0.0.1:${port}/2`));
+    const startedAt = performance.now();
+    expect((await app.request("/broken", request)).status).toBe(500);
+    expect((await app.request("/health/live")).status).toBe(200);
+    expect(performance.now() - startedAt).toBeLessThan(1000);
+  });
 });

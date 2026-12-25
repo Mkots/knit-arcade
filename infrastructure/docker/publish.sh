@@ -21,6 +21,11 @@ if [ ! -d "$release" ]; then
   # [impl:production-infrastructure/fr-040#1]
   find "$release.partial" -name '*.map' -delete
   (cd "$files" && find . -type f ! -name '*.map' -exec sha256sum {} +) | (cd "$release.partial" && sha256sum -cs)
+  # Before the release counts as one, so that a refused one takes no place of those that are kept.
+  for file in "$release.partial"/assets/*; do
+    pooled="$base/assets/${file##*/}"
+    [ ! -f "$pooled" ] || cmp -s "$file" "$pooled" || { echo "${file##*/} has other content in an earlier release" >&2; exit 1; }
+  done
   mv "$release.partial" "$release"
 fi
 # The page asks this file where to report errors. The key in the address is public.
@@ -33,11 +38,8 @@ touch "$release"
 # The pool comes first, so that no page can name a file that is missing.
 # [impl:production-infrastructure/fr-021#1]
 for file in "$release"/assets/*; do
-  [ -f "$file" ] || continue
   pooled="$base/assets/${file##*/}"
-  if [ -f "$pooled" ]; then
-    cmp -s "$file" "$pooled" || { echo "${file##*/} has other content in an earlier release" >&2; exit 1; }
-  else
+  if [ -f "$file" ] && [ ! -f "$pooled" ]; then
     cp "$file" "$pooled.partial"
     mv "$pooled.partial" "$pooled"
   fi

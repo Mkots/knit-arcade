@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { type Answer, send as sendRequest } from "./send.ts";
+
 const stackSummarySchema = z.object({ id: z.string(), name: z.string(), status: z.string() });
 const stackSchema = stackSummarySchema.extend({ yaml: z.string() });
 const containerSchema = z.object({
@@ -54,6 +56,8 @@ export interface Pier {
   readonly createStack: (name: string, yaml: string) => Promise<string>;
   /** Waits until Compose ended, and throws if a service that others depend on failed. */
   readonly replaceStack: (id: string, yaml: string) => Promise<void>;
+  /** Only changes what Pier remembers, and no container. */
+  readonly storeStack: (id: string, yaml: string) => Promise<void>;
   readonly readEnvironment: (id: string) => Promise<Record<string, string>>;
   readonly writeEnvironment: (
     id: string,
@@ -83,7 +87,7 @@ interface Send {
       readonly body?: string;
       readonly signal: AbortSignal;
     },
-  ): Promise<Pick<Response, "json" | "ok" | "status">>;
+  ): Promise<Answer>;
 }
 
 interface PierOptions {
@@ -92,10 +96,10 @@ interface PierOptions {
   readonly fetch?: Send;
 }
 
-// Pulling images and waiting for a migration are part of one request.
-const TIMEOUT = 15 * 60_000;
+// Pulling images and waiting for a migration are part of one request. The jobs in GitHub have 30 minutes and more.
+const TIMEOUT = 25 * 60_000;
 
-export function createPier({ url, token, fetch: send = fetch }: PierOptions): Pier {
+export function createPier({ url, token, fetch: send = sendRequest }: PierOptions): Pier {
   async function request<T>(
     method: "GET" | "POST" | "PUT",
     path: string,
@@ -135,6 +139,9 @@ export function createPier({ url, token, fetch: send = fetch }: PierOptions): Pi
     },
     async replaceStack(id, yaml) {
       await request("PUT", `/stacks/${id}`, z.unknown(), { yaml, redeploy: true });
+    },
+    async storeStack(id, yaml) {
+      await request("PUT", `/stacks/${id}`, z.unknown(), { yaml, redeploy: false });
     },
     readEnvironment: (id) => request("GET", `/resources/${id}/env`, environmentSchema),
     async writeEnvironment(id, environment) {

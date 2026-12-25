@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const stacks = new URL("../../stacks/", import.meta.url);
@@ -39,6 +40,8 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       STORAGE_ADMIN_PASSWORD: 20,
       STORAGE_BACKUP_USER: 10,
       STORAGE_BACKUP_PASSWORD: 20,
+      STORAGE_RESTORE_USER: 10,
+      STORAGE_RESTORE_PASSWORD: 20,
     },
     route: { service: "rustfs", names: ["s3.knit-arcade.win"] },
   },
@@ -78,8 +81,15 @@ export function findServices(definition: string): { name: string; megabytes: num
     }));
 }
 
-export function readDefinition(file: string): Promise<string> {
-  return readFile(new URL(file, stacks), "utf8");
+export async function readDefinition(file: string): Promise<string> {
+  return insertConfigHash(await readFile(new URL(file, stacks), "utf8"));
+}
+
+/** Compose does not notice that a config has another content. This puts its hash into the services that use it. */
+export function insertConfigHash(definition: string): string {
+  const configs = definition.slice(definition.indexOf("\nconfigs:\n"));
+  const hash = createHash("sha256").update(configs).digest("hex");
+  return definition.replaceAll("{{configs}}", hash);
 }
 
 export interface ApplicationStack {
@@ -142,8 +152,8 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
         "knit-arcade-storage": [
           "STORAGE_BACKUP_USER",
           "STORAGE_BACKUP_PASSWORD",
-          "STORAGE_ADMIN_USER",
-          "STORAGE_ADMIN_PASSWORD",
+          "STORAGE_RESTORE_USER",
+          "STORAGE_RESTORE_PASSWORD",
         ],
         "knit-arcade-errors": ["ERRORS_WEB_KEY", "ERRORS_API_KEY", "ERRORS_SANDBOX_KEY"],
       },

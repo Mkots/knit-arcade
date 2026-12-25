@@ -25,6 +25,8 @@ services:
     container_name: pier-knit-arcade-static-caddy-1
     user: "1000:1000"
     environment:
+      # Compose does not replace a container when only its config changes.
+      CONFIGS: "{{configs}}"
       XDG_CONFIG_HOME: /tmp
       XDG_DATA_HOME: /tmp
     configs:

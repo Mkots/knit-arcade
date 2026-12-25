@@ -8,14 +8,36 @@ type Update =
   /** The new definition failed, and the one from before runs again. */
   | { readonly status: "returned"; readonly reason: string }
   /** Neither the new definition nor the one from before could be started. */
-  | { readonly status: "failed"; readonly reason: string };
+  | { readonly status: "failed"; readonly reason: string }
+  /** The connection was lost, so Compose may still be working on the new definition. */
+  | { readonly status: "unknown"; readonly reason: string };
+
+interface UpdateOptions {
+  /** Says more about a failure, before the containers that failed are gone. */
+  readonly explain?: () => Promise<string>;
+  /** Whether the definition from before starts again after a failure. */
+  readonly canReturn?: boolean;
+}
 
 const FINGERPRINT = "x-knit-arcade-definition";
 
-/** Pier adds labels to a definition, so a comparison needs a mark that survives this. */
-function sign(yaml: string): string {
-  const fingerprint = createHash("sha256").update(yaml).digest("hex");
-  return `${FINGERPRINT}: "${fingerprint}"\n${yaml}`;
+/**
+ * Pier adds labels to a definition, so a comparison needs a mark that survives this. The environment is part of it, because a
+ * container keeps a credential until it is replaced.
+ */
+function sign(yaml: string, environment: Readonly<Record<string, string>> = {}): string {
+  const entries = Object.entries(environment).toSorted(([a], [b]) => (a < b ? -1 : 1));
+  const content = JSON.stringify([yaml, entries]);
+  return `${FINGERPRINT}: "${createHash("sha256").update(content).digest("hex")}"\n${yaml}`;
+}
+
+/**
+ * Starts a definition, and marks it only after Pier has confirmed it. Pier remembers a new definition before it starts it, so
+ * one that was interrupted would look complete.
+ */
+export async function applyDefinition(pier: Pier, id: string, signed: string): Promise<void> {
+  await pier.replaceStack(id, signed.replace(new RegExp(`^${FINGERPRINT}: .*\\n`, "m"), ""));
+  await pier.storeStack(id, signed);
 }
 
 function isCurrent(stack: { readonly status: string; readonly yaml: string }, signed: string) {
@@ -45,18 +67,33 @@ export async function updateStack(
   pier: Pier,
   name: string,
   yaml: string,
-  explain: () => Promise<string> = () => Promise.resolve(""),
+  { explain = () => Promise.resolve(""), canReturn = true }: UpdateOptions = {},
 ): Promise<Update> {
   const before = await pier.findStack(name);
   if (before === undefined) throw new Error(`The stack ${name} does not exist`);
-  const signed = sign(yaml);
+  const signed = sign(yaml, await pier.readEnvironment(before.id));
   if (isCurrent(before, signed)) return { status: "unchanged" };
 
-  const failure = await attempt(() => pier.replaceStack(before.id, signed));
+  let isAnswered = true;
+  const failure = await attempt(async () => {
+    try {
+      await applyDefinition(pier, before.id, signed);
+    } catch (error) {
+      isAnswered = error instanceof PierError && error.status !== undefined;
+      throw error;
+    }
+  });
   if (failure === undefined) return { status: "updated" };
+  if (!isAnswered) {
+    // Pier has no lock, so a second change now would meet the first one.
+    const advice =
+      "The change may still be running. Look at the stack in Pier, and repeat this later";
+    return { status: "unknown", reason: `${name}: ${failure}. ${advice}` };
+  }
   // The containers that failed are gone after the return.
   const reason = [failure, await explain()].filter(Boolean).join("\n");
-  const second = await attempt(() => pier.replaceStack(before.id, before.yaml));
+  if (!canReturn) return { status: "failed", reason };
+  const second = await attempt(() => applyDefinition(pier, before.id, before.yaml));
   return second === undefined
     ? { status: "returned", reason }
     : { status: "failed", reason: `${reason}. The definition from before failed too: ${second}` };

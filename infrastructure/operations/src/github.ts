@@ -50,16 +50,38 @@ export async function fetchRelease(version: string, run: Run): Promise<Release> 
 
 /** Finds the manifest of this release if it was built before, and of the one that was published before it. */
 export async function findReleases(version: string, run: Run) {
-  const answer = await run("gh", ["api", "repos/{owner}/{repo}/releases?per_page=100"]);
-  const built = releasesSchema
-    .parse(JSON.parse(answer))
-    .filter(({ draft, assets }) => !draft && assets.some(({ name }) => name === MANIFEST))
-    .toSorted((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""));
-  const before = built.find(({ tag_name }) => tag_name !== version);
+  const { published, built } = await listReleases(version, run);
+  const before = built.find(({ time }) => time < published);
   return {
-    isBuilt: built.some(({ tag_name }) => tag_name === version),
-    before: before && (await fetchRelease(before.tag_name, run)),
+    isBuilt: built.some(({ name }) => name === version),
+    before: before && (await fetchRelease(before.name, run)),
   };
+}
+
+/** Refuses to go back by accident, for example if somebody starts the workflow of an old release again. */
+export async function requireNewest(version: string, run: Run): Promise<void> {
+  const { published, built } = await listReleases(version, run);
+  const [newest] = built;
+  if (newest === undefined || newest.time <= published) return;
+  throw new Refusal(`${newest.name} is newer than ${version}. Use pnpm infra:deploy to go back`);
+}
+
+/** The releases that have a manifest, the newest first, and the time when this one was published. */
+async function listReleases(version: string, run: Run) {
+  const answer = await run("gh", ["api", "repos/{owner}/{repo}/releases?per_page=100"]);
+  const releases = releasesSchema
+    .parse(JSON.parse(answer))
+    .filter(({ draft }) => !draft)
+    .map(({ tag_name, published_at, assets }) => ({
+      name: tag_name,
+      // All times of GitHub have the same format, so they can be compared as texts.
+      time: published_at ?? "",
+      isBuilt: assets.some(({ name }) => name === MANIFEST),
+    }))
+    .toSorted((a, b) => b.time.localeCompare(a.time));
+  const published = releases.find(({ name }) => name === version)?.time;
+  if (published === undefined) throw new Refusal(`${version} is not published on GitHub`);
+  return { published, built: releases.filter(({ isBuilt }) => isBuilt) };
 }
 
 /** GitHub refuses a second file with the same name, so a manifest is never replaced. */

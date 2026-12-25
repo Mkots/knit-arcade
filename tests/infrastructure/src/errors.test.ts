@@ -96,39 +96,47 @@ describe("The error tracking", () => {
     const colno = (lines[lineno - 1] ?? "").indexOf("The page is incomplete");
     const url = `https://sandbox.knit-arcade.win/assets/${file}`;
     const [, id] = /debugId=([\da-f-]+)/.exec(code) ?? [];
-    const event = randomUUID().replaceAll("-", "");
-    const sent = await fetch(`${address}/api/3/envelope/?sentry_key=${KEY}`, {
-      method: "POST",
-      headers: { origin: "https://sandbox.knit-arcade.win" },
-      body: [
-        { event_id: event },
-        { type: "event" },
-        {
-          event_id: event,
-          platform: "javascript",
-          exception: {
-            values: [
-              {
-                type: "Error",
-                value: "x",
-                stacktrace: { frames: [{ filename: url, lineno, colno }] },
-              },
-            ],
+    const send = async (event: string) => {
+      const sent = await fetch(`${address}/api/3/envelope/?sentry_key=${KEY}`, {
+        method: "POST",
+        headers: { origin: "https://sandbox.knit-arcade.win" },
+        body: [
+          { event_id: event },
+          { type: "event" },
+          {
+            event_id: event,
+            platform: "javascript",
+            exception: {
+              values: [
+                {
+                  type: "Error",
+                  value: "x",
+                  stacktrace: { frames: [{ filename: url, lineno, colno }] },
+                },
+              ],
+            },
+            debug_meta: { images: [{ type: "sourcemap", code_file: url, debug_id: id }] },
           },
-          debug_meta: { images: [{ type: "sourcemap", code_file: url, debug_id: id }] },
-        },
-      ]
-        .map((part) => JSON.stringify(part))
-        .join("\n"),
-    });
-    expect(sent.status).toBe(200);
-    expect(sent.headers.get("access-control-allow-origin")).toMatch(
-      /^(?:\*|https:\/\/sandbox\.knit-arcade\.win)$/,
-    );
+        ]
+          .map((part) => JSON.stringify(part))
+          .join("\n"),
+      });
+      expect(sent.status).toBe(200);
+      expect(sent.headers.get("access-control-allow-origin")).toMatch(
+        /^(?:\*|https:\/\/sandbox\.knit-arcade\.win)$/,
+      );
+    };
+    // Rustrak processes the maps in the background after the upload, and looks at an error only when it arrives. So an early one
+    // keeps the place in the build, and each attempt needs a new one.
+    const report = async () => {
+      const event = randomUUID().replaceAll("-", "");
+      await send(event);
+      const readEvent = () => read(`/api/projects/3/events/sentry/${event}`);
+      await expect.poll(readEvent, { timeout: 10_000 }).toBeDefined();
+      return JSON.stringify(await readEvent());
+    };
     await expect
-      .poll(async () => JSON.stringify(await read(`/api/projects/3/events/sentry/${event}`)), {
-        timeout: 20_000,
-      })
+      .poll(report, { timeout: 60_000, interval: 1000 })
       .toContain('throw new Error(\\"The page is incomplete\\")');
   });
 });

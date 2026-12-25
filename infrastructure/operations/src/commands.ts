@@ -1,11 +1,16 @@
-import { resolve4 } from "node:dns/promises";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { bootstrap } from "./bootstrap.ts";
 import { buildImage, checkImage, hasChanged, pushImage } from "./build.ts";
 import { deploy } from "./deploy.ts";
-import { attachRelease, confirmRelease, fetchRelease, findReleases } from "./github.ts";
+import {
+  attachRelease,
+  confirmRelease,
+  fetchRelease,
+  findReleases,
+  requireNewest,
+} from "./github.ts";
 import { APPLICATION_NAMES, type ApplicationName } from "./inventory.ts";
 import { createNetwork } from "./network.ts";
 import { createPier, type Pier } from "./pier.ts";
@@ -71,6 +76,7 @@ const STEPS: Readonly<Record<string, Command>> = {
     usage: "<application> <commit> <images directory> <maps directory>",
     prepare: prepareBuild,
   },
+  "release-confirm": { usage: "<version>", prepare: prepareConfirmation },
   "release-maps": { usage: "<maps directory>", prepare: prepareMaps },
   "release-attach": { usage: "<version> <commit> <directory>", prepare: prepareManifest },
 };
@@ -179,7 +185,7 @@ async function checkFromOutside(context: Context): Promise<void> {
 
 async function provision(context: Context): Promise<void> {
   const { mask, report } = context;
-  await bootstrap({ pier: connect(context), resolve: resolve4, mask, report });
+  await bootstrap({ pier: connect(context), resolve: createNetwork().resolve, mask, report });
 }
 
 function prepareDeployment(words: readonly string[]): Action {
@@ -249,6 +255,13 @@ function preparePlan(words: readonly string[]): Action {
     await output("applications", JSON.stringify(affected));
     await output("is-built", String(isBuilt));
   };
+}
+
+/** Asks right before the deployment, because a newer release can have been faster. */
+function prepareConfirmation(words: readonly string[]): Action {
+  expectWords(words, 1);
+  const version = parseVersion(words[0] ?? "");
+  return ({ run }) => requireNewest(version, run);
 }
 
 function prepareBuild(words: readonly string[]): Action {

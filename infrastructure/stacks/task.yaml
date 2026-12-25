@@ -16,18 +16,20 @@ services:
       BACKUP_COPY_BUCKET: ${BACKUP_COPY_BUCKET:-}
       BACKUP_COPY_USER: ${BACKUP_COPY_USER:-}
       BACKUP_COPY_PASSWORD: ${BACKUP_COPY_PASSWORD:-}
-      # Restoring needs to write what a backup only reads.
+      # Restoring needs to write what a backup only reads. Every other task starts without these.
       RESTORE_DATABASE_USER: knit_migrations
       RESTORE_DATABASE_PASSWORD: ${POSTGRES_MIGRATIONS_PASSWORD:?}
-      RESTORE_STORAGE_USER: ${STORAGE_ADMIN_USER:?}
-      RESTORE_STORAGE_PASSWORD: ${STORAGE_ADMIN_PASSWORD:?}
+      RESTORE_STORAGE_USER: ${STORAGE_RESTORE_USER:?}
+      RESTORE_STORAGE_PASSWORD: ${STORAGE_RESTORE_PASSWORD:?}
       RESTORE_ERRORS_KEYS: 1=${ERRORS_WEB_KEY:?},2=${ERRORS_API_KEY:?},3=${ERRORS_SANDBOX_KEY:?}
     volumes:
       - errors:/errors:nocopy
+      - work:/work
     networks:
       data: {}
       storage: {}
     init: true
+    read_only: true
     cap_drop:
       - ALL
     mem_limit: 384m

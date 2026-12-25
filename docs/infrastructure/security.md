@@ -25,9 +25,11 @@ panel.
 | `POSTGRES_API_PASSWORD` | data | Reads and writes rows | api | command |
 | `POSTGRES_BACKUP_PASSWORD` | data | Reads everything | jobs | command |
 | `VALKEY_PASSWORD` | data | Ephemeral store | api | command |
-| `STORAGE_ADMIN_USER`, `STORAGE_ADMIN_PASSWORD` | storage | Creates buckets and users, restores assets | jobs, only for a restoration | by hand |
+| `STORAGE_ADMIN_USER`, `STORAGE_ADMIN_PASSWORD` | storage | Creates buckets and users | nobody | by hand |
 | `STORAGE_BACKUP_USER` | storage | Name of the user for backups | jobs | not needed |
 | `STORAGE_BACKUP_PASSWORD` | storage | Writes backups, reads assets | jobs | command |
+| `STORAGE_RESTORE_USER` | storage | Name of the user for restorations | jobs, only for a restoration | not needed |
+| `STORAGE_RESTORE_PASSWORD` | storage | Writes assets | jobs, only for a restoration | command |
 | `ERRORS_SESSION_SECRET` | errors | Signs sessions of the error tracking | | command |
 | `ERRORS_OWNER_PASSWORD` | errors | First login as `owner@knit-arcade.win` | | by hand |
 | `ERRORS_API_TOKEN` | errors | Retention, upload of source maps | | command |

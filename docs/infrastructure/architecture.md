@@ -74,6 +74,7 @@ From outside, only 22, 80 and 443 are open.
 | `knit-arcade-objects` | RustFS | Assets, and the backups themselves | Restore from the copy at another place, if there is one |
 | `knit-arcade-errors` | Rustrak | Errors and source maps, 90 days | Restore a backup |
 | `knit-arcade-static` | Caddy | Releases of static applications | Deploy the release again |
+| `knit-arcade-work` | Jobs | Files of a backup or restoration that runs now | Nothing |
 
 Valkey keeps nothing on disk.
 

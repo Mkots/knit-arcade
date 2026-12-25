@@ -16,7 +16,9 @@
 | `infra:restore <backup> --target production` | Saves the present state, stops the backend, restores and starts it | in GitHub Actions |
 | `infra:rotate <credential>` | Replaces one credential | in GitHub Actions |
 
-What runs in GitHub Actions is started with `gh workflow run`, shares the concurrency group `production` and the environment `production`.
+What runs in GitHub Actions is started with `gh workflow run` and shares the environment `production`. Everything that changes production
+also shares the concurrency group `production`. `status` and `smoke` only read, so they do not wait. The workflow of a release refuses to
+replace a newer release, and only `deploy` and `rollback` go back.
 The token of Pier is only there.
 
 ## Manifest of a release

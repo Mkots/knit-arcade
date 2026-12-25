@@ -1,5 +1,8 @@
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
+import { run } from "@knit-arcade/operations";
 import { describe, expect, it } from "vitest";
 
 const repository = new URL("../../../", import.meta.url);
@@ -47,6 +50,29 @@ describe("The images of the applications", () => {
       expect(line).toMatch(new RegExp(`^COPY (--from=build-${name} /out/|infrastructure/games/)`));
     }
     expect(await read(`infrastructure/stacks/${name}.yaml`)).toMatch(/^ {4}read_only: true$/m);
+  });
+
+  it("take the source maps away from the files for the browser", async () => {
+    const stages = readStages(await read("infrastructure/docker/application.Dockerfile"));
+    const build = collect(stages, "build-web").join("\n");
+    expect(build).toMatch(/ build .*take-maps\.sh dist\/client\/assets \/maps .*deploy --prod/);
+  });
+
+  it("give the code of each release of the sandbox names of its own", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "knit-names-"));
+    const build = async (release: string) => {
+      const target = join(directory, release);
+      const words = ["--filter=@knit-arcade/game-sandbox", "exec", "vite", "build"];
+      await run("pnpm", [...words, `--outDir=${target}`], {
+        environment: { VITE_RELEASE: release },
+      });
+      return (await readdir(join(target, "assets"))).filter((name) => name.endsWith(".js"));
+    };
+    const first = await build("a");
+    const second = await build("b");
+    expect(first.length).toBeGreaterThan(0);
+    expect(first.filter((name) => second.includes(name))).toEqual([]);
+    await rm(directory, { recursive: true });
   });
 
   it("only see the files that a build needs", async () => {

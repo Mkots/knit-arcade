@@ -1,12 +1,16 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
+  createName,
   describeProblem,
   enforceRetention,
   fetchBackup,
   findNextRun,
+  maintainBackups,
+  removeLeftovers,
+  removeValues,
   requireDisk,
   selectExpired,
   type Storage,
@@ -41,6 +45,8 @@ function createMemory(objects = new Map<string, Buffer>()) {
   return { objects, storage };
 }
 
+const denyAccess = () => Promise.reject(new Error("Access denied"));
+
 describe("The retention", () => {
   // [test:production-infrastructure/fr-032#1]
   it("keeps 7 days, 4 weeks and 3 months, and removes the rest", () => {
@@ -49,6 +55,25 @@ describe("The retention", () => {
     const days = ["03-31", "03-30", "03-29", "03-28", "03-27", "03-26", "03-25"];
     // Sundays of the weeks before, and the last days of the months before.
     expect(kept).toEqual([...days, "03-21", "03-14", "02-28", "01-31"]);
+  });
+
+  it("removes the rest of an interrupted backup, but not of one that is made now", async () => {
+    const parts = ["2027-03-01T02-15-00Z", "2027-03-31T11-59-00Z"];
+    const dumps = parts.map((name) => [`backups/${name}/platform.dump`, Buffer.from("")] as const);
+    const { objects, storage } = createMemory(new Map(dumps));
+    await enforceRetention(storage, NOW);
+    expect([...objects.keys()]).toEqual(["backups/2027-03-31T11-59-00Z/platform.dump"]);
+  });
+
+  it("works on the server while the other place refuses", async () => {
+    const name = createName(new Date());
+    const keys = ["backups/2020-01-01T00-00-00Z/platform.dump", `backups/${name}/manifest.json`];
+    const stored = keys.map((key) => [key, Buffer.from("{}")] as const);
+    const { objects, storage: backups } = createMemory(new Map(stored));
+    const copy = { ...createMemory().storage, list: denyAccess };
+    const settings = { backups, copy, assets: backups, errors: "" };
+    await expect(maintainBackups(settings, name)).rejects.toThrow("Access denied");
+    expect([...objects.keys()]).toEqual([`backups/${name}/manifest.json`]);
   });
 
   it("counts only days that have a backup, and never removes the latest one", () => {
@@ -129,7 +154,6 @@ describe("A stored backup", () => {
 });
 
 describe("The schedule", () => {
-  // [test:production-infrastructure/fr-033#1]
   it("runs at 02:15 UTC, and immediately if that is over", () => {
     const next = new Date("2027-04-01T02:15:00Z");
     expect(findNextRun(undefined, NOW)).toEqual(NOW);
@@ -138,12 +162,42 @@ describe("The schedule", () => {
     expect(findNextRun("2027-03-31T11-00-00Z", NOW)).toEqual(next);
   });
 
+  // The check of production fails with the health of the schedule, see smoke.test.ts.
+  // [test:production-infrastructure/fr-033#1]
   it("is healthy with a backup that is up to 26 hours old", () => {
     const state = { latest: "2027-03-30T10-00-00Z", failure: null, copied: false };
     expect(describeProblem(state, NOW)).toBeUndefined();
     expect(describeProblem(state, new Date(NOW.getTime() + 1000))).toContain("2027-03-30T10:00:00");
     expect(describeProblem({ ...state, latest: null }, NOW)).toBe("There is no backup");
     expect(describeProblem({ ...state, failure: "No space" }, NOW)).toContain("No space");
+  });
+
+  it("removes what a killed container left, but nothing that may still be in use", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "knit-work-"));
+    const names = ["backup-old", "backup-new", "other"];
+    await Promise.all(names.map((name) => mkdir(join(directory, name))));
+    const before = new Date(NOW.getTime() - DAY - 1000);
+    await utimes(join(directory, "backup-old"), before, before);
+    await utimes(join(directory, "backup-new"), NOW, NOW);
+    await utimes(join(directory, "other"), before, before);
+    await removeLeftovers(directory, NOW.getTime());
+    expect((await readdir(directory)).toSorted()).toEqual(["backup-new", "other"]);
+    await rm(directory, { recursive: true });
+  });
+
+  it("reports an error of the database without the values of a row", () => {
+    const output = [
+      'pg_restore: error: COPY failed for table "player": ERROR:  value too long',
+      "DETAIL:  Failing row contains (Ada).",
+      'CONTEXT:  COPY player, line 1, column name: "Ada"',
+      "Lovelace",
+      "psql:platform.sql:9: ERROR:  duplicate key",
+      "psql:platform.sql:9: DETAIL:  Key (name)=(Ada) already exists.",
+    ].join("\n");
+    const left = removeValues(output);
+    expect(left).toContain("value too long");
+    expect(left).toContain("duplicate key");
+    expect(left).not.toMatch(/Ada|Lovelace/);
   });
 
   it("stops before it writes with less than 10 percent or 5 GB of the disk free", () => {

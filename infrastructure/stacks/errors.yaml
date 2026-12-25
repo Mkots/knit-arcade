@@ -9,7 +9,8 @@ services:
       SSL_PROXY: "true"
       SESSION_SECRET_KEY: ${ERRORS_SESSION_SECRET:?}
       RUSTRAK_CONFIG: /etc/rustrak.toml
-      # Compose does not replace a container when only its config changes. This lets a new token arrive.
+      # Compose does not replace a container when only its config changes. These let a new config and a new token arrive.
+      CONFIGS: "{{configs}}"
       OPERATIONS_TOKEN: ${ERRORS_API_TOKEN:?}
       RUSTRAK_TELEMETRY: "off"
       RUSTRAK_SCRUB_IP_ADDRESSES: "on"

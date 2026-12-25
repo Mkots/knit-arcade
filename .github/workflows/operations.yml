@@ -17,8 +17,9 @@ on:
 
 permissions: {}
 
+# GitHub keeps only one waiting run of a group and cancels the one before it, so reading does not queue with changes.
 concurrency:
-  group: production
+  group: ${{ contains(fromJSON('["status", "smoke"]'), inputs.operation) && 'reading' || 'production' }}
   cancel-in-progress: false
 
 env:

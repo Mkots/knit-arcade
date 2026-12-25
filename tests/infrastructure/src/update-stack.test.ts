@@ -79,6 +79,8 @@ describe("The update of a stack", () => {
   });
 
   it("tries a definition again that failed before", async () => {
+    const again = await updateStack(server.pier, STACK, define("3", { healthy: false }));
+    expect(again.status).toBe("returned");
     expect(await updateStack(server.pier, STACK, define("3"))).toEqual({ status: "updated" });
     expect(await readVersion()).toBe("3");
   });

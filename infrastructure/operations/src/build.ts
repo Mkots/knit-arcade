@@ -106,7 +106,9 @@ export async function buildImage(
   const target = resolve(maps, application);
   if (recipe.environment !== undefined) {
     const build = ["exec", "turbo", "run", "build", `--filter=${workspace}`];
-    await run("pnpm", build, { environment: recipe.environment });
+    // Only what gets an identifier for its source maps needs new names, see the settings of its build.
+    const release = recipe.maps === undefined ? {} : { VITE_RELEASE: commit };
+    await run("pnpm", build, { environment: { ...recipe.environment, ...release } });
   }
   if (recipe.maps !== undefined && "directory" in recipe.maps) {
     const script = ["exec", "sh", resolve(SCRIPTS, "take-maps.sh")];

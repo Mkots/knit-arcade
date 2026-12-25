@@ -39,7 +39,10 @@ describe("The check of production", () => {
   let certificates: Record<string, SecureContext> = {};
   let directory: string;
   let servers: Server[];
-  let check: (others?: Partial<ReturnType<typeof createNetwork>>) => Promise<string[]>;
+  let check: (
+    network?: Partial<ReturnType<typeof createNetwork>>,
+    others?: Parameters<typeof checkProduction>[0]["others"],
+  ) => Promise<string[]>;
   const lines: string[] = [];
 
   /** Creates a certificate that the check trusts. */
@@ -88,14 +91,15 @@ describe("The check of production", () => {
       ports: { "http:": http, "https:": https },
       ca: await readFile(join(directory, "ca.crt"), "utf8"),
     });
-    check = (others) =>
+    check = (changes, others = []) =>
       checkProduction({
         network: {
           ...network,
           resolve: async () => [SERVER],
           isPortOpen: async () => false,
-          ...others,
+          ...changes,
         },
+        others,
         report: (line) => void lines.push(line),
         patienceMs: 0,
       });
@@ -139,6 +143,11 @@ describe("The check of production", () => {
       "private ports",
     ]);
     expect(lines).toContain("FAILED  private ports: Anyone can reach 5432");
+  });
+
+  it("fails with the backups or the services, although every page answers", async () => {
+    const state = { name: "services and backups", run: async () => "The latest backup failed" };
+    await expect(check({}, [state])).resolves.toEqual(["services and backups"]);
   });
 
   it("notices a name that leads to another server or nowhere", async () => {

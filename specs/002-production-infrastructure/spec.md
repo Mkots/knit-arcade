@@ -232,7 +232,7 @@ Needs: impl, test
 
 A release that needs migrations MUST apply them before its applications start, in one run at a time. A failed migration MUST stop the deployment while the previous release keeps serving with unchanged data.
 
-Needs: impl, test, test:production-infrastructure/fr-012-failure
+Needs: impl, test, test:production-infrastructure/fr-012-failure, test:production-infrastructure/fr-012-migrator
 
 #### FR-013: Loss of the ephemeral store
 

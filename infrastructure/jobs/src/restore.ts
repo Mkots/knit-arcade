@@ -2,7 +2,7 @@ import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { fetchBackup } from "./archive.ts";
-import { savePresent, withDirectory } from "./backup.ts";
+import { createBackup, withDirectory } from "./backup.ts";
 import { replaceErrors, unpackErrors } from "./errors.ts";
 import { listBackups, readTime } from "./names.ts";
 import { replacePlatform, restoreIsolated } from "./platform.ts";
@@ -36,7 +36,8 @@ export async function restoreProduction(
     const errors = join(directory, "errors");
     await unpackErrors(join(directory, "errors.tar.gz"), errors);
     const files = await unpackAssets(directory);
-    const saved = await savePresent(settings);
+    // Nothing old is removed, because the next step may need it.
+    const saved = await createBackup(settings);
 
     await replacePlatform(join(directory, "platform.dump"), directory, login);
     await replaceErrors(errors, settings.errors, keys);

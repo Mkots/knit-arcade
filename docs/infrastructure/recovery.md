@@ -52,7 +52,18 @@ before it have the new release, those after it the old one. Fix the cause and st
    starts both again. Meanwhile visitors see that the platform is closed.
 5. `pnpm infra:smoke`.
 
-If the restoration fails, the database keeps its state from before.
+If the restoration fails, the database keeps its state from before, and everything starts again.
+
+If the workflow itself was stopped or lost its connection, the API and the error tracking can stay stopped. Wait until the container
+`pier-knit-arcade-jobs-task-1` has ended, look at its log in the panel, and then start both:
+
+```bash
+pnpm infra:bootstrap
+```
+
+```bash
+pnpm infra:deploy <version that was running>
+```
 
 ## Loss of the server
 

@@ -1,4 +1,4 @@
-import { listBackups, readTime } from "./names.ts";
+import { listBackups, listIncomplete, readTime } from "./names.ts";
 import type { Storage } from "./storage.ts";
 
 const DAY = 24 * 60 * 60_000;
@@ -41,7 +41,10 @@ function readWeek(time: Date): string {
 export async function enforceRetention(storage: Storage, now: Date): Promise<string[]> {
   const removed: string[] = [];
   const failures: string[] = [];
-  for (const name of selectExpired(await listBackups(storage), now)) {
+  // A young one without a manifest can belong to a backup that is made now.
+  const isOld = (name: string) => now.getTime() - readTime(name).getTime() >= RECENT;
+  const incomplete = (await listIncomplete(storage)).filter(isOld);
+  for (const name of [...selectExpired(await listBackups(storage), now), ...incomplete]) {
     try {
       // Without its manifest it is no backup any more, so a half removed one is never restored.
       /* oxlint-disable eslint/no-await-in-loop -- a problem of the storage should not hit all of them at once */

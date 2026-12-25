@@ -68,6 +68,23 @@ describe("The schema of a later release", () => {
     expect(await migrateToLatest(database, later)).toEqual([]);
   });
 
+  it("is migrated once if two releases do it at the same time", async () => {
+    const other = createDatabase({ url: postgres.getConnectionUri(), onError: () => {} });
+    const slow: SchemaChange = {
+      up: async (transaction) => {
+        await sql`select pg_sleep(0.5)`.execute(transaction);
+        await create.up(transaction);
+      },
+    };
+    const changes = { "1-create": slow };
+    const applied = await Promise.all([
+      migrateToLatest(database, changes),
+      migrateToLatest(other, changes),
+    ]).finally(() => other.destroy());
+    expect(applied.flat()).toEqual(["1-create"]);
+  });
+
+  // [test:production-infrastructure/fr-012-migrator#1]
   it("has no trace of a contracting migration that failed", async () => {
     const before = { "1-create": create };
     await migrateToLatest(database, before);

@@ -5,7 +5,7 @@ import { setTimeout } from "node:timers/promises";
 
 import { z } from "zod";
 
-import { createBackup } from "./backup.ts";
+import { createBackup, maintainBackups } from "./backup.ts";
 import { listBackups, readTime } from "./names.ts";
 import type { Settings } from "./settings.ts";
 
@@ -23,7 +23,6 @@ const stateSchema = z.object({
 type State = z.infer<typeof stateSchema>;
 
 /** The next 02:15 UTC after the latest backup, or now if that is over. */
-// [impl:production-infrastructure/fr-033#1]
 export function findNextRun(latest: string | undefined, now: Date): Date {
   if (latest === undefined) return now;
   const time = readTime(latest).getTime();
@@ -32,6 +31,7 @@ export function findNextRun(latest: string | undefined, now: Date): Date {
 }
 
 /** Returns why the backups are not healthy, and `undefined` if they are. */
+// [impl:production-infrastructure/fr-033#1]
 export function describeProblem({ latest, failure }: State, now: Date): string | undefined {
   if (failure !== null) return `The latest backup failed: ${failure}`;
   if (latest === null) return "There is no backup";
@@ -41,37 +41,52 @@ export function describeProblem({ latest, failure }: State, now: Date): string |
 
 /** Makes a backup every day, for as long as the container runs. */
 export async function runSchedule(settings: Settings): Promise<never> {
-  let failed = false;
   while (true) {
     /* oxlint-disable eslint/no-await-in-loop -- this is a clock */
-    failed = !(await runWhenDue(settings, failed));
+    await setTimeout(await runWhenDue(settings));
     /* oxlint-enable eslint/no-await-in-loop */
   }
 }
 
-async function runWhenDue(settings: Settings, failed: boolean): Promise<boolean> {
+/** Does what is due and what failed before, and returns how long to wait for the next time. */
+async function runWhenDue(settings: Settings): Promise<number> {
   const copied = settings.copy !== undefined;
-  let latest: string | null = null;
+  let latest: string | undefined;
   try {
-    latest = (await listBackups(settings.backups)).at(-1) ?? null;
-    if (!failed) {
-      await record({ latest, failure: null, copied });
-      await setTimeout(findNextRun(latest ?? undefined, new Date()).getTime() - Date.now());
-    }
-    latest = await createBackup(settings);
+    latest = (await listBackups(settings.backups)).at(-1);
+    const now = new Date();
+    if (latest === undefined || findNextRun(latest, now) <= now)
+      latest = await createBackup(settings);
+    await maintainBackups(settings, latest);
     await record({ latest, failure: null, copied });
-    return true;
+    return Math.max(findNextRun(latest, new Date()).getTime() - Date.now(), 1000);
   } catch (error) {
     const failure = error instanceof Error ? error.message : String(error);
-    await record({ latest, failure, copied });
-    await setTimeout(HOUR);
-    return false;
+    await record({ latest: latest ?? null, failure, copied });
+    return HOUR;
   }
 }
 
+/** Makes a backup on demand. The health check of the schedule reads its result, because both have the same volume. */
+export async function backUpNow(settings: Settings): Promise<string> {
+  const copied = settings.copy !== undefined;
+  try {
+    const latest = await createBackup(settings);
+    await maintainBackups(settings, latest);
+    await writeState({ latest, failure: null, copied });
+    return latest;
+  } catch (error) {
+    const failure = error instanceof Error ? error.message : String(error);
+    await writeState({ latest: null, failure, copied });
+    throw error;
+  }
+}
+
+const writeState = (state: State) => writeFile(STATE, JSON.stringify(state));
+
 /** The health check reads the file, and the status reads the log. */
 async function record(state: State): Promise<void> {
-  await writeFile(STATE, JSON.stringify(state));
+  await writeState(state);
   console.log(JSON.stringify(state));
 }
 

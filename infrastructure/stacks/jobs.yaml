@@ -18,6 +18,7 @@ services:
       BACKUP_COPY_PASSWORD: ${BACKUP_COPY_PASSWORD:-}
     volumes:
       - errors:/errors:nocopy
+      - work:/work
     networks:
       data: {}
       storage: {}
@@ -34,6 +35,7 @@ services:
       start_period: 300s
       start_interval: 2s
     init: true
+    read_only: true
     cap_drop:
       - ALL
     mem_limit: 384m
@@ -66,6 +68,9 @@ volumes:
   errors:
     name: knit-arcade-errors
     external: true
+  # Files of a backup while it is made, and the state that the health check reads.
+  work:
+    name: knit-arcade-work
 
 networks:
   # Pier removes external networks of other stacks, except in this form on one line, here and at the services.

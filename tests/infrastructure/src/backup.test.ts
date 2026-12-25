@@ -2,9 +2,11 @@ import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 import {
+  addTask,
   backUp,
   bootstrap,
   deploy,
+  readDefinition,
   readStatus,
   restore,
   type Release,
@@ -86,6 +88,7 @@ describe("Backups", () => {
   let otherPlace: StartedTestContainer;
   let server: Server;
   let first = "";
+  let events = 0;
 
   beforeAll(async () => {
     network = await new Network().start();
@@ -150,6 +153,13 @@ describe("Backups", () => {
       script,
     ]);
   };
+  /** Reads the database of the error tracking while it runs. */
+  const countEvents = async () => {
+    const script = `const { DatabaseSync } = require("node:sqlite");
+      console.log(new DatabaseSync("/errors/rustrak.db").prepare("select count(*) n from events").get().n)`;
+    const options = ["--rm", "--volume", "knit-arcade-errors:/errors"];
+    return Number(await server.run(["docker", "run", ...options, "jobs:1", "node", "-e", script]));
+  };
   const readLines = async () => (await readStatus(server.pier)).lines.join("\n");
   const makeBackup = async () => backupSchema.parse(JSON.parse(await backUp(server.pier))).backup;
   /** Sends an error as an application does, with the key that it has. */
@@ -204,11 +214,12 @@ describe("Backups", () => {
   // [test:production-infrastructure/fr-030#2]
   it("have the data of everything, and no credential", async () => {
     expect(await report()).toBe("200");
+    await expect.poll(countEvents, { timeout: 30_000 }).toBe(1);
     first = await makeBackup();
     const stacks = ["data", "storage", "errors"].map((name) => `knit-arcade-${name}`);
     const environments = await Promise.all(stacks.map(readEnvironment));
     const credentials = environments.flatMap((entries) => Object.values(entries));
-    expect(credentials.length).toBe(15);
+    expect(credentials.length).toBe(17);
 
     // Tokens are stored as a hash, and the keys of the projects as bytes. Both would be useless to find by their value.
     const hashes = credentials.map((value) => createHash("sha256").update(value).digest("hex"));
@@ -247,6 +258,36 @@ describe("Backups", () => {
     expect(objects.map((name) => entries[name]?.sha256)).toEqual(sums);
   });
 
+  it("are removed from the storage when they are too old", async () => {
+    // With the one of today, the first two are neither among 7 days, nor the newest one of their week or month.
+    const names = Array.from({ length: 8 }, (_, index) => `2020-01-0${index + 1}T00-00-00Z`);
+    const root = "storage/knit-arcade-backups/backups";
+    const copies = names.map(
+      (name) => `rc object copy /etc/hostname ${root}/${name}/manifest.json >&2`,
+    );
+    await store(copies.join("\n"));
+    const list = () => store(`rc object list --recursive --json ${root}/`);
+    const readOld = (text: string) => names.filter((name) => text.includes(name));
+    expect(readOld(await list())).toEqual(names);
+    const latest = await makeBackup();
+    const left = await list();
+    expect(readOld(left)).toEqual(names.slice(2));
+    expect(left).toContain(`${latest}/manifest.json`);
+    expect(left).toContain(`${first}/manifest.json`);
+  });
+
+  it("run without the credentials that only a restoration needs", async () => {
+    const [jobs, task] = await Promise.all(["jobs.yaml", "task.yaml"].map(readDefinition));
+    const add = (...command: string[]) => addTask(jobs ?? "", task ?? "", command);
+    for (const definition of [add("backup"), add("restore", first, "isolated")]) {
+      expect(definition).toContain("STORAGE_BACKUP_PASSWORD");
+      expect(definition).not.toMatch(/RESTORE_|MIGRATIONS|ADMIN/);
+    }
+    const restoration = add("restore", first, "production");
+    expect(restoration).toContain("RESTORE_STORAGE_PASSWORD: ${STORAGE_RESTORE_PASSWORD:?}");
+    expect(restoration).not.toContain("ADMIN");
+  });
+
   // [test:production-infrastructure/sc-002#1]
   it("can be restored in isolation within 5 minutes, with equal content", async () => {
     const [content, start, begin] = [await readContent(), await readStart(API), Date.now()];
@@ -257,6 +298,7 @@ describe("Backups", () => {
       rows: 50_000,
       checksum: content,
       assets: 1,
+      events: 1,
     });
     expect(await readStart(API)).toBe(start);
   });
@@ -300,9 +342,12 @@ describe("Backups", () => {
   // [test:production-infrastructure/fr-033-storage#1]
   it("fail visibly without the object storage, while the platform serves", async () => {
     await server.run(["docker", "stop", STORAGE]);
-    await expect(makeBackup()).rejects.toThrow("rc object");
-    await server.run(["docker", "restart", SCHEDULE]);
     const read = async () => (await readStatus(server.pier)).problems.join("\n");
+    expect(await read()).not.toContain(SCHEDULE);
+    await expect(makeBackup()).rejects.toThrow("rc object");
+    // One that was made by hand counts as well.
+    await expect.poll(read, { timeout: 60_000 }).toMatch(new RegExp(`${SCHEDULE}: .*unhealthy`));
+    await server.run(["docker", "restart", SCHEDULE]);
     await expect.poll(read, { timeout: 60_000 }).toContain("The latest backup failed");
     const ready = ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}"];
     expect(await server.run([...ready, "http://127.0.0.1:18082/health/ready"])).toBe("200");
@@ -328,6 +373,8 @@ describe("Backups", () => {
   it("are copied to another place if one is configured", async () => {
     await store(`rc bucket create copy/${COPY.bucket} >&2`);
     await configureCopy();
+    events = await countEvents();
+    expect(events).toBeGreaterThan(0);
     first = await makeBackup();
     const list = await store(`rc object list --recursive --json copy/${COPY.bucket}/`);
     expect(list).toContain(`backups/${first}/manifest.json`);
@@ -348,6 +395,7 @@ describe("Backups", () => {
     expect(await store("rc object list --recursive storage/knit-arcade-assets/")).toContain(
       "level.txt",
     );
+    expect(await countEvents()).toBe(events);
     expect(await report()).toBe("200");
   });
 });

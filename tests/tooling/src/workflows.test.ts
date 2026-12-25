@@ -35,7 +35,11 @@ describe("The workflows", () => {
     const release = await readWorkflow("release.yml");
     const operations = await readWorkflow("operations.yml");
     const waiting = { group: "production", "cancel-in-progress": false };
-    expect(operations.concurrency).toEqual(waiting);
+    // The operations that only read may run at any time.
+    expect(operations.concurrency).toEqual({
+      ...waiting,
+      group: `\${{ contains(fromJSON('["status", "smoke"]'), inputs.operation) && 'reading' || 'production' }}`,
+    });
     expect(release.jobs["deploy"]?.concurrency).toEqual(waiting);
 
     // No other job gets the token that such a change needs.
@@ -54,7 +58,7 @@ describe("The workflows", () => {
   // [test:production-infrastructure/fr-038#1]
   it("check a proposed change without a secret, and with the right to read only", async () => {
     const content = await read(`${DIRECTORY}/ci.yml`);
-    expect(content).not.toContain("secrets.");
+    expect(content).not.toMatch(/\$\{\{[^}]*\bsecrets\b|secrets: inherit|continue-on-error/);
     const { on, permissions, jobs } = await readWorkflow("ci.yml");
     expect(Object.keys(on).toSorted()).toEqual(["pull_request", "push"]);
     expect(permissions).toEqual({ contents: "read" });

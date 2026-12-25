@@ -1,6 +1,12 @@
 import { readFile } from "node:fs/promises";
 
-import { createStack, insertImage, readDefinition, updateStack } from "@knit-arcade/operations";
+import {
+  createStack,
+  insertConfigHash,
+  insertImage,
+  readDefinition,
+  updateStack,
+} from "@knit-arcade/operations";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startServer, type Server } from "./pier/server.ts";
@@ -89,6 +95,16 @@ describe("Static applications", () => {
     expect((await request(CATALOG, "/assets/index-a1.js")).status).toBe(404);
   });
 
+  it("tell the page where to report errors, and for which release", async () => {
+    const { status, body } = await request(SANDBOX, "/error-reports.json");
+    expect(status).toBe(200);
+    expect(JSON.parse(body)).toMatchObject({
+      dsn: expect.stringMatching(/@errors\.knit-arcade\.win\/3$/),
+      environment: "production",
+      release: "a1".padEnd(40, "0"),
+    });
+  });
+
   // [test:production-infrastructure/fr-022#1]
   it("say how long to keep a file, and who may embed them", async () => {
     const page = await request(SANDBOX, "/");
@@ -124,19 +140,17 @@ describe("Static applications", () => {
     expect(await readCaddy()).toBe(before);
   });
 
-  // [test:production-infrastructure/fr-021#1]
-  it("still give an open page the files of its own release", async () => {
-    expect((await request(SANDBOX, "/")).body).toBe("page a2");
-    expect(await request(SANDBOX, "/assets/index-a1.js")).toMatchObject({
-      status: 200,
-      body: "code a1",
-    });
-  });
-
   // [test:production-infrastructure/fr-020-interrupted#1]
   it("keep their release if a publication stops, and recover with the next one", async () => {
     // The hashed file has another content than in the release before, which the publisher refuses.
     const broken = await build("sandbox", "a3", "echo other > assets/index-a1.js");
+    // Without Pier, which would publish the release before again.
+    const publish = ["docker", "run", "--rm", "--volume", "knit-arcade-static:/srv", broken];
+    await expect(server.run(publish)).rejects.toThrow("has other content in an earlier release");
+    expect((await request(SANDBOX, "/")).body).toBe("page a2");
+    // A publication that was killed leaves such a directory.
+    const files = "/var/lib/docker/volumes/knit-arcade-static/_data/sandbox";
+    await server.run(["mkdir", `${files}/${"a4".padEnd(40, "0")}.partial`]);
     expect((await release("sandbox", broken)).status).toBe("returned");
     expect((await request(SANDBOX, "/")).body).toBe("page a2");
     expect((await request(SANDBOX, "/assets/index-a1.js")).body).toBe("code a1");
@@ -149,29 +163,51 @@ describe("Static applications", () => {
   it("answer every request while they are released repeatedly", async () => {
     const images: string[] = [];
     for (const version of ["c1", "c2", "c3"]) images.push(await build("sandbox", version));
-    // Asks without a pause until the file appears that ends it.
+    // Asks for the page and then for its code, without a pause until the file appears that ends it.
     const visitor = server.run([
       "sh",
       "-c",
       `while [ ! -f /stop ]; do
-         curl -s -w ' %{http_code}\\n' -H 'Host: ${SANDBOX}' http://127.0.0.1:18081/ | tr '\\n' ' '; echo
+         set -- $(curl -s -w ' %{http_code}' -H 'Host: ${SANDBOX}' http://127.0.0.1:18081/)
+         code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: ${SANDBOX}' "http://127.0.0.1:18081/assets/index-$2.js")
+         echo "$2 $3 $code"
        done | sort | uniq -c`,
     ]);
     for (const image of images) expect((await release("sandbox", image)).status).toBe("updated");
     await server.run(["touch", "/stop"]);
 
     const answers = (await visitor).split("\n").map((line) => line.trim().split(/\s+/));
-    expect(answers.map(([, , version, status]) => `${version} ${status}`)).toEqual([
-      "a4 200",
-      "c1 200",
-      "c2 200",
-      "c3 200",
+    expect(answers.map(([, ...answer]) => answer.join(" "))).toEqual([
+      "a4 200 200",
+      "c1 200 200",
+      "c2 200 200",
+      "c3 200 200",
     ]);
     const total = answers.reduce((sum, [count]) => sum + Number(count), 0);
     expect(total).toBeGreaterThan(100);
   });
 
-  // [test:production-infrastructure/fr-010#1]
+  // [test:production-infrastructure/fr-021#1]
+  it("still give an open page of the five latest releases its own files", async () => {
+    // The refused release does not count.
+    for (const version of ["a2", "a4", "c1", "c2", "c3"]) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- a few small files
+      const file = await request(SANDBOX, `/assets/index-${version}.js`);
+      expect(file).toMatchObject({ status: 200, body: `code ${version}` });
+    }
+    expect((await request(SANDBOX, "/assets/index-a1.js")).status).toBe(404);
+  });
+
+  it("get new settings of Caddy", async () => {
+    const definition = await readFile(new URL("stacks/static.yaml", infrastructure), "utf8");
+    const rule = "respond /health 200\n";
+    const changed = definition.replace(rule, `${rule}        respond /new 204\n`);
+    const { pier } = server;
+    const update = await updateStack(pier, "knit-arcade-static", insertConfigHash(changed));
+    expect(update).toEqual({ status: "updated" });
+    expect((await request("unknown", "/new")).status).toBe(204);
+  });
+
   it("lead from the name with www to the one without, with path and query", async () => {
     const answer = await request("www.knit-arcade.win", "/play/sandbox?from=www");
     expect(answer.status).toBe(301);

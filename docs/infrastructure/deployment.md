@@ -19,6 +19,9 @@ it whenever a definition of the infrastructure changed.
 
 ## Release
 
+Once, for the first release: its images are new packages on GHCR, which can start as private. Then the deployment stops at the API. Make the
+five packages `knit-arcade-*` public, or give Pier a login for `ghcr.io` under its registries, and start the failed jobs again.
+
 Publish a release with a tag such as `v0.2.0` on GitHub, from a commit of `main` whose checks passed.
 
 ```mermaid
@@ -32,13 +35,14 @@ flowchart TD
   ready -->|yes| smoke[Check production from outside]
 ```
 
-Turborepo decides which images are built. All others are taken from the release before. If a run fails, start it again: images that exist
-are not built twice, and applications that are current are left alone.
+Turborepo decides which images are built. All others are taken from the release before. If a run fails, choose "Re-run failed jobs":
+images that exist are not built twice, and applications that are current are left alone. The workflow of an older release refuses
+to replace a newer one.
 
 A failed check from outside does not return the release, because its cause is often a name, a certificate or another service. Read
 the result and decide.
 
-The images on GHCR have to be public, or Pier needs a login for `ghcr.io` under its registries. A new package on GHCR can start as private.
+Start no second operation that changes production while one is waiting. GitHub keeps only the last one that waits, and cancels the other.
 
 ## Go back
 
@@ -68,6 +72,7 @@ It is removed with all other errors after 90 days.
 |---|---|
 | `Pier refused the token` | It was revoked or replaced. Create a new one and update the secret `PIER_TOKEN` |
 | `Only … GB of the disk are free` | Nothing was changed. `infra:status` shows the size of each volume. Images that no release needs can be removed one by one in the panel. Never prune the whole server: it may have other projects |
+| `The change may still be running` | The connection to Pier was lost, and nothing else was changed. Wait until the containers of the stack are calm in the panel, then repeat the operation |
 | `… does not lead to the server` | The name has another address in DNS |
 | `… already leads to another service` | Somebody else uses the name in Pier. The operations never take it over |
 | The certificate of a new name is not valid | Traefik orders it at the first visit. If it stays, look at the log of `pier-traefik`: the DNS or a limit of Let's Encrypt |

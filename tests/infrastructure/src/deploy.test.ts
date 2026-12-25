@@ -29,6 +29,7 @@ function createRelease(version: string, images: { api: string; web: string }): R
 describe("A deployment", () => {
   let server: Server;
   let first: Release;
+  const masked = new Set<string>();
 
   beforeAll(async () => {
     server = await startServer();
@@ -59,19 +60,29 @@ describe("A deployment", () => {
     return server.run(["docker", "exec", POSTGRES, ...client]);
   };
   const start = (release: Release, applications: readonly ApplicationName[] = ["api", "web"]) =>
-    deploy({ pier: server.pier, release, applications, mask: () => {} });
+    deploy({
+      pier: server.pier,
+      release,
+      applications,
+      mask: (value) => void masked.add(value),
+    });
   const summarize = (deployments: Awaited<ReturnType<typeof start>>) =>
     deployments.map(({ application, result }) => `${application} ${result}`);
 
   // [test:production-infrastructure/fr-005#1]
-  it("stops before a change if a credential is empty, and names it", async () => {
+  it("stops before a change if a credential is empty, and names each one", async () => {
     const stack = await server.pier.findStack("knit-arcade-data");
     if (stack === undefined) throw new Error("There is no stack with the data");
     const environment = await server.pier.readEnvironment(stack.id);
-    await server.pier.writeEnvironment(stack.id, { ...environment, POSTGRES_API_PASSWORD: "" });
+    await server.pier.writeEnvironment(stack.id, {
+      ...environment,
+      POSTGRES_API_PASSWORD: "",
+      VALKEY_PASSWORD: "",
+    });
     try {
       const refused = await start(first).catch((error: unknown) => String(error));
       expect(refused).toContain("POSTGRES_API_PASSWORD of knit-arcade-data");
+      expect(refused).toContain("VALKEY_PASSWORD of knit-arcade-data");
       for (const value of Object.values(environment)) expect(refused).not.toContain(value);
       expect(await server.pier.findStack("knit-arcade-migrations")).toBeUndefined();
       expect(await server.pier.findStack("knit-arcade-api")).toBeUndefined();
@@ -95,6 +106,12 @@ describe("A deployment", () => {
       expect.objectContaining({ application: "web", image: "web:1", result: "updated" }),
     ]);
     for (const { time } of deployments) expect(Date.parse(time)).toBeGreaterThanOrEqual(before);
+
+    const api = await server.pier.findStack("knit-arcade-api");
+    const secrets = Object.values(await server.pier.readEnvironment(api?.id ?? ""));
+    expect(secrets.length).toBeGreaterThan(2);
+    // GitHub hides each of them in everything that is printed later.
+    expect([...masked]).toEqual(expect.arrayContaining(secrets));
 
     const started = await readStart(API);
     expect(summarize(await start(first))).toEqual(["api unchanged", "web unchanged"]);
@@ -170,6 +187,32 @@ describe("A deployment", () => {
     const release = createRelease("v1.4.0", { api: "api:1", web });
     expect(summarize(await start(release, ["web"]))).toEqual(["web returned"]);
     expect(await readStart(WEB)).toBe(started);
+  });
+
+  it("replaces a container that has an old credential", async () => {
+    const release = createRelease("v1.1.0", { api: "api:1", web: "web:2" });
+    expect(summarize(await start(release, ["web"]))).toEqual(["web unchanged"]);
+    // As after a rotation that was interrupted: Pier has the new value everywhere, and the container does not.
+    const value = "0".repeat(32);
+    for (const name of ["knit-arcade-errors", "knit-arcade-web"]) {
+      /* oxlint-disable eslint/no-await-in-loop -- in the order of a rotation */
+      const id = (await server.pier.findStack(name))?.id ?? "";
+      const present = await server.pier.readEnvironment(id);
+      await server.pier.writeEnvironment(id, { ...present, ERRORS_WEB_KEY: value });
+      /* oxlint-enable eslint/no-await-in-loop */
+    }
+    expect(await inspect(WEB, "{{json .Config.Env}}")).not.toContain(value);
+    expect(summarize(await start(release, ["web"]))).toEqual(["web updated"]);
+    expect(await inspect(WEB, "{{json .Config.Env}}")).toContain(value);
+  });
+
+  // [test:production-infrastructure/fr-005-token#1]
+  it("stops with a token that is not valid, and leaves the running release alone", async () => {
+    const started = [await readStart(API), await readStart(WEB)];
+    const pier = server.connect("wrong");
+    const refused = deploy({ pier, release: first, applications: ["api"], mask: () => {} });
+    await expect(refused).rejects.toThrow("Pier refused the token");
+    expect([await readStart(API), await readStart(WEB)]).toEqual(started);
   });
 
   // [test:production-infrastructure/fr-029-interrupted#1]

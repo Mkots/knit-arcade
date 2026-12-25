@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { APPLICATIONS, INFRASTRUCTURE } from "./inventory.ts";
 import type { Pier } from "./pier.ts";
 import { Refusal } from "./refusal.ts";
-import { attempt } from "./update-stack.ts";
+import { applyDefinition, attempt } from "./update-stack.ts";
 
 /** Credentials that their service takes over at its next start. For the others, see docs/infrastructure/security.md. */
 const REPLACEABLE = new Set([
@@ -12,6 +12,7 @@ const REPLACEABLE = new Set([
   "POSTGRES_BACKUP_PASSWORD",
   "VALKEY_PASSWORD",
   "STORAGE_BACKUP_PASSWORD",
+  "STORAGE_RESTORE_PASSWORD",
   "ERRORS_SESSION_SECRET",
   "ERRORS_API_TOKEN",
 ]);
@@ -47,7 +48,7 @@ export async function rotate({ pier, credential, mask }: RotateOptions): Promise
     const environment = await pier.readEnvironment(stack.id);
     await pier.writeEnvironment(stack.id, { ...environment, [credential]: value });
     // The same definition again, so that Compose replaces the containers that have the credential.
-    const failure = await attempt(() => pier.replaceStack(stack.id, stack.yaml));
+    const failure = await attempt(() => applyDefinition(pier, stack.id, stack.yaml));
     /* oxlint-enable eslint/no-await-in-loop */
     if (failure !== undefined) throw new Error(`${name}: ${failure}. Rotate it again`);
     changed.push(name);

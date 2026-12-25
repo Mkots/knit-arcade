@@ -46,14 +46,19 @@ services:
       - -eu
       - /setup.sh
     environment:
+      CONFIGS: "{{configs}}"
       RC_HOST_storage: http://${STORAGE_ADMIN_USER}:${STORAGE_ADMIN_PASSWORD}@rustfs:9000
       BACKUP_USER: ${STORAGE_BACKUP_USER:?}
       BACKUP_PASSWORD: ${STORAGE_BACKUP_PASSWORD:?}
+      RESTORE_USER: ${STORAGE_RESTORE_USER:?}
+      RESTORE_PASSWORD: ${STORAGE_RESTORE_PASSWORD:?}
     configs:
       - source: setup
         target: /setup.sh
       - source: backup-policy
         target: /backup-policy.json
+      - source: restore-policy
+        target: /restore-policy.json
       - source: assets-policy
         target: /assets-policy.json
     networks:
@@ -93,6 +98,9 @@ configs:
       rc admin policy create storage knit-arcade-backup /backup-policy.json
       rc admin user add --secret-from-env BACKUP_PASSWORD storage "$$BACKUP_USER"
       rc admin policy attach storage knit-arcade-backup --user "$$BACKUP_USER"
+      rc admin policy create storage knit-arcade-restore /restore-policy.json
+      rc admin user add --secret-from-env RESTORE_PASSWORD storage "$$RESTORE_USER"
+      rc admin policy attach storage knit-arcade-restore --user "$$RESTORE_USER"
   # [impl:production-infrastructure/fr-015#1]
   backup-policy:
     content: |
@@ -112,6 +120,24 @@ configs:
           {
             "Effect": "Allow",
             "Action": ["s3:GetObject"],
+            "Resource": ["arn:aws:s3:::knit-arcade-assets/*"]
+          }
+        ]
+      }
+  # Only a restoration into production writes assets.
+  restore-policy:
+    content: |
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": ["s3:ListBucket"],
+            "Resource": ["arn:aws:s3:::knit-arcade-assets"]
+          },
+          {
+            "Effect": "Allow",
+            "Action": ["s3:PutObject"],
             "Resource": ["arn:aws:s3:::knit-arcade-assets/*"]
           }
         ]
