@@ -1,0 +1,60 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["package.json"],
+  "globalPassThroughEnv": [
+    "CI",
+    "CHROMIUM_PATH",
+    "DOCKER_*",
+    "GITHUB_*",
+    "PLAYWRIGHT_BROWSERS_PATH",
+    "SPECKNIT_RUN_ID",
+    "TESTCONTAINERS_*",
+    "API_PORT",
+    "API_URL",
+    "DATABASE_URL",
+    "GAME_MANIFESTS_FILE",
+    "LOG_LEVEL",
+    "TRUSTED_GAME_ORIGINS",
+    "VALKEY_URL",
+    "WEB_ORIGIN"
+  ],
+  "tasks": {
+    "topology": {
+      "dependsOn": ["^topology"]
+    },
+    "build": {
+      "dependsOn": ["topology"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.ts", "!README.md"],
+      "outputs": ["dist/**"]
+    },
+    "@knit-arcade/game-sandbox#build": {
+      "dependsOn": ["topology"],
+      "env": ["VITE_TRUSTED_HOST_ORIGINS"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["topology"],
+      "outputs": []
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "test:unit": {
+      "cache": false
+    },
+    "test:contract": {
+      "cache": false
+    },
+    "test:tooling": {
+      "cache": false
+    },
+    "test:integration": {
+      "cache": false
+    },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "cache": false
+    }
+  }
+}

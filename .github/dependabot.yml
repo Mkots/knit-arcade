@@ -1,0 +1,54 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+    groups:
+      # Released together, or checked against each other.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      tanstack:
+        patterns: ["@tanstack/*"]
+      styles:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+      build:
+        patterns: ["vite", "@vitejs/*", "tsdown", "turbo", "typescript"]
+      quality:
+        patterns: ["oxlint", "oxlint-tsgolint", "oxfmt", "fallow", "betterleaks", "lefthook"]
+      testing:
+        patterns: ["vitest", "@playwright/*", "@axe-core/*", "testcontainers", "@testcontainers/*"]
+      specknit:
+        patterns: ["specknit", "@mkots/specknit-*"]
+      database:
+        patterns: ["kysely", "kysely-codegen", "pg", "@types/pg"]
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      images:
+        patterns: ["*"]
+    ignore:
+      # A new major version of PostgreSQL needs a migration of the data.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

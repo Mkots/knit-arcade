@@ -1,0 +1,80 @@
+# Contributing
+
+Start with the [README](README.md) to get a running environment. The [constitution](.specify/memory/constitution.md) has the rules that every
+change follows, and the [conventions](docs/conventions.md) the smaller ones.
+
+## Add a feature
+
+Behaviour is specified before it is built. The skills of Specknit lead through the steps in Claude Code, and every file can
+also be written by hand:
+
+| Step | Skill | Result in `specs/<feature>/` |
+|---|---|---|
+| 1. Describe what is needed and why | `/specknit-specify` | `spec.md` with requirements |
+| 2. Resolve open questions | `/specknit-clarify` | |
+| 3. Decide how | `/specknit-plan` | `plan.md`, `research.md`, `contracts/`, and decision records |
+| 4. Cut it into tasks | `/specknit-tasks` | `tasks.md` |
+| 5. Build it | `/specknit-implement` | Code and tests with the identifiers of the requirements |
+| 6. Prove it | `pnpm verify` | Reports in `.specknit/results/` |
+
+A decision that concerns more than one feature becomes a record in `.specify/memory/adr/`. If the required behaviour changes, raise the
+revision of the requirement (`#1` to `#2`). Every tag with the old revision then counts as outdated until somebody looked at it.
+
+A review of a test is a statement by a person. Only people fill in the column `Reviewed` in `scenarios.md` or run
+`specknit scenarios approve`.
+
+## Add a game
+
+See [games/README.md](games/README.md).
+
+## Change the database
+
+1. Add a file to `packages/database/src/migrations`, and list it in `migrate.ts`.
+2. Run `pnpm db:migrate` and `pnpm db:codegen`.
+3. Commit the migration with the generated types.
+
+[The principles for data](docs/architecture/data.md) say what a migration may do.
+
+## Add a dependency
+
+Add the exact version to the catalog in `pnpm-workspace.yaml`, and refer to it with `catalog:`. pnpm refuses versions that are younger than
+a day, and does not run install scripts. A package that is only a command becomes a [pnpm tool](https://pnpm.io/tools): set
+`"tool": true` for it in `dependenciesMeta`. The stack is decided, so a new technology needs a decision record first. Dependabot raises
+versions every week.
+
+Gortex comes from a GitHub release and not from npm, so its version is in `package.json`, and nobody raises it automatically:
+`pnpm add --save-tool gortex@gh-release:zzet/gortex@<version>`.
+
+## Work with coding agents
+
+[AGENTS.md](AGENTS.md) has the instructions for agents. They look up code in the graph of [Gortex](https://github.com/zzet/gortex), which
+`pnpm install` installs and `.mcp.json` starts. Index your checkout once:
+
+```sh
+pnpm graph:index
+```
+
+`pnpm exec gortex doctor` shows what is missing. `pnpm exec gortex init --hooks-only` also installs the hooks that lead Claude Code to the
+graph. They stay on your machine, in `.claude/settings.local.json`.
+
+## Generated files
+
+| Files | Source | Regenerate | In Git |
+|---|---|---|---|
+| `packages/database/src/generated/types.ts` | The migrated database | `pnpm db:codegen` | yes |
+| `apps/web/src/routeTree.gen.ts` | The files in `apps/web/src/routes` | `pnpm --filter @knit-arcade/web build`, or `pnpm dev` | yes |
+| `pnpm-lock.yaml` | The manifests and the catalog | `pnpm install` | yes |
+| The marked overview at the top of `CLAUDE.md` | Gortex | `pnpm graph:overview` | yes |
+| `.claude/skills/spec*`, `.specify/templates`, the marked block in `CLAUDE.md` | Specknit | `specknit init --claude-md` | yes |
+| `.specknit/results/`, `reports/` | Test runs and Specknit | `pnpm verify` | no |
+| `dist/`, `.turbo/` | Builds | `pnpm build` | no |
+
+Never edit them by hand. A report of a test run is evidence, so it is never copied, changed or cached.
+
+## Commits and pull requests
+
+- [Conventional Commits](https://www.conventionalcommits.org), small enough to review.
+- Hooks check the format, the lint rules and secrets of staged files, and types and specification before a push. They are installed by
+  `pnpm install`. CI repeats all of it.
+- Run `pnpm check` before you push, and `pnpm verify` before you ask for a merge.
+- A pull request says which requirements it changes and what you did not verify.

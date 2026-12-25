@@ -1,0 +1,19 @@
+{
+  "name": "@knit-arcade/game-host",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@knit-arcade/game-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

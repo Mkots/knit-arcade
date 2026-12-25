@@ -1,0 +1,31 @@
+# Security
+
+## Report a vulnerability
+
+Please use [private vulnerability reporting](https://github.com/Mkots/knit-arcade/security/advisories/new) and not a public issue. Describe
+the steps and what an attacker gains. If the form is not available, open an issue that only asks for a private contact.
+
+This is a young project without releases or a public deployment, and it promises no response time. Only the branch `main` gets fixes.
+
+## What the design protects
+
+| Subject | Rule | Decision |
+|---|---|---|
+| Games | Every game is treated as hostile. It runs in a sandboxed frame from another origin and gets no credentials | [ADR-0013](.specify/memory/adr/0013-treat-every-game-as-untrusted-by-the-platform.md) |
+| Messages | Sender window, origin and shape are checked, and each message goes to one exact origin | [ADR-0008](.specify/memory/adr/0008-connect-games-through-a-versioned-postmessage-protocol.md) |
+| Value | Only the server decides about balances and rewards | [ADR-0009](.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md) |
+| Errors | The API reveals no internal detail. The identifier of the request leads to the log | [contract](specs/001-engineering-foundation/contracts/http-api.md) |
+| Dependencies | Exact versions, no install scripts, no releases younger than a day | [ADR-0001](.specify/memory/adr/0001-use-one-pnpm-and-turborepo-monorepo-with-narrow-source.md) |
+| CI | Read-only permissions, actions pinned to commits, no secrets | [workflow](.github/workflows/ci.yml) |
+
+Not there yet, because the features do not exist: authentication, rate limits, a content security policy for the pages, and everything about
+a production deployment.
+
+## Secrets
+
+Settings with secrets live in `.env`, which Git ignores. `.env.example` only has credentials of the local containers. Betterleaks scans each
+commit, and CI scans the files and the whole history.
+
+If a scan finds a real secret, revoke it first. Removing it from a commit does not make it secret again. If the finding is wrong, make the
+filter in `.betterleaks.toml` more exact, for that one value. Do not exclude files. The only file left out is `.env` on
+your disk. It is still found in a commit.

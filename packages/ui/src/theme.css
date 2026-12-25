@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@source "./";
+
+/* The knitted look: warm wool colors, and seams drawn with dashed lines. */
+@theme {
+  --color-wool: #fbf4e6;
+  --color-linen: #f0e3cb;
+  --color-ink: #3b2a20;
+  --color-bark: #6b4f3d;
+  --color-berry: #a8324a;
+  --color-berry-deep: #86253a;
+  --color-moss: #3f6b3a;
+  --font-sans: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Nunito, system-ui, sans-serif;
+  --radius-patch: 1.25rem;
+}
+
+/* A seam inside of the edge of an element. */
+@utility stitched {
+  outline: 2px dashed color-mix(in oklab, currentColor 45%, transparent);
+  outline-offset: -0.5rem;
+}
+
+@layer base {
+  body {
+    @apply bg-wool text-ink font-sans antialiased;
+  }
+}

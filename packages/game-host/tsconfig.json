@@ -1,0 +1,7 @@
+{
+  "extends": "@knit-arcade/typescript-config/base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"]
+  },
+  "include": ["src"]
+}

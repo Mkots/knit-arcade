@@ -1,0 +1,36 @@
+# Services for local development. Nothing here is meant for production.
+name: knit-arcade
+
+# [impl:engineering-foundation/fr-002#1]
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: knit
+      POSTGRES_PASSWORD: knit
+      POSTGRES_DB: knit_arcade
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username=knit", "--dbname=knit_arcade"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine
+    command: ["valkey-server", "/etc/valkey/valkey.conf"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - ./infrastructure/docker/valkey.conf:/etc/valkey/valkey.conf:ro
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

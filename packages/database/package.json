@@ -1,0 +1,27 @@
+{
+  "name": "@knit-arcade/database",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "db:migrate": "node --env-file-if-exists=../../.env scripts/migrate.ts",
+    "db:codegen": "node --env-file-if-exists=../../.env scripts/codegen.ts",
+    "db:codegen:check": "node --env-file-if-exists=../../.env scripts/codegen.ts --verify"
+  },
+  "dependencies": {
+    "kysely": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "kysely-codegen": "catalog:",
+    "typescript": "catalog:"
+  }
+}

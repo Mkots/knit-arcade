@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gortex": {
+      "command": "pnpm",
+      "args": ["exec", "gortex", "mcp"]
+    }
+  }
+}
