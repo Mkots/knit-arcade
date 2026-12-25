@@ -129,7 +129,8 @@ writes next to the page. `packages/error-reports` builds each report again from 
 a credential or an address of a person, the stack, the release, the environment and the ID of the request.
 
 The browser files name no source map and are published without them. The build keeps the maps apart as an artifact of the workflow for seven
-days, and the deployment gives them to Rustrak. The repository is public, so the artifact reveals nothing. A lost map does not stop a
+days, and the deployment gives them to Rustrak. It reads the token for that from Pier, so GitHub does not need one of its own, other than
+ADR-0023 expected. The repository is public, so the artifact reveals nothing. A lost map does not stop a
 release.
 
 ### Images and pull requests

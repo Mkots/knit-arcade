@@ -52,6 +52,8 @@ unit. The sum of the rows explains each balance.
 - The tables of the platform live in the schema `platform`. Run `pnpm db:migrate` and `pnpm db:codegen`, and commit the types.
 - While a release is under way, old and new code use the same schema. Removing or renaming takes two releases: first the code stops using
   it, then it goes.
+- A migration that removes or renames something has `contracts: true`. An earlier release then refuses to start with this schema, instead of
+  failing later.
 - Errors are fixed with a new migration. There are no `down` functions, because undoing one on real data is a change of its own.
 
 ## Recovery
@@ -65,4 +67,4 @@ unit. The sum of the rows explains each balance.
 | The process stops in a transaction | PostgreSQL rolls it back. The caller repeats the request with the same key |
 | A migration fails | It is rolled back, and the older schema stays |
 
-Backups, retention and the recovery time are decided with the first production deployment, which does not exist yet.
+[Backups and recovery](../infrastructure/recovery.md) has the runbook for a lost or damaged database.

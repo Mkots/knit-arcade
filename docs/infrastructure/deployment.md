@@ -1,0 +1,98 @@
+# Production: Provision, Release, Operate
+
+[The contract](../../specs/002-production-infrastructure/contracts/operations.md) lists all commands. They only start a workflow, so they
+need the `gh` CLI with access to the repository, and no access to the server. `gh run watch` shows the result.
+
+## Prepare a server
+
+By hand, once for each server:
+
+1. Install Ubuntu, Docker with Compose, and [Pier](https://github.com/joveptesg/pier) 1.9. The operations refuse another version of Pier.
+2. Point the names of the [contract](../../specs/002-production-infrastructure/contracts/domains.md) to the server.
+3. Create the administrator of Pier, and give the panel the name `pier.knit-arcade.win`. Then close the port of the first setup, so that only
+   22, 80 and 443 are open.
+4. Create a token in Pier. Store it as the secret `PIER_TOKEN` in the environment `production` of the repository. This environment only
+   admits the branch `main` and tags `v*`.
+
+Then `pnpm infra:bootstrap`. It checks the server first and names everything that is missing. It creates only what does not exist, so repeat
+it whenever a definition of the infrastructure changed.
+
+## Release
+
+Publish a release with a tag such as `v0.2.0` on GitHub, from a commit of `main` whose checks passed.
+
+```mermaid
+flowchart TD
+  publish[Owner publishes v0.2.0] --> confirm{On main, and<br/>checks passed?}
+  confirm -->|no| refused[Refused, nothing is built]
+  confirm -->|yes| build[Build and test the affected images] --> manifest[Attach release.json]
+  manifest --> deploy[Deploy one application after the other]
+  deploy --> ready{Ready in time?}
+  ready -->|no| back[The earlier release returns,<br/>the workflow fails]
+  ready -->|yes| smoke[Check production from outside]
+```
+
+Turborepo decides which images are built. All others are taken from the release before. If a run fails, start it again: images that exist
+are not built twice, and applications that are current are left alone.
+
+A failed check from outside does not return the release, because its cause is often a name, a certificate or another service. Read
+the result and decide.
+
+The images on GHCR have to be public, or Pier needs a login for `ghcr.io` under its registries. A new package on GHCR can start as private.
+
+## Go back
+
+```bash
+pnpm infra:rollback web v0.1.0
+```
+
+One application returns to the image of that release. If a migration since then removed something that the earlier API needs, the
+rollback is refused before anything changes. Then fix the error in a new release.
+
+A bad static release goes back the same way. Visitors with an open page keep their files, because files with a hash stay available.
+
+## Look at the state
+
+| Question | Command |
+|---|---|
+| What runs, from which image, how full is the disk, how old is the backup? | `pnpm infra:status` |
+| Does it work for visitors? | `pnpm infra:smoke` |
+| What went wrong inside? | `https://errors.knit-arcade.win`, or the logs of the container in the panel of Pier |
+
+The check from outside sends one error, "Check of production. Nothing is wrong", to the projects of the web application and the sandbox.
+It is removed with all other errors after 90 days.
+
+## Troubleshooting
+
+| What you see | Meaning and next step |
+|---|---|
+| `Pier refused the token` | It was revoked or replaced. Create a new one and update the secret `PIER_TOKEN` |
+| `Only … GB of the disk are free` | Nothing was changed. `infra:status` shows the size of each volume. Images that no release needs can be removed one by one in the panel. Never prune the whole server: it may have other projects |
+| `… does not lead to the server` | The name has another address in DNS |
+| `… already leads to another service` | Somebody else uses the name in Pier. The operations never take it over |
+| The certificate of a new name is not valid | Traefik orders it at the first visit. If it stays, look at the log of `pier-traefik`: the DNS or a limit of Let's Encrypt |
+| `This release does not work with the schema after …` | See [Go back](#go-back) |
+| The API answers 503 at `/health/ready` | The answer names the store. The API recovers by itself when the store is back |
+| `The latest backup failed` | See [recovery](recovery.md#a-backup-failed) |
+
+## Add a game
+
+1. Build it as [games/README.md](../../games/README.md) describes. Its specification comes first.
+2. Add a stack such as [`sandbox.yaml`](../../infrastructure/stacks/sandbox.yaml), and its name in the settings of Caddy in
+   [`static.yaml`](../../infrastructure/stacks/static.yaml) with `import application <id> https://knit-arcade.win`.
+3. Add it to `APPLICATIONS` and the names of `knit-arcade-static` in [`inventory.ts`](../../infrastructure/operations/src/inventory.ts), and its
+   recipe in [`build.ts`](../../infrastructure/operations/src/build.ts).
+4. Add its project to [`errors.yaml`](../../infrastructure/stacks/errors.yaml), and its key to the credentials of `knit-arcade-errors`. The jobs
+   need the key as well, for a restoration.
+5. Add it to [`production.json`](../../infrastructure/games/production.json) and its origin to `TRUSTED_GAME_ORIGINS` in
+   [`web.yaml`](../../infrastructure/stacks/web.yaml).
+6. Move its name in the [contract](../../specs/002-production-infrastructure/contracts/domains.md) out of the reserved ones, and add it to the
+   [check of production](../../infrastructure/operations/src/smoke.ts).
+7. After the merge: `pnpm infra:bootstrap`, then a release.
+
+## Add a service
+
+Steps 2, 3 and 6 in the same way, with a route of its own if it has a public name. The [tests of the
+definitions](../../tests/infrastructure/src/definitions.test.ts) refuse a service without limits for memory and logs, or with a port that is open
+to the internet. A service that always runs needs a health check, and the stack
+the service `ready`. Write definitions in the block style of YAML, because Pier rewrites them line by line.

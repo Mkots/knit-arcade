@@ -36,6 +36,7 @@ the sender, the shape and the capability of each message.
 | `apps/game-sandbox` | Stand-in for a game in development and tests | Being a game |
 | `packages/contracts` | Schemas of the HTTP API that web and API share | Logic |
 | `packages/database` | Connection, migrations, generated types | Business queries, which belong to their module in the API |
+| `packages/error-reports` | What a report of an error may contain | Sending it, which the SDK of each application does |
 | `packages/game-protocol` | Messages, versions, capabilities, manifests | Windows, frames, frameworks |
 | `packages/game-sdk` | The end of the game | Anything about the host |
 | `packages/game-host` | The end of the platform, frames and their lifecycle | Anything about the SDK, React |
@@ -45,9 +46,9 @@ the sender, the shape and the capability of each message.
 
 ```mermaid
 flowchart TD
-  web[apps/web] --> contracts & host[game-host] & protocol[game-protocol] & ui
-  api[apps/api] --> contracts & database
-  sandbox[apps/game-sandbox] --> sdk[game-sdk]
+  web[apps/web] --> contracts & host[game-host] & protocol[game-protocol] & ui & reports[error-reports]
+  api[apps/api] --> contracts & database & reports
+  sandbox[apps/game-sandbox] --> sdk[game-sdk] & reports
   games[games/*] --> sdk
   sdk --> protocol
   host --> protocol
@@ -85,5 +86,6 @@ message.
 ## Related
 
 - [Data, transactions and recovery](data.md)
+- [Production](../infrastructure/architecture.md)
 - [Conventions](../conventions.md)
 - [Technology stack](../../.specify/memory/stack.md)

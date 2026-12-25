@@ -1,0 +1,86 @@
+# Production: Architecture
+
+What runs where. The rules are in the [specification](../../specs/002-production-infrastructure/spec.md), the reasons in ADR
+[0016](../../.specify/memory/adr/0016-run-production-on-one-server-with-docker-compose.md) to
+[0024](../../.specify/memory/adr/0024-back-up-daily-to-rustfs-and-optionally-to-another-place.md), and the exact settings in
+[`infrastructure/stacks/`](../../infrastructure/stacks).
+
+## Overview
+
+```mermaid
+flowchart LR
+  visitor[Visitor] -->|HTTPS| traefik
+  owner[Owner] -->|publishes a release| github[GitHub Actions]
+  github -->|images| ghcr[(GHCR)]
+  github -->|API of Pier| pier
+  subgraph server[Server]
+    pier[Pier] --> traefik[Traefik<br/>certificates, routes]
+    traefik -->|apex| web[web]
+    traefik -->|api| api[api]
+    traefik -->|www, sandbox, ui| caddy[Caddy]
+    traefik -->|s3| rustfs[(RustFS)]
+    traefik -->|errors| rustrak[(Rustrak)]
+    api --> pg[(PostgreSQL)]
+    api --> vk[(Valkey)]
+    migrations[migrations<br/>once per release] --> pg
+    jobs[jobs<br/>daily backup] --> pg & rustfs & rustrak
+    publishers[publishers of sandbox and ui<br/>once per release] --> caddy
+  end
+  ghcr -->|pulls| server
+  rustfs -.->|optional copy| elsewhere[(Storage at another place)]
+```
+
+[The contract](../../specs/002-production-infrastructure/contracts/domains.md) lists every public name. The names of the planned games
+answer with 404 until a game exists.
+
+## Stacks
+
+Each stack changes alone. A release never restarts the first four.
+
+| Stack in Pier | Services that always run | Changed by |
+|---|---|---|
+| `knit-arcade-data` | `postgres`, `valkey` | `infra:bootstrap` |
+| `knit-arcade-storage` | `rustfs` | `infra:bootstrap` |
+| `knit-arcade-errors` | `rustrak` | `infra:bootstrap` |
+| `knit-arcade-static` | `caddy` | `infra:bootstrap` |
+| `knit-arcade-migrations` | none, runs once | a release |
+| `knit-arcade-api`, `knit-arcade-web` | `api`, `web` | a release |
+| `knit-arcade-sandbox`, `knit-arcade-ui` | none, copies its files once | a release |
+| `knit-arcade-jobs` | `schedule` | a release |
+
+Most stacks end with the service `ready`. It only waits for the others, so that Pier answers when the stack works or failed.
+
+**Who owns what**: this repository owns the definitions. Pier owns the containers, the routes, the certificates and the credentials. Do not
+edit a stack in the panel: no operation notices it, and the next change of the definition overwrites it.
+
+## Networks
+
+| Network | Members | Internet |
+|---|---|---|
+| `pier-net` | Traefik, and every service that has a network, because Pier connects them | yes |
+| `knit-arcade-data` | PostgreSQL, Valkey, API, migrations, jobs | no |
+| `knit-arcade-storage` | RustFS, its setup, jobs | no |
+| `knit-arcade-errors` | Rustrak, its setup | no |
+| `knit-arcade-static` | Caddy | yes |
+
+PostgreSQL and Valkey listen only on their address in `knit-arcade-data`. The ports that Pier needs for its routes are bound to `127.0.0.1`.
+From outside, only 22, 80 and 443 are open.
+
+## Persistent data
+
+| Volume | Owner | Content | After its loss |
+|---|---|---|---|
+| `knit-arcade-postgres` | PostgreSQL | Data of the platform | Restore a backup |
+| `knit-arcade-objects` | RustFS | Assets, and the backups themselves | Restore from the copy at another place, if there is one |
+| `knit-arcade-errors` | Rustrak | Errors and source maps, 90 days | Restore a backup |
+| `knit-arcade-static` | Caddy | Releases of static applications | Deploy the release again |
+
+Valkey keeps nothing on disk.
+
+## Known limits
+
+- One server: while it is down, everything is down.
+- An update of the API or the web application interrupts it for a few seconds. Static applications change without a failed request.
+- Backups are on the same disk until a [copy at another place](recovery.md#copy-at-another-place) is configured.
+- The token of Pier has all rights of the panel. Pier knows no smaller ones.
+- Nobody gets a message when something fails. GitHub reports a failed workflow, and `pnpm infra:status` shows the rest on demand.

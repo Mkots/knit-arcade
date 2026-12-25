@@ -77,7 +77,7 @@
 
 ## Phase 9: Polish
 
-- [ ] T036 [P] Write docs/infrastructure/, and update docs/architecture/overview.md, README.md, SECURITY.md and .specify/memory/stack.md
+- [X] T036 [P] Write docs/infrastructure/, and update docs/architecture/overview.md, README.md, SECURITY.md and .specify/memory/stack.md
 - [ ] T037 Review assertions, architecture and security independently, and resolve the findings
 - [ ] T038 Follow quickstart.md, and restore a backup of production into an isolated database
 - [ ] T039 Run all tests, `specknit lint`, `specknit trace` and `specknit gate` until each exits 0

@@ -5,7 +5,7 @@
 Please use [private vulnerability reporting](https://github.com/Mkots/knit-arcade/security/advisories/new) and not a public issue. Describe
 the steps and what an attacker gains. If the form is not available, open an issue that only asks for a private contact.
 
-This is a young project without releases or a public deployment, and it promises no response time. Only the branch `main` gets fixes.
+This is a young project, and it promises no response time. Only the branch `main` gets fixes.
 
 ## What the design protects
 
@@ -17,14 +17,18 @@ This is a young project without releases or a public deployment, and it promises
 | Errors | The API reveals no internal detail. The identifier of the request leads to the log | [contract](specs/001-engineering-foundation/contracts/http-api.md) |
 | Dependencies | Exact versions, no install scripts, no releases younger than a day | [ADR-0001](.specify/memory/adr/0001-use-one-pnpm-and-turborepo-monorepo-with-narrow-source.md) |
 | CI | Read-only permissions, actions pinned to commits, no secrets | [workflow](.github/workflows/ci.yml) |
+| Production | Private stores, one credential for each purpose, images without root rights | [runbook](docs/infrastructure/security.md) |
+| Reports of errors | Built from a list of what may leave, without data of players | [ADR-0022](.specify/memory/adr/0022-track-errors-with-rustrak.md) |
 
-Not there yet, because the features do not exist: authentication, rate limits, a content security policy for the pages, and everything about
-a production deployment.
+Not there yet, because the features do not exist: authentication, rate limits, and a content security policy for the pages
+beyond the ban on embedding them.
 
 ## Secrets
 
 Settings with secrets live in `.env`, which Git ignores. `.env.example` only has credentials of the local containers. Betterleaks scans each
 commit, and CI scans the files and the whole history.
+
+Credentials of production are created on the server and never leave it, see [the runbook](docs/infrastructure/security.md).
 
 If a scan finds a real secret, revoke it first. Removing it from a commit does not make it secret again. If the finding is wrong, make the
 filter in `.betterleaks.toml` more exact, for that one value. Do not exclude files. The only file left out is `.env` on

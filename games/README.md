@@ -40,3 +40,4 @@ reasons, and `pnpm analyze` enforces it.
    [`infrastructure/games/local.json`](../infrastructure/games/local.json) and its origin to `TRUSTED_GAME_ORIGINS`. Only a changed
    `TRUSTED_GAME_ORIGINS` needs a restart of the web application.
 7. Open `/play/<id>`.
+8. Bring it to [production](../docs/infrastructure/deployment.md#add-a-game).
