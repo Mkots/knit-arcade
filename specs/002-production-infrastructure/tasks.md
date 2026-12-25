@@ -13,14 +13,14 @@
 
 - [X] T003 [P] Build Pier in a container with its own Docker daemon and a local registry in tests/infrastructure/src/pier/, from the pinned binary of the installed version
 - [X] T004 [P] Write the client of the API of Pier with validated answers in infrastructure/operations/src/pier.ts
-- [ ] T005 [P] Write the inventory of stacks, applications, domains and credentials in infrastructure/operations/src/inventory.ts
+- [X] T005 [P] Write the inventory of stacks, applications, domains and credentials in infrastructure/operations/src/inventory.ts
 - [X] T006 Write the update of a stack with the return to the definition before in infrastructure/operations/src/update-stack.ts (`req:production-infrastructure/fr-027#1`) (tag)
 
 ## Phase 3: User Story 1 - Provision the platform (P1)
 
 **Goal**: One command provides every service. **Independent test**: run it twice on an empty Pier.
 
-- [ ] T007 [P] [US1] Define PostgreSQL with its roles, and Valkey, in infrastructure/stacks/data.yaml and infrastructure/docker/ (`req:production-infrastructure/fr-006#2`, `req:production-infrastructure/fr-011#1`, `req:production-infrastructure/fr-013#1`) (tag)
+- [X] T007 [P] [US1] Define PostgreSQL with its roles, and Valkey, in infrastructure/stacks/data.yaml and infrastructure/docker/ (`req:production-infrastructure/fr-006#2`, `req:production-infrastructure/fr-011#1`, `req:production-infrastructure/fr-013#1`) (tag)
 - [ ] T008 [P] [US1] Define RustFS with buckets, users and policies in infrastructure/stacks/storage.yaml (`req:production-infrastructure/fr-014#1`, `req:production-infrastructure/fr-015#1`) (tag)
 - [ ] T009 [P] [US1] Define Rustrak with its projects in infrastructure/stacks/errors.yaml
 - [ ] T010 [US1] Create missing credentials, mask them, and check settings in infrastructure/operations/src/credentials.ts and infrastructure/operations/src/settings.ts (`req:production-infrastructure/fr-004#2`, `req:production-infrastructure/fr-005#1`) (tag)
