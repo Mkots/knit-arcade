@@ -1,0 +1,25 @@
+{
+  "name": "@knit-arcade/error-reports",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@sentry/core": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@mkots/specknit-vitest": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

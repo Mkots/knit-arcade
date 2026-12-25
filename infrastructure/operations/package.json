@@ -7,9 +7,11 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "maps:upload": "sentry sourcemap upload"
   },
   "dependencies": {
+    "sentry": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

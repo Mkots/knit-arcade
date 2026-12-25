@@ -247,7 +247,7 @@ describe("Provisioning", () => {
     await expect(replace("POSTGRES_ADMIN_PASSWORD")).rejects.toThrow("cannot be rotated");
   });
 
-  // [test:production-infrastructure/fr-005-token]
+  // [test:production-infrastructure/fr-005-token#1]
   it("refuses a token that is not valid, and changes nothing", async () => {
     const starts = await readStarts();
     await expect(provision(server.connect("wrong"))).rejects.toThrow("Pier refused the token");

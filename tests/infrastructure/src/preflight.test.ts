@@ -79,7 +79,7 @@ describe("Before a deployment", () => {
     expect(enough).not.toContain("disk");
   });
 
-  // [test:production-infrastructure/fr-005-pier]
+  // [test:production-infrastructure/fr-005-pier#1]
   it("stops if Pier does not answer, and says so", async () => {
     const pier = createPier({ url: "http://127.0.0.1:9", token: "secret-token" });
     const failure = await readFailure(deploy({ pier, release, ...silent }));

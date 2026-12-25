@@ -108,7 +108,10 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
     {
       name: "knit-arcade-api",
       file: "api.yaml",
-      borrowed: { "knit-arcade-data": ["POSTGRES_API_PASSWORD", "VALKEY_PASSWORD"] },
+      borrowed: {
+        "knit-arcade-data": ["POSTGRES_API_PASSWORD", "VALKEY_PASSWORD"],
+        "knit-arcade-errors": ["ERRORS_API_KEY"],
+      },
       route: { service: "api", names: ["api.knit-arcade.win"] },
     },
   ],
@@ -116,10 +119,18 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
     {
       name: "knit-arcade-web",
       file: "web.yaml",
+      borrowed: { "knit-arcade-errors": ["ERRORS_WEB_KEY"] },
       route: { service: "web", names: ["knit-arcade.win"] },
     },
   ],
-  sandbox: [{ name: "knit-arcade-sandbox", file: "sandbox.yaml", job: "publish" }],
+  sandbox: [
+    {
+      name: "knit-arcade-sandbox",
+      file: "sandbox.yaml",
+      borrowed: { "knit-arcade-errors": ["ERRORS_SANDBOX_KEY"] },
+      job: "publish",
+    },
+  ],
   ui: [{ name: "knit-arcade-ui", file: "ui.yaml", job: "publish" }],
   jobs: [
     {

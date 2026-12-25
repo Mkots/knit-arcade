@@ -13,6 +13,7 @@ describe("readWebConfig", () => {
       apiUrl: "https://api.arcade.example",
       gameManifestsFile: "games.json",
       trustedGameOrigins: ["https://one.example", "https://two.example"],
+      reports: undefined,
     });
   });
 

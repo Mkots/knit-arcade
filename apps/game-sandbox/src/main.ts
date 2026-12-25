@@ -1,5 +1,7 @@
 import { connectToHost, GameSdkError } from "@knit-arcade/game-sdk";
 
+import { startErrorReports } from "./error-reports.ts";
+
 // A stand-in for a game. It shows the state of the connection and can use the one request that exists.
 const state = document.querySelector<HTMLElement>("#state");
 const pingButton = document.querySelector<HTMLButtonElement>("#ping");
@@ -10,6 +12,8 @@ const show = (text: string): void => {
   // The frame disappears right after the end, so the log is where its last state can be seen.
   console.info(text);
 };
+
+void startErrorReports();
 
 const describe = (error: unknown): string =>
   error instanceof GameSdkError ? error.code : "unexpected error";

@@ -6,8 +6,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the packages infrastructure/operations/package.json, infrastructure/jobs/package.json and tests/infrastructure/package.json with their settings for TypeScript and Vitest, and list them in pnpm-workspace.yaml
-- [ ] T002 Add the zones of the new packages to fallow.toml, the source `infrastructure` to specknit.toml and the commands `infra:*` to package.json
+- [X] T001 Add the packages infrastructure/operations/package.json, infrastructure/jobs/package.json and tests/infrastructure/package.json with their settings for TypeScript and Vitest, and list them in pnpm-workspace.yaml
+- [X] T002 Add the zones of the new packages to fallow.toml, the source `infrastructure` to specknit.toml and the commands `infra:*` to package.json
 
 ## Phase 2: Foundational
 
@@ -33,14 +33,14 @@
 
 **Goal**: A published release replaces what it affects. **Independent test**: release one application and compare the start times of the others.
 
-- [ ] T015 [P] [US3] Write the Dockerfiles of web, API, static applications and jobs in infrastructure/docker/, and test their rules in tests/infrastructure/src/images.test.ts (`req:production-infrastructure/fr-009#1`, `req:production-infrastructure/fr-040#1`) (tag)
+- [X] T015 [P] [US3] Write the Dockerfiles of web, API, static applications and jobs in infrastructure/docker/, and test their rules in tests/infrastructure/src/images.test.ts (`req:production-infrastructure/fr-009#1`, `req:production-infrastructure/fr-040#1`) (tag)
 - [X] T016 [P] [US3] Mark contracting migrations and check the schema in packages/database/src/migrate.ts, with the entry apps/api/src/migrate.ts (`req:production-infrastructure/fr-012#1`, `req:production-infrastructure/fr-028#1`) (tag)
 - [X] T017 [P] [US3] Define the stacks of the API and the web application in infrastructure/stacks/migrations.yaml, infrastructure/stacks/api.yaml and infrastructure/stacks/web.yaml (`req:production-infrastructure/fr-008#1`) (tag)
 - [X] T018 [US3] Write the manifest and the selection of affected applications in infrastructure/operations/src/release.ts, with tests beside it (`req:production-infrastructure/fr-024#2`, `req:production-infrastructure/fr-025#2`) (tag)
 - [X] T019 [US3] Deploy and roll back in infrastructure/operations/src/deploy.ts (`req:production-infrastructure/fr-023#1`, `req:production-infrastructure/fr-029#1`) (tag)
 - [X] T020 [US3] Test deployment, failed migration, failed release, registry, rollback and independence in tests/infrastructure/src/deploy.test.ts (`req:production-infrastructure/fr-012#1`, `req:production-infrastructure/fr-023#1`, `req:production-infrastructure/fr-027#1`, `req:production-infrastructure/fr-028#1`, `req:production-infrastructure/fr-029#1`) (tag)
-- [ ] T021 [US3] Build, test, publish and deploy in .github/workflows/release.yml, and start all other operations in .github/workflows/operations.yml (`req:production-infrastructure/fr-026#1`) (tag)
-- [ ] T022 [US3] Validate Dockerfiles, stacks and workflows in .github/workflows/ci.yml, and test triggers, permissions and concurrency in tests/tooling/src/workflows.test.ts (`req:production-infrastructure/fr-025#2`, `req:production-infrastructure/fr-026#1`, `req:production-infrastructure/fr-038#1`) (tag)
+- [X] T021 [US3] Build, test, publish and deploy in .github/workflows/release.yml, and start all other operations in .github/workflows/operations.yml (`req:production-infrastructure/fr-026#1`) (tag)
+- [X] T022 [US3] Validate Dockerfiles, stacks and workflows in .github/workflows/ci.yml, and test triggers, permissions and concurrency in tests/tooling/src/workflows.test.ts (`req:production-infrastructure/fr-025#2`, `req:production-infrastructure/fr-026#1`, `req:production-infrastructure/fr-038#1`) (tag)
 
 ## Phase 5: User Story 4 - Release a game on its own (P2)
 
@@ -63,16 +63,16 @@
 
 **Goal**: Errors and state are visible. **Independent test**: cause an error in each application.
 
-- [ ] T030 [P] [US6] Report errors of the API in apps/api/src/error-reports.ts (`req:production-infrastructure/fr-016#1`, `req:production-infrastructure/fr-017#1`, `req:production-infrastructure/fr-018#1`) (tag)
-- [ ] T031 [P] [US6] Report errors of the web application in apps/web/src/error-reports.ts, and of the sandbox in apps/game-sandbox/src/error-reports.ts
+- [X] T030 [P] [US6] Report errors of the API in apps/api/src/error-reports.ts (`req:production-infrastructure/fr-016#1`, `req:production-infrastructure/fr-017#1`, `req:production-infrastructure/fr-018#1`) (tag)
+- [X] T031 [P] [US6] Report errors of the web application in apps/web/src/features/error-reports/, and of the sandbox in apps/game-sandbox/src/error-reports.ts
 - [X] T032 [P] [US6] Show the state in infrastructure/operations/src/status.ts, and test it in tests/infrastructure/src/backup.test.ts (`req:production-infrastructure/fr-036#1`) (tag)
-- [ ] T033 [US6] Test reports, scrubbing and an unavailable tracker in tests/infrastructure/src/errors.test.ts and tests/e2e/src/error-reports.spec.ts (`req:production-infrastructure/fr-016#1`, `req:production-infrastructure/fr-017#1`, `req:production-infrastructure/fr-018#1`) (tag)
+- [X] T033 [US6] Test reports, scrubbing and an unavailable tracker in tests/infrastructure/src/errors.test.ts and tests/e2e/src/error-reports.spec.ts (`req:production-infrastructure/fr-016#1`, `req:production-infrastructure/fr-017#1`, `req:production-infrastructure/fr-018#1`) (tag)
 
 ## Phase 8: User Story 2 - Use the platform in production (P1)
 
 **Goal**: Everything works under its public name. **Independent test**: the check of production.
 
-- [ ] T034 [US2] Write the check of production in tests/production/, and test its logic in tests/infrastructure/src/smoke.test.ts (`req:production-infrastructure/fr-037#1`) (tag)
+- [X] T034 [US2] Write the check of production in tests/production/, and test its logic in tests/infrastructure/src/smoke.test.ts (`req:production-infrastructure/fr-037#1`) (tag)
 - [ ] T035 [US2] Provision production, publish the first release and run the check against the real addresses
 
 ## Phase 9: Polish

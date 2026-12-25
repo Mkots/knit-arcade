@@ -131,7 +131,7 @@ describe("A deployment", () => {
     expect(await Promise.all(others.map(readStart))).toEqual(before);
   });
 
-  // [test:production-infrastructure/fr-012-failure]
+  // [test:production-infrastructure/fr-012-failure#1]
   it("keeps the API of the release before if a migration fails halfway", async () => {
     const started = await readStart(API);
     const api = await buildStandIn(server, {
@@ -148,7 +148,7 @@ describe("A deployment", () => {
     expect(await query("select * from player")).toBe("Ada");
   });
 
-  // [test:production-infrastructure/fr-027-schema]
+  // [test:production-infrastructure/fr-027-schema#1]
   it("brings back the API of the release before on the newer schema", async () => {
     const api = await buildStandIn(server, {
       image: "api:sick",
@@ -163,7 +163,7 @@ describe("A deployment", () => {
     expect(await query("select name, level is null from player")).toBe("Ada|t");
   });
 
-  // [test:production-infrastructure/fr-027-registry]
+  // [test:production-infrastructure/fr-027-registry#1]
   it("never stops the running release if the registry does not answer", async () => {
     const started = await readStart(WEB);
     const web = `127.0.0.1:9/web@sha256:${"0".repeat(64)}`;
@@ -172,7 +172,7 @@ describe("A deployment", () => {
     expect(await readStart(WEB)).toBe(started);
   });
 
-  // [test:production-infrastructure/fr-029-interrupted]
+  // [test:production-infrastructure/fr-029-interrupted#1]
   it("is completed by the same deployment after it stopped between two applications", async () => {
     const release = createRelease("v1.5.0", {
       api: await buildStandIn(server, { image: "api:2" }),

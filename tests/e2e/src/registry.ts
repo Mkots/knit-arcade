@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import { gameManifestSchema } from "@knit-arcade/game-protocol";
@@ -31,6 +31,11 @@ const INITIAL_ENTRIES: readonly unknown[] = [
 export async function resetRegistry(): Promise<void> {
   await mkdir(directory, { recursive: true });
   await writeEntries(INITIAL_ENTRIES);
+}
+
+/** Takes the list away, as a mistake of an operator would. */
+export async function removeRegistry(): Promise<void> {
+  await rm(file);
 }
 
 /** Registers the sandbox under another identifier, as an operator would. */

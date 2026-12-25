@@ -1,5 +1,4 @@
 # The API and the web application, each as a target. The context is the repository.
-# [impl:production-infrastructure/fr-009#1]
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 WORKDIR /app
 
@@ -18,7 +17,12 @@ RUN pnpm install --frozen-lockfile --filter '@knit-arcade/api...' \
 FROM source AS build-web
 RUN pnpm install --frozen-lockfile --filter '@knit-arcade/web...' \
   && pnpm --filter @knit-arcade/web build \
+  && pnpm --filter @knit-arcade/web exec sh ../../infrastructure/docker/take-maps.sh dist/client/assets /maps \
   && pnpm --filter @knit-arcade/web deploy --prod --legacy /out
+
+# Only for the error tracking. No image has them.
+FROM scratch AS maps
+COPY --from=build-web /maps /
 
 FROM base AS runtime
 ARG COMMIT

@@ -39,6 +39,7 @@
     "infra:backup": "node infrastructure/operations/src/main.ts backup",
     "infra:restore": "node infrastructure/operations/src/main.ts restore",
     "infra:rotate": "node infrastructure/operations/src/main.ts rotate",
+    "infra:smoke": "node infrastructure/operations/src/main.ts smoke",
     "infra:release": "node infrastructure/operations/src/main.ts",
     "graph:index": "gortex track .",
     "graph:overview": "gortex init --yes --analyze --no-skills --no-hooks --agents claude-code",

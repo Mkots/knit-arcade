@@ -123,9 +123,14 @@ the service `task` to the definition, waits until it ended, reads its output, an
 
 ### Reports of errors
 
-Web and API get the address of their project from the environment, so one image fits every environment. The sandbox and the browser part of
-the web application get theirs at build time and from the server. Only the message, the stack, the release and the environment leave the
-application.
+Every application gets the address of its project from the environment, so one image fits every environment. The browser part of the web
+application reads it from a `meta` element that the server renders, and a static application from `error-reports.json`, which its publisher
+writes next to the page. `packages/error-reports` builds each report again from a list of what may leave: the message without what looks like
+a credential or an address of a person, the stack, the release, the environment and the ID of the request.
+
+The browser files name no source map and are published without them. The build keeps the maps apart as an artifact of the workflow for seven
+days, and the deployment gives them to Rustrak. The repository is public, so the artifact reveals nothing. A lost map does not stop a
+release.
 
 ### Images and pull requests
 
@@ -135,8 +140,13 @@ The tests of the operations use small stand-ins for the applications.
 
 ### Check of production
 
-`pnpm infra:smoke` runs Playwright and TLS checks from outside of the server against a base name. It is no source of the gate, because it
-depends on the outside world. Its own logic is tested against a local server.
+`pnpm infra:smoke` runs in GitHub Actions, at the end of each release and on demand, because only there it can ask Pier for the state of the
+services and the backups. It looks at every public name from outside of the server, and then uses the platform in a browser with Playwright.
+Each check repeats for five minutes before it fails, because a new certificate and the first backup need a moment. It is no source of the
+gate, because it depends on the outside world. Its own logic is tested against a local server.
+
+A failed check does not return a release: the deployment itself already returned every application that did not become ready, and what is
+left, such as a name, a certificate or another service, would not be repaired by an older image. The owner decides about a rollback.
 
 ## Project Structure
 

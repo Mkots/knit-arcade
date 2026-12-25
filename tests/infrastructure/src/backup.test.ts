@@ -191,7 +191,7 @@ describe("Backups", () => {
     expect(await readStart(API)).toBe(starts);
   });
 
-  // [test:production-infrastructure/fr-036-failure]
+  // [test:production-infrastructure/fr-036-failure#1]
   it("do not hide a service that has stopped", async () => {
     const valkey = "pier-knit-arcade-data-valkey-1";
     await server.run(["docker", "stop", valkey]);
@@ -261,7 +261,7 @@ describe("Backups", () => {
     expect(await readStart(API)).toBe(start);
   });
 
-  // [test:production-infrastructure/fr-034-refused]
+  // [test:production-infrastructure/fr-034-refused#1]
   it("are refused if one byte is different, before anything changes", async () => {
     const damaged = await makeBackup();
     const object = `storage/knit-arcade-backups/backups/${damaged}/platform.dump`;
@@ -297,7 +297,7 @@ describe("Backups", () => {
     expect(await report()).toBe("200");
   });
 
-  // [test:production-infrastructure/fr-033-storage]
+  // [test:production-infrastructure/fr-033-storage#1]
   it("fail visibly without the object storage, while the platform serves", async () => {
     await server.run(["docker", "stop", STORAGE]);
     await expect(makeBackup()).rejects.toThrow("rc object");
@@ -334,7 +334,7 @@ describe("Backups", () => {
     await expect.poll(readLines, { timeout: 60_000 }).toContain("backup  copied to another place");
   });
 
-  // [test:production-infrastructure/fr-035-recovery]
+  // [test:production-infrastructure/fr-035-recovery#1]
   it("bring everything back on a new server after the first one was lost", async () => {
     const content = await readContent();
     await server[Symbol.asyncDispose]();

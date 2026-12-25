@@ -6,8 +6,8 @@
 | Command | Effect | Runs |
 |---|---|---|
 | `infra:validate` | Checks the definitions of stacks, routes, images and workflows | here |
-| `infra:smoke [<domain>]` | Checks production from outside. Changes no data of players | here |
 | `infra:status` | Shows services, releases, disk, storage and the latest backup. Changes nothing | in GitHub Actions |
+| `infra:smoke` | Checks the public names, the state of services and backups, and the platform in a browser. Changes no data of players | in GitHub Actions |
 | `infra:bootstrap` | Checks the prerequisites, then creates what is missing: credentials, stacks, database roles, buckets, domains | in GitHub Actions |
 | `infra:deploy <version> [<application>...]` | Makes production equal to the manifest of the release, for all or the named applications | in GitHub Actions |
 | `infra:rollback <application> <version>` | Returns one application to an earlier release | in GitHub Actions |

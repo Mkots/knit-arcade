@@ -1,8 +1,9 @@
 import type { Route } from "./inventory.ts";
 import { type Pier, PierError } from "./pier.ts";
 
-/** Gives a service its public names. A name that leads to something else is never taken over. */
+/** Gives a service its public names. Pier orders the certificates and leads HTTP to HTTPS. A name that leads to something else is never taken over. */
 // [impl:production-infrastructure/fr-007#1]
+// [impl:production-infrastructure/fr-010#1]
 export async function ensureDomains(
   pier: Pier,
   stackId: string,

@@ -4,7 +4,6 @@ import path from "node:path";
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import type { WebConfig } from "../../config.server.ts";
 import { findGame } from "./find-game.server.ts";
 
 const yarn = {
@@ -16,12 +15,11 @@ const yarn = {
 };
 
 let directory: string;
-let config: WebConfig;
+let config: Parameters<typeof findGame>[1];
 
 beforeEach(async () => {
   directory = await mkdtemp(path.join(tmpdir(), "knit-manifests-"));
   config = {
-    apiUrl: "https://api.example",
     gameManifestsFile: path.join(directory, "games.json"),
     trustedGameOrigins: ["https://games.example"],
   };

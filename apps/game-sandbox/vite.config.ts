@@ -6,6 +6,8 @@ const port = 4100;
 process.env["VITE_TRUSTED_HOST_ORIGINS"] ??= "http://localhost:3000";
 
 export default defineConfig({
+  // The build of a release takes the maps out. Nothing in the files refers to them.
+  build: { sourcemap: "hidden" },
   server: { port, strictPort: true },
   preview: { port, strictPort: true },
 });

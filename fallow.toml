@@ -48,6 +48,10 @@ name = "database"
 patterns = ["packages/database/**"]
 
 [[boundaries.zones]]
+name = "error-reports"
+patterns = ["packages/error-reports/**"]
+
+[[boundaries.zones]]
 name = "game-protocol"
 patterns = ["packages/game-protocol/**"]
 
@@ -90,15 +94,15 @@ allow = [
 
 [[boundaries.rules]]
 from = "web"
-allow = ["contracts", "game-host", "game-protocol", "ui"]
+allow = ["contracts", "error-reports", "game-host", "game-protocol", "ui"]
 
 [[boundaries.rules]]
 from = "api"
-allow = ["contracts", "database"]
+allow = ["contracts", "database", "error-reports"]
 
 [[boundaries.rules]]
 from = "game-sandbox"
-allow = ["game-sdk"]
+allow = ["error-reports", "game-sdk"]
 
 [[boundaries.rules]]
 from = "games/meteor-rush"
@@ -118,6 +122,10 @@ allow = []
 
 [[boundaries.rules]]
 from = "database"
+allow = []
+
+[[boundaries.rules]]
+from = "error-reports"
 allow = []
 
 [[boundaries.rules]]

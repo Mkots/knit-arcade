@@ -7,11 +7,14 @@ import { buildImage, checkImage, hasChanged, pushImage } from "./build.ts";
 import { deploy } from "./deploy.ts";
 import { attachRelease, confirmRelease, fetchRelease, findReleases } from "./github.ts";
 import { APPLICATION_NAMES, type ApplicationName } from "./inventory.ts";
+import { createNetwork } from "./network.ts";
 import { createPier, type Pier } from "./pier.ts";
 import { findAffected, parseRelease } from "./release.ts";
 import { rotate } from "./rotate.ts";
 import type { Run } from "./run.ts";
 import { readSettings } from "./settings.ts";
+import { checkProduction } from "./smoke.ts";
+import { readUploadToken, uploadMaps } from "./source-maps.ts";
 import { readStatus } from "./status.ts";
 import { backUp, restore } from "./tasks.ts";
 import { validate } from "./validate.ts";
@@ -30,6 +33,9 @@ export interface Context {
   /** Hands a value to the next steps of the workflow. */
   readonly output: (name: string, value: string) => Promise<void>;
 }
+
+/** A new certificate and the first backup need a moment. */
+const PATIENCE_MS = 5 * 60_000;
 
 type Action = (context: Context) => Promise<void>;
 
@@ -51,6 +57,7 @@ const REMOTE: Readonly<Record<string, Command>> = {
   },
   restore: { usage: "<backup> --target isolated|production", prepare: prepareRestoration },
   rotate: { usage: "<credential>", prepare: prepareRotation },
+  smoke: { usage: "", prepare: expectNothing(checkFromOutside) },
 };
 
 const LOCAL: Readonly<Record<string, Command>> = {
@@ -60,7 +67,11 @@ const LOCAL: Readonly<Record<string, Command>> = {
 /** The steps of the workflow for a release. */
 const STEPS: Readonly<Record<string, Command>> = {
   "release-plan": { usage: "<version>", prepare: preparePlan },
-  "release-build": { usage: "<application> <commit> <directory>", prepare: prepareBuild },
+  "release-build": {
+    usage: "<application> <commit> <images directory> <maps directory>",
+    prepare: prepareBuild,
+  },
+  "release-maps": { usage: "<maps directory>", prepare: prepareMaps },
   "release-attach": { usage: "<version> <commit> <directory>", prepare: prepareManifest },
 };
 
@@ -147,6 +158,25 @@ async function showStatus(context: Context): Promise<void> {
   if (problems.length > 0) throw new Error(`\nNot healthy\n${problems.join("\n")}`);
 }
 
+/** Looks at the public addresses and at the state that only Pier knows, and then uses the platform in a browser. */
+async function checkFromOutside(context: Context): Promise<void> {
+  const { run, report } = context;
+  const pier = connect(context);
+  const state = {
+    name: "services and backups",
+    run: async () => (await readStatus(pier)).problems.join(", ") || undefined,
+  };
+  const failed = await checkProduction({
+    network: createNetwork(),
+    others: [state],
+    report,
+    patienceMs: PATIENCE_MS,
+  });
+  if (failed.length > 0) throw new Error(`Production has a problem: ${failed.join(", ")}`);
+  await run("pnpm", ["--filter=@knit-arcade/production-tests", "run", "check"]);
+  report("ok      platform in a browser");
+}
+
 async function provision(context: Context): Promise<void> {
   const { mask, report } = context;
   await bootstrap({ pier: connect(context), resolve: resolve4, mask, report });
@@ -222,14 +252,25 @@ function preparePlan(words: readonly string[]): Action {
 }
 
 function prepareBuild(words: readonly string[]): Action {
-  expectWords(words, 3);
-  const [name = "", commit = "", directory = ""] = words;
+  expectWords(words, 4);
+  const [name = "", commit = "", directory = "", maps = ""] = words;
   const application = parseApplication(name);
   return async ({ run }) => {
-    const image = await buildImage(application, commit, run);
+    const image = await buildImage(application, { commit, maps, run });
     await checkImage(image, commit, run);
     const entry = await pushImage(image, commit, run);
     await writeFile(join(directory, `${application}.json`), JSON.stringify(entry));
+  };
+}
+
+function prepareMaps(words: readonly string[]): Action {
+  expectWords(words, 1);
+  const [directory = ""] = words;
+  return async (context) => {
+    const { run, mask, report } = context;
+    const token = await readUploadToken(connect(context), mask);
+    const applications = await uploadMaps({ directory, token, run });
+    report(`Source maps: ${applications.join(", ") || "none"}`);
   };
 }
 

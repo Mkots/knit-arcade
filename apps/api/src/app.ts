@@ -12,13 +12,19 @@ interface AppOptions {
   /** The only origin whose pages may read responses. */
   readonly webOrigin: string;
   readonly probes: Readonly<Record<string, Probe>>;
+  readonly reportError: (error: unknown, requestId: string) => void;
 }
 
 interface AppEnvironment {
   Variables: { requestId: string };
 }
 
-export function createApp({ logger, webOrigin, probes }: AppOptions): Hono<AppEnvironment> {
+export function createApp({
+  logger,
+  webOrigin,
+  probes,
+  reportError,
+}: AppOptions): Hono<AppEnvironment> {
   const app = new Hono<AppEnvironment>();
 
   app.use(async (context, next) => {
@@ -53,6 +59,7 @@ export function createApp({ logger, webOrigin, probes }: AppOptions): Hono<AppEn
   app.onError((error, context) => {
     const requestId = context.get("requestId");
     logger.error({ requestId, err: error }, "unexpected error");
+    reportError(error, requestId);
     return context.json(failure("internal_error", "Something went wrong", requestId), 500);
   });
 

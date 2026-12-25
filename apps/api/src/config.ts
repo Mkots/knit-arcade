@@ -1,3 +1,8 @@
+import {
+  readReportSettings,
+  type ReportSettings,
+  reportVariables,
+} from "@knit-arcade/error-reports";
 import { z } from "zod";
 
 const environmentSchema = z.object({
@@ -12,6 +17,7 @@ const environmentSchema = z.object({
     .url({ protocol: /^https?$/ })
     .refine((value) => URL.parse(value)?.origin === value, "Must be an origin without a path"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "silent"]).default("info"),
+  ...reportVariables,
 });
 
 interface ApiConfig {
@@ -20,6 +26,7 @@ interface ApiConfig {
   readonly port: number;
   readonly webOrigin: string;
   readonly logLevel: string;
+  readonly reports: ReportSettings | undefined;
 }
 
 type Environment = Readonly<Record<string, string | undefined>>;
@@ -34,6 +41,7 @@ export function readConfig(environment: Environment): ApiConfig {
     port: data.API_PORT,
     webOrigin: data.WEB_ORIGIN,
     logLevel: data.LOG_LEVEL,
+    reports: readReportSettings(data),
   };
 }
 

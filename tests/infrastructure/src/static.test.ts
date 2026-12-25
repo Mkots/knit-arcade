@@ -133,7 +133,7 @@ describe("Static applications", () => {
     });
   });
 
-  // [test:production-infrastructure/fr-020-interrupted]
+  // [test:production-infrastructure/fr-020-interrupted#1]
   it("keep their release if a publication stops, and recover with the next one", async () => {
     // The hashed file has another content than in the release before, which the publisher refuses.
     const broken = await build("sandbox", "a3", "echo other > assets/index-a1.js");

@@ -23,6 +23,11 @@ if [ ! -d "$release" ]; then
   (cd "$files" && find . -type f ! -name '*.map' -exec sha256sum {} +) | (cd "$release.partial" && sha256sum -cs)
   mv "$release.partial" "$release"
 fi
+# The page asks this file where to report errors. The key in the address is public.
+if [ -n "${SENTRY_DSN:-}" ]; then
+  printf '{"dsn":"%s","environment":"production","release":"%s"}' "$SENTRY_DSN" "$COMMIT" > "$release/error-reports.partial"
+  mv "$release/error-reports.partial" "$release/error-reports.json"
+fi
 touch "$release"
 
 # The pool comes first, so that no page can name a file that is missing.

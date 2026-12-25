@@ -193,7 +193,7 @@ describe("A release", () => {
     expect(calls.at(-1)).toBe("gh release upload v1.0.1 release.json");
   });
 
-  // [test:production-infrastructure/fr-025-refused]
+  // [test:production-infrastructure/fr-025-refused#2]
   it("is refused outside of main, or without passed checks, before anything is built", async () => {
     const calls: string[] = [];
     const { context, outputs } = createContext(createRun({ conclusion: "success" }, calls));

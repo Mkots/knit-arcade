@@ -9,7 +9,7 @@ on:
         description: What to do
         type: choice
         required: true
-        options: [status, bootstrap, deploy, rollback, backup, restore, rotate]
+        options: [status, bootstrap, deploy, rollback, backup, restore, rotate, smoke]
       arguments:
         description: For example "v1.2.0" for deploy, or "web v1.1.0" for rollback, see docs/infrastructure/deployment.md
         type: string
@@ -39,6 +39,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - run: pnpm --filter @knit-arcade/production-tests browsers
+        if: ${{ inputs.operation == 'smoke' }}
       - name: Run the operation
         shell: bash
         run: |

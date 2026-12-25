@@ -2,6 +2,8 @@
 services:
   publish:
     image: "{{image}}"
+    environment:
+      SENTRY_DSN: https://${ERRORS_SANDBOX_KEY}@errors.knit-arcade.win/3
     network_mode: none
     read_only: true
     volumes:

@@ -66,7 +66,7 @@ describe("The retention", () => {
     expect(selectExpired(names, later)).toEqual([names[1], names[0]]);
   });
 
-  // [test:production-infrastructure/fr-032-failure]
+  // [test:production-infrastructure/fr-032-failure#1]
   it("still has every backup to keep if one cannot be removed, and reports it", async () => {
     const stored = nightly.flatMap((name) => [
       [`backups/${name}/platform.dump`, Buffer.from("dump")] as const,
@@ -103,7 +103,7 @@ describe("A stored backup", () => {
   });
   afterEach(() => rm(directory, { recursive: true }));
 
-  // [test:production-infrastructure/fr-031-corrupted]
+  // [test:production-infrastructure/fr-031-corrupted#1]
   it("does not count if the storage changed a byte, or if it cannot be read", async () => {
     const { objects, storage } = createMemory();
     const upload = async (file: string, key: string) => {

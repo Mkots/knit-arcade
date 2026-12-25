@@ -19,7 +19,10 @@ const identifiedSchema = z.looseObject({ id: z.string() });
 
 /** Reads the manifests again for each call, so a new game needs no restart. */
 // [impl:engineering-foundation/fr-019#1]
-export async function findGame(id: string, config: WebConfig): Promise<FoundGame> {
+export async function findGame(
+  id: string,
+  config: Pick<WebConfig, "gameManifestsFile" | "trustedGameOrigins">,
+): Promise<FoundGame> {
   const entries = await readEntries(config.gameManifestsFile);
   if (entries === undefined) return { status: "unavailable" };
   const entry = entries.find((candidate) => identifiedSchema.safeParse(candidate).data?.id === id);

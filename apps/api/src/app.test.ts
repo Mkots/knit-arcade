@@ -7,7 +7,12 @@ import { createApp } from "./app.ts";
 const webOrigin = "http://localhost:3000";
 
 function createTestApp(): ReturnType<typeof createApp> {
-  return createApp({ logger: pino({ level: "silent" }), webOrigin, probes: {} });
+  return createApp({
+    logger: pino({ level: "silent" }),
+    webOrigin,
+    probes: {},
+    reportError: () => undefined,
+  });
 }
 
 // [test:engineering-foundation/fr-009#1]

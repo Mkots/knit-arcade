@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { API, CATALOG, SANDBOX, WEB } from "./src/addresses.ts";
+import { API, CATALOG, SANDBOX, TRACKER, WEB } from "./src/addresses.ts";
 import { REGISTRY_FILE } from "./src/registry.ts";
 
 const CONTAINERS_START_MS = 180_000;
@@ -48,6 +48,9 @@ export default defineConfig({
         API_URL: API,
         GAME_MANIFESTS_FILE: REGISTRY_FILE,
         TRUSTED_GAME_ORIGINS: `${SANDBOX},${WEB}`,
+        SENTRY_DSN: TRACKER.replace("//", "//web@") + "/1",
+        SENTRY_ENVIRONMENT: "test",
+        RELEASE: "4f2a91c",
       },
       gracefulShutdown,
     },

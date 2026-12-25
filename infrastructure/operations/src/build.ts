@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+
 import { z } from "zod";
 
 import type { ApplicationName } from "./inventory.ts";
@@ -14,6 +16,8 @@ interface Recipe {
   readonly files?: readonly string[];
   /** For the build outside of the image. Without it, the Dockerfile builds the package. */
   readonly environment?: Readonly<Record<string, string>>;
+  /** Where the build has source maps: in a stage of the Dockerfile, or in a directory of the package. */
+  readonly maps?: { readonly stage: string } | { readonly directory: string };
 }
 
 const SCRIPTS = "infrastructure/docker";
@@ -34,20 +38,22 @@ const RECIPES: Readonly<Record<ApplicationName, Recipe>> = {
     dockerfile: "application.Dockerfile",
     context: ".",
     options: ["--target=web"],
-    files: ["infrastructure/games/production.json"],
+    files: ["infrastructure/games/production.json", `${SCRIPTS}/take-maps.sh`],
+    maps: { stage: "maps" },
   },
   sandbox: {
     workspace: "@knit-arcade/game-sandbox",
     dockerfile: "static.Dockerfile",
     context: "apps/game-sandbox/dist",
     options: staticOptions("sandbox"),
-    files: [`${SCRIPTS}/publish.sh`],
+    files: [`${SCRIPTS}/publish.sh`, `${SCRIPTS}/take-maps.sh`],
+    maps: { directory: "dist/assets" },
     environment: { VITE_TRUSTED_HOST_ORIGINS: "https://knit-arcade.win" },
   },
   ui: {
     workspace: "@knit-arcade/ui",
     dockerfile: "static.Dockerfile",
-    context: "packages/ui/build",
+    context: "packages/ui/dist",
     options: staticOptions("ui"),
     files: [`${SCRIPTS}/publish.sh`],
     environment: {},
@@ -88,16 +94,23 @@ export async function checkRecipe(application: ApplicationName, run: Run): Promi
   await run("docker", ["build", "--check", `--file=${SCRIPTS}/${dockerfile}`, ...options, "."]);
 }
 
-/** Builds the image of an application for the server, and returns its local name. */
+/**
+ * Builds the image of an application for the server, and returns its local name. The source maps go to a directory next to
+ * it, because anyone can download an image.
+ */
 export async function buildImage(
   application: ApplicationName,
-  commit: string,
-  run: Run,
+  { commit, maps, run }: { readonly commit: string; readonly maps: string; readonly run: Run },
 ): Promise<string> {
-  const { workspace, dockerfile, context, options = [], environment } = RECIPES[application];
-  if (environment !== undefined) {
+  const { workspace, dockerfile, context, options = [], ...recipe } = RECIPES[application];
+  const target = resolve(maps, application);
+  if (recipe.environment !== undefined) {
     const build = ["exec", "turbo", "run", "build", `--filter=${workspace}`];
-    await run("pnpm", build, { environment });
+    await run("pnpm", build, { environment: recipe.environment });
+  }
+  if (recipe.maps !== undefined && "directory" in recipe.maps) {
+    const script = ["exec", "sh", resolve(SCRIPTS, "take-maps.sh")];
+    await run("pnpm", [`--filter=${workspace}`, ...script, recipe.maps.directory, target]);
   }
   const image = `ghcr.io/mkots/knit-arcade-${application}:${commit}`;
   await run("docker", [
@@ -110,6 +123,10 @@ export async function buildImage(
     ...options,
     context,
   ]);
+  if (recipe.maps !== undefined && "stage" in recipe.maps) {
+    const stage = [`--target=${recipe.maps.stage}`, `--output=type=local,dest=${target}`];
+    await run("docker", ["build", `--file=${SCRIPTS}/${dockerfile}`, ...stage, context]);
+  }
   return image;
 }
 
@@ -127,7 +144,8 @@ const FORBIDDEN = [
   { reason: "a development tool", pattern: /\/node_modules\/(typescript|vite|vitest|turbo)\// },
 ];
 
-/** Tests the content of a built image. */
+/** Tests the content of a built image. No image that fails is published. */
+// [impl:production-infrastructure/fr-009#1]
 export async function checkImage(image: string, commit: string, run: Run): Promise<void> {
   const inspect = ["image", "inspect", "--format={{json .Config}}", image];
   const { User, Labels } = configSchema.parse(JSON.parse(await run("docker", inspect)));

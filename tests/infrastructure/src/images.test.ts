@@ -30,7 +30,8 @@ describe("The images of the applications", () => {
   // [test:production-infrastructure/fr-009#1]
   it.each(["api", "web"])("run %s without rights, from the committed lock file", async (name) => {
     const stages = readStages(await read("infrastructure/docker/application.Dockerfile"));
-    const names = new Set(stages.map((stage) => stage.name));
+    // Docker reserves this name for a stage without any content.
+    const names = new Set(["scratch", ...stages.map((stage) => stage.name)]);
     const bases = stages.map(({ base }) => base).filter((base) => !names.has(base));
     for (const base of bases) expect(base).toMatch(/@sha256:[\da-f]{64}$/);
 

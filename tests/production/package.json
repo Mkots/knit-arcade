@@ -1,0 +1,17 @@
+{
+  "name": "@knit-arcade/production-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "check": "playwright test >&2",
+    "browsers": "playwright install --with-deps chromium"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

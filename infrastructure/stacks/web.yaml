@@ -7,6 +7,8 @@ services:
     environment:
       API_URL: http://pier-knit-arcade-api-api-1:4000
       PORT: "3000"
+      SENTRY_DSN: https://${ERRORS_WEB_KEY}@errors.knit-arcade.win/1
+      SENTRY_ENVIRONMENT: production
       TRUSTED_GAME_ORIGINS: https://sandbox.knit-arcade.win
     ports:
       - "127.0.0.1:18083:3000"

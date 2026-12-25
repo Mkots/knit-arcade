@@ -8,6 +8,7 @@
     "test:infrastructure": "vitest run"
   },
   "devDependencies": {
+    "@knit-arcade/game-sandbox": "workspace:*",
     "@knit-arcade/jobs": "workspace:*",
     "@knit-arcade/operations": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
