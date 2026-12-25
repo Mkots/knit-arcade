@@ -6,6 +6,7 @@ import {
 } from "@knit-arcade/game-host";
 import type { GameManifest } from "@knit-arcade/game-protocol";
 import { Button } from "@knit-arcade/ui";
+import { useBlocker } from "@tanstack/react-router";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 
 const FAILURES: Record<GameFailure, string> = {
@@ -35,8 +36,17 @@ export function GameFrame({ manifest, trustedOrigins }: GameFrameProps): ReactEl
       onStateChange: setState,
     });
     session.current = opened;
-    return () => opened.close();
+    return () => void opened.close();
   }, [manifest, trustedOrigins]);
+
+  // Leaving the page removes the frame, so the game hears about the end before.
+  useBlocker({
+    shouldBlockFn: async () => {
+      await session.current?.close();
+      return false;
+    },
+    enableBeforeUnload: false,
+  });
 
   const isOpen = state.status === "loading" || state.status === "connected";
   return (
@@ -46,7 +56,7 @@ export function GameFrame({ manifest, trustedOrigins }: GameFrameProps): ReactEl
         ref={container}
         className="rounded-patch bg-linen aspect-video w-full overflow-hidden shadow-lg *:size-full"
       />
-      <Button disabled={!isOpen} onClick={() => session.current?.close()}>
+      <Button disabled={!isOpen} onClick={() => void session.current?.close()}>
         Close the game
       </Button>
     </>

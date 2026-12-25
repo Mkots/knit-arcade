@@ -42,7 +42,7 @@ export interface GameConnection {
   readonly capabilities: readonly Capability[];
   /** Asks the platform for a sign of life. Needs the capability `diagnostics`. */
   ping(): Promise<void>;
-  /** Calls the listener once when the platform ends the session. Returns a function that removes it. */
+  /** Calls the listener once when the platform ends the session, also if that happened already. Returns a function that removes it. */
   onSessionEnded(listener: (reason: SessionEndReason) => void): () => void;
   /** Stops listening. Open requests fail. */
   close(): void;
@@ -72,10 +72,7 @@ export async function connectToHost(options: ConnectOptions): Promise<GameConnec
         const timeoutMs = options.requestTimeoutMs ?? DEFAULT_TIMEOUT_MS;
         await channel.request("diagnostics.ping", {}, emptySchema, timeoutMs);
       },
-      onSessionEnded: (listener) => {
-        channel.endListeners.add(listener);
-        return () => channel.endListeners.delete(listener);
-      },
+      onSessionEnded: (listener) => channel.onEnd(listener),
       close: () => channel.close(),
     };
   } catch (error) {
@@ -98,7 +95,8 @@ function findHostOrigin(gameWindow: GameWindow, trustedOrigins: readonly string[
 /** Sends messages to the platform, and takes messages from nobody else. */
 class HostChannel {
   version = HANDSHAKE_VERSION;
-  readonly endListeners = new Set<(reason: SessionEndReason) => void>();
+  readonly #endListeners = new Set<(reason: SessionEndReason) => void>();
+  #endReason: SessionEndReason | undefined;
   readonly #pending = new PendingRequests();
   readonly #window: GameWindow;
   readonly #hostOrigin: string;
@@ -126,11 +124,16 @@ class HostChannel {
     return response;
   }
 
+  onEnd(listener: (reason: SessionEndReason) => void): () => void {
+    this.#endListeners.add(listener);
+    if (this.#endReason !== undefined) queueMicrotask(() => this.#announceEnd());
+    return () => this.#endListeners.delete(listener);
+  }
+
   close(): void {
     this.#open = false;
     this.#window.removeEventListener("message", this.#receive);
     this.#pending.failAll(closedError());
-    this.endListeners.clear();
   }
 
   readonly #receive = (event: IncomingMessage): void => {
@@ -152,9 +155,16 @@ class HostChannel {
 
   #end(payload: unknown): void {
     const ended = sessionEndedPayloadSchema.safeParse(payload);
-    const listeners = [...this.endListeners];
+    this.#endReason = ended.data?.reason ?? "closed";
     this.close();
-    for (const listener of listeners) listener(ended.data?.reason ?? "closed");
+    this.#announceEnd();
+  }
+
+  #announceEnd(): void {
+    if (this.#endReason === undefined) return;
+    const listeners = [...this.#endListeners];
+    this.#endListeners.clear();
+    for (const listener of listeners) listener(this.#endReason);
   }
 }
 

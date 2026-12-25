@@ -34,8 +34,11 @@ export interface OpenGameOptions {
 }
 
 export interface GameSession {
-  /** Ends the session and removes the frame. Calling it again does nothing. */
-  close(): void;
+  /**
+   * Ends the session. Calling it again does nothing.
+   * Resolves when the frame is gone. Keep its container until then, so that the game learns about the end.
+   */
+  close(): Promise<void>;
 }
 
 const DEFAULT_HANDSHAKE_TIMEOUT_MS = 10_000;
@@ -50,10 +53,11 @@ export function openGame(options: OpenGameOptions): GameSession {
   const refusal = findRefusal(entry.origin, options.trustedOrigins);
   if (refusal !== undefined) {
     onStateChange({ status: "failed", reason: refusal });
-    return { close: () => {} };
+    return { close: () => Promise.resolve() };
   }
 
   const frame = createFrame(entry, manifest.title);
+  const removed = Promise.withResolvers<void>();
   let connection: PlatformConnection | undefined;
 
   // [impl:engineering-foundation/fr-018#1]
@@ -64,7 +68,10 @@ export function openGame(options: OpenGameOptions): GameSession {
     connection.dispose();
     connection = undefined;
     frame.hidden = true;
-    setTimeout(() => frame.remove(), FAREWELL_MS);
+    setTimeout(() => {
+      frame.remove();
+      removed.resolve();
+    }, FAREWELL_MS);
     onStateChange(state);
   };
 
@@ -91,7 +98,12 @@ export function openGame(options: OpenGameOptions): GameSession {
   onStateChange({ status: "loading" });
   container.append(frame);
 
-  return { close: () => end({ status: "closed" }, "closed") };
+  return {
+    close: () => {
+      end({ status: "closed" }, "closed");
+      return removed.promise;
+    },
+  };
 }
 
 function findRefusal(
