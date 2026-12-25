@@ -45,7 +45,7 @@ A visitor reaches each part of the platform under its own name, encrypted, and c
 
 ### User Story 3 - Release a change (Priority: P1)
 
-A contributor merges a verified change, and only the affected applications are replaced.
+The owner publishes a release on GitHub, and only the affected applications are replaced. A merge alone builds and deploys nothing.
 
 **Why this priority**: Frequent and safe releases are how the platform evolves.
 
@@ -53,9 +53,10 @@ A contributor merges a verified change, and only the affected applications are r
 
 **Acceptance Scenarios**:
 
-1. **Given** a merged change of one application, **When** it is deployed, **Then** the others keep running.
+1. **Given** a merged change of one application, **When** the owner publishes a release, **Then** it is built and deployed, and the others keep running.
 2. **Given** a failing migration, **When** a release is deployed, **Then** the previous release keeps serving.
 3. **Given** a release that never becomes ready, **When** it is deployed, **Then** the previous one returns and the failure is reported.
+4. **Given** a merged change without a release, **When** its checks passed, **Then** no image is built and production is unchanged.
 
 ---
 
@@ -117,8 +118,10 @@ An operator sees what is broken, since which release, and whether the backups ar
 - The error tracking is unavailable: the applications work, and reports are lost (FR-018).
 - The disk is almost full: deployments and backups stop before they write (FR-039).
 - The registry of images is unavailable: the deployment stops, and the running release is untouched (FR-027).
+- The deployment platform is unavailable: the applications keep running, and a deployment stops without a change (FR-005).
+- A tag is released whose commit is not on the main branch, or whose checks did not pass: nothing is built or deployed (FR-025).
 - A secret is missing or empty: the deployment stops and names it (FR-005).
-- The credentials of the deployment have expired: the deployment fails before a change, and the running release is untouched (FR-025).
+- The credentials of the deployment are no longer valid: the deployment fails before a change, and the running release is untouched (FR-005).
 - A certificate cannot be issued: the other names keep working, and the check of production fails for this name (FR-037).
 - A game uses a protocol version without support: the platform refuses the connection with a reason, as the foundation defines (FR-037).
 - A game is released during an active session: the session loads its files from the earlier release (FR-021).
@@ -161,9 +164,9 @@ Needs: impl, test
 
 #### FR-004: Lasting credentials
 
-`req:production-infrastructure/fr-004#1`
+`req:production-infrastructure/fr-004#2`
 
-Provisioning MUST create a separate random credential for each responsibility once, readable only by the administrator of the server. It MUST NOT replace an existing one. Rotation is a separate, explicit action.
+Provisioning MUST create a separate random credential for each responsibility once, readable only by the administrators of the server and of the deployment platform. It MUST NOT replace an existing one. Rotation is a separate, explicit action.
 
 Needs: impl, test
 
@@ -177,9 +180,9 @@ Needs: impl, test
 
 #### FR-006: Private services
 
-`req:production-infrastructure/fr-006#1`
+`req:production-infrastructure/fr-006#2`
 
-Only the reverse proxy and remote administration may be reachable from the internet. The database, the ephemeral store, the administration of the object storage and the internal interfaces MUST NOT publish a port, and a service MUST only share a network with services that it needs.
+Only the reverse proxy and remote administration may be reachable from the internet. No service may bind a port to a public address of the server. The database and the ephemeral store MUST only accept connections over a private network that holds nothing but the services that need them.
 
 Needs: impl, test
 
@@ -321,17 +324,17 @@ Needs: impl, test
 
 #### FR-024: Affected applications
 
-`req:production-infrastructure/fr-024#1`
+`req:production-infrastructure/fr-024#2`
 
-A deployment MUST cover every application that a change since its last successful deployment affects. If that cannot be determined, it MUST cover all applications.
+A release MUST build every application that a change since the release before affects, and MUST take over the unchanged images of all others. If that cannot be determined, it MUST build all. A deployment MUST replace every application whose running image differs from the release, also after an earlier deployment failed.
 
 Needs: impl, test
 
 #### FR-025: Verified and immutable releases
 
-`req:production-infrastructure/fr-025#1`
+`req:production-infrastructure/fr-025#2`
 
-Only a commit of the main branch whose checks all passed may be deployed automatically. A release MUST be identified by the full commit, and its images by their digest. The artifact that was checked is the one that is deployed.
+Images MUST only be built and published for a release that the owner published on GitHub, from a commit of the main branch whose checks all passed. Production MUST only run images of such a release. A release MUST be identified by its version and the full commit, and its images by their digest. The images that were checked are the ones that are deployed.
 
 Needs: impl, test
 
@@ -369,9 +372,9 @@ Needs: impl, test
 
 #### FR-030: Scheduled backups
 
-`req:production-infrastructure/fr-030#1`
+`req:production-infrastructure/fr-030#2`
 
-The data of the platform, the data of the error tracking, the assets and the configuration that is needed for a recovery MUST be backed up every day without a person. Secrets in a backup MUST be encrypted.
+The data of the platform, the data of the error tracking and the assets MUST be backed up every day without a person. A backup MUST NOT contain a credential of the infrastructure in readable form, and a recovery MUST NOT need one from the lost server.
 
 Needs: impl, test
 
@@ -457,7 +460,7 @@ Needs: impl, test
 
 ### Key Entities
 
-- **Release**: One application at one commit, with the digest of its image or the directory of its files.
+- **Release**: A version that the owner published, with a manifest that names the commit and the image of each application.
 - **Deployment**: The attempt to make a release current. It has a time and a result.
 - **Backup**: A copy of one kind of data at one time, with a checksum. It is daily, weekly or monthly.
 - **Credential**: A secret with one purpose and one owner.
@@ -490,7 +493,8 @@ Needs: test
 
 ## Assumptions
 
-- The server has a container runtime and the approved deployment platform. The owner prepares both, and creates the administrator.
+- The server has a container runtime and the approved deployment platform. The owner prepares both, creates the administrator and provides
+  the token for its API. The token has all rights of the platform, because it knows no smaller ones.
 - The owner controls DNS. The infrastructure only reads it.
 - One server is accepted: its failure interrupts the platform. Backups on the same server do not survive its loss.
 - The web application, the backend, the game sandbox and the component catalog exist. No game exists yet, so there is no origin, error

@@ -4,9 +4,9 @@ There are no games yet. Each one gets a directory here when its feature is imple
 
 | Game | Directory | Technology | Feature |
 |---|---|---|---|
-| Meteor Rush, an arcade game about surviving a meteor shower | `games/meteor-rush` | Phaser | 017-meteor-rush |
-| Memory Grid, a memory puzzle | `games/memory-grid` | TypeScript and the DOM | 018-memory-grid |
-| Dungeon Run, a small roguelike | `games/dungeon-run` | PixiJS | 019-dungeon-run |
+| Meteor Rush, an arcade game about surviving a meteor shower | `games/meteor-rush` | Phaser | 018-meteor-rush |
+| Memory Grid, a memory puzzle | `games/memory-grid` | TypeScript and the DOM | 019-memory-grid |
+| Dungeon Run, a small roguelike | `games/dungeon-run` | PixiJS | 020-dungeon-run |
 
 Their assets will be original.
 
