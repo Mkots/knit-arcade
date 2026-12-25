@@ -20,11 +20,12 @@
     "secrets": "betterleaks . --no-banner --config .betterleaks.toml --redact",
     "secrets:history": "betterleaks git . --no-banner --config .betterleaks.toml --redact",
     "spec": "specknit lint && specknit trace",
-    "test": "turbo run test:unit test:contract test:tooling test:integration test:e2e --continue",
+    "test": "turbo run test:unit test:contract test:tooling test:integration test:infrastructure test:e2e --continue",
     "test:unit": "turbo run test:unit --continue",
     "test:contract": "turbo run test:contract",
     "test:tooling": "turbo run test:tooling",
     "test:integration": "turbo run test:integration",
+    "test:infrastructure": "turbo run test:infrastructure",
     "test:e2e": "turbo run test:e2e",
     "db:migrate": "pnpm --filter @knit-arcade/database db:migrate",
     "db:codegen": "pnpm --filter @knit-arcade/database db:codegen",
@@ -34,7 +35,7 @@
     "graph:overview": "gortex init --yes --analyze --no-skills --no-hooks --agents claude-code",
     "ladle": "pnpm --filter @knit-arcade/ui ladle",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm analyze && pnpm secrets && pnpm spec && turbo run test:unit test:contract test:tooling --continue",
-    "verify": "pnpm check && pnpm build && turbo run test:integration test:e2e --continue && specknit gate",
+    "verify": "pnpm check && pnpm build && turbo run test:integration test:infrastructure test:e2e --continue && specknit gate",
     "prepare": "lefthook install || true"
   },
   "devDependencies": {

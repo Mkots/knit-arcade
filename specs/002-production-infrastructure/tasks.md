@@ -11,10 +11,10 @@
 
 ## Phase 2: Foundational
 
-- [ ] T003 [P] Build Pier in a container with its own Docker daemon and a local registry in tests/infrastructure/src/pier/, from the pinned binary of the installed version
-- [ ] T004 [P] Write the client of the API of Pier with validated answers in infrastructure/operations/src/pier.ts
+- [X] T003 [P] Build Pier in a container with its own Docker daemon and a local registry in tests/infrastructure/src/pier/, from the pinned binary of the installed version
+- [X] T004 [P] Write the client of the API of Pier with validated answers in infrastructure/operations/src/pier.ts
 - [ ] T005 [P] Write the inventory of stacks, applications, domains and credentials in infrastructure/operations/src/inventory.ts
-- [ ] T006 Write the update of a stack with the return to the definition before in infrastructure/operations/src/update-stack.ts (`req:production-infrastructure/fr-027#1`) (tag)
+- [X] T006 Write the update of a stack with the return to the definition before in infrastructure/operations/src/update-stack.ts (`req:production-infrastructure/fr-027#1`) (tag)
 
 ## Phase 3: User Story 1 - Provision the platform (P1)
 

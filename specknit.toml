@@ -34,6 +34,11 @@ root = "tests/integration"
 
 [[verify.reports]]
 runner = "specknit"
+source = "infrastructure"
+root = "tests/infrastructure"
+
+[[verify.reports]]
+runner = "specknit"
 source = "tooling"
 root = "tests/tooling"
 

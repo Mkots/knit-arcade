@@ -52,6 +52,9 @@
     "test:integration": {
       "cache": false
     },
+    "test:infrastructure": {
+      "cache": false
+    },
     "test:e2e": {
       "dependsOn": ["^build"],
       "cache": false

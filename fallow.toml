@@ -64,12 +64,16 @@ name = "ui"
 patterns = ["packages/ui/**"]
 
 [[boundaries.zones]]
+name = "operations"
+patterns = ["infrastructure/operations/**"]
+
+[[boundaries.zones]]
 name = "tests"
 patterns = ["tests/**"]
 
 [[boundaries.rules]]
 from = "tests"
-allow = ["api", "contracts", "database", "game-protocol", "game-sdk", "game-host"]
+allow = ["api", "contracts", "database", "game-protocol", "game-sdk", "game-host", "operations"]
 
 [[boundaries.rules]]
 from = "web"
@@ -117,6 +121,10 @@ allow = ["game-protocol"]
 
 [[boundaries.rules]]
 from = "ui"
+allow = []
+
+[[boundaries.rules]]
+from = "operations"
 allow = []
 
 [duplication]
