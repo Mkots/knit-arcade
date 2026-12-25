@@ -26,7 +26,11 @@ function GamePage(): ReactElement {
       {game.status === "found" ? (
         <GameFrame manifest={game.manifest} trustedOrigins={game.trustedOrigins} />
       ) : (
-        <p>Its registration is not valid.</p>
+        <p>
+          {game.status === "invalid"
+            ? "Its registration is not valid."
+            : "The arcade cannot find its list of games right now."}
+        </p>
       )}
     </main>
   );

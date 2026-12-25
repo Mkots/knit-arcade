@@ -3,7 +3,13 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-export default defineConfig({
-  server: { port: 3000, strictPort: true },
-  plugins: [tailwindcss(), tanstackStart(), react()],
+import { readWebConfig } from "./src/config.server.ts";
+
+export default defineConfig(({ command }) => {
+  // The development server loads the application at the first request, which is too late to refuse a start.
+  if (command === "serve") readWebConfig();
+  return {
+    server: { port: 3000, strictPort: true },
+    plugins: [tailwindcss(), tanstackStart(), react()],
+  };
 });

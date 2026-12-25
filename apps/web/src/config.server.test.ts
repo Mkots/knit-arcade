@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { readWebConfig } from "./config.server.ts";
 
-// [test:engineering-foundation/fr-003-web#1]
 describe("readWebConfig", () => {
   it("reads valid settings", () => {
     const environment = {
