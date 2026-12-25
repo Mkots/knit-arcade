@@ -9,6 +9,7 @@ import {
 } from "./inventory.ts";
 import type { Pier } from "./pier.ts";
 import { requireDisk } from "./preflight.ts";
+import { Refusal } from "./refusal.ts";
 import type { Release } from "./release.ts";
 import { attempt, createStack, updateStack } from "./update-stack.ts";
 
@@ -29,6 +30,8 @@ interface DeployOptions {
   /** All applications of the release, or those to deploy or roll back alone. */
   readonly applications?: readonly ApplicationName[];
   readonly mask: (value: string) => void;
+  /** Reads a definition of the release. */
+  readonly read?: (file: string) => Promise<string>;
 }
 
 /**
@@ -41,6 +44,7 @@ export async function deploy({
   release,
   applications = APPLICATION_NAMES,
   mask,
+  read = readDefinition,
 }: DeployOptions): Promise<Deployment[]> {
   const selected = APPLICATION_NAMES.filter((name) => applications.includes(name));
   await requireDisk(pier);
@@ -54,7 +58,7 @@ export async function deploy({
   for (const application of selected) {
     const { commit, image } = release.applications[application];
     // oxlint-disable-next-line eslint/no-await-in-loop -- a failure has to stop the ones after it
-    const outcome = await replace(pier, application, { image, environments });
+    const outcome = await replace(pier, application, { image, environments, read });
     deployments.push({
       application,
       version: release.version,
@@ -70,18 +74,24 @@ export async function deploy({
 
 type Environments = ReadonlyMap<string, Readonly<Record<string, string>>>;
 
+interface ReplaceOptions {
+  readonly image: string;
+  readonly environments: Environments;
+  readonly read: (file: string) => Promise<string>;
+}
+
 /** Only touches the stacks of this application, so nothing else restarts. */
 // [impl:production-infrastructure/fr-023#1]
 async function replace(
   pier: Pier,
   application: ApplicationName,
-  { image, environments }: { readonly image: string; readonly environments: Environments },
+  { image, environments, read }: ReplaceOptions,
 ): Promise<Pick<Deployment, "result" | "reason">> {
   let result: Deployment["result"] = "unchanged";
   for (const stack of APPLICATIONS[application]) {
     const environment = environments.get(stack.name) ?? {};
     // oxlint-disable-next-line eslint/no-await-in-loop -- the API must not start before its migrations ended
-    const update = await replaceStack(pier, stack, { image, environment });
+    const update = await replaceStack(pier, stack, { image, environment, read });
     if ("reason" in update) return { result: update.status, reason: update.reason };
     if (update.status === "updated") result = "updated";
   }
@@ -94,7 +104,10 @@ async function replaceStack(
   {
     image,
     environment,
-  }: { readonly image: string; readonly environment: Readonly<Record<string, string>> },
+    read,
+  }: Omit<ReplaceOptions, "environments"> & {
+    readonly environment: Readonly<Record<string, string>>;
+  },
 ) {
   const id =
     (await pier.findStack(name))?.id ??
@@ -103,7 +116,7 @@ async function replaceStack(
   if (Object.entries(environment).some(([key, value]) => present[key] !== value)) {
     await pier.writeEnvironment(id, { ...present, ...environment });
   }
-  const definition = insertImage(await readDefinition(file), image);
+  const definition = insertImage(await read(file), image);
   const update = await updateStack(pier, name, definition, async () => {
     if (job === undefined) return "";
     // Without the container, the failure happened before it, for example in the registry.
@@ -140,7 +153,7 @@ async function readBorrowed(
     );
     return [name, Object.fromEntries(entries)] as const;
   });
-  if (missing.size > 0) throw new Error(`Missing or empty: ${[...missing].join(", ")}`);
+  if (missing.size > 0) throw new Refusal(`Missing or empty: ${[...missing].join(", ")}`);
   return new Map(environments);
 }
 

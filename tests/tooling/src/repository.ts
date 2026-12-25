@@ -39,7 +39,9 @@ interface Package {
 /** Every package of the workspace, without the root. */
 export async function findPackages(): Promise<Package[]> {
   const packages: Package[] = [];
-  for await (const path of glob("{apps,games,packages,tests}/*/package.json", { cwd: root })) {
+  for await (const path of glob("{apps,games,infrastructure,packages,tests}/*/package.json", {
+    cwd: root,
+  })) {
     const { scripts } = manifestSchema.parse(JSON.parse(await read(path)));
     packages.push({ directory: dirname(path), scripts });
   }

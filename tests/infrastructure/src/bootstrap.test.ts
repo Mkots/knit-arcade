@@ -1,4 +1,4 @@
-import { bootstrap, createStack, type Pier } from "@knit-arcade/operations";
+import { bootstrap, createStack, type Pier, rotate } from "@knit-arcade/operations";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startServer, type Server } from "./pier/server.ts";
@@ -211,6 +211,40 @@ describe("Provisioning", () => {
     expect((await pier.findStack("other"))?.status).toBe("running");
     const volumes = await server.run(["docker", "volume", "ls", "-q"]);
     expect(volumes.split("\n")).toEqual(expect.arrayContaining(["other-files", "unrelated"]));
+  });
+
+  it("replaces a credential only on demand, and the service then refuses the old one", async () => {
+    const { pier } = server;
+    const replace = (credential: string) =>
+      rotate({ pier, credential, mask: (value) => masked.add(value) });
+    const before = await readEnvironment("knit-arcade-data");
+    const postgres = ["docker", "inspect", "-f", "{{.State.StartedAt}}", `${DATA}-postgres-1`];
+    const start = await server.run(postgres);
+
+    expect(await replace("POSTGRES_API_PASSWORD")).toEqual(["knit-arcade-data"]);
+    const after = await readEnvironment("knit-arcade-data");
+    expect({ ...after, POSTGRES_API_PASSWORD: "" }).toEqual({
+      ...before,
+      POSTGRES_API_PASSWORD: "",
+    });
+    expect(masked).toContain(after["POSTGRES_API_PASSWORD"]);
+    expect(await query("knit_api", "POSTGRES_API_PASSWORD", "select 1")).toBe("1");
+    const old = `postgres://knit_api:${before["POSTGRES_API_PASSWORD"]}@10.87.10.2/knit_arcade`;
+    await expect(
+      server.run(["docker", "exec", `${DATA}-postgres-1`, "psql", old, "-c", "select 1"]),
+    ).rejects.toThrow("password authentication failed");
+    expect(await server.run(postgres)).toBe(start);
+
+    await replace("STORAGE_BACKUP_PASSWORD");
+    await store("BACKUP", "object", "copy", "/tmp/file", "storage/knit-arcade-backups/c.txt");
+    await replace("ERRORS_API_TOKEN");
+    const { ERRORS_API_TOKEN } = await readEnvironment("knit-arcade-errors");
+    const ask = ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-H"];
+    const projects = "http://127.0.0.1:18080/api/projects";
+    expect(await server.run([...ask, `authorization: Bearer ${ERRORS_API_TOKEN}`, projects])).toBe(
+      "200",
+    );
+    await expect(replace("POSTGRES_ADMIN_PASSWORD")).rejects.toThrow("cannot be rotated");
   });
 
   // [test:production-infrastructure/fr-005-token]

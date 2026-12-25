@@ -1,5 +1,6 @@
 import { APPLICATIONS, findServices, INFRASTRUCTURE, readDefinition } from "./inventory.ts";
 import type { Pier } from "./pier.ts";
+import { Refusal } from "./refusal.ts";
 
 const GIGABYTE = 1024 ** 3;
 const MEGABYTE = 1024 ** 2;
@@ -18,7 +19,7 @@ export type Resolve = (name: string) => Promise<readonly string[]>;
 // [impl:production-infrastructure/fr-039#1]
 export async function requireDisk(pier: Pick<Pier, "readMetrics">): Promise<void> {
   const problem = describeDisk(await pier.readMetrics());
-  if (problem !== undefined) throw new Error(problem);
+  if (problem !== undefined) throw new Refusal(problem);
 }
 
 /** Throws before anything is created, and names everything that the server lacks. */
@@ -35,7 +36,7 @@ export async function requirePrerequisites(
     await describeMemory(pier, metrics),
     ...(await describeNames(resolve)),
   ].filter((problem) => problem !== undefined);
-  if (problems.length > 0) throw new Error(problems.join("\n"));
+  if (problems.length > 0) throw new Refusal(problems.join("\n"));
 }
 
 function describeDisk({ disks }: Pick<Metrics, "disks">): string | undefined {

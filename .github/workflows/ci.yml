@@ -37,6 +37,8 @@ jobs:
         if: ${{ !cancelled() }}
       - run: pnpm secrets
         if: ${{ !cancelled() }}
+      - run: pnpm infra:validate
+        if: ${{ !cancelled() }}
       - run: pnpm secrets:history
         if: ${{ !cancelled() }}
 

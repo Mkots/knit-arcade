@@ -1,0 +1,52 @@
+# Everything that changes production without a release. `pnpm infra:<operation>` starts it.
+name: Operations
+run-name: ${{ inputs.operation }} ${{ inputs.arguments }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: What to do
+        type: choice
+        required: true
+        options: [status, bootstrap, deploy, rollback, backup, restore, rotate]
+      arguments:
+        description: For example "v1.2.0" for deploy, or "web v1.1.0" for rollback, see docs/infrastructure/deployment.md
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  DO_NOT_TRACK: 1
+
+jobs:
+  run:
+    name: ${{ inputs.operation }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The definitions of an earlier release come from its tag.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Run the operation
+        shell: bash
+        run: |
+          read -ra words <<< "$ARGUMENTS"
+          pnpm "infra:$OPERATION" "${words[@]}"
+        env:
+          OPERATION: ${{ inputs.operation }}
+          ARGUMENTS: ${{ inputs.arguments }}
+          GH_TOKEN: ${{ github.token }}
+          PIER_TOKEN: ${{ secrets.PIER_TOKEN }}
+          PIER_URL: https://pier.knit-arcade.win

@@ -1,6 +1,7 @@
 import { insertImage, readDefinition } from "./inventory.ts";
 import type { Pier } from "./pier.ts";
 import { requireDisk } from "./preflight.ts";
+import { Refusal } from "./refusal.ts";
 import { updateStack } from "./update-stack.ts";
 
 const JOBS = "knit-arcade-jobs";
@@ -22,7 +23,7 @@ export async function backUp(pier: Pier): Promise<string> {
 
 /** Restores a backup into nothing but the container of the job, and for production also into the running platform. */
 export async function restore({ pier, backup, target }: RestoreOptions): Promise<string> {
-  if (!BACKUP.test(backup)) throw new Error(`${backup} is not the name of a backup`);
+  if (!BACKUP.test(backup)) throw new Refusal(`${backup} is not the name of a backup`);
   await requireDisk(pier);
   // A backup that cannot be restored is refused while everything still runs.
   const checked = await runTask(pier, ["restore", backup, "isolated"]);
@@ -56,7 +57,7 @@ async function stop(pier: Pier): Promise<() => Promise<void>> {
 async function runTask(pier: Pier, command: readonly string[]): Promise<string> {
   const stack = await pier.findStack(JOBS);
   const image = /^ {2}schedule:\n {4}image: "?([^"\n]+)"?$/m.exec(stack?.yaml ?? "")?.[1];
-  if (image === undefined) throw new Error("The jobs are not deployed yet");
+  if (image === undefined) throw new Refusal("The jobs are not deployed yet");
   const jobs = insertImage(await readDefinition("jobs.yaml"), image);
   const task = insertImage(await readDefinition("task.yaml"), image);
 
@@ -69,7 +70,8 @@ async function runTask(pier: Pier, command: readonly string[]): Promise<string> 
   return output;
 }
 
-function addTask(jobs: string, task: string, command: readonly string[]): string {
+/** Adds the service to the stack of the jobs, and lets the stack wait until it ended. */
+export function addTask(jobs: string, task: string, command: readonly string[]): string {
   const service = task.slice(task.indexOf("  task:\n"));
   const list = ["node", "/app/main.mjs", ...command].map((word) => `\n      - ${word}`).join("");
   // Functions, because `$` has a meaning in a replacement text.

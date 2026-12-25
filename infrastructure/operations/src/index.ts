@@ -1,8 +1,12 @@
 export { bootstrap } from "./bootstrap.ts";
+export { checkImage, hasChanged } from "./build.ts";
+export { type Context, execute } from "./commands.ts";
 export { deploy } from "./deploy.ts";
 export { type ApplicationName, insertImage, readDefinition } from "./inventory.ts";
 export { createPier, type Pier } from "./pier.ts";
 export { findAffected, parseRelease, type Release } from "./release.ts";
+export { rotate } from "./rotate.ts";
+export { run, type Run } from "./run.ts";
 export { readSettings } from "./settings.ts";
 export { readStatus } from "./status.ts";
 export { backUp, restore } from "./tasks.ts";
