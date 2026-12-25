@@ -1,0 +1,55 @@
+import { findAffected, parseRelease, type Release } from "@knit-arcade/operations";
+import { describe, expect, it } from "vitest";
+
+const entry = (digit: string) => ({
+  commit: digit.repeat(40),
+  image: `ghcr.io/mkots/knit-arcade-api@sha256:${digit.repeat(64)}`,
+});
+const release: Release = {
+  version: "v1.0.0",
+  commit: "a".repeat(40),
+  applications: { api: entry("1"), web: entry("2"), sandbox: entry("3"), ui: entry("4") },
+};
+
+describe("The affected applications", () => {
+  // [test:production-infrastructure/fr-024#2]
+  it("are those that changed since the commit of their own image", async () => {
+    const asked: string[] = [];
+    const affected = await findAffected({
+      before: release,
+      hasChanged: async (application, since) => {
+        asked.push(`${application} ${since.slice(0, 1)}`);
+        return application === "web";
+      },
+    });
+    expect(affected).toEqual(["web"]);
+    expect(asked).toEqual(["api 1", "web 2", "sandbox 3", "ui 4"]);
+  });
+
+  it("are all of them if the release before or one answer is unknown", async () => {
+    const all = ["api", "web", "sandbox", "ui"];
+    expect(await findAffected({ before: undefined, hasChanged: async () => false })).toEqual(all);
+    expect(
+      await findAffected({
+        before: release,
+        hasChanged: async (name) => (name === "ui" ? undefined : false),
+      }),
+    ).toEqual(all);
+  });
+});
+
+describe("The manifest of a release", () => {
+  it("is read back as it was written", () => {
+    expect(parseRelease(JSON.stringify(release))).toEqual(release);
+  });
+
+  it.each([
+    ["a tag instead of a digest", { ...entry("1"), image: "ghcr.io/mkots/knit-arcade-api:v1" }],
+    ["another registry", { ...entry("1"), image: `example.com/api@sha256:${"1".repeat(64)}` }],
+    ["a short commit", { ...entry("1"), commit: "1111111" }],
+    ["no entry for an application", undefined],
+  ])("is refused with %s", (_, api) => {
+    const changed = { ...release, applications: { ...release.applications, api } };
+    expect(() => parseRelease(JSON.stringify(changed))).toThrow("applications.api");
+  });
+});

@@ -95,7 +95,7 @@ The workflow `release.yml` starts when a release is published.
 2. Read the running containers, and select the applications whose image differs from the manifest.
 3. For each one: read the present definition, and update the stack with the new image.
 4. Pier starts it and waits for the one-off service `ready`, which waits for the health of the application. For the API, the migrations run
-   before that; if they fail, the API of the release before is never stopped.
+   before that in the stack `knit-arcade-migrations`; if they fail, the stack of the API is not touched.
 5. If the update fails, send the definition from step 3 again, report the failure and stop.
 
 The definitions of the infrastructure itself go the same way, and an unchanged definition is not sent.
@@ -104,8 +104,11 @@ The definitions of the infrastructure itself go the same way, and an unchanged d
 
 `packages/database` exports the list of migrations, and each contracting one is marked with `contracts: true`. The runner takes a lock in
 the database and stores the mark with each applied migration. An image that finds an applied migration it does not know continues if that
-migration only expanded the schema, and stops if it contracted it. Because the runner is part of the stack of the API, a rollback that the
-schema does not tolerate fails before the running API is replaced.
+migration only expanded the schema, and stops if it contracted it. A rollback runs it as well, so a rollback that the schema does not
+tolerate fails before the running API is replaced.
+
+The migrations have a stack of their own, although the table of ADR-0016 lists them with the API. Compose replaces all containers of a stack
+before it runs a one-off service, so in a common stack a failed migration stopped the running API, which FR-012 forbids.
 
 ### Static releases
 

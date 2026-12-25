@@ -11,10 +11,26 @@ const containerSchema = z.object({
   labels: z.record(z.string(), z.string()),
 });
 const environmentSchema = z.record(z.string(), z.string());
+const metricsSchema = z.object({
+  memory_total: z.number(),
+  memory_used: z.number(),
+  disks: z.array(z.object({ mount: z.string(), total: z.number(), available: z.number() })),
+});
+const healthSchema = z.object({ version: z.string(), docker: z.boolean() });
+const domainSchema = z.object({
+  id: z.string(),
+  domain: z.string(),
+  service_id: z.string(),
+  compose_service: z.string().nullable(),
+  is_active: z.boolean(),
+});
 const createdSchema = z.object({ id: z.string() });
 
 type Stack = z.infer<typeof stackSchema>;
 type Container = z.infer<typeof containerSchema>;
+type Metrics = z.infer<typeof metricsSchema>;
+type Health = z.infer<typeof healthSchema>;
+type Domain = z.infer<typeof domainSchema>;
 
 /** Pier refused a request, or could not be reached. The message never contains the request. */
 export class PierError extends Error {
@@ -41,6 +57,15 @@ export interface Pier {
   ) => Promise<void>;
   /** Running containers only. Pier leaves out those that ended. */
   readonly listContainers: () => Promise<Container[]>;
+  /** Also works for a container that ended. */
+  readonly readLogs: (container: string, lines: number) => Promise<string[]>;
+  readonly readMetrics: () => Promise<Metrics>;
+  readonly readHealth: () => Promise<Health>;
+  readonly listDomains: () => Promise<Domain[]>;
+  /** The name has no route until it is activated. */
+  readonly createDomain: (domain: string, stackId: string, service: string) => Promise<string>;
+  /** Adds the route, and orders the certificate. */
+  readonly activateDomain: (id: string) => Promise<void>;
 }
 
 interface Send {
@@ -111,5 +136,17 @@ export function createPier({ url, token, fetch: send = fetch }: PierOptions): Pi
       await request("PUT", `/resources/${id}/env`, z.unknown(), body);
     },
     listContainers: () => request("GET", "/containers", z.array(containerSchema)),
+    readLogs: (container, lines) =>
+      request("GET", `/containers/${container}/logs?tail=${lines}`, z.array(z.string())),
+    readMetrics: () => request("GET", "/system/metrics", metricsSchema),
+    readHealth: () => request("GET", "/health", healthSchema),
+    listDomains: () => request("GET", "/domains", z.array(domainSchema)),
+    async createDomain(domain, stackId, service) {
+      const body = { domain, service_id: stackId, compose_service: service };
+      return (await request("POST", "/domains", createdSchema, body)).id;
+    },
+    async activateDomain(id) {
+      await request("POST", `/domains/${id}/activate`, z.unknown(), {});
+    },
   };
 }

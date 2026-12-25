@@ -1,0 +1,187 @@
+import { type ApplicationName, bootstrap, deploy, type Release } from "@knit-arcade/operations";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { startServer, type Server } from "./pier/server.ts";
+import { buildStandIn } from "./stand-ins.ts";
+
+const API = "pier-knit-arcade-api-api-1";
+const WEB = "pier-knit-arcade-web-web-1";
+const POSTGRES = "pier-knit-arcade-data-postgres-1";
+const COMMIT = "0".repeat(40);
+
+/** A release whose static applications are not deployed here. */
+function createRelease(version: string, images: { api: string; web: string }): Release {
+  const entry = (image: string) => ({ commit: COMMIT, image });
+  const unused = entry("unused");
+  return {
+    version,
+    commit: COMMIT,
+    applications: { api: entry(images.api), web: entry(images.web), sandbox: unused, ui: unused },
+  };
+}
+
+describe("A deployment", () => {
+  let server: Server;
+  let first: Release;
+
+  beforeAll(async () => {
+    server = await startServer();
+    await bootstrap({
+      pier: server.pier,
+      resolve: async () => ["192.0.2.1"],
+      mask: () => {},
+      report: () => {},
+    });
+    first = createRelease("v1.0.0", {
+      api: await buildStandIn(server, {
+        image: "api:1",
+        // Runs again when this release returns, as the real migrations do.
+        sql: `create table if not exists player (name text);
+          insert into player select 'Ada' where not exists (select from player)`,
+      }),
+      web: await buildStandIn(server, { image: "web:1" }),
+    });
+  });
+  afterAll(() => server[Symbol.asyncDispose]());
+
+  const inspect = (container: string, format: string) =>
+    server.run(["docker", "inspect", "--format", format, container]);
+  const readImage = (container: string) => inspect(container, "{{.Config.Image}}");
+  const readStart = (container: string) => inspect(container, "{{.State.StartedAt}}");
+  const query = (sql: string) => {
+    const client = ["psql", "-U", "postgres", "-d", "knit_arcade", "-tAc", sql];
+    return server.run(["docker", "exec", POSTGRES, ...client]);
+  };
+  const start = (release: Release, applications: readonly ApplicationName[] = ["api", "web"]) =>
+    deploy({ pier: server.pier, release, applications, mask: () => {} });
+  const summarize = (deployments: Awaited<ReturnType<typeof start>>) =>
+    deployments.map(({ application, result }) => `${application} ${result}`);
+
+  // [test:production-infrastructure/fr-005#1]
+  it("stops before a change if a credential is empty, and names it", async () => {
+    const stack = await server.pier.findStack("knit-arcade-data");
+    if (stack === undefined) throw new Error("There is no stack with the data");
+    const environment = await server.pier.readEnvironment(stack.id);
+    await server.pier.writeEnvironment(stack.id, { ...environment, POSTGRES_API_PASSWORD: "" });
+    try {
+      const refused = await start(first).catch((error: unknown) => String(error));
+      expect(refused).toContain("POSTGRES_API_PASSWORD of knit-arcade-data");
+      for (const value of Object.values(environment)) expect(refused).not.toContain(value);
+      expect(await server.pier.findStack("knit-arcade-migrations")).toBeUndefined();
+      expect(await server.pier.findStack("knit-arcade-api")).toBeUndefined();
+    } finally {
+      await server.pier.writeEnvironment(stack.id, environment);
+    }
+  });
+
+  // [test:production-infrastructure/fr-029#1]
+  it("leaves a record of each application, and changes nothing when it is repeated", async () => {
+    const before = Date.now();
+    const deployments = await start(first);
+    expect(deployments).toEqual([
+      expect.objectContaining({
+        application: "api",
+        version: "v1.0.0",
+        commit: COMMIT,
+        image: "api:1",
+        result: "updated",
+      }),
+      expect.objectContaining({ application: "web", image: "web:1", result: "updated" }),
+    ]);
+    for (const { time } of deployments) expect(Date.parse(time)).toBeGreaterThanOrEqual(before);
+
+    const started = await readStart(API);
+    expect(summarize(await start(first))).toEqual(["api unchanged", "web unchanged"]);
+    expect(await readStart(API)).toBe(started);
+  });
+
+  it.each(["knit-arcade.win", "api.knit-arcade.win"])("leads %s to its service", async (name) => {
+    const options = ["-sk", "--max-time", "5", "-o", "/dev/null", "-w", "%{http_code}"];
+    const visit = () =>
+      server.run(["curl", ...options, "--resolve", `${name}:443:127.0.0.1`, `https://${name}/`]);
+    await expect.poll(visit, { timeout: 30_000 }).toBe("200");
+  });
+
+  // [test:production-infrastructure/fr-012#1]
+  it("migrates before the API starts, with the role for migrations", async () => {
+    const owner = await query("select tableowner from pg_tables where tablename = 'player'");
+    expect(owner).toBe("knit_migrations");
+    const format = "{{.State.ExitCode}} {{.State.FinishedAt}}";
+    const migrated = await inspect("pier-knit-arcade-migrations-migrate-1", format);
+    const [code, end = ""] = migrated.split(" ");
+    expect(code).toBe("0");
+    expect(Date.parse(end)).toBeLessThanOrEqual(Date.parse(await readStart(API)));
+  });
+
+  // [test:production-infrastructure/fr-023#1]
+  it("replaces one application and restarts no other one", async () => {
+    const others = [API, POSTGRES, "pier-knit-arcade-static-caddy-1"];
+    const before = await Promise.all(others.map(readStart));
+    const web = await buildStandIn(server, { image: "web:2" });
+
+    const release = createRelease("v1.1.0", { api: "api:1", web });
+    expect(summarize(await start(release))).toEqual(["api unchanged", "web updated"]);
+    expect(await readImage(WEB)).toBe("web:2");
+    expect(await Promise.all(others.map(readStart))).toEqual(before);
+  });
+
+  // [test:production-infrastructure/fr-012-failure]
+  it("keeps the API of the release before if a migration fails halfway", async () => {
+    const started = await readStart(API);
+    const api = await buildStandIn(server, {
+      image: "api:broken",
+      sql: "delete from player; alter table player add column level int; select missing",
+    });
+    const [deployment, next] = await start(createRelease("v1.2.0", { api, web: "web:3" }));
+
+    expect(deployment).toMatchObject({ application: "api", result: "returned" });
+    expect(deployment?.reason).toContain('column "missing" does not exist');
+    expect(next).toBeUndefined();
+    expect([await readImage(API), await readImage(WEB)]).toEqual(["api:1", "web:2"]);
+    expect(await readStart(API)).toBe(started);
+    expect(await query("select * from player")).toBe("Ada");
+  });
+
+  // [test:production-infrastructure/fr-027-schema]
+  it("brings back the API of the release before on the newer schema", async () => {
+    const api = await buildStandIn(server, {
+      image: "api:sick",
+      sql: "alter table player add column if not exists level int",
+      healthy: false,
+    });
+    const deployments = await start(createRelease("v1.3.0", { api, web: "web:2" }));
+
+    expect(summarize(deployments)).toEqual(["api returned"]);
+    expect(await readImage(API)).toBe("api:1");
+    expect(await inspect(API, "{{.State.Health.Status}}")).toBe("healthy");
+    expect(await query("select name, level is null from player")).toBe("Ada|t");
+  });
+
+  // [test:production-infrastructure/fr-027-registry]
+  it("never stops the running release if the registry does not answer", async () => {
+    const started = await readStart(WEB);
+    const web = `127.0.0.1:9/web@sha256:${"0".repeat(64)}`;
+    const release = createRelease("v1.4.0", { api: "api:1", web });
+    expect(summarize(await start(release, ["web"]))).toEqual(["web returned"]);
+    expect(await readStart(WEB)).toBe(started);
+  });
+
+  // [test:production-infrastructure/fr-029-interrupted]
+  it("is completed by the same deployment after it stopped between two applications", async () => {
+    const release = createRelease("v1.5.0", {
+      api: await buildStandIn(server, { image: "api:2" }),
+      web: await buildStandIn(server, { image: "web:3" }),
+    });
+    await start(release, ["api"]);
+    expect([await readImage(API), await readImage(WEB)]).toEqual(["api:2", "web:2"]);
+
+    expect(summarize(await start(release))).toEqual(["api unchanged", "web updated"]);
+    expect([await readImage(API), await readImage(WEB)]).toEqual(["api:2", "web:3"]);
+  });
+
+  // [test:production-infrastructure/fr-028#1]
+  it("returns one application to an earlier release", async () => {
+    expect(summarize(await start(first, ["web"]))).toEqual(["web updated"]);
+    expect([await readImage(API), await readImage(WEB)]).toEqual(["api:2", "web:1"]);
+  });
+});

@@ -16,4 +16,7 @@ rm -f /var/run/docker.pid /run/containerd/containerd.pid
 # Every server starts without images, and Docker Hub limits downloads. Digests make sure that the content is the same.
 dockerd --registry-mirror https://mirror.gcr.io >/var/log/dockerd.log 2>&1 &
 until docker info >/dev/null 2>&1; do sleep 0.3; done
+# Traefik would ask the real Let's Encrypt for certificates of the public names, and each failure counts against their limit.
+# The daemon still pulls images, because it is no container.
+iptables -I DOCKER-USER -o eth0 -j DROP || exit 1
 cd /opt/pier && exec /opt/pier/bin/pier

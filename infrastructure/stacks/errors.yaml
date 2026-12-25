@@ -2,6 +2,8 @@
 services:
   rustrak:
     image: rustrak/rustrak-server:v0.40.2@sha256:90cbebba61a88a279e1668b5bf04a156e1dab62084b9f3bf7ae7d904b355f5b2
+    # The proxy of Pier finds the service by this name.
+    container_name: pier-knit-arcade-errors-rustrak-1
     environment:
       PUBLIC_URL: https://errors.knit-arcade.win
       SSL_PROXY: "true"

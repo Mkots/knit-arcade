@@ -41,21 +41,29 @@ export async function createStack(pier: Pier, name: string, yaml: string): Promi
  * another one depends on, so a stack ends with a service that waits until the application is healthy.
  */
 // [impl:production-infrastructure/fr-027#1]
-export async function updateStack(pier: Pier, name: string, yaml: string): Promise<Update> {
+export async function updateStack(
+  pier: Pier,
+  name: string,
+  yaml: string,
+  explain: () => Promise<string> = () => Promise.resolve(""),
+): Promise<Update> {
   const before = await pier.findStack(name);
   if (before === undefined) throw new Error(`The stack ${name} does not exist`);
   const signed = sign(yaml);
   if (isCurrent(before, signed)) return { status: "unchanged" };
 
-  const reason = await attempt(() => pier.replaceStack(before.id, signed));
-  if (reason === undefined) return { status: "updated" };
+  const failure = await attempt(() => pier.replaceStack(before.id, signed));
+  if (failure === undefined) return { status: "updated" };
+  // The containers that failed are gone after the return.
+  const reason = [failure, await explain()].filter(Boolean).join("\n");
   const second = await attempt(() => pier.replaceStack(before.id, before.yaml));
   return second === undefined
     ? { status: "returned", reason }
     : { status: "failed", reason: `${reason}. The definition from before failed too: ${second}` };
 }
 
-async function attempt(action: () => Promise<void>): Promise<string | undefined> {
+/** Returns the reason if Pier refuses, and `undefined` if it does not. */
+export async function attempt(action: () => Promise<void>): Promise<string | undefined> {
   try {
     await action();
     return undefined;

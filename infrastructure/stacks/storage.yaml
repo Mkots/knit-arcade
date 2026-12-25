@@ -2,6 +2,8 @@
 services:
   rustfs:
     image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+    # The proxy of Pier finds the service by this name.
+    container_name: pier-knit-arcade-storage-rustfs-1
     environment:
       RUSTFS_ACCESS_KEY: ${STORAGE_ADMIN_USER:?}
       RUSTFS_SECRET_KEY: ${STORAGE_ADMIN_PASSWORD:?}

@@ -1,0 +1,54 @@
+# The web application. It finds the backend by the name of its container in the shared network of Pier.
+services:
+  web:
+    image: "{{image}}"
+    # The proxy of Pier finds the service by this name.
+    container_name: pier-knit-arcade-web-web-1
+    environment:
+      API_URL: http://pier-knit-arcade-api-api-1:4000
+      PORT: "3000"
+      TRUSTED_GAME_ORIGINS: https://sandbox.knit-arcade.win
+    ports:
+      - "127.0.0.1:18083:3000"
+    networks:
+      - web
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --output-document=/dev/null
+        - http://127.0.0.1:3000/
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    read_only: true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+    mem_limit: 384m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      web:
+        condition: service_healthy
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+networks:
+  web:
+    name: knit-arcade-web

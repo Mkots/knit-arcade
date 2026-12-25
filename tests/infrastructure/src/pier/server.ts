@@ -7,13 +7,19 @@ import { Agent, fetch } from "undici";
 import { z } from "zod";
 
 const PORT = 8443;
+/** The memory of the server of production. */
+const MEMORY = { memory_total: 8 * 1024 ** 3, memory_used: 1024 ** 3 };
 const tokenSchema = z.object({ token: z.string() });
 
 /** A server with Pier that belongs to the caller. */
 export interface Server extends AsyncDisposable {
   readonly pier: Pier;
+  /** Talks to the same Pier with another token. */
+  readonly connect: (token: string) => Pier;
   /** Runs a command on the server, and returns its output. */
   readonly run: (command: readonly string[]) => Promise<string>;
+  /** Restarts the machine without a warning to its services. */
+  readonly restart: () => Promise<void>;
 }
 
 export async function startServer(): Promise<Server> {
@@ -28,22 +34,34 @@ export async function startServer(): Promise<Server> {
     .withStartupTimeout(120_000)
     .start();
 
-  const url = `https://${container.getHost()}:${container.getMappedPort(PORT)}`;
+  const locate = () => `https://${container.getHost()}:${container.getMappedPort(PORT)}`;
+  const url = locate();
   // The certificate of a new Pier is signed by itself.
   const dispatcher = new Agent({ connect: { rejectUnauthorized: false } });
   const token = await createToken(url, dispatcher);
 
-  return {
-    pier: createPier({
+  const connect = (secret: string): Pier => {
+    const pier = createPier({
       url,
-      token,
-      fetch: (target, options) => fetch(target, { ...options, dispatcher }),
-    }),
+      token: secret,
+      // Docker chooses another port after a restart.
+      fetch: ({ pathname, search }, options) =>
+        fetch(new URL(pathname + search, locate()), { ...options, dispatcher }),
+    });
+    // The limits of the services are higher than what they use here, so a smaller machine can run the tests.
+    const readMetrics = async () => ({ ...(await pier.readMetrics()), ...MEMORY });
+    return { ...pier, readMetrics };
+  };
+
+  return {
+    pier: connect(token),
+    connect,
     async run(command) {
       const { exitCode, output } = await container.exec([...command]);
       if (exitCode !== 0) throw new Error(`${command.join(" ")} failed\n${output}`);
       return output.trim();
     },
+    restart: () => container.restart(),
     async [Symbol.asyncDispose]() {
       await dispatcher.destroy();
       await container.stop({ removeVolumes: true });

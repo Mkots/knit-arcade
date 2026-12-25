@@ -1,20 +1,24 @@
-import { bootstrap } from "@knit-arcade/operations";
+import { bootstrap, createStack, type Pier } from "@knit-arcade/operations";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startServer, type Server } from "./pier/server.ts";
 
 const DATA = "pier-knit-arcade-data";
 const STACKS = ["knit-arcade-data", "knit-arcade-storage", "knit-arcade-errors"];
+const MIGRATIONS = ["knit_migrations", "POSTGRES_MIGRATIONS_PASSWORD"] as const;
+const CADDY =
+  "caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0";
 const CLIENT =
   "rustfs/rc:v0.1.40@sha256:2efea3a709947d58b6d501aa62272dad09970de8225664875e7b3f733d558f43";
 
 describe("Provisioning", () => {
   let server: Server;
   const masked = new Set<string>();
-  const provision = async () => {
+  const provision = async (pier: Pier = server.pier) => {
     const lines: string[] = [];
     await bootstrap({
-      pier: server.pier,
+      pier,
+      resolve: async () => ["192.0.2.1"],
       mask: (value) => masked.add(value),
       report: (line) => lines.push(line),
     });
@@ -43,7 +47,7 @@ describe("Provisioning", () => {
 
   // [test:production-infrastructure/fr-003#1]
   it("keeps data and running services when it is repeated", async () => {
-    await query("knit_migrations", "POSTGRES_MIGRATIONS_PASSWORD", "create table kept (id int)");
+    await query(...MIGRATIONS, "create table kept (id int)");
     const starts = await readStarts();
 
     expect(await provision()).toEqual([
@@ -54,7 +58,7 @@ describe("Provisioning", () => {
     ]);
     expect(await readStarts()).toBe(starts);
     const sql = "select count(*) from kept";
-    expect(await query("knit_migrations", "POSTGRES_MIGRATIONS_PASSWORD", sql)).toBe("0");
+    expect(await query(...MIGRATIONS, sql)).toBe("0");
   });
 
   // [test:production-infrastructure/fr-004#2]
@@ -75,7 +79,7 @@ describe("Provisioning", () => {
   // [test:production-infrastructure/fr-011#1]
   it("gives the application a role that cannot change the schema", async () => {
     const migrate = "create schema game; create table game.score (id int)";
-    await query("knit_migrations", "POSTGRES_MIGRATIONS_PASSWORD", migrate);
+    await query(...MIGRATIONS, migrate);
 
     const asApi = (sql: string) => query("knit_api", "POSTGRES_API_PASSWORD", sql);
     expect(await asApi("insert into game.score values (1) returning id")).toContain("1");
@@ -152,5 +156,102 @@ describe("Provisioning", () => {
     await expect(copy("storage/knit-arcade-assets/b.txt")).rejects.toThrow("failed");
     await expect(copy("storage/knit-arcade-releases/b.txt")).rejects.toThrow("failed");
     await expect(store("BACKUP", "admin", "user", "ls", "storage")).rejects.toThrow("failed");
+  });
+
+  /** Asks the proxy as a visitor does, without a valid certificate. */
+  const visit = (name: string, path = "/") =>
+    server.run(
+      `curl -sk --max-time 5 -o /dev/null -w %{http_code}|%{redirect_url} --resolve ${name}:443:127.0.0.1 https://${name}${path}`.split(
+        " ",
+      ),
+    );
+
+  it("leads every public name to its service", async () => {
+    await expect.poll(() => visit("s3.knit-arcade.win"), { timeout: 30_000 }).toMatch(/^403/);
+    await expect
+      .poll(() => visit("errors.knit-arcade.win", "/health"), { timeout: 30_000 })
+      .toMatch(/^200/);
+    await expect
+      .poll(() => visit("www.knit-arcade.win", "/a?b=c"), { timeout: 30_000 })
+      .toBe("301|https://knit-arcade.win/a?b=c");
+  });
+
+  it("cannot order certificates for the public names from here", async () => {
+    const order = ["docker", "exec", "pier-traefik", "wget", "-q", "-T", "5", "-O", "/dev/null"];
+    await expect(
+      server.run([...order, "https://acme-v02.api.letsencrypt.org/directory"]),
+    ).rejects.toThrow("failed");
+  });
+
+  // [test:production-infrastructure/fr-007#1]
+  it("leaves everything alone that belongs to somebody else", async () => {
+    const definition = `services:\n  web:\n    image: ${CADDY}\n    ports:\n      - "127.0.0.1:19999:80"\n    volumes:\n      - files:/data\nvolumes:\n  files:\n    name: other-files\n`;
+    const other = await createStack(server.pier, "other", definition);
+    const { pier } = server;
+    const domains = await pier.listDomains();
+    const name = "ui.knit-arcade.win";
+    const others = domains.filter(({ domain }) => domain !== name);
+    const taken = domains.find(({ domain }) => domain === name);
+    await server.run(["docker", "volume", "create", "unrelated"]);
+    const inspect = "{{.Id}} {{.State.StartedAt}}";
+    const read = () => server.run(["docker", "inspect", "-f", inspect, "pier-other-web-1"]);
+    const before = await read();
+
+    // The name leads to another stack now.
+    const pretending = {
+      ...pier,
+      listDomains: async () =>
+        taken === undefined ? others : [...others, { ...taken, service_id: other }],
+    };
+    await expect(provision(pretending)).rejects.toThrow(
+      "ui.knit-arcade.win already leads to another service",
+    );
+    await provision();
+    expect(await read()).toBe(before);
+    expect((await pier.findStack("other"))?.status).toBe("running");
+    const volumes = await server.run(["docker", "volume", "ls", "-q"]);
+    expect(volumes.split("\n")).toEqual(expect.arrayContaining(["other-files", "unrelated"]));
+  });
+
+  // [test:production-infrastructure/fr-005-token]
+  it("refuses a token that is not valid, and changes nothing", async () => {
+    const starts = await readStarts();
+    await expect(provision(server.connect("wrong"))).rejects.toThrow("Pier refused the token");
+    expect(await readStarts()).toBe(starts);
+  });
+
+  // [test:production-infrastructure/fr-008#1]
+  it("comes back with its data after a crash and after a restart of the server", async () => {
+    const running = [
+      `${DATA}-postgres-1`,
+      `${DATA}-valkey-1`,
+      "pier-knit-arcade-storage-rustfs-1",
+      "pier-knit-arcade-errors-rustrak-1",
+      "pier-knit-arcade-static-caddy-1",
+    ];
+    const readHealth = async () => {
+      const format = "{{.State.Health.Status}}";
+      const states = await server.run(["docker", "inspect", "-f", format, ...running]);
+      return new Set(states.split("\n"));
+    };
+    await query(...MIGRATIONS, "create table remembered as select 42 as answer");
+
+    const count = () =>
+      server.run(["docker", "inspect", "-f", "{{.RestartCount}}", `${DATA}-valkey-1`]);
+    await server.run([
+      "sh",
+      "-c",
+      `kill -9 $(docker inspect -f '{{.State.Pid}}' ${DATA}-valkey-1)`,
+    ]);
+    await expect.poll(count, { timeout: 30_000 }).toBe("1");
+
+    await server.restart();
+    await expect
+      .poll(() => readHealth().catch(() => new Set()), { timeout: 180_000, interval: 1000 })
+      .toEqual(new Set(["healthy"]));
+    expect(await query(...MIGRATIONS, "select answer from remembered")).toBe("42");
+    expect(await provision()).toEqual(
+      expect.not.arrayContaining([expect.stringMatching("created")]),
+    );
   });
 });

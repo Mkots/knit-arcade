@@ -17,6 +17,7 @@
     "undici": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
+    "yaml": "catalog:",
     "zod": "catalog:"
   }
 }
