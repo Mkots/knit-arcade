@@ -155,3 +155,13 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Knit Arcade
+.specknit/
+.fallow/
+.gortex/
+.claude/settings.local.json
+test-results/
+tests/e2e/.registry/
+playwright-report/
+reports/

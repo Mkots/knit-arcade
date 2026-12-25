@@ -1,20 +1,50 @@
 {
   "name": "knit-arcade",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "version": "0.0.0",
+  "private": true,
+  "description": "A browser gaming platform with independent games, and the reference implementation of Specknit",
+  "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mkots/knit-arcade.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "engines": {
-    "runtime": {
-      "name": "node",
-      "version": "26.15.1",
-      "onFail": "download"
-    }
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "analyze": "fallow",
+    "secrets": "betterleaks . --no-banner --config .betterleaks.toml --redact",
+    "secrets:history": "betterleaks git . --no-banner --config .betterleaks.toml --redact",
+    "spec": "specknit lint && specknit trace",
+    "test": "turbo run test:unit test:contract test:tooling test:integration test:e2e --continue",
+    "test:unit": "turbo run test:unit --continue",
+    "test:contract": "turbo run test:contract",
+    "test:tooling": "turbo run test:tooling",
+    "test:integration": "turbo run test:integration",
+    "test:e2e": "turbo run test:e2e",
+    "db:migrate": "pnpm --filter @knit-arcade/database db:migrate",
+    "db:codegen": "pnpm --filter @knit-arcade/database db:codegen",
+    "infra:up": "docker compose up --detach --wait",
+    "infra:down": "docker compose down",
+    "ladle": "pnpm --filter @knit-arcade/ui ladle",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm analyze && pnpm secrets && pnpm spec && turbo run test:unit test:contract test:tooling --continue",
+    "verify": "pnpm check && pnpm build && turbo run test:integration test:e2e --continue && specknit gate",
+    "prepare": "lefthook install || true"
+  },
+  "devDependencies": {
+    "betterleaks": "catalog:",
+    "fallow": "catalog:",
+    "lefthook": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "specknit": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
   },
   "dependenciesMeta": {
     "turbo": {
@@ -24,8 +54,12 @@
       "tool": true
     }
   },
-  "devDependencies": {
-    "specknit": "0.3.0",
-    "turbo": "^2.11.17"
-  }
+  "engines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.15.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.30.1"
 }

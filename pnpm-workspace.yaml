@@ -1,5 +1,81 @@
+packages:
+  - apps/*
+  - games/*
+  - packages/*
+  - tests/*
+
+# Every version is exact and declared once. Dependabot raises them.
+catalogMode: strict
+catalog:
+  "@axe-core/playwright": 4.14.1
+  "@hono/node-server": 2.2.0
+  "@ladle/react": 5.1.1
+  "@mkots/specknit-playwright": 0.3.0
+  "@mkots/specknit-vitest": 0.3.0
+  "@playwright/test": 1.66.1
+  "@tailwindcss/vite": 4.3.5
+  "@tanstack/react-query": 5.108.9
+  "@tanstack/react-router": 1.172.1
+  "@tanstack/react-start": 1.170.3
+  "@testcontainers/postgresql": 12.2.3
+  "@types/node": 26.6.12
+  "@types/pg": 8.23.1
+  "@types/react": 19.3.4
+  "@types/react-dom": 19.3.0
+  "@vitejs/plugin-react": 6.4.0
+  betterleaks: 2.0.3
+  fallow: 4.0.0
+  hono: 5.0.5
+  iovalkey: 0.4.0
+  kysely: 0.29.10
+  kysely-codegen: 0.20.0
+  lefthook: 2.3.3
+  oxfmt: 0.84.0
+  oxlint: 1.99.0
+  oxlint-tsgolint: 7.1.2000
+  pg: 8.23.1
+  pino: 10.4.0
+  react: 19.3.1
+  react-dom: 19.3.1
+  specknit: 0.3.0
+  srvx: 1.0.11
+  tailwindcss: 4.3.5
+  testcontainers: 12.2.3
+  tsdown: 0.23.12
+  turbo: 2.11.17
+  typescript: 7.1.2
+  vite: 8.4.6
+  vitest: 5.1.2
+  yaml: 2.9.1
+  zod: 4.6.7
+
+# pnpm refuses releases younger than a day. These are published by the owner of this repository.
 minimumReleaseAgeExclude:
-  - '@mkots/specknit-darwin-arm64@0.3.0'
-  - '@mkots/specknit-darwin-x64@0.3.0'
-  - '@mkots/specknit-linux-x64@0.3.0'
+  - "@mkots/specknit-darwin-arm64@0.3.0"
+  - "@mkots/specknit-darwin-x64@0.3.0"
+  - "@mkots/specknit-linux-x64@0.3.0"
+  - "@mkots/specknit-playwright@0.3.0"
+  - "@mkots/specknit-vitest@0.3.0"
   - specknit@0.3.0
+allowBuilds:
+  "@swc/core": false
+  cpu-features: false
+  esbuild: false
+  lefthook: false
+  msw: false
+  protobufjs: false
+  ssh2: false
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/react-start":
+    skills: false
+  fallow:
+    skills: false
+  tsdown:
+    skills: false
+
+overrides:
+  # Both are only used inside of Ladle, and work with these versions.
+  "react-inspector>react:peer": "19"
+  "tsconfck>typescript:peer": "7"
