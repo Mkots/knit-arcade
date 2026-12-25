@@ -1,6 +1,6 @@
 # ADR-0022 — Track errors with Rustrak
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-25
 

@@ -1,6 +1,6 @@
 # ADR-0021 — Store objects in a dedicated RustFS
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-25
 

@@ -1,6 +1,6 @@
 # ADR-0016 — Run production on one server with Docker Compose
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-25
 

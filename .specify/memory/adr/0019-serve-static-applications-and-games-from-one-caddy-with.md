@@ -1,6 +1,6 @@
 # ADR-0019 — Serve static applications and games from one Caddy with release directories
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-25
 

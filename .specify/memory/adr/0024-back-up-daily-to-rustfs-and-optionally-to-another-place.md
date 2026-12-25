@@ -1,6 +1,6 @@
 # ADR-0024 — Back up daily to RustFS and optionally to another place
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-25
 

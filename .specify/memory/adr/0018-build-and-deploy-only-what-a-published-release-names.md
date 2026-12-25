@@ -1,6 +1,6 @@
 # ADR-0018 — Build and deploy only what a published release names
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-25
 

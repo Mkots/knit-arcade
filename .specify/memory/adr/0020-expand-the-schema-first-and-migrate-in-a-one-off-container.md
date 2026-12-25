@@ -1,6 +1,6 @@
 # ADR-0020 — Expand the schema first and migrate in a one-off container
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-25
 

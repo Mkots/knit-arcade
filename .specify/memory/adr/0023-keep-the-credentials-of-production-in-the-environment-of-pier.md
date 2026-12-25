@@ -1,6 +1,6 @@
 # ADR-0023 — Keep the credentials of production in the environment of Pier
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-25
 

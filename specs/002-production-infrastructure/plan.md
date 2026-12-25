@@ -37,7 +37,7 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 [ADR-0007](../../.specify/memory/adr/0007-deliver-games-as-cross-origin-iframes.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0014](../../.specify/memory/adr/0014-build-and-deploy-each-game-independently.md).
-Proposed with this feature and waiting for the owner:
+Accepted by the owner on 2026-12-25 with this feature:
 [0016](../../.specify/memory/adr/0016-run-production-on-one-server-with-docker-compose.md),
 [0017](../../.specify/memory/adr/0017-operate-production-through-the-api-of-pier.md),
 [0018](../../.specify/memory/adr/0018-build-and-deploy-only-what-a-published-release-names.md),
