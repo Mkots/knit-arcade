@@ -16,7 +16,11 @@ const database = createDatabase({
   onError: (error) => logger.warn({ err: error }, "database connection lost"),
 });
 
-const valkey = new Valkey(config.valkeyUrl, { maxRetriesPerRequest: 1 });
+const valkey = new Valkey(config.valkeyUrl, {
+  maxRetriesPerRequest: 1,
+  // Replaces a connection that went silent without being closed.
+  socketTimeout: 3000,
+});
 valkey.on("error", (error: Error) => logger.warn({ err: error }, "valkey connection lost"));
 
 const app = createApp({

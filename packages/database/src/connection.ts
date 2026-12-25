@@ -13,7 +13,14 @@ export interface DatabaseOptions {
 
 /** Opens a pool of connections. The caller ends it with `destroy()`. */
 export function createDatabase({ url, onError }: DatabaseOptions): Database {
-  const pool = new Pool({ connectionString: url, connectionTimeoutMillis: 2000, max: 10 });
+  const pool = new Pool({
+    connectionString: url,
+    connectionTimeoutMillis: 2000,
+    max: 10,
+    // Lets the operating system find connections that went silent without being closed.
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10_000,
+  });
   pool.on("error", onError);
   return new Kysely<DB>({ dialect: new PostgresDialect({ pool }) });
 }
