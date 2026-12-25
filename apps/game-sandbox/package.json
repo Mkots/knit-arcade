@@ -1,0 +1,21 @@
+{
+  "name": "@knit-arcade/game-sandbox",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vite preview",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@knit-arcade/game-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}
