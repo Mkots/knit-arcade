@@ -1,0 +1,4 @@
+{
+  "extends": "@knit-arcade/typescript-config/base.json",
+  "include": ["src"]
+}
