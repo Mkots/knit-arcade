@@ -70,8 +70,8 @@
 
 - [X] T032 [P] Write README.md, CONTRIBUTING.md, SECURITY.md, AGENTS.md and docs/
 - [X] T033 Review the assertions and the architecture independently, and resolve the findings
-- [ ] T034 Follow quickstart.md from a clean checkout
-- [ ] T035 Run all tests, `specknit lint`, `specknit trace` and `specknit gate` until each exits 0
+- [X] T034 Follow quickstart.md from a clean checkout
+- [X] T035 Run all tests, `specknit lint`, `specknit trace` and `specknit gate` until each exits 0
 
 ## Dependencies
 

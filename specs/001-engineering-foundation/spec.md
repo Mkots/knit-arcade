@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Draft, for review in the pull request
+**Status**: Implemented and verified by tests. Review by a person is open
 
 **Input**: The project brief: initialize the technical and specification foundation of Knit Arcade, without games or business features.
 
