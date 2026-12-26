@@ -49,7 +49,7 @@ export class PierError extends Error {
   }
 }
 
-/** The part of the API of Pier 1.9.0 that Knit Arcade uses, see the contract of the operations. */
+/** The part of the API of Pier 1.10.0 that Knit Arcade uses, see the contract of the operations. */
 export interface Pier {
   readonly findStack: (name: string) => Promise<Stack | undefined>;
   /** Starts in the background. The stack has the status `deploying` until it ended. */

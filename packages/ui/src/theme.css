@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Without a source of its own, Tailwind also reads the output of a build that git does not hide from it. */
+@import "tailwindcss" source(none);
 @source "./";
 
 /* The knitted look: warm wool colors, and seams drawn with dashed lines. */

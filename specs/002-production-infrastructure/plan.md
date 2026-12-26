@@ -12,7 +12,7 @@ program against a Pier in a container with its own Docker daemon.
 
 **Language/Version**: TypeScript 7 on Node.js 26 for the operations, the jobs and the tests. Shell only inside of images
 
-**Primary Dependencies**: Pier 1.9.0, Docker Compose, Caddy, RustFS with `rc`, Rustrak, `@sentry/node`, `@sentry/react`
+**Primary Dependencies**: Pier 1.10.0, Docker Compose, Caddy, RustFS with `rc`, Rustrak, `@sentry/node`, `@sentry/react`
 
 **Storage**: PostgreSQL, Valkey, RustFS, SQLite of Rustrak
 

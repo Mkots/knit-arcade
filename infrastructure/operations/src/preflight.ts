@@ -8,7 +8,7 @@ const MINIMUM_SHARE = 0.1;
 const MINIMUM_FREE = 5 * GIGABYTE;
 const PANEL = "pier.knit-arcade.win";
 // The client was written for this version, and a later one may answer differently.
-const PIER_VERSION = /^1\.9\./;
+const PIER_VERSION = /^1\.10\./;
 
 type Metrics = Awaited<ReturnType<Pier["readMetrics"]>>;
 
@@ -30,7 +30,7 @@ export async function requirePrerequisites(
 ): Promise<void> {
   const [{ version, docker }, metrics] = await Promise.all([pier.readHealth(), pier.readMetrics()]);
   const problems = [
-    PIER_VERSION.test(version) ? undefined : `Pier has the version ${version}, 1.9 is needed`,
+    PIER_VERSION.test(version) ? undefined : `Pier has the version ${version}, 1.10 is needed`,
     docker ? undefined : "Docker does not answer",
     describeDisk(metrics),
     await describeMemory(pier, metrics),

@@ -7,6 +7,14 @@ test("the start page tells that the platform is ready", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveText("The workshop is open");
 });
 
+test("the start page only names files that exist", async ({ request }) => {
+  // As the server sends it. In a browser, the application repairs a wrong name after a moment.
+  const page = await (await request.get("/")).text();
+  const files = new Set(page.match(/\/assets\/[\w.-]+/g));
+  expect([...files].some((file) => file.endsWith(".css"))).toBe(true);
+  for (const file of files) expect((await request.get(file)).status(), file).toBe(200);
+});
+
 test("an embedded game connects to the platform", async ({ page }) => {
   await page.goto("/play/sandbox");
   await expect(page.getByRole("main").getByRole("status")).toHaveText("Connected");
