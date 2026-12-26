@@ -1,11 +1,12 @@
-# The web application. It finds the backend by the name of its container in the shared network of Pier.
+# The web application.
 services:
   web:
     image: "{{image}}"
     # The proxy of Pier finds the service by this name.
     container_name: pier-knit-arcade-web-web-1
     environment:
-      API_URL: http://pier-knit-arcade-api-api-1:4000
+      # The browser of the visitor asks the backend, so this is the public address.
+      API_URL: https://api.knit-arcade.win
       PORT: "3000"
       SENTRY_DSN: https://${ERRORS_WEB_KEY}@errors.knit-arcade.win/1
       SENTRY_ENVIRONMENT: production

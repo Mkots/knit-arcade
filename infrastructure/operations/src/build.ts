@@ -171,7 +171,9 @@ export async function pushImage(
   commit: string,
   run: Run,
 ): Promise<Release["applications"][ApplicationName]> {
-  await run("docker", ["push", "--quiet", image]);
+  const push = () => run("docker", ["push", "--quiet", image]);
+  // GHCR creates a package during its first push, and refuses the rest of that push.
+  await push().catch(push);
   const digests = await run("docker", [
     "image",
     "inspect",

@@ -279,6 +279,17 @@ describe("The build of an image", () => {
     };
   };
 
+  /** A registry that refuses the first images. */
+  const createRegistry = (refusals: number, calls: string[]): Run => {
+    const docker = createDocker("1000:1000", calls);
+    return async (program, options, settings) => {
+      const answer = await docker(program, options, settings);
+      const pushes = calls.filter((call) => call.startsWith("docker push")).length;
+      if (options[0] === "push" && pushes <= refusals) throw new Error("denied");
+      return answer;
+    };
+  };
+
   it("publishes only what passed the inspection, and names what it published", async () => {
     const directory = await mkdtemp(join(tmpdir(), "knit-images-"));
     const words = ["release-build", "api", commit, directory, directory];
@@ -297,6 +308,18 @@ describe("The build of an image", () => {
       commit,
       image: `ghcr.io/mkots/knit-arcade-api@sha256:${digest("d")}`,
     });
+    await rm(directory, { recursive: true });
+  });
+
+  it("publishes an image again if the registry has refused it once, and not more often", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "knit-images-"));
+    const words = ["release-build", "api", commit, directory, directory];
+    const once = createContext(createRegistry(1, [])).context;
+    await expect(execute(words, once)).resolves.toBeUndefined();
+    const calls: string[] = [];
+    const always = createContext(createRegistry(9, calls)).context;
+    await expect(execute(words, always)).rejects.toThrow("denied");
+    expect(calls.filter((call) => call.startsWith("docker push"))).toHaveLength(2);
     await rm(directory, { recursive: true });
   });
 });
