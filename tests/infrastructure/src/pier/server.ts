@@ -54,11 +54,15 @@ export async function startServer(network?: StartedNetwork): Promise<Server> {
     });
     // The limits of the services are higher than what they use here, so a smaller machine can run the tests.
     const readMetrics = async () => ({ ...(await pier.readMetrics()), ...MEMORY });
-    // Pier does not say why a stack failed, and the log of Docker is gone with the server.
+    // Pier does not say why a stack failed, and its files are gone with the server. An image that could not be loaded leaves no trace
+    // in the log of Docker, so ask for the missing ones once more.
     const findStack = async (name: string) => {
       const stack = await pier.findStack(name);
       if (stack?.status === "failed") {
-        const search = "grep -E 'level=(warning|error)' /var/log/dockerd.log | tail -n 5";
+        const directory = `/opt/pier/data/stacks/pier-${name}`;
+        const search = `grep -E 'level=(warning|error)' /var/log/dockerd.log | tail -n 5
+          cd ${directory} && timeout 20 docker compose --progress plain pull --policy missing 2>&1 | tail -n 10
+          docker ps --all --format '{{.Names}}: {{.Status}}'`;
         const { output } = await container.exec(["sh", "-c", search]);
         console.warn(`${name} failed. Docker says:\n${output}`);
       }
