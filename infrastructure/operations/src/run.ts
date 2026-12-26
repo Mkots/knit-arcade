@@ -20,6 +20,8 @@ export const run: Run = async (program, options, { input = "", environment = {} 
     stdio: ["pipe", "pipe", "inherit"],
   });
   const closed = once(child, "close");
+  // A program may end before it has read its input. Its exit code says whether that is a problem.
+  child.stdin.on("error", () => {});
   child.stdin.end(input);
   const [output, [code]] = await Promise.all([text(child.stdout), closed]);
   if (code !== 0) throw new Error(`${program} ${options.slice(0, 2).join(" ")} failed`);

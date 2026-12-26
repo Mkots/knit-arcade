@@ -311,6 +311,15 @@ describe("The validation", () => {
   });
 });
 
+describe("A program that an operation runs", () => {
+  it("may end before it has read its input, and its result decides", async () => {
+    // More than a pipe holds, so that writing it always fails.
+    const input = "x".repeat(4 * 1024 ** 2);
+    await expect(run("true", [], { input })).resolves.toBe("");
+    await expect(run("false", [], { input })).rejects.toThrow("false");
+  });
+});
+
 describe("The content of an image", () => {
   const commit = "c".repeat(40);
   const build = async (name: string, instructions: string) => {
