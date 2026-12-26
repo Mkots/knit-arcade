@@ -12,7 +12,8 @@ if [ -f /sys/fs/cgroup/cgroup.controllers ]; then
   sed -e 's/ / +/g' -e 's/^/+/' </sys/fs/cgroup/cgroup.controllers >/sys/fs/cgroup/cgroup.subtree_control
 fi
 
-rm -f /var/run/docker.pid /run/containerd/containerd.pid
+# A server has an empty /run after a restart, and a container does not. Docker would take another process with an old number for its own.
+rm -rf /run/docker.pid /run/docker /run/containerd
 # Every server starts without images, and Docker Hub limits downloads. Digests make sure that the content is the same.
 dockerd --registry-mirror https://mirror.gcr.io >/var/log/dockerd.log 2>&1 &
 until docker info >/dev/null 2>&1; do sleep 0.3; done
