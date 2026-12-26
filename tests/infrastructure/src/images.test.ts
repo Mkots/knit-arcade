@@ -1,6 +1,7 @@
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { run } from "@knit-arcade/operations";
 import { describe, expect, it } from "vitest";
@@ -73,6 +74,28 @@ describe("The images of the applications", () => {
     expect(first.length).toBeGreaterThan(0);
     expect(first.filter((name) => second.includes(name))).toEqual([]);
     await rm(directory, { recursive: true });
+  });
+
+  it("give the server of the web application the names of files that exist", async () => {
+    // An image is built without the rules of git. A directory that they do not name is the same for the build.
+    const directory = await mkdtemp(fileURLToPath(new URL("apps/web/check-", repository)));
+    try {
+      const words = ["--filter=@knit-arcade/web", "exec", "vite", "build"];
+      await run("pnpm", [...words, `--outDir=${directory}`]);
+      const assets = await readdir(join(directory, "client/assets"));
+      const server = join(directory, "server");
+      const files = await readdir(server, { recursive: true });
+      const code = await Promise.all(
+        files
+          .filter((name) => name.endsWith(".js"))
+          .map((name) => readFile(join(server, name), "utf8")),
+      );
+      const styles = code.join("\n").match(/styles-[\w-]+\.css/g) ?? [];
+      expect(styles.length).toBeGreaterThan(0);
+      expect(styles.filter((name) => !assets.includes(name))).toEqual([]);
+    } finally {
+      await rm(directory, { recursive: true });
+    }
   });
 
   it("only see the files that a build needs", async () => {
