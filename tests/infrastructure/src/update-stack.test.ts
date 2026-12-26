@@ -67,8 +67,7 @@ describe("The update of a stack", () => {
     expect(await readStart("store")).toBe(store);
   });
 
-  // [test:production-infrastructure/fr-027#1]
-  it("brings back the release before if the new one never becomes healthy", async () => {
+  it("brings back the definition before if the new one never becomes healthy", async () => {
     const store = await readStart("store");
     const update = await updateStack(server.pier, STACK, define("3", { healthy: false }));
 

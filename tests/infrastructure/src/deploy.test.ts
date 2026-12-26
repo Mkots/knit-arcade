@@ -1,13 +1,25 @@
-import { type ApplicationName, bootstrap, deploy, type Release } from "@knit-arcade/operations";
+import { createHmac } from "node:crypto";
+
+import {
+  type ApplicationName,
+  bootstrap,
+  deploy,
+  insertImage,
+  readDefinition,
+  type Release,
+  updateStack,
+} from "@knit-arcade/operations";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { startServer, type Server } from "./pier/server.ts";
-import { buildStandIn } from "./stand-ins.ts";
+import { buildStandIn, publishTag } from "./stand-ins.ts";
 
 const API = "pier-knit-arcade-api-api-1";
 const WEB = "pier-knit-arcade-web-web-1";
 const POSTGRES = "pier-knit-arcade-data-postgres-1";
 const COMMIT = "0".repeat(40);
+const REPOSITORY = "file:///srv/definitions";
 
 /** A release whose static applications are not deployed here. */
 function createRelease(version: string, images: { api: string; web: string }): Release {
@@ -59,13 +71,24 @@ describe("A deployment", () => {
     const client = ["psql", "-U", "postgres", "-d", "knit_arcade", "-tAc", sql];
     return server.run(["docker", "exec", POSTGRES, ...client]);
   };
-  const start = (release: Release, applications: readonly ApplicationName[] = ["api", "web"]) =>
+  const deployTag = (release: Release, applications: readonly ApplicationName[]) =>
     deploy({
       pier: server.pier,
       release,
       applications,
+      repository: REPOSITORY,
       mask: (value) => void masked.add(value),
     });
+  const start = async (
+    release: Release,
+    applications: readonly ApplicationName[] = ["api", "web"],
+  ) => {
+    await publishTag(server, release);
+    return deployTag(release, applications);
+  };
+  const readId = async (name: string) => (await server.pier.findStack(name))?.id ?? "";
+  const readTag = async (name: string) =>
+    (await server.pier.readSource(await readId(name))).last_deployed_tag;
   const summarize = (deployments: Awaited<ReturnType<typeof start>>) =>
     deployments.map(({ application, result }) => `${application} ${result}`);
 
@@ -92,7 +115,22 @@ describe("A deployment", () => {
   });
 
   // [test:production-infrastructure/fr-029#1]
-  it("leaves a record of each application, and changes nothing when it is repeated", async () => {
+  it("takes over a stack without a tag, and leaves a record of each application", async () => {
+    // As production was before the applications came from tags.
+    await server.pier.createStack("knit-arcade-web", await readDefinition("placeholder.yaml"));
+    const readState = async () => (await server.pier.findStack("knit-arcade-web"))?.status;
+    await expect.poll(readState, { timeout: 30_000 }).toBe("running");
+    const definition = insertImage(await readDefinition("web.yaml"), "web:1");
+    const update = await updateStack(server.pier, "knit-arcade-web", definition);
+    expect(update).toEqual({ status: "updated" });
+    const id = await readId("knit-arcade-web");
+
+    const sick = await buildStandIn(server, { image: "web:sick", healthy: false });
+    const failed = await start(createRelease("v0.9.0", { api: "unused", web: sick }), ["web"]);
+    expect(summarize(failed)).toEqual(["web returned"]);
+    expect(await readImage(WEB)).toBe("web:1");
+    expect(await readTag("knit-arcade-web")).toBeNull();
+
     const before = Date.now();
     const deployments = await start(first);
     expect(deployments).toEqual([
@@ -101,10 +139,12 @@ describe("A deployment", () => {
         version: "v1.0.0",
         commit: COMMIT,
         image: "api:1",
-        result: "updated",
+        result: "deployed",
       }),
-      expect.objectContaining({ application: "web", image: "web:1", result: "updated" }),
+      expect.objectContaining({ application: "web", image: "web:1", result: "deployed" }),
     ]);
+    expect(await readId("knit-arcade-web")).toBe(id);
+    expect(await readTag("knit-arcade-web")).toBe("deploy/v1.0.0");
     for (const { time } of deployments) expect(Date.parse(time)).toBeGreaterThanOrEqual(before);
 
     const api = await server.pier.findStack("knit-arcade-api");
@@ -112,10 +152,6 @@ describe("A deployment", () => {
     expect(secrets.length).toBeGreaterThan(2);
     // GitHub hides each of them in everything that is printed later.
     expect([...masked]).toEqual(expect.arrayContaining(secrets));
-
-    const started = await readStart(API);
-    expect(summarize(await start(first))).toEqual(["api unchanged", "web unchanged"]);
-    expect(await readStart(API)).toBe(started);
   });
 
   it.each(["knit-arcade.win", "api.knit-arcade.win"])("leads %s to its service", async (name) => {
@@ -136,6 +172,44 @@ describe("A deployment", () => {
     expect(Date.parse(end)).toBeLessThanOrEqual(Date.parse(await readStart(API)));
   });
 
+  it("restarts nothing when it is repeated", async () => {
+    const started = [await readStart(API), await readStart(WEB)];
+    expect(summarize(await start(first))).toEqual(["api deployed", "web deployed"]);
+    expect([await readStart(API), await readStart(WEB)]).toEqual(started);
+  });
+
+  // [test:production-infrastructure/fr-041-push#1]
+  it("does not start because a tag was pushed", async () => {
+    const id = await readId("knit-arcade-web");
+    const source = await server.request("GET", `/resources/${id}/git`);
+    const { webhook_secret: secret } = z.object({ webhook_secret: z.string() }).parse(source);
+    const body = JSON.stringify({
+      ref: "refs/tags/deploy/v1.0.0",
+      after: "1".repeat(40),
+      repository: { html_url: REPOSITORY },
+    });
+    const signature = createHmac("sha256", secret).update(body).digest("hex");
+    const headers = { "x-github-event": "push", "x-hub-signature-256": `sha256=${signature}` };
+    const list = () => server.request("GET", `/resources/${id}/deployments`);
+    const before = await list();
+    // Pier accepts the push, finds the application, and leaves it alone.
+    expect(await server.request("POST", "/webhooks/github", { body, headers })).toMatchObject({
+      started: [],
+      skipped: [{ id, reason: "auto_deploy disabled" }],
+    });
+    expect(await list()).toEqual(before);
+  });
+
+  // [test:production-infrastructure/fr-041-missing#1]
+  it("never stops the running release if its tag cannot be read", async () => {
+    const started = await readStart(WEB);
+    const release = createRelease("v9.9.9", { api: "api:1", web: "web:1" });
+    const [deployment] = await deployTag(release, ["web"]);
+    expect(deployment).toMatchObject({ application: "web", result: "returned" });
+    expect(deployment?.reason).toContain("refs/tags/deploy/v9.9.9");
+    expect(await readStart(WEB)).toBe(started);
+  });
+
   // [test:production-infrastructure/fr-023#1]
   it("replaces one application and restarts no other one", async () => {
     const others = [API, POSTGRES, "pier-knit-arcade-static-caddy-1"];
@@ -143,7 +217,7 @@ describe("A deployment", () => {
     const web = await buildStandIn(server, { image: "web:2" });
 
     const release = createRelease("v1.1.0", { api: "api:1", web });
-    expect(summarize(await start(release))).toEqual(["api unchanged", "web updated"]);
+    expect(summarize(await start(release))).toEqual(["api deployed", "web deployed"]);
     expect(await readImage(WEB)).toBe("web:2");
     expect(await Promise.all(others.map(readStart))).toEqual(before);
   });
@@ -180,6 +254,18 @@ describe("A deployment", () => {
     expect(await query("select name, level is null from player")).toBe("Ada|t");
   });
 
+  // [test:production-infrastructure/fr-027#1]
+  it("brings back the tag before if the new one never becomes healthy", async () => {
+    const [deployment] = await start(createRelease("v1.3.1", { api: "api:1", web: "web:sick" }), [
+      "web",
+    ]);
+    expect(deployment).toMatchObject({ application: "web", result: "returned" });
+    expect(deployment?.reason).toContain("is unhealthy");
+    expect(await readImage(WEB)).toBe("web:2");
+    expect(await inspect(WEB, "{{.State.Health.Status}}")).toBe("healthy");
+    expect(await readTag("knit-arcade-web")).toBe("deploy/v1.1.0");
+  });
+
   // [test:production-infrastructure/fr-027-registry#1]
   it("never stops the running release if the registry does not answer", async () => {
     const started = await readStart(WEB);
@@ -191,7 +277,7 @@ describe("A deployment", () => {
 
   it("replaces a container that has an old credential", async () => {
     const release = createRelease("v1.1.0", { api: "api:1", web: "web:2" });
-    expect(summarize(await start(release, ["web"]))).toEqual(["web unchanged"]);
+    expect(summarize(await start(release, ["web"]))).toEqual(["web deployed"]);
     // As after a rotation that was interrupted: Pier has the new value everywhere, and the container does not.
     const value = "0".repeat(32);
     for (const name of ["knit-arcade-errors", "knit-arcade-web"]) {
@@ -202,8 +288,10 @@ describe("A deployment", () => {
       /* oxlint-enable eslint/no-await-in-loop */
     }
     expect(await inspect(WEB, "{{json .Config.Env}}")).not.toContain(value);
-    expect(summarize(await start(release, ["web"]))).toEqual(["web updated"]);
+    expect(summarize(await start(release, ["web"]))).toEqual(["web deployed"]);
     expect(await inspect(WEB, "{{json .Config.Env}}")).toContain(value);
+    // Only as a part of the address that the definition names.
+    expect(await inspect(WEB, "{{json .Config.Env}}")).not.toContain("ERRORS_WEB_KEY");
   });
 
   // [test:production-infrastructure/fr-005-token#1]
@@ -224,13 +312,35 @@ describe("A deployment", () => {
     await start(release, ["api"]);
     expect([await readImage(API), await readImage(WEB)]).toEqual(["api:2", "web:2"]);
 
-    expect(summarize(await start(release))).toEqual(["api unchanged", "web updated"]);
+    const started = await readStart(API);
+    expect(summarize(await start(release))).toEqual(["api deployed", "web deployed"]);
     expect([await readImage(API), await readImage(WEB)]).toEqual(["api:2", "web:3"]);
+    expect(await readStart(API)).toBe(started);
   });
 
   // [test:production-infrastructure/fr-028#1]
   it("returns one application to an earlier release", async () => {
-    expect(summarize(await start(first, ["web"]))).toEqual(["web updated"]);
+    expect(summarize(await start(first, ["web"]))).toEqual(["web deployed"]);
     expect([await readImage(API), await readImage(WEB)]).toEqual(["api:2", "web:1"]);
+  });
+
+  // [test:production-infrastructure/fr-041#1]
+  it("can be started in the panel for each tag, with the same images", async () => {
+    const id = await readId("knit-arcade-web");
+    const { tags } = z
+      .object({ tags: z.array(z.string()) })
+      .parse(await server.request("GET", `/resources/${id}/git/tags`));
+    expect(tags).toEqual(expect.arrayContaining(["deploy/v1.0.0", "deploy/v1.1.0"]));
+    const started = await readStart(API);
+
+    const body = JSON.stringify({ tag: "deploy/v1.1.0" });
+    await server.request("POST", `/resources/${id}/deploy`, { body });
+    await expect.poll(() => readTag("knit-arcade-web"), { timeout: 60_000 }).toBe("deploy/v1.1.0");
+    expect(await readImage(WEB)).toBe("web:2");
+    expect(await readStart(API)).toBe(started);
+    const [latest] = z
+      .array(z.object({ branch: z.string(), ref_type: z.string(), status: z.string() }))
+      .parse(await server.request("GET", `/resources/${id}/deployments`));
+    expect(latest).toMatchObject({ branch: "deploy/v1.1.0", ref_type: "tag" });
   });
 });

@@ -12,6 +12,7 @@ import {
   type Run,
 } from "@knit-arcade/operations";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 
 const ALPINE =
   "alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f";
@@ -31,6 +32,19 @@ function createContext(runner: Run, isInGitHub = true) {
     output: async (name, value) => void outputs.set(name, value),
   };
   return { context, outputs, reports };
+}
+
+/** Has the tags, and names each new object of Git after its kind. */
+function answerGit(
+  path: string,
+  { tags, bodies }: { readonly tags: readonly string[]; readonly bodies: unknown[] },
+  input?: string,
+): string {
+  if (path.includes("matching-refs")) {
+    return JSON.stringify(tags.map((tag) => ({ ref: `refs/tags/${tag}` })));
+  }
+  if (input !== undefined) bodies.push(JSON.parse(input));
+  return path.split("/").at(-1) ?? "";
 }
 
 const refuse: Run = (program) => Promise.reject(new Error(`${program} was started`));
@@ -132,9 +146,15 @@ describe("A release", () => {
   interface GitHub {
     readonly conclusion?: string;
     readonly releases?: readonly { version: string; manifest?: string }[];
+    readonly tags?: readonly string[];
+    /** Collects what is sent to create objects of Git. */
+    readonly bodies?: unknown[];
   }
   /** Uses Git and Turborepo in the repository of the test, and answers for GitHub. */
-  const createRun = ({ conclusion, releases }: GitHub, calls: string[] = []): Run => {
+  const createRun = (
+    { conclusion, releases, tags = [], bodies = [] }: GitHub,
+    calls: string[] = [],
+  ): Run => {
     // The newest first. A release that is built is published, but has no manifest yet.
     const published = releases ?? [{ version: "v1.0.0" }];
     return async (program, options, settings) => {
@@ -145,6 +165,8 @@ describe("A release", () => {
       if (options[0] === "run") {
         return JSON.stringify(conclusion === undefined ? [] : [{ conclusion }]);
       }
+      const path = options.find((option) => option.startsWith("repos/{owner}/{repo}/git/"));
+      if (path !== undefined) return answerGit(path, { tags, bodies }, settings?.input);
       if (options[0] === "api") {
         return JSON.stringify(
           published.map(({ version, manifest }, index) => ({
@@ -210,6 +232,66 @@ describe("A release", () => {
       },
     });
     expect(calls.at(-1)).toBe("gh release upload v1.0.1 release.json");
+  });
+
+  // [test:production-infrastructure/fr-041-tag#1]
+  it("gets a tag with every definition and its images, before it counts as complete", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "knit-images-"));
+    const releases = [
+      { version: "v1.0.1" },
+      { version: "v1.0.0", manifest: createManifest("v1.0.0", checked) },
+    ];
+    const attach = async (tags: string[]) => {
+      const calls: string[] = [];
+      const bodies: unknown[] = [];
+      const { context } = createContext(createRun({ releases, tags, bodies }, calls));
+      const before = process.cwd();
+      process.chdir(directory);
+      try {
+        await rm("release.json", { force: true });
+        await execute(["release-attach", "v1.0.1", checked, directory], context);
+      } finally {
+        process.chdir(before);
+      }
+      return { bodies, last: calls.slice(-2) };
+    };
+    // A longer name is another tag.
+    const { bodies, last } = await attach(["deploy/v1.0.10"]);
+    const [tree, commitBody] = bodies;
+    const { tree: files } = z
+      .object({ tree: z.array(z.object({ path: z.string(), content: z.string() })) })
+      .parse(tree);
+    expect(files.map(({ path }) => path).toSorted()).toEqual(
+      ["api", "jobs", "migrations", "sandbox", "ui", "web"].map(
+        (name) => `knit-arcade-${name}/docker-compose.yml`,
+      ),
+    );
+    for (const { path, content } of files) {
+      expect(content, path).not.toContain("{{image}}");
+      expect(content, path).toContain(`@sha256:${digest("a")}`);
+    }
+    expect(commitBody).toMatchObject({
+      tree: "trees",
+      parents: [],
+      message: expect.stringContaining(checked),
+    });
+    const create = "gh api --method=POST repos/{owner}/{repo}/git/refs";
+    expect(last).toEqual([
+      `${create} --raw-field=ref=refs/tags/deploy/v1.0.1 --raw-field=sha=commits`,
+      "gh release upload v1.0.1 release.json",
+    ]);
+    // An earlier run stopped between the tag and the manifest, so its images are not those of this one.
+    const again = await attach(["deploy/v1.0.1"]);
+    expect(again.last[0]).toContain("--method=PATCH");
+    await rm(directory, { recursive: true });
+  });
+
+  it("is not deployed without a tag for Pier", async () => {
+    const releases = [{ version: "v1.0.0", manifest: createManifest("v1.0.0", checked) }];
+    const { context } = createContext(createRun({ releases, tags: ["deploy/v1.0.01"] }));
+    await expect(execute(["deploy", "v1.0.0"], context)).rejects.toThrow(
+      "v1.0.0 has no tag deploy/v1.0.0",
+    );
   });
 
   // [test:production-infrastructure/fr-025-refused#2]

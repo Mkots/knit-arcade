@@ -30,6 +30,17 @@ const domainSchema = z.object({
   is_active: z.boolean(),
 });
 const createdSchema = z.object({ id: z.string() });
+const sourceSchema = z.object({
+  git_repo_url: z.string().nullable(),
+  build_strategy: z.string().nullable(),
+  root_path: z.string().nullable(),
+  compose_path: z.string().nullable(),
+  deploy_strategy: z.string(),
+  git_tag_pattern: z.string().nullable(),
+  last_deployed_tag: z.string().nullable(),
+});
+const startedSchema = z.object({ deployment_id: z.string() });
+const deploymentSchema = z.object({ status: z.string(), build_log: z.string().nullable() });
 
 type Stack = z.infer<typeof stackSchema>;
 type Container = z.infer<typeof containerSchema>;
@@ -37,6 +48,8 @@ type Metrics = z.infer<typeof metricsSchema>;
 type Usage = z.infer<typeof usageSchema>;
 type Health = z.infer<typeof healthSchema>;
 type Domain = z.infer<typeof domainSchema>;
+type Source = z.infer<typeof sourceSchema>;
+type TagDeployment = z.infer<typeof deploymentSchema>;
 
 /** Pier refused a request, or could not be reached. The message never contains the request. */
 export class PierError extends Error {
@@ -58,6 +71,14 @@ export interface Pier {
   readonly replaceStack: (id: string, yaml: string) => Promise<void>;
   /** Only changes what Pier remembers, and no container. */
   readonly storeStack: (id: string, yaml: string) => Promise<void>;
+  /** The connection of a stack to a Git repository. Its fields are empty if there is none. */
+  readonly readSource: (id: string) => Promise<Source>;
+  readonly writeSource: (id: string, source: Omit<Source, "last_deployed_tag">) => Promise<void>;
+  /** After this, a push to the repository does not deploy the stack. */
+  readonly disableAutomaticDeployment: (id: string) => Promise<void>;
+  /** Starts in the background, and returns the name of the deployment. */
+  readonly startDeployment: (id: string, tag: string) => Promise<string>;
+  readonly readDeployment: (id: string, deployment: string) => Promise<TagDeployment>;
   readonly readEnvironment: (id: string) => Promise<Record<string, string>>;
   readonly writeEnvironment: (
     id: string,
@@ -143,6 +164,20 @@ export function createPier({ url, token, fetch: send = sendRequest }: PierOption
     async storeStack(id, yaml) {
       await request("PUT", `/stacks/${id}`, z.unknown(), { yaml, redeploy: false });
     },
+    readSource: (id) => request("GET", `/resources/${id}/git`, sourceSchema),
+    async writeSource(id, source) {
+      await request("PUT", `/resources/${id}/git`, z.unknown(), source);
+    },
+    async disableAutomaticDeployment(id) {
+      await request("PUT", `/resources/${id}/settings`, z.unknown(), { auto_deploy: false });
+    },
+    async startDeployment(id, tag) {
+      const path = `/services/${id}/deploy`;
+      return (await request("POST", path, startedSchema, { tag, message: "Release" }))
+        .deployment_id;
+    },
+    readDeployment: (id, deployment) =>
+      request("GET", `/resources/${id}/deployments/${deployment}`, deploymentSchema),
     readEnvironment: (id) => request("GET", `/resources/${id}/env`, environmentSchema),
     async writeEnvironment(id, environment) {
       const body = { env: environment, redeploy: false };

@@ -9,8 +9,9 @@ By hand, once for each server:
 
 1. Install Ubuntu, Docker with Compose, and [Pier](https://github.com/joveptesg/pier) 1.10. The operations refuse another version of Pier.
 2. Point the names of the [contract](../../specs/002-production-infrastructure/contracts/domains.md) to the server.
-3. Create the administrator of Pier, and give the panel the name `pier.knit-arcade.win`. Then close the port of the first setup, so that only
-   22, 80 and 443 are open.
+3. Create the administrator of Pier, and give the panel the name `pier.knit-arcade.win`. Then close port 8443 of
+   the first setup, so that only 22, 80 and 443 are open to everybody. The proxy of Pier still needs it: allow it from the networks of
+   Docker first with `ufw allow from 172.16.0.0/12 to any port 8443 proto tcp`, or the panel stops answering.
 4. Create a token in Pier. Store it as the secret `PIER_TOKEN` in the environment `production` of the repository. This environment only
    admits the branch `main` and tags `v*`.
 
@@ -28,15 +29,18 @@ Publish a release with a tag such as `v0.2.0` on GitHub, from a commit of `main`
 flowchart TD
   publish[Owner publishes v0.2.0] --> confirm{On main, and<br/>checks passed?}
   confirm -->|no| refused[Refused, nothing is built]
-  confirm -->|yes| build[Build and test the affected images] --> manifest[Attach release.json]
-  manifest --> deploy[Deploy one application after the other]
+  confirm -->|yes| build[Build and test the affected images] --> manifest[Create the tag deploy/v0.2.0<br/>and attach release.json]
+  manifest --> deploy[Pier deploys this tag,<br/>one application after the other]
   deploy --> ready{Ready in time?}
   ready -->|no| back[The earlier release returns,<br/>the workflow fails]
   ready -->|yes| smoke[Check production from outside]
 ```
 
+Pier does not deploy `v0.2.0` itself, because its images are built after this tag exists. The workflow creates a second one,
+`deploy/v0.2.0`, that only has the definitions with the exact images. Never create, move or delete such a tag by hand.
+
 Turborepo decides which images are built. All others are taken from the release before. If a run fails, choose "Re-run failed jobs":
-images that exist are not built twice, and applications that are current are left alone. The workflow of an older release refuses
+images that exist are not built twice, and applications that are current are not restarted. The workflow of an older release refuses
 to replace a newer one.
 
 A failed check from outside does not return the release, because its cause is often a name, a certificate or another service. Read
@@ -50,10 +54,23 @@ Start no second operation that changes production while one is waiting. GitHub k
 pnpm infra:rollback web v0.1.0
 ```
 
-One application returns to the image of that release. If a migration since then removed something that the earlier API needs, the
-rollback is refused before anything changes. Then fix the error in a new release.
+One application returns to the definition and the image of that release. If a migration since then removed something that the earlier
+API needs, the rollback is refused before anything changes. Then fix the error in a new release.
 
 A bad static release goes back the same way. Visitors with an open page keep their files, because files with a hash stay available.
+
+### In the panel of Pier
+
+It works without GitHub Actions: open the service, choose the tag such as `deploy/v0.1.3`, and deploy it. The panel also shows which tags were
+deployed before. It does less than the command, so prefer the command:
+
+- It does not wait for a release that is being deployed. Look at the workflows first.
+- It does not return if the application does not become healthy. Deploy the tag from before again.
+- It knows no order. For the API, deploy `knit-arcade-migrations` first, and `knit-arcade-api` only if that succeeded.
+
+Leave the automatic deployment off. A pushed tag would start before anybody checked it.
+
+Releases up to `v0.1.2` have no such tag, so neither way can deploy them.
 
 ## Look at the state
 
@@ -72,6 +89,9 @@ It is removed with all other errors after 90 days.
 |---|---|
 | `Pier refused the token` | It was revoked or replaced. Create a new one and update the secret `PIER_TOKEN` |
 | `Only … GB of the disk are free` | Nothing was changed. `infra:status` shows the size of each volume. Images that no release needs can be removed one by one in the panel. Never prune the whole server: it may have other projects |
+| `Pier could not deploy deploy/…` | The lines below it come from Pier and the application. What ran before runs again, unless the message says something else |
+| `… has no tag deploy/…` | The release is older than these tags, or its workflow did not end. Start the failed jobs again |
+| `Another deployment took the place of …` | Somebody deployed in the panel at the same time. Look at what runs, and repeat the operation |
 | `The change may still be running` | The connection to Pier was lost, and nothing else was changed. Wait until the containers of the stack are calm in the panel, then repeat the operation |
 | `… does not lead to the server` | The name has another address in DNS |
 | `… already leads to another service` | Somebody else uses the name in Pier. The operations never take it over |

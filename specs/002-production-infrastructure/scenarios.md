@@ -12,6 +12,9 @@ with `no`, so that a reader knows that it was considered.
 | An error in the browser appears in the error tracking with its release | success | yes | FR-016 |  | test:production-infrastructure/fr-016-browser | | no |
 | A deployment stops after one of two applications | failure | yes | FR-029 | contracts/operations.md | test:production-infrastructure/fr-029-interrupted | | no |
 | Two deployments start at the same time | concurrency | yes | FR-026 | contracts/operations.md | test:production-infrastructure/fr-026 | | no |
+| An operator deploys the tag of an earlier release in the panel | success | yes | FR-041 | contracts/operations.md | test:production-infrastructure/fr-041 | | no |
+| A deployment tag is pushed and nobody asked for a deployment | validation | yes | FR-041 | contracts/operations.md | test:production-infrastructure/fr-041-push | | no |
+| The tag of a deployment cannot be read | failure | yes | FR-041 | contracts/operations.md | test:production-infrastructure/fr-041-missing | | no |
 | A migration fails halfway | failure | yes | FR-012 |  | test:production-infrastructure/fr-012-failure | | no |
 | A migration succeeds and the new API never becomes ready | failure | yes | FR-027 |  | test:production-infrastructure/fr-027-schema | | no |
 | The database is unavailable when the API starts | failure | yes | FR-008 |  | test:production-infrastructure/fr-008-dependencies | | no |

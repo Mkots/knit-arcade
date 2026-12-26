@@ -39,8 +39,8 @@
 - [X] T018 [US3] Write the manifest and the selection of affected applications in infrastructure/operations/src/release.ts, with tests beside it (`req:production-infrastructure/fr-024#2`, `req:production-infrastructure/fr-025#2`) (tag)
 - [X] T019 [US3] Deploy and roll back in infrastructure/operations/src/deploy.ts (`req:production-infrastructure/fr-023#1`, `req:production-infrastructure/fr-029#1`) (tag)
 - [X] T020 [US3] Test deployment, failed migration, failed release, registry, rollback and independence in tests/infrastructure/src/deploy.test.ts (`req:production-infrastructure/fr-012#1`, `req:production-infrastructure/fr-023#1`, `req:production-infrastructure/fr-027#1`, `req:production-infrastructure/fr-028#1`, `req:production-infrastructure/fr-029#1`) (tag)
-- [X] T021 [US3] Build, test, publish and deploy in .github/workflows/release.yml, and start all other operations in .github/workflows/operations.yml (`req:production-infrastructure/fr-026#1`) (tag)
-- [X] T022 [US3] Validate Dockerfiles, stacks and workflows in .github/workflows/ci.yml, and test triggers, permissions and concurrency in tests/tooling/src/workflows.test.ts (`req:production-infrastructure/fr-025#2`, `req:production-infrastructure/fr-026#1`, `req:production-infrastructure/fr-038#1`) (tag)
+- [X] T021 [US3] Build, test, publish and deploy in .github/workflows/release.yml, and start all other operations in .github/workflows/operations.yml (`req:production-infrastructure/fr-026#2`) (tag)
+- [X] T022 [US3] Validate Dockerfiles, stacks and workflows in .github/workflows/ci.yml, and test triggers, permissions and concurrency in tests/tooling/src/workflows.test.ts (`req:production-infrastructure/fr-025#2`, `req:production-infrastructure/fr-026#2`, `req:production-infrastructure/fr-038#1`) (tag)
 
 ## Phase 5: User Story 4 - Release a game on its own (P2)
 
@@ -73,7 +73,7 @@
 **Goal**: Everything works under its public name. **Independent test**: the check of production.
 
 - [X] T034 [US2] Write the check of production in tests/production/, and test its logic in tests/infrastructure/src/smoke.test.ts (`req:production-infrastructure/fr-037#1`) (tag)
-- [ ] T035 [US2] Provision production, publish the first release and run the check against the real addresses
+- [X] T035 [US2] Provision production, publish the first release and run the check against the real addresses
 
 ## Phase 9: Polish
 
@@ -81,6 +81,17 @@
 - [x] T037 Review assertions, architecture and security independently, and resolve the findings
 - [ ] T038 Follow quickstart.md, and restore a backup of production into an isolated database
 - [x] T039 Run all tests, `specknit lint`, `specknit trace` and `specknit gate` until each exits 0
+
+## Phase 10: Deployment from tags
+
+**Goal**: Pier deploys the tag of a release. **Independent test**: deploy two tags, and then the first one again as the panel does.
+
+- [x] T040 [US3] Record the decision in .specify/memory/adr/0025-deploy-the-applications-from-tags-through-pier.md, and get the answer of the owner
+- [X] T041 [US3] Create the deployment tag in infrastructure/operations/src/deployment-tag.ts, and keep credentials away from services that do not need them in infrastructure/stacks/ (`req:production-infrastructure/fr-041#1`) (tag)
+- [X] T042 [US3] Deploy, return and roll back by tag in infrastructure/operations/src/deploy.ts and infrastructure/operations/src/pier.ts (`req:production-infrastructure/fr-041#1`)
+- [X] T043 [US3] Test tags, a pushed tag, a missing tag and the panel in tests/infrastructure/src/deploy.test.ts and tests/infrastructure/src/commands.test.ts (`req:production-infrastructure/fr-041#1`) (tag)
+- [X] T044 [US3] Describe tags in docs/infrastructure/, and show the deployed tag in the status
+- [ ] T045 [US3] Deploy production from a tag, and deploy an earlier tag again
 
 ## Dependencies
 

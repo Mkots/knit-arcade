@@ -1,12 +1,14 @@
 # ADR-0018 — Build and deploy only what a published release names
 
-**Status** Accepted
+**Status** Superseded
 
 **Date** 2026-12-25
 
 **Scope** CI and production
 
 **Supersedes** None
+
+**Superseded by** [ADR-0025](0025-deploy-the-applications-from-tags-through-pier.md)
 
 ## Context
 

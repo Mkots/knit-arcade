@@ -62,7 +62,6 @@ export async function createStack(pier: Pier, name: string, yaml: string): Promi
  * Replaces the definition of a stack that exists. Its services decide what a success is: Pier waits for every service that
  * another one depends on, so a stack ends with a service that waits until the application is healthy.
  */
-// [impl:production-infrastructure/fr-027#1]
 export async function updateStack(
   pier: Pier,
   name: string,

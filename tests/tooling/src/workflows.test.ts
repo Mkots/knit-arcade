@@ -30,7 +30,7 @@ const readWorkflow = async (name: string) =>
   workflowSchema.parse(parse(await read(`${DIRECTORY}/${name}`)));
 
 describe("The workflows", () => {
-  // [test:production-infrastructure/fr-026#1]
+  // [test:production-infrastructure/fr-026#2]
   it("change production one after the other, wherever they were started", async () => {
     const release = await readWorkflow("release.yml");
     const operations = await readWorkflow("operations.yml");

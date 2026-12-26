@@ -16,5 +16,6 @@
 
 ## Go back and recover
 
-1. `pnpm infra:rollback api v0.1.0` returns one application to an earlier release.
+1. `pnpm infra:rollback api v0.1.3` returns one application to an earlier release. The panel of Pier can deploy its tag
+   `deploy/v0.1.3` as well.
 2. `pnpm infra:backup`, then `pnpm infra:restore <backup> --target isolated` proves that the backup can be used.

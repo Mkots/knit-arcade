@@ -77,7 +77,7 @@ jobs:
           retention-days: 7
 
   manifest:
-    name: Attach the manifest
+    name: Create the deployment tag and the manifest
     needs: [plan, build]
     # Without a change, the build is skipped, and the manifest only has images of the release before. A build that was stopped must not
     # look like that.
@@ -110,7 +110,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-    # [impl:production-infrastructure/fr-026#1]
+    # [impl:production-infrastructure/fr-026#2]
     concurrency:
       group: production
       cancel-in-progress: false
@@ -120,8 +120,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The definitions of the release come from its tag.
-          fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm infra:release release-confirm "$VERSION"

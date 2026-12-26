@@ -16,6 +16,12 @@ export interface Server extends AsyncDisposable {
   readonly pier: Pier;
   /** Talks to the same Pier with another token. */
   readonly connect: (token: string) => Pier;
+  /** Asks Pier for what only its panel or GitHub does. */
+  readonly request: (
+    method: string,
+    path: string,
+    options?: { readonly body?: string; readonly headers?: Record<string, string> },
+  ) => Promise<unknown>;
   /** Runs a command on the server, and returns its output. */
   readonly run: (command: readonly string[]) => Promise<string>;
   /** Puts files of this machine on the server. */
@@ -54,11 +60,15 @@ export async function startServer(network?: StartedNetwork): Promise<Server> {
     });
     // The limits of the services are higher than what they use here, so a smaller machine can run the tests.
     const readMetrics = async () => ({ ...(await pier.readMetrics()), ...MEMORY });
-    // Pier does not say why a stack failed, and the log of Docker is gone with the server.
+    // Pier does not say why a stack failed, and its files are gone with the server. An image that could not be loaded leaves no trace
+    // in the log of Docker, so ask for the missing ones once more.
     const findStack = async (name: string) => {
       const stack = await pier.findStack(name);
       if (stack?.status === "failed") {
-        const search = "grep -E 'level=(warning|error)' /var/log/dockerd.log | tail -n 5";
+        const directory = `/opt/pier/data/stacks/pier-${name}`;
+        const search = `grep -E 'level=(warning|error)' /var/log/dockerd.log | tail -n 5
+          cd ${directory} && timeout 20 docker compose --progress plain pull --policy missing 2>&1 | tail -n 10
+          docker ps --all --format '{{.Names}}: {{.Status}}'`;
         const { output } = await container.exec(["sh", "-c", search]);
         console.warn(`${name} failed. Docker says:\n${output}`);
       }
@@ -70,6 +80,20 @@ export async function startServer(network?: StartedNetwork): Promise<Server> {
   return {
     pier: connect(token),
     connect,
+    async request(method, path, { body, headers = {} } = {}) {
+      const response = await fetch(`${locate()}/api/v1${path}`, {
+        method,
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+          ...headers,
+        },
+        ...(body === undefined ? {} : { body }),
+        dispatcher,
+      });
+      if (!response.ok) throw new Error(`Pier answered ${response.status} to ${path}`);
+      return response.json();
+    },
     async run(command) {
       const { exitCode, output } = await container.exec([...command]);
       if (exitCode !== 0) throw new Error(`${command.join(" ")} failed\n${output}`);

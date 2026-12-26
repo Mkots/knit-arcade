@@ -54,7 +54,9 @@ async function describeServices(pier: Pier): Promise<Status> {
         };
       });
       const works = stack.status === "running";
-      return [{ name, state: stack.status, works, image: "" }].concat(services);
+      // Only the stacks of applications have one.
+      const { last_deployed_tag: tag } = await pier.readSource(stack.id);
+      return [{ name, state: stack.status, works, image: tag ?? "" }].concat(services);
     }),
   );
   const all = states.flat();

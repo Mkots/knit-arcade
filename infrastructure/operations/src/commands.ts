@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { bootstrap } from "./bootstrap.ts";
 import { buildImage, checkImage, hasChanged, pushImage } from "./build.ts";
 import { deploy } from "./deploy.ts";
+import { createTag, requireTag } from "./deployment-tag.ts";
 import {
   attachRelease,
   confirmRelease,
@@ -206,10 +207,8 @@ function createDeployment(version: string, applications: readonly ApplicationNam
   return async (context) => {
     const { run, mask, report } = context;
     const release = await fetchRelease(version, run);
-    // An earlier release may need another definition than the checkout has.
-    const read = (file: string) =>
-      run("git", ["show", `refs/tags/${version}:infrastructure/stacks/${file}`]);
-    const deployments = await deploy({ pier: connect(context), release, applications, mask, read });
+    await requireTag(version, run);
+    const deployments = await deploy({ pier: connect(context), release, applications, mask });
     for (const { application, commit, image, time, result, reason = "" } of deployments) {
       report(
         `${time} ${application} ${version} ${commit} ${image}: ${result}\n${reason}`.trimEnd(),
@@ -287,7 +286,7 @@ function prepareMaps(words: readonly string[]): Action {
   };
 }
 
-/** Joins the new images with those of the release before, and attaches the manifest. */
+/** Joins the new images with those of the release before, creates the deployment tag, and attaches the manifest. */
 function prepareManifest(words: readonly string[]): Action {
   expectWords(words, 3);
   const [name = "", commit = "", directory = ""] = words;
@@ -298,8 +297,10 @@ function prepareManifest(words: readonly string[]): Action {
     const applications = { ...before?.applications, ...built };
     const content = JSON.stringify({ version, commit, applications }, undefined, 2);
     // Refuses an incomplete manifest, for example after a build was lost.
-    parseRelease(content);
+    const release = parseRelease(content);
     await writeFile("release.json", content);
+    // The manifest says that the release is complete, so it comes last.
+    await createTag(release, run);
     await attachRelease("release.json", version, run);
     report(content);
   };

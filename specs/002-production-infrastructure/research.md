@@ -18,4 +18,6 @@ are in the [decision records](../../.specify/memory/adr/) from 0016 to 0024.
 | Which Rustrack? | Rustrak. There is no tracker for the protocol of Sentry with the other spelling |
 | Configuration of Rustrak | `rustrak.toml` declares owner, projects with fixed keys, and tokens. The retention is only available through its API |
 | Error SDK of the backend | `@sentry/node`. Sentry advises against `@sentry/hono` |
+| Can Pier 1.10 deploy a tag with images of GHCR? | Yes, tested on 2026-12-26. A stack that exists is connected without losing its name, environment or domains. The same tag again restarts nothing. A missing image or a missing tag leaves the running version alone. An unhealthy version stays, so the program has to return |
+| Can the tag of the release name its images? | No, they are built after it exists, and Pier tells Compose nothing about the tag. A second tag `deploy/<version>` has the definitions with digests |
 | How can the operations be tested? | A container with its own Docker daemon stands for the server, so tests can provision, break and restart everything |
