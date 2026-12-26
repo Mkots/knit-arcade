@@ -9,8 +9,9 @@ By hand, once for each server:
 
 1. Install Ubuntu, Docker with Compose, and [Pier](https://github.com/joveptesg/pier) 1.10. The operations refuse another version of Pier.
 2. Point the names of the [contract](../../specs/002-production-infrastructure/contracts/domains.md) to the server.
-3. Create the administrator of Pier, and give the panel the name `pier.knit-arcade.win`. Then close the port of the first setup, so that only
-   22, 80 and 443 are open.
+3. Create the administrator of Pier, and give the panel the name `pier.knit-arcade.win`. Then close port 8443 of
+   the first setup, so that only 22, 80 and 443 are open to everybody. The proxy of Pier still needs it: allow it from the networks of
+   Docker first with `ufw allow from 172.16.0.0/12 to any port 8443 proto tcp`, or the panel stops answering.
 4. Create a token in Pier. Store it as the secret `PIER_TOKEN` in the environment `production` of the repository. This environment only
    admits the branch `main` and tags `v*`.
 
