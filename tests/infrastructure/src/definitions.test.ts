@@ -87,6 +87,16 @@ describe("The definitions of the stacks", () => {
     }
   });
 
+  it("give the web application only addresses that the browser of a visitor can reach", () => {
+    const web = services.find(({ id }) => id === "web.yaml: web")?.service.environment ?? {};
+    expect(web["API_URL"]).toBe("https://api.knit-arcade.win");
+    const addresses = Object.values(web).filter((value) => String(value).includes("://"));
+    expect(addresses).toHaveLength(3);
+    for (const address of addresses) {
+      expect(address).toMatch(/^https:\/\/([^/]+@)?[a-z]+\.knit-arcade\.win(\/\d+)?$/);
+    }
+  });
+
   it("limit the memory and the logs of every service", () => {
     const unlimited = services.filter(
       ({ service: { mem_limit, logging } }) =>

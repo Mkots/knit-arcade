@@ -54,7 +54,17 @@ export async function startServer(network?: StartedNetwork): Promise<Server> {
     });
     // The limits of the services are higher than what they use here, so a smaller machine can run the tests.
     const readMetrics = async () => ({ ...(await pier.readMetrics()), ...MEMORY });
-    return { ...pier, readMetrics };
+    // Pier does not say why a stack failed, and the log of Docker is gone with the server.
+    const findStack = async (name: string) => {
+      const stack = await pier.findStack(name);
+      if (stack?.status === "failed") {
+        const search = "grep -E 'level=(warning|error)' /var/log/dockerd.log | tail -n 5";
+        const { output } = await container.exec(["sh", "-c", search]);
+        console.warn(`${name} failed. Docker says:\n${output}`);
+      }
+      return stack;
+    };
+    return { ...pier, readMetrics, findStack };
   };
 
   return {
