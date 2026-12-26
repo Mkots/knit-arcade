@@ -57,6 +57,7 @@ The owner publishes a release on GitHub, and only the affected applications are 
 2. **Given** a failing migration, **When** a release is deployed, **Then** the previous release keeps serving.
 3. **Given** a release that never becomes ready, **When** it is deployed, **Then** the previous one returns and the failure is reported.
 4. **Given** a merged change without a release, **When** its checks passed, **Then** no image is built and production is unchanged.
+5. **Given** two deployed releases, **When** an operator deploys the tag of the first one again in the panel of the deployment platform, **Then** exactly the images of the first one run.
 
 ---
 
@@ -109,6 +110,9 @@ An operator sees what is broken, since which release, and whether the backups ar
 
 - A deployment is interrupted midway: the previous release or the new one serves, and repeating the deployment completes it (FR-029, FR-020).
 - Two deployments start at the same time: the second one waits or stops without a change (FR-026).
+- Somebody deploys in the panel while a release is deployed: the deployment platform knows no lock, so the release reports a result that it does not know, and has to be repeated (FR-026).
+- A tag is pushed without a deployment that asks for it: production is unchanged (FR-041).
+- The repository does not answer, or has no such tag: the deployment fails, and the running release is untouched (FR-041).
 - A migration fails: it is rolled back, and the previous release keeps serving (FR-012).
 - A migration succeeds and the application then fails: the previous application returns and works with the newer schema, because migrations only expand it (FR-027, FR-028).
 - The database is unavailable at the start: the backend starts, is not ready, and becomes ready without help (FR-008).
@@ -340,9 +344,9 @@ Needs: impl, test, test:production-infrastructure/fr-025-refused
 
 #### FR-026: One deployment at a time
 
-`req:production-infrastructure/fr-026#1`
+`req:production-infrastructure/fr-026#2`
 
-Two deployments, rollbacks or restorations MUST NOT run at the same time, wherever they were started. The second one MUST wait or stop without a change.
+Two deployments, rollbacks or restorations that a release or an operation started MUST NOT run at the same time. The second one MUST wait or stop without a change. The deployment platform cannot hold back a deployment from its own panel, and the documentation MUST say so.
 
 Needs: impl, test
 
@@ -458,9 +462,18 @@ Source maps of the applications MUST NOT be reachable for visitors.
 
 Needs: impl, test
 
+#### FR-041: Deployment from a tag
+
+`req:production-infrastructure/fr-041#1`
+
+Each release MUST leave a tag in the repository that contains the complete definition of every application, with its images by digest. The deployment platform MUST deploy the applications from this tag, MUST show it in its history, and MUST be able to deploy an earlier one again with the same images. A pushed tag alone MUST NOT change production. If the tag cannot be read, the running release MUST be untouched.
+
+Needs: impl, test, test:production-infrastructure/fr-041-tag, test:production-infrastructure/fr-041-push, test:production-infrastructure/fr-041-missing
+
 ### Key Entities
 
 - **Release**: A version that the owner published, with a manifest that names the commit and the image of each application.
+- **Deployment tag**: A tag that belongs to a release and holds the definitions that production runs.
 - **Deployment**: The attempt to make a release current. It has a time and a result.
 - **Backup**: A copy of one kind of data at one time, with a checksum. It is daily, weekly or monthly.
 - **Credential**: A secret with one purpose and one owner.

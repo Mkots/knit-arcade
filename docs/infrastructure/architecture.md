@@ -2,7 +2,7 @@
 
 What runs where. The rules are in the [specification](../../specs/002-production-infrastructure/spec.md), the reasons in ADR
 [0016](../../.specify/memory/adr/0016-run-production-on-one-server-with-docker-compose.md) to
-[0024](../../.specify/memory/adr/0024-back-up-daily-to-rustfs-and-optionally-to-another-place.md), and the exact settings in
+[0025](../../.specify/memory/adr/0025-deploy-the-applications-from-tags-through-pier.md), and the exact settings in
 [`infrastructure/stacks/`](../../infrastructure/stacks).
 
 ## Overview
@@ -12,7 +12,9 @@ flowchart LR
   visitor[Visitor] -->|HTTPS| traefik
   owner[Owner] -->|publishes a release| github[GitHub Actions]
   github -->|images| ghcr[(GHCR)]
-  github -->|API of Pier| pier
+  github -->|deployment tag| repository[(Repository)]
+  github -->|asks for a deployment| pier
+  repository -->|definitions| pier
   subgraph server[Server]
     pier[Pier] --> traefik[Traefik<br/>certificates, routes]
     traefik -->|apex| web[web]
@@ -35,7 +37,8 @@ answer with 404 until a game exists.
 
 ## Stacks
 
-Each stack changes alone. A release never restarts the first four.
+Each stack changes alone. A release never restarts the first four. The others are connected to the repository, and Pier deploys them from
+the tag `deploy/<version>` of a release.
 
 | Stack in Pier | Services that always run | Changed by |
 |---|---|---|

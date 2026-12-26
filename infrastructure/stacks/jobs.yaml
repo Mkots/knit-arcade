@@ -2,6 +2,7 @@
 services:
   schedule:
     image: "{{image}}"
+    env_file: []
     environment:
       PGHOST: 10.87.10.2
       PGDATABASE: knit_arcade
@@ -50,6 +51,7 @@ services:
   # Broken backups do not stop a release. The status and the check of production report them.
   ready:
     image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    env_file: []
     network_mode: none
     command:
       - "true"

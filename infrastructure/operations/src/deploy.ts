@@ -1,17 +1,18 @@
+import { deployStack } from "./deploy-stack.ts";
+import { nameTag, REPOSITORY } from "./deployment-tag.ts";
 import { ensureDomains } from "./domains.ts";
 import {
   APPLICATION_NAMES,
   APPLICATIONS,
   type ApplicationName,
   type ApplicationStack,
-  insertImage,
   readDefinition,
 } from "./inventory.ts";
 import type { Pier } from "./pier.ts";
 import { requireDisk } from "./preflight.ts";
 import { Refusal } from "./refusal.ts";
 import type { Release } from "./release.ts";
-import { attempt, createStack, updateStack } from "./update-stack.ts";
+import { attempt, createStack } from "./update-stack.ts";
 
 /** What happened to one application. */
 interface Deployment {
@@ -20,7 +21,7 @@ interface Deployment {
   readonly commit: string;
   readonly image: string;
   readonly time: string;
-  readonly result: "unchanged" | "updated" | "returned" | "failed" | "unknown";
+  readonly result: "deployed" | "returned" | "failed" | "unknown";
   readonly reason?: string;
 }
 
@@ -30,13 +31,13 @@ interface DeployOptions {
   /** All applications of the release, or those to deploy or roll back alone. */
   readonly applications?: readonly ApplicationName[];
   readonly mask: (value: string) => void;
-  /** Reads a definition of the release. */
-  readonly read?: (file: string) => Promise<string>;
+  /** Where Pier finds the tag of the release. */
+  readonly repository?: string;
 }
 
 /**
- * Makes production equal to a release, one application after the other, and stops at the first failure. A rollback is the
- * same with an earlier release. Repeating it completes what is missing.
+ * Lets Pier deploy the tag of a release, one application after the other, and stops at the first failure. A rollback is the
+ * same with an earlier release. Repeating it completes what is missing, and restarts nothing that is current.
  */
 // [impl:production-infrastructure/fr-029#1]
 export async function deploy({
@@ -44,7 +45,7 @@ export async function deploy({
   release,
   applications = APPLICATION_NAMES,
   mask,
-  read = readDefinition,
+  repository = REPOSITORY,
 }: DeployOptions): Promise<Deployment[]> {
   const selected = APPLICATION_NAMES.filter((name) => applications.includes(name));
   await requireDisk(pier);
@@ -54,11 +55,12 @@ export async function deploy({
     mask,
   );
 
+  const tag = nameTag(release.version);
   const deployments: Deployment[] = [];
   for (const application of selected) {
     const { commit, image } = release.applications[application];
     // oxlint-disable-next-line eslint/no-await-in-loop -- a failure has to stop the ones after it
-    const outcome = await replace(pier, application, { image, environments, read });
+    const outcome = await replace(pier, application, { tag, repository, environments });
     deployments.push({
       application,
       version: release.version,
@@ -75,9 +77,9 @@ export async function deploy({
 type Environments = ReadonlyMap<string, Readonly<Record<string, string>>>;
 
 interface ReplaceOptions {
-  readonly image: string;
+  readonly tag: string;
+  readonly repository: string;
   readonly environments: Environments;
-  readonly read: (file: string) => Promise<string>;
 }
 
 /** Only touches the stacks of this application, so nothing else restarts. */
@@ -85,48 +87,47 @@ interface ReplaceOptions {
 async function replace(
   pier: Pier,
   application: ApplicationName,
-  { image, environments, read }: ReplaceOptions,
+  { environments, ...options }: ReplaceOptions,
 ): Promise<Pick<Deployment, "result" | "reason">> {
-  let result: Deployment["result"] = "unchanged";
   for (const stack of APPLICATIONS[application]) {
     const environment = environments.get(stack.name) ?? {};
     // oxlint-disable-next-line eslint/no-await-in-loop -- the API must not start before its migrations ended
-    const update = await replaceStack(pier, stack, { image, environment, read });
-    if ("reason" in update) return { result: update.status, reason: update.reason };
-    if (update.status === "updated") result = "updated";
+    const end = await replaceStack(pier, stack, { ...options, environment });
+    if ("reason" in end) return { result: end.status, reason: end.reason };
   }
-  return { result };
+  return { result: "deployed" };
 }
 
 async function replaceStack(
   pier: Pier,
-  { name, file, job, route }: ApplicationStack,
+  { name, job, route }: ApplicationStack,
   {
-    image,
     environment,
-    read,
+    ...options
   }: Omit<ReplaceOptions, "environments"> & {
     readonly environment: Readonly<Record<string, string>>;
   },
 ) {
-  const id =
-    (await pier.findStack(name))?.id ??
-    (await createStack(pier, name, await readDefinition("placeholder.yaml")));
+  if ((await pier.findStack(name)) === undefined) {
+    await createStack(pier, name, await readDefinition("placeholder.yaml"));
+  }
+  const stack = await pier.findStack(name);
+  if (stack === undefined) throw new Error(`The stack ${name} could not be created`);
+  const { id } = stack;
   const present = await pier.readEnvironment(id);
   if (Object.entries(environment).some(([key, value]) => present[key] !== value)) {
     await pier.writeEnvironment(id, { ...present, ...environment });
   }
-  const definition = insertImage(await read(file), image);
   const explain = async () => {
     if (job === undefined) return "";
     // Without the container, the failure happened before it, for example in the registry.
     const lines = await pier.readLogs(`pier-${name}-${job}-1`, 20).catch(() => []);
     return lines.join("\n");
   };
-  const update = await updateStack(pier, name, definition, { explain });
-  if (route === undefined || "reason" in update) return update;
+  const end = await deployStack(pier, stack, { ...options, explain });
+  if (route === undefined || "reason" in end) return end;
   const refused = await attempt(() => ensureDomains(pier, id, route));
-  return refused === undefined ? update : { status: "failed" as const, reason: refused };
+  return refused === undefined ? end : { status: "failed" as const, reason: refused };
 }
 
 /** Reads all credentials before the first change, and names every one that is missing. */

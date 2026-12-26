@@ -8,7 +8,10 @@ where each one stands. The tests of an accepted case are in `scenarios.md`, on a
 | Case | Requirement | Decision | Expected | Source | Reason | Decided by | Checked against |
 |------|-------------|----------|----------|--------|--------|------------|-----------------|
 | A deployment stops after one of two applications | FR-029 | accepted | Each application serves one complete release, and the same deployment again completes the other one | spec.md#edge-cases | | | 1-ed5fb7c6 |
-| Two deployments start at the same time | FR-026 | accepted | The second one waits or stops, and changes nothing meanwhile | spec.md#edge-cases | | | 1-010862b9 |
+| Two deployments start at the same time | FR-026 | accepted | The second one waits or stops, and changes nothing meanwhile | spec.md#edge-cases | | | 2-d547eb5d |
+| An operator deploys the tag of an earlier release in the panel | FR-041 | accepted | Exactly the images of that release run, and the other applications are untouched | contracts/operations.md#deployment-tag | | | 1-4db8faae |
+| A deployment tag is pushed and nobody asked for a deployment | FR-041 | accepted | Pier starts no deployment | contracts/operations.md#deployment-tag | | | 1-4db8faae |
+| The tag of a deployment cannot be read | FR-041 | accepted | The deployment fails, and the running release was never stopped | spec.md#edge-cases | | | 1-4db8faae |
 | A migration fails halfway | FR-012 | accepted | Its changes are undone, the API of the release before keeps serving, and the deployment fails | spec.md#edge-cases | | | 1-3d2ec3e0 |
 | A migration succeeds and the new API never becomes ready | FR-027 | accepted | The API of the release before returns, works with the newer schema, and the deployment fails | spec.md#edge-cases | | | 1-324a5051 |
 | The database is unavailable when the API starts | FR-008 | accepted | The API runs, is not ready, and becomes ready after the database returned, without help | spec.md#edge-cases | | | 1-aceaa94e |

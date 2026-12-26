@@ -21,7 +21,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { startServer, type Server } from "./pier/server.ts";
-import { buildStandIn } from "./stand-ins.ts";
+import { buildStandIn, publishTag } from "./stand-ins.ts";
 
 const RUSTFS =
   "rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620";
@@ -71,8 +71,15 @@ async function provision(server: Server): Promise<void> {
     },
   };
   const applications = ["api", "jobs"] as const;
-  const deployments = await deploy({ pier: server.pier, release, applications, mask: () => {} });
-  expect(deployments.map(({ result }) => result)).toEqual(["updated", "updated"]);
+  const repository = await publishTag(server, release);
+  const deployments = await deploy({
+    pier: server.pier,
+    release,
+    applications,
+    repository,
+    mask: () => {},
+  });
+  expect(deployments.map(({ result }) => result)).toEqual(["deployed", "deployed"]);
 }
 
 /** Lists the files that have one of the values. */
@@ -277,6 +284,10 @@ describe("Backups", () => {
   });
 
   it("run without the credentials that only a restoration needs", async () => {
+    const format = "{{json .Config.Env}}";
+    const environment = await server.run(["docker", "inspect", "--format", format, SCHEDULE]);
+    expect(environment).toContain("STORAGE_PASSWORD=");
+    expect(environment).not.toMatch(/RESTORE|MIGRATIONS|ERRORS_\w+_KEY/);
     const [jobs, task] = await Promise.all(["jobs.yaml", "task.yaml"].map(readDefinition));
     const add = (...command: string[]) => addTask(jobs ?? "", task ?? "", command);
     for (const definition of [add("backup"), add("restore", first, "isolated")]) {

@@ -16,6 +16,12 @@ export interface Server extends AsyncDisposable {
   readonly pier: Pier;
   /** Talks to the same Pier with another token. */
   readonly connect: (token: string) => Pier;
+  /** Asks Pier for what only its panel or GitHub does. */
+  readonly request: (
+    method: string,
+    path: string,
+    options?: { readonly body?: string; readonly headers?: Record<string, string> },
+  ) => Promise<unknown>;
   /** Runs a command on the server, and returns its output. */
   readonly run: (command: readonly string[]) => Promise<string>;
   /** Puts files of this machine on the server. */
@@ -74,6 +80,20 @@ export async function startServer(network?: StartedNetwork): Promise<Server> {
   return {
     pier: connect(token),
     connect,
+    async request(method, path, { body, headers = {} } = {}) {
+      const response = await fetch(`${locate()}/api/v1${path}`, {
+        method,
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+          ...headers,
+        },
+        ...(body === undefined ? {} : { body }),
+        dispatcher,
+      });
+      if (!response.ok) throw new Error(`Pier answered ${response.status} to ${path}`);
+      return response.json();
+    },
     async run(command) {
       const { exitCode, output } = await container.exec([...command]);
       if (exitCode !== 0) throw new Error(`${command.join(" ")} failed\n${output}`);

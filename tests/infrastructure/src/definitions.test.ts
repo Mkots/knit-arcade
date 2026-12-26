@@ -12,6 +12,7 @@ const serviceSchema = z.object({
   mem_limit: z.string().optional(),
   restart: z.string().optional(),
   build: z.unknown().optional(),
+  env_file: z.array(z.string()).optional(),
   read_only: z.boolean().default(false),
   healthcheck: z.unknown().optional(),
   configs: z.array(z.unknown()).default([]),
@@ -57,6 +58,19 @@ describe("The definitions of the stacks", () => {
     const own = services.filter(({ service }) => service.image === "{{image}}");
     expect(own.length).toBeGreaterThan(5);
     expect(own.filter(({ service }) => !service.read_only).map(({ id }) => id)).toEqual([]);
+  });
+
+  it("keep Pier from giving every credential of a stack to each of its services", () => {
+    const released = new Set(
+      services
+        .filter(({ service }) => service.image === "{{image}}")
+        .map(({ id }) => id.split(":")[0]),
+    );
+    const own = services.filter(
+      ({ id }) => released.has(id.split(":")[0]) && !id.startsWith("task.yaml"),
+    );
+    expect(own.length).toBeGreaterThan(10);
+    for (const { id, service } of own) expect(service.env_file, id).toEqual([]);
   });
 
   it("start every lasting service again, and let only these know the stores", async () => {

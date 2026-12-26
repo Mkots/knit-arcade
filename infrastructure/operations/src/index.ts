@@ -2,6 +2,7 @@ export { bootstrap } from "./bootstrap.ts";
 export { checkImage, hasChanged } from "./build.ts";
 export { type Context, execute } from "./commands.ts";
 export { deploy } from "./deploy.ts";
+export { nameTag, renderDefinitions } from "./deployment-tag.ts";
 export {
   type ApplicationName,
   insertConfigHash,

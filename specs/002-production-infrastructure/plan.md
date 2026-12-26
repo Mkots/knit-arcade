@@ -5,7 +5,7 @@
 ## Summary
 
 Compose stacks on one server, owned by Pier and defined in this repository. A release that the owner publishes on GitHub builds the
-affected images once, and a small program makes production equal to the manifest of that release through the API of Pier. Tests run the same
+affected images once and creates a deployment tag with the definitions. A small program lets Pier deploy this tag through its API. Tests run the same
 program against a Pier in a container with its own Docker daemon.
 
 ## Technical Context
@@ -37,6 +37,8 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 [ADR-0007](../../.specify/memory/adr/0007-deliver-games-as-cross-origin-iframes.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0014](../../.specify/memory/adr/0014-build-and-deploy-each-game-independently.md).
+Proposed on 2026-12-26, to replace 0017 and 0018:
+[0025](../../.specify/memory/adr/0025-deploy-the-applications-from-tags-through-pier.md).
 Accepted by the owner on 2026-12-25 with this feature:
 [0016](../../.specify/memory/adr/0016-run-production-on-one-server-with-docker-compose.md),
 [0017](../../.specify/memory/adr/0017-operate-production-through-the-api-of-pier.md),
@@ -86,19 +88,23 @@ The workflow `release.yml` starts when a release is published.
 1. Confirm that the commit of the tag is on `main` and that the workflow CI passed for it.
 2. Read the manifest of the release before, and ask Turborepo which applications changed since the commit of each entry.
 3. Build these images, test their content, and publish them to GHCR.
-4. Attach `release.json` to the release.
+4. Create the tag `deploy/<version>` with the definitions, and then attach `release.json` to the release. A run that stopped between both
+   replaces the tag, because nothing was deployed from it yet.
 5. Deploy, check production from outside, and record the result as a deployment of GitHub.
 
 ### Deployment
 
-1. Check the token, the settings, the disk and the manifest. Nothing has changed so far.
-2. Read the running containers, and select the applications whose image differs from the manifest.
-3. For each one: read the present definition, and update the stack with the new image.
+1. Check the token, the settings, the disk, the manifest and the deployment tag. Nothing has changed so far.
+2. For each stack of each application: connect it to the repository, remember the tag that it deployed last, and ask Pier for the new one.
+3. Pier replaces only the containers that differ, so an application whose definition is the same in both tags keeps running.
 4. Pier starts it and waits for the one-off service `ready`, which waits for the health of the application. For the API, the migrations run
    before that in the stack `knit-arcade-migrations`; if they fail, the stack of the API is not touched.
-5. If the update fails, send the definition from step 3 again, report the failure and stop.
+5. If the deployment fails, deploy the tag from step 2 again, report the failure and stop. A stack that never had a tag gets its definition
+   from before.
 
-The definitions of the infrastructure itself go the same way, and an unchanged definition is not sent.
+One-off services run again with each deployment. The migrations then find nothing to do, and a publisher finds its files complete.
+The definitions of the infrastructure itself are sent through the API, and an unchanged one is not sent. The tasks of the jobs do the same
+with the stack of the jobs, which works beside the connection to the repository.
 
 ### Migrations and rollback
 

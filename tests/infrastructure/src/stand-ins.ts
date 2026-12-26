@@ -1,3 +1,5 @@
+import { nameTag, type Release, renderDefinitions } from "@knit-arcade/operations";
+
 import type { Server } from "./pier/server.ts";
 
 const POSTGRES =
@@ -53,4 +55,22 @@ export async function buildStandIn(
   ];
   await server.run(["sh", "-ec", script.join("\n")]);
   return image;
+}
+
+/** Creates the deployment tag of a release in a repository on the server, as GitHub has it, and returns its address. */
+export async function publishTag(server: Server, release: Release): Promise<string> {
+  const files = await renderDefinitions(release);
+  const writes = files.map(({ path, content }) => {
+    const encoded = Buffer.from(content).toString("base64");
+    return `mkdir -p "$(dirname ${path})"; echo ${encoded} | base64 -d > ${path}`;
+  });
+  const script = [
+    "mkdir -p /srv/definitions; cd /srv/definitions; git init --quiet",
+    ...writes,
+    "git add --all",
+    "git -c user.name=Test -c user.email=test@example.com commit --quiet --allow-empty --message=Release",
+    `git tag --force ${nameTag(release.version)}`,
+  ];
+  await server.run(["sh", "-ec", script.join("\n")]);
+  return "file:///srv/definitions";
 }
