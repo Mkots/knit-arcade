@@ -7,7 +7,7 @@ need the `gh` CLI with access to the repository, and no access to the server. `g
 
 By hand, once for each server:
 
-1. Install Ubuntu, Docker with Compose, and [Pier](https://github.com/joveptesg/pier) 1.9. The operations refuse another version of Pier.
+1. Install Ubuntu, Docker with Compose, and [Pier](https://github.com/joveptesg/pier) 1.10. The operations refuse another version of Pier.
 2. Point the names of the [contract](../../specs/002-production-infrastructure/contracts/domains.md) to the server.
 3. Create the administrator of Pier, and give the panel the name `pier.knit-arcade.win`. Then close the port of the first setup, so that only
    22, 80 and 443 are open.
