@@ -86,7 +86,7 @@
 
 **Goal**: Pier deploys the tag of a release. **Independent test**: deploy two tags, and then the first one again as the panel does.
 
-- [ ] T040 [US3] Record the decision in .specify/memory/adr/0025-deploy-the-applications-from-tags-through-pier.md, and get the answer of the owner
+- [x] T040 [US3] Record the decision in .specify/memory/adr/0025-deploy-the-applications-from-tags-through-pier.md, and get the answer of the owner
 - [X] T041 [US3] Create the deployment tag in infrastructure/operations/src/deployment-tag.ts, and keep credentials away from services that do not need them in infrastructure/stacks/ (`req:production-infrastructure/fr-041#1`) (tag)
 - [X] T042 [US3] Deploy, return and roll back by tag in infrastructure/operations/src/deploy.ts and infrastructure/operations/src/pier.ts (`req:production-infrastructure/fr-041#1`)
 - [X] T043 [US3] Test tags, a pushed tag, a missing tag and the panel in tests/infrastructure/src/deploy.test.ts and tests/infrastructure/src/commands.test.ts (`req:production-infrastructure/fr-041#1`) (tag)

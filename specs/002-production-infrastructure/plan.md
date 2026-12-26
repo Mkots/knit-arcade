@@ -37,7 +37,7 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 [ADR-0007](../../.specify/memory/adr/0007-deliver-games-as-cross-origin-iframes.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0014](../../.specify/memory/adr/0014-build-and-deploy-each-game-independently.md).
-Proposed on 2026-12-26, to replace 0017 and 0018:
+Accepted by the owner on 2026-12-26, in place of 0017 and 0018:
 [0025](../../.specify/memory/adr/0025-deploy-the-applications-from-tags-through-pier.md).
 Accepted by the owner on 2026-12-25 with this feature:
 [0016](../../.specify/memory/adr/0016-run-production-on-one-server-with-docker-compose.md),

@@ -1,6 +1,6 @@
 # ADR-0025 — Deploy the applications from tags through Pier
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-26
 

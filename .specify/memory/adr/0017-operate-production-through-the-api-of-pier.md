@@ -1,12 +1,14 @@
 # ADR-0017 — Operate production through the API of Pier
 
-**Status** Accepted
+**Status** Superseded
 
 **Date** 2026-12-25
 
 **Scope** Production infrastructure
 
 **Supersedes** None
+
+**Superseded by** [ADR-0025](0025-deploy-the-applications-from-tags-through-pier.md)
 
 ## Context
 
