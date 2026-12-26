@@ -1,0 +1,151 @@
+# Builds, publishes and deploys a release that the owner published. A failed run can be started again.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  DO_NOT_TRACK: 1
+  VERSION: ${{ github.event.release.tag_name }}
+
+jobs:
+  plan:
+    name: Confirm and plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Reads the result of CI, and the releases.
+      actions: read
+      contents: read
+    outputs:
+      commit: ${{ steps.plan.outputs.commit }}
+      applications: ${{ steps.plan.outputs.applications }}
+      is-built: ${{ steps.plan.outputs.is-built }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Every change since the release before decides what is built.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: plan
+        run: pnpm infra:release release-plan "$VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    name: Build ${{ matrix.application }}
+    needs: plan
+    if: ${{ needs.plan.outputs.applications != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        application: ${{ fromJSON(needs.plan.outputs.applications) }}
+    env:
+      APPLICATION: ${{ matrix.application }}
+      COMMIT: ${{ needs.plan.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      - run: mkdir "$RUNNER_TEMP/images" "$RUNNER_TEMP/maps"
+      - run: pnpm infra:release release-build "$APPLICATION" "$COMMIT" "$RUNNER_TEMP/images" "$RUNNER_TEMP/maps"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.application }}
+          path: ${{ runner.temp }}/images/
+          if-no-files-found: error
+      # Not for visitors of the applications. The sources are public in this repository.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maps-${{ matrix.application }}
+          path: ${{ runner.temp }}/maps/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  manifest:
+    name: Attach the manifest
+    needs: [plan, build]
+    # Without a change, the build is skipped, and the manifest only has images of the release before. A build that was stopped must not
+    # look like that.
+    if: ${{ !cancelled() && needs.plan.outputs.is-built == 'false' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: mkdir "$RUNNER_TEMP/images"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          path: ${{ runner.temp }}/images/
+          merge-multiple: true
+      - run: pnpm infra:release release-attach "$VERSION" "$COMMIT" "$RUNNER_TEMP/images"
+        env:
+          COMMIT: ${{ needs.plan.outputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    name: Deploy
+    needs: [plan, manifest]
+    if: ${{ !cancelled() && (needs.manifest.result == 'success' || needs.plan.outputs.is-built == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    # [impl:production-infrastructure/fr-026#1]
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://knit-arcade.win
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The definitions of the release come from its tag.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm infra:release release-confirm "$VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: mkdir "$RUNNER_TEMP/maps"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: maps-*
+          path: ${{ runner.temp }}/maps/
+          merge-multiple: true
+      # Without them, reports are harder to read. That is no reason to keep a release back.
+      - run: pnpm infra:release release-maps "$RUNNER_TEMP/maps"
+        continue-on-error: true
+        env:
+          PIER_TOKEN: ${{ secrets.PIER_TOKEN }}
+          PIER_URL: https://pier.knit-arcade.win
+      - run: pnpm infra:deploy "$VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PIER_TOKEN: ${{ secrets.PIER_TOKEN }}
+          PIER_URL: https://pier.knit-arcade.win
+      - run: pnpm --filter @knit-arcade/production-tests browsers
+      - run: pnpm infra:smoke
+        env:
+          PIER_TOKEN: ${{ secrets.PIER_TOKEN }}
+          PIER_URL: https://pier.knit-arcade.win

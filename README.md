@@ -47,6 +47,8 @@ flowchart LR
 - **Boundaries** between the parts are enforced by checks, and the checks are tested.
 
 [More about the architecture](docs/architecture/overview.md), and about [data and transactions](docs/architecture/data.md).
+[Production](docs/infrastructure/architecture.md) runs on one server, and [a release on GitHub](docs/infrastructure/deployment.md#release)
+deploys it.
 
 ## Stack
 
@@ -64,8 +66,8 @@ decisions](.specify/memory/stack.md).
 | `packages/contracts`, `packages/database`, `packages/ui` | HTTP schemas, database access, design system |
 | `packages/game-protocol`, `packages/game-sdk`, `packages/game-host` | The language between platform and games, and its two ends |
 | `tests/` | Contract, integration, end-to-end and tooling tests |
-| `infrastructure/` | Settings of local services and the list of games |
-| `specs/` | [Specifications](specs/001-engineering-foundation/spec.md), plans and tasks |
+| `infrastructure/` | Images, [production](docs/infrastructure/architecture.md) and its operations, and the list of games |
+| `specs/` | Specifications of the [foundation](specs/001-engineering-foundation/spec.md) and of [production](specs/002-production-infrastructure/spec.md), plans and tasks |
 | `.specify/memory/` | [Constitution](.specify/memory/constitution.md), [stack](.specify/memory/stack.md) and [decision records](.specify/memory/adr/) |
 | `docs/` | [Product](docs/product-brief.md), [roadmap](docs/roadmap.md), architecture and [conventions](docs/conventions.md) |
 
@@ -74,11 +76,11 @@ decisions](.specify/memory/stack.md).
 | Command | What it does |
 |---|---|
 | `pnpm check` | Types, lint, format, architecture, secrets, specification, and all tests that need no services |
-| `pnpm verify` | All of `check`, the builds, integration and end-to-end tests, and the Specknit gate |
-| `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:e2e` | One layer of tests |
+| `pnpm verify` | All of `check`, the builds, integration, infrastructure and end-to-end tests, and the Specknit gate |
+| `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:infrastructure`, `test:e2e` | One layer of tests |
 | `pnpm format` | Formats everything |
 
-Integration and end-to-end tests start their own services in Docker. The end-to-end tests need a browser once:
+Integration, infrastructure and end-to-end tests start their own services in Docker. The infrastructure tests need privileged containers. The end-to-end tests need a browser once:
 `pnpm --filter @knit-arcade/e2e-tests browsers`.
 
 ## From requirement to evidence

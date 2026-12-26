@@ -65,6 +65,18 @@ What the project uses today. Versions are in the linked files and are not repeat
 | Browser | Playwright, with axe | [`playwright`](../../tests/e2e/package.json) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
 | Requirements and evidence | Specknit | [`specknit`](../../package.json), [`gate`](../../specknit.toml) | [ADR-0012](adr/0012-develop-from-specifications-with-specknit.md) |
 
+## Production
+
+| Area | Technology | Evidence | Decision |
+|---|---|---|---|
+| Containers | Docker, Compose | [`services`](../../infrastructure/stacks/api.yaml), [`FROM`](../../infrastructure/docker/application.Dockerfile) | [ADR-0016](adr/0016-run-production-on-one-server-with-docker-compose.md) |
+| Deployment platform, proxy and certificates | Pier, with Traefik | [`Pier`](../../infrastructure/operations/src/pier.ts) | [ADR-0017](adr/0017-operate-production-through-the-api-of-pier.md) |
+| Releases and operations | GitHub Actions, GHCR | [`release`](../../.github/workflows/release.yml) | [ADR-0018](adr/0018-build-and-deploy-only-what-a-published-release-names.md) |
+| Static files | Caddy | [`caddy`](../../infrastructure/stacks/static.yaml) | [ADR-0019](adr/0019-serve-static-applications-and-games-from-one-caddy-with.md) |
+| Objects | RustFS, with rc | [`rustfs`](../../infrastructure/stacks/storage.yaml) | [ADR-0021](adr/0021-store-objects-in-a-dedicated-rustfs.md) |
+| Error tracking | Rustrak | [`rustrak`](../../infrastructure/stacks/errors.yaml) | [ADR-0022](adr/0022-track-errors-with-rustrak.md) |
+| Reports of errors | SDKs of Sentry, and its command for source maps | [`sentry`](../../pnpm-workspace.yaml) | [ADR-0022](adr/0022-track-errors-with-rustrak.md) |
+
 ## Quality
 
 | Area | Technology | Evidence | Decision |

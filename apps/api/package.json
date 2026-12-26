@@ -14,6 +14,8 @@
     "@hono/node-server": "catalog:",
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/database": "workspace:*",
+    "@knit-arcade/error-reports": "workspace:*",
+    "@sentry/node": "catalog:",
     "hono": "catalog:",
     "iovalkey": "catalog:",
     "kysely": "catalog:",

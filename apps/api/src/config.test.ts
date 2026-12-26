@@ -18,6 +18,7 @@ describe("readConfig", () => {
       port: 3001,
       webOrigin: valid.WEB_ORIGIN,
       logLevel: "info",
+      reports: undefined,
     });
   });
 
@@ -27,9 +28,17 @@ describe("readConfig", () => {
       API_PORT: "70000",
       WEB_ORIGIN: "http://localhost:3000/path",
       LOG_LEVEL: "loud",
+      SENTRY_DSN: "secret-address",
     };
     const read = (): unknown => readConfig(invalid);
-    for (const name of ["DATABASE_URL", "VALKEY_URL", "API_PORT", "WEB_ORIGIN", "LOG_LEVEL"]) {
+    for (const name of [
+      "DATABASE_URL",
+      "VALKEY_URL",
+      "API_PORT",
+      "WEB_ORIGIN",
+      "LOG_LEVEL",
+      "SENTRY_DSN",
+    ]) {
       expect(read).toThrow(name);
     }
     for (const value of Object.values(invalid)) {

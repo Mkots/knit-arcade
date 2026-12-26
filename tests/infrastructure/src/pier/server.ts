@@ -1,0 +1,97 @@
+import { randomBytes } from "node:crypto";
+import { fileURLToPath } from "node:url";
+
+import { createPier, type Pier } from "@knit-arcade/operations";
+import { GenericContainer, type StartedNetwork, Wait } from "testcontainers";
+import { Agent, fetch } from "undici";
+import { z } from "zod";
+
+const PORT = 8443;
+/** The memory of the server of production. */
+const MEMORY = { memory_total: 8 * 1024 ** 3, memory_used: 1024 ** 3 };
+const tokenSchema = z.object({ token: z.string() });
+
+/** A server with Pier that belongs to the caller. */
+export interface Server extends AsyncDisposable {
+  readonly pier: Pier;
+  /** Talks to the same Pier with another token. */
+  readonly connect: (token: string) => Pier;
+  /** Runs a command on the server, and returns its output. */
+  readonly run: (command: readonly string[]) => Promise<string>;
+  /** Puts files of this machine on the server. */
+  readonly copy: (files: readonly { source: string; target: string }[]) => Promise<void>;
+  /** Restarts the machine without a warning to its services. */
+  readonly restart: () => Promise<void>;
+}
+
+/** Servers in the same network reach what else is in it. */
+export async function startServer(network?: StartedNetwork): Promise<Server> {
+  // Without a name of its own, a build that fails would leave the tests with an earlier image.
+  const image = await GenericContainer.fromDockerfile(
+    fileURLToPath(new URL(".", import.meta.url)),
+  ).build();
+  if (network) image.withNetwork(network);
+  const container = await image
+    .withPrivilegedMode()
+    .withExposedPorts(PORT)
+    .withWaitStrategy(Wait.forHttp("/api/v1/health", PORT).usingTls().allowInsecure())
+    .withStartupTimeout(120_000)
+    .start();
+
+  const locate = () => `https://${container.getHost()}:${container.getMappedPort(PORT)}`;
+  const url = locate();
+  // The certificate of a new Pier is signed by itself.
+  const dispatcher = new Agent({ connect: { rejectUnauthorized: false } });
+  const token = await createToken(url, dispatcher);
+
+  const connect = (secret: string): Pier => {
+    const pier = createPier({
+      url,
+      token: secret,
+      // Docker chooses another port after a restart.
+      fetch: ({ pathname, search }, options) =>
+        fetch(new URL(pathname + search, locate()), { ...options, dispatcher }),
+    });
+    // The limits of the services are higher than what they use here, so a smaller machine can run the tests.
+    const readMetrics = async () => ({ ...(await pier.readMetrics()), ...MEMORY });
+    return { ...pier, readMetrics };
+  };
+
+  return {
+    pier: connect(token),
+    connect,
+    async run(command) {
+      const { exitCode, output } = await container.exec([...command]);
+      if (exitCode !== 0) throw new Error(`${command.join(" ")} failed\n${output}`);
+      return output.trim();
+    },
+    copy: (files) => container.copyFilesToContainer([...files]),
+    restart: () => container.restart(),
+    async [Symbol.asyncDispose]() {
+      await dispatcher.destroy();
+      await container.stop({ removeVolumes: true });
+    },
+  };
+}
+
+/** Does what the owner does once in the panel of Pier. */
+async function createToken(url: string, dispatcher: Agent): Promise<string> {
+  const password = randomBytes(16).toString("hex");
+  const owner = { username: "owner", email: "owner@example.com", password, token: "" };
+  let cookie = "";
+  const send = async (path: string, body: unknown) => {
+    const response = await fetch(`${url}/api/v1${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify(body),
+      dispatcher,
+    });
+    if (!response.ok) throw new Error(`Pier answered ${response.status} to ${path}`);
+    const cookies = response.headers.getSetCookie().map((value) => value.split(";", 1)[0]);
+    if (cookies.length > 0) cookie = cookies.join("; ");
+    return response.json();
+  };
+  await send("/auth/setup", owner);
+  await send("/auth/login", owner);
+  return tokenSchema.parse(await send("/account/tokens", { name: "tests" })).token;
+}

@@ -14,6 +14,11 @@ root = "packages/game-protocol"
 
 [[verify.reports]]
 runner = "specknit"
+source = "error-reports"
+root = "packages/error-reports"
+
+[[verify.reports]]
+runner = "specknit"
 source = "api"
 root = "apps/api"
 
@@ -31,6 +36,11 @@ root = "tests/contract"
 runner = "specknit"
 source = "integration"
 root = "tests/integration"
+
+[[verify.reports]]
+runner = "specknit"
+source = "infrastructure"
+root = "tests/infrastructure"
 
 [[verify.reports]]
 runner = "specknit"

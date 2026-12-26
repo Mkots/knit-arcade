@@ -1,0 +1,15 @@
+# Only what a build needs, so that a secret on the disk cannot get into an image.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps
+!packages
+!infrastructure/games
+!infrastructure/docker/take-maps.sh
+!infrastructure/*/package.json
+!tests/*/package.json
+**/node_modules
+**/dist
+**/.env*
+**/*.test.ts

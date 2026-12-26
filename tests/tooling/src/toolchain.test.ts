@@ -48,12 +48,12 @@ describe("The toolchain", () => {
       ".tool-versions",
       ".node-version",
       ".nvmrc",
-      "{apps,games,packages,tests}/*/{.node-version,.nvmrc}",
+      "{apps,games,infrastructure,packages,tests}/*/{.node-version,.nvmrc}",
     ];
     expect(await Array.fromAsync(glob(elsewhere, { cwd: root }))).toEqual([]);
 
     const paths = await Array.fromAsync(
-      glob("{apps,games,packages,tests}/*/package.json", { cwd: root }),
+      glob("{apps,games,infrastructure,packages,tests}/*/package.json", { cwd: root }),
     );
     for (const path of paths) {
       const { engines, packageManager } = await readManifest(path);
@@ -73,7 +73,9 @@ describe("The toolchain", () => {
 
   it("lets packages only use the catalog, each other and exact releases of tools", async () => {
     const paths = await Array.fromAsync(
-      glob(["package.json", "{apps,games,packages,tests}/*/package.json"], { cwd: root }),
+      glob(["package.json", "{apps,games,infrastructure,packages,tests}/*/package.json"], {
+        cwd: root,
+      }),
     );
     expect(paths.length).toBeGreaterThan(1);
     for (const path of paths) {

@@ -1,0 +1,58 @@
+# The backend. The migrations of the same image ran before, in a stack of their own.
+services:
+  # [impl:production-infrastructure/fr-008#1]
+  api:
+    image: "{{image}}"
+    # The proxy of Pier finds the service by this name.
+    container_name: pier-knit-arcade-api-api-1
+    environment:
+      API_PORT: "4000"
+      DATABASE_URL: postgres://knit_api:${POSTGRES_API_PASSWORD}@10.87.10.2:5432/knit_arcade
+      SENTRY_DSN: https://${ERRORS_API_KEY}@errors.knit-arcade.win/2
+      SENTRY_ENVIRONMENT: production
+      VALKEY_URL: redis://:${VALKEY_PASSWORD}@10.87.10.3:6379
+      WEB_ORIGIN: https://knit-arcade.win
+    ports:
+      - "127.0.0.1:18082:4000"
+    networks:
+      data: {}
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --output-document=/dev/null
+        - http://127.0.0.1:4000/health/ready
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    read_only: true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+    mem_limit: 384m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+networks:
+  # Pier removes external networks of other stacks, except in this form on one line, here and at the services.
+  data: { name: knit-arcade-data, external: true }

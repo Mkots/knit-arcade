@@ -1,3 +1,8 @@
+import {
+  readReportSettings,
+  type ReportSettings,
+  reportVariables,
+} from "@knit-arcade/error-reports";
 import { z } from "zod";
 
 const originSchema = z
@@ -11,12 +16,15 @@ const environmentSchema = z.object({
     .string()
     .transform((value) => value.split(",").map((origin) => origin.trim()))
     .pipe(z.array(originSchema)),
+  ...reportVariables,
 });
 
 export interface WebConfig {
   readonly apiUrl: string;
   readonly gameManifestsFile: string;
   readonly trustedGameOrigins: readonly string[];
+  /** For the server and for the browser. */
+  readonly reports: ReportSettings | undefined;
 }
 
 /** Reads the settings, or throws an error that names every invalid one without its value. */
@@ -32,5 +40,6 @@ export function readWebConfig(
     apiUrl: data.API_URL,
     gameManifestsFile: data.GAME_MANIFESTS_FILE,
     trustedGameOrigins: data.TRUSTED_GAME_ORIGINS,
+    reports: readReportSettings(data),
   };
 }

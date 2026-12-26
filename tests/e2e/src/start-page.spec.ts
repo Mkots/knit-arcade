@@ -23,6 +23,13 @@ test.describe("The start page", () => {
   });
 });
 
+test("No other page can embed the platform", async ({ request }) => {
+  const responses = await Promise.all(["/", "/play/sandbox"].map((path) => request.get(path)));
+  for (const response of responses) {
+    expect(response.headers()["content-security-policy"]).toBe("frame-ancestors 'none'");
+  }
+});
+
 // [test:engineering-foundation/fr-007-unavailable#1]
 test.describe("The start page tells that the platform is not ready", () => {
   const open = "The workshop is open";

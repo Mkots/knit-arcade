@@ -1,0 +1,40 @@
+# Brings the schema up to date, once for each release, before the stack of the API is touched. Compose replaces the
+# containers of a stack before it runs a one-off service, so in one stack a failed migration would stop the running API.
+services:
+  migrate:
+    image: "{{image}}"
+    command:
+      - node
+      - dist/migrate.mjs
+    environment:
+      DATABASE_URL: postgres://knit_migrations:${POSTGRES_MIGRATIONS_PASSWORD}@10.87.10.2:5432/knit_arcade
+    networks:
+      data: {}
+    read_only: true
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+networks:
+  # Pier removes external networks of other stacks, except in this form on one line, here and at the services.
+  data: { name: knit-arcade-data, external: true }

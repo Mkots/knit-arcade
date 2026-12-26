@@ -1,0 +1,78 @@
+# Scheduled jobs. An operation on demand adds the service `task` for the time that it takes.
+services:
+  schedule:
+    image: "{{image}}"
+    environment:
+      PGHOST: 10.87.10.2
+      PGDATABASE: knit_arcade
+      PGUSER: knit_backup
+      PGPASSWORD: ${POSTGRES_BACKUP_PASSWORD:?}
+      STORAGE_URL: http://pier-knit-arcade-storage-rustfs-1:9000
+      STORAGE_USER: ${STORAGE_BACKUP_USER:?}
+      STORAGE_PASSWORD: ${STORAGE_BACKUP_PASSWORD:?}
+      ERRORS_DIRECTORY: /errors
+      # Optional: a storage at another place.
+      BACKUP_COPY_URL: ${BACKUP_COPY_URL:-}
+      BACKUP_COPY_BUCKET: ${BACKUP_COPY_BUCKET:-}
+      BACKUP_COPY_USER: ${BACKUP_COPY_USER:-}
+      BACKUP_COPY_PASSWORD: ${BACKUP_COPY_PASSWORD:-}
+    volumes:
+      - errors:/errors:nocopy
+      - work:/work
+    networks:
+      data: {}
+      storage: {}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - /app/main.mjs
+        - health
+      interval: 30s
+      timeout: 10s
+      retries: 1
+      # The first backup of a new server is made now.
+      start_period: 300s
+      start_interval: 2s
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    mem_limit: 384m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # {{task}}
+  # Broken backups do not stop a release. The status and the check of production report them.
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      # {{condition}}
+      schedule:
+        condition: service_started
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+volumes:
+  errors:
+    name: knit-arcade-errors
+    external: true
+  # Files of a backup while it is made, and the state that the health check reads.
+  work:
+    name: knit-arcade-work
+
+networks:
+  # Pier removes external networks of other stacks, except in this form on one line, here and at the services.
+  data: { name: knit-arcade-data, external: true }
+  storage: { name: knit-arcade-storage, external: true }

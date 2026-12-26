@@ -1,0 +1,119 @@
+# Error tracking. Each application that exists has a project with a fixed key, so its address is known before the first start.
+services:
+  rustrak:
+    image: rustrak/rustrak-server:v0.40.2@sha256:90cbebba61a88a279e1668b5bf04a156e1dab62084b9f3bf7ae7d904b355f5b2
+    # The proxy of Pier finds the service by this name.
+    container_name: pier-knit-arcade-errors-rustrak-1
+    environment:
+      PUBLIC_URL: https://errors.knit-arcade.win
+      SSL_PROXY: "true"
+      SESSION_SECRET_KEY: ${ERRORS_SESSION_SECRET:?}
+      RUSTRAK_CONFIG: /etc/rustrak.toml
+      # Compose does not replace a container when only its config changes. These let a new config and a new token arrive.
+      CONFIGS: "{{configs}}"
+      OPERATIONS_TOKEN: ${ERRORS_API_TOKEN:?}
+      RUSTRAK_TELEMETRY: "off"
+      RUSTRAK_SCRUB_IP_ADDRESSES: "on"
+    configs:
+      - source: rustrak
+        target: /etc/rustrak.toml
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - errors:/data
+    networks:
+      - errors
+    healthcheck:
+      test:
+        - CMD
+        - /app/rustrak
+        - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    stop_grace_period: 30s
+    mem_limit: 384m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # The retention is only available through the interface of Rustrak.
+  retention:
+    image: curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40
+    command:
+      - sh
+      - -c
+      - >-
+        printf 'header = "authorization: Bearer %s"' "$$TOKEN" |
+        curl --config - --fail-with-body --silent --show-error --request PUT
+        --header 'content-type: application/json' --data '{"defaults":{"events_days":90}}'
+        http://rustrak:8080/api/storage/retention
+    environment:
+      TOKEN: ${ERRORS_API_TOKEN:?}
+    networks:
+      - errors
+    depends_on:
+      rustrak:
+        condition: service_healthy
+    mem_limit: 32m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      retention:
+        condition: service_completed_successfully
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+configs:
+  rustrak:
+    content: |
+      [bootstrap.superuser]
+      email = "owner@knit-arcade.win"
+      password = "${ERRORS_OWNER_PASSWORD:?}"
+
+      [[bootstrap.tokens]]
+      name = "operations"
+      token = "${ERRORS_API_TOKEN:?}"
+
+      [[bootstrap.projects]]
+      id = 1
+      name = "knit-arcade-web"
+      slug = "knit-arcade-web"
+      sentry_key = "${ERRORS_WEB_KEY:?}"
+
+      [[bootstrap.projects]]
+      id = 2
+      name = "knit-arcade-api"
+      slug = "knit-arcade-api"
+      sentry_key = "${ERRORS_API_KEY:?}"
+
+      [[bootstrap.projects]]
+      id = 3
+      name = "knit-arcade-sandbox"
+      slug = "knit-arcade-sandbox"
+      sentry_key = "${ERRORS_SANDBOX_KEY:?}"
+
+volumes:
+  errors:
+    name: knit-arcade-errors
+
+networks:
+  errors:
+    name: knit-arcade-errors
+    internal: true

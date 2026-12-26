@@ -1,0 +1,9 @@
+[
+  {
+    "id": "sandbox",
+    "title": "Game Sandbox",
+    "entryUrl": "https://sandbox.knit-arcade.win/",
+    "protocolVersions": [1],
+    "capabilities": ["diagnostics"]
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "name": "@knit-arcade/infrastructure-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test:infrastructure": "vitest run"
+  },
+  "devDependencies": {
+    "@knit-arcade/game-sandbox": "workspace:*",
+    "@knit-arcade/jobs": "workspace:*",
+    "@knit-arcade/operations": "workspace:*",
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@mkots/specknit-vitest": "catalog:",
+    "@types/node": "catalog:",
+    "testcontainers": "catalog:",
+    "typescript": "catalog:",
+    "undici": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "yaml": "catalog:",
+    "zod": "catalog:"
+  }
+}

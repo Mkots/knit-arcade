@@ -7,14 +7,18 @@
     "dev": "vite dev",
     "build": "vite build",
     "start": "vite preview",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "maps:inject": "sentry sourcemap inject"
   },
   "dependencies": {
-    "@knit-arcade/game-sdk": "workspace:*"
+    "@knit-arcade/error-reports": "workspace:*",
+    "@knit-arcade/game-sdk": "workspace:*",
+    "@sentry/browser": "catalog:"
   },
   "devDependencies": {
     "@knit-arcade/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "sentry": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

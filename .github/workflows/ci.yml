@@ -37,6 +37,8 @@ jobs:
         if: ${{ !cancelled() }}
       - run: pnpm secrets
         if: ${{ !cancelled() }}
+      - run: pnpm infra:validate
+        if: ${{ !cancelled() }}
       - run: pnpm secrets:history
         if: ${{ !cancelled() }}
 
@@ -54,6 +56,8 @@ jobs:
             tasks: test:contract test:tooling
           - name: integration
             tasks: test:integration
+          - name: infrastructure
+            tasks: test:infrastructure
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

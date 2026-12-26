@@ -1,0 +1,143 @@
+# One Caddy for every static application. Releases arrive in its volume, so it never restarts for one.
+services:
+  # Caddy and the publishers are no root, so the volume has to belong to them. Without `nocopy`, Docker gives an
+  # empty volume the owner that the directory has in the image.
+  volume:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    network_mode: none
+    command:
+      - chown
+      - "1000:1000"
+      - /srv
+    volumes:
+      - static:/srv:nocopy
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+  # [impl:production-infrastructure/fr-019#1]
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    # The proxy of Pier finds the service by this name.
+    container_name: pier-knit-arcade-static-caddy-1
+    user: "1000:1000"
+    environment:
+      # Compose does not replace a container when only its config changes.
+      CONFIGS: "{{configs}}"
+      XDG_CONFIG_HOME: /tmp
+      XDG_DATA_HOME: /tmp
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    ports:
+      - "127.0.0.1:18081:8080"
+    volumes:
+      - static:/srv:ro,nocopy
+    networks:
+      - static
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --spider
+        - http://127.0.0.1:8080/health
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    depends_on:
+      volume:
+        condition: service_completed_successfully
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      caddy:
+        condition: service_healthy
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+configs:
+  caddyfile:
+    content: |
+      {
+        admin off
+        auto_https off
+      }
+
+      # The arguments are the directory of the application, and who may embed it.
+      (application) {
+        root * /srv/{args[0]}
+        encode zstd gzip
+        header {
+          Content-Security-Policy "frame-ancestors {args[1]}"
+          Referrer-Policy strict-origin-when-cross-origin
+          X-Content-Type-Options nosniff
+          -Server
+        }
+
+        # Names in this directory contain a hash. The pool also has the files of earlier releases.
+        # [impl:production-infrastructure/fr-022#1]
+        handle /assets/* {
+          @known file
+          header @known Cache-Control "public, max-age=31536000, immutable"
+          file_server
+        }
+        handle {
+          root * /srv/{args[0]}/current
+          header Cache-Control no-cache
+          file_server
+        }
+        handle_errors {
+          header {
+            Cache-Control no-store
+            -Server
+          }
+          respond "{err.status_code}"
+        }
+      }
+
+      http://sandbox.knit-arcade.win:8080 {
+        import application sandbox https://knit-arcade.win
+      }
+
+      http://ui.knit-arcade.win:8080 {
+        import application ui 'none'
+      }
+
+      # Pier cannot redirect a name.
+      http://www.knit-arcade.win:8080 {
+        redir https://knit-arcade.win{uri} permanent
+      }
+
+      http://:8080 {
+        respond /health 200
+        respond 404
+      }
+
+volumes:
+  static:
+    name: knit-arcade-static
+
+networks:
+  static:
+    name: knit-arcade-static

@@ -1,3 +1,4 @@
+import { captureException } from "@sentry/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 
@@ -13,6 +14,8 @@ export function getRouter() {
     scrollRestoration: true,
     defaultNotFoundComponent: NotFound,
     defaultErrorComponent: UnexpectedError,
+    // Only the browser calls this. The boundary keeps the error from the global handlers.
+    defaultOnCatch: (error) => void captureException(error),
     Wrap: ({ children }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     ),

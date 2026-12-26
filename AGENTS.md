@@ -15,7 +15,7 @@ For every coding agent in this repository. People read [CONTRIBUTING.md](CONTRIB
 |---|---|
 | Fast feedback | `pnpm check` |
 | Everything, with Docker and a browser | `pnpm verify` |
-| One suite | `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:e2e` |
+| One suite | `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:infrastructure`, `test:e2e` |
 | Format | `pnpm format` |
 | Index the code for Gortex, once per checkout | `pnpm graph:index` |
 | Local services and schema | `pnpm infra:up`, `pnpm db:migrate`, `pnpm db:codegen` |
@@ -32,5 +32,6 @@ Set `CHROMIUM_PATH` to use an installed browser in the end-to-end tests.
 - Never weaken a check to make it pass: no skipped tests, no wider filters for secrets, no new exceptions in `fallow.toml`.
 - Do not edit [generated files](CONTRIBUTING.md#generated-files).
 - Real money, business rules in the browser, and code of games in the platform are out of the question.
+- Production only changes through `pnpm infra:<operation>` or a release, never over SSH. See [the runbook](docs/infrastructure/deployment.md).
 - Ask before you push, publish or deploy.
 - Say what you did not verify.
