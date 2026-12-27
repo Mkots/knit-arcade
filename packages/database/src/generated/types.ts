@@ -370,6 +370,37 @@ export interface PlatformPartSwitch {
   reason: string;
 }
 
+export interface PlatformPlayerCountedSession {
+  account_id: string;
+  game_session_id: string;
+}
+
+export interface PlatformPlayerGameStatistics {
+  account_id: string;
+  best_performance: number;
+  best_score: number;
+  game_id: string;
+  sessions: number;
+}
+
+export interface PlatformPlayerProfile {
+  account_id: string;
+  avatar_item_id: string;
+  background_item_id: string;
+  frame_item_id: string;
+  updated_at: Timestamp;
+}
+
+export interface PlatformPlayerTournamentResult {
+  account_id: string;
+  ended_at: Timestamp;
+  game_ids: string[];
+  name: Json;
+  participants: number;
+  place: number;
+  tournament_id: string;
+}
+
 export interface PlatformRegistrationKey {
   account_id: string | null;
   created_at: Timestamp;
@@ -448,6 +479,10 @@ export interface DB {
   "platform.outbox_event": PlatformOutboxEvent;
   "platform.owned_item": PlatformOwnedItem;
   "platform.part_switch": PlatformPartSwitch;
+  "platform.player_counted_session": PlatformPlayerCountedSession;
+  "platform.player_game_statistics": PlatformPlayerGameStatistics;
+  "platform.player_profile": PlatformPlayerProfile;
+  "platform.player_tournament_result": PlatformPlayerTournamentResult;
   "platform.registration_key": PlatformRegistrationKey;
   "platform.reward_grant": PlatformRewardGrant;
   "platform.sign_in_session": PlatformSignInSession;

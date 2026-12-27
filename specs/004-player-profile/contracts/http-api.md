@@ -4,7 +4,7 @@
 [gateway](../../003-player-identity/contracts/gateway.md). **Receiver**: Platform API.
 
 [Shared rules](../../../docs/design/contracts.md#shared-rules) and the [error envelope](../../001-engineering-foundation/contracts/http-api.md) apply. The schemas
-will be in `packages/contracts/src/player-profile.ts`. Every answer is `private, no-store`, and the query parameter `locale` chooses the language, both as in the shared rules. A block therefore works at the next request.
+are in `packages/contracts/src/player-profile.ts`. Every answer is `private, no-store`, and the query parameter `locale` chooses the language, both as in the shared rules. A block therefore works at the next request.
 
 | Request | Right | Purpose |
 |---|---|---|
@@ -31,7 +31,7 @@ effect and it needs no `Idempotency-Key`.
 | Field | Rule |
 |---|---|
 | `nickname` | Stored spelling |
-| `appearance` | `{ avatar, frame, background }`, each a `cosmetic` |
+| `appearance` | `{ avatar, frame, background }`, each a `cosmetic`, or null while the items cannot be read. The page then shows neutral pictures |
 | `registeredIn` | `YYYY-MM` |
 | `level` | Part with `{ season: { id, name }, level }` |
 | `games` | Part with a list of `{ gameId, title, offered, sessions, bestScore, bestPerformance }`. `gameId` is only there when `offered` is true, for the link |
@@ -106,5 +106,5 @@ Success: 200 with the same three fields.
 
 ## Functions for other modules
 
-`publicPlayers(tx, accountIds)` takes 1 to 100 identifiers and returns a map from the identifier to `{ nickname, avatar, frame }`, both a `cosmetic`. Blocked and deleted accounts are missing. More
+`publicPlayers(tx, accountIds, locale)` takes 1 to 100 identifiers and returns a map from the identifier to `{ nickname, avatar, frame }`, both a `cosmetic`. Blocked and deleted accounts are missing. More
 than 100 identifiers are a defect of the caller and throw. The identifiers stay inside of the Platform API.

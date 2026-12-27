@@ -1,1 +1,1 @@
-export { hasOpenSessions } from "./queries.ts";
+export { hasOpenSessions, settledSessions, type SettledSession } from "./queries.ts";
