@@ -34,7 +34,6 @@ function permissionsOf(role: z.infer<typeof roleSchema>): readonly Permission[] 
 }
 
 /** The access control of everything that needs a permission. */
-// [impl:content-management/fr-004#1]
 export function requires(
   permission: Permission,
 ): (args: { readonly req: PayloadRequest }) => boolean {

@@ -104,7 +104,6 @@ describe("The limits", () => {
   });
 });
 
-// [test:player-identity/fr-020-store#1]
 it("goes on with the limits in the process when the store stops between two wrong passwords", async () => {
   const valkey = await startValkey();
   await using own = await startIdentity({ stores, valkeyUrl: getValkeyUrl(valkey) });
