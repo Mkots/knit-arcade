@@ -54,7 +54,10 @@ async function win(page: Page): Promise<void> {
 test("A player pays for a game, wins, and sees the payout", async ({ page }) => {
   await win(page);
   await open(page, "/wallet");
-  await expect(page.getByRole("region", { name: "Your balance" })).toContainText("1,025");
+  // The balance may already have more, because the same win completes quests and levels.
+  await expect(page.getByRole("listitem").filter({ hasText: "Payout of a game" })).toContainText(
+    "Then you had 1,025 beads",
+  );
 });
 
 // [test:daily-quests/fr-018#1]

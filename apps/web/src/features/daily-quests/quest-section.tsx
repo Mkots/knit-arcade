@@ -1,5 +1,5 @@
 import type { Quest, QuestReplacement, Quests } from "@knit-arcade/contracts";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useEffectEvent, useState } from "react";
 
 import { questTexts } from "../../texts/daily-quests.ts";
@@ -9,6 +9,7 @@ import { LoadedSection } from "../app-shell/section.tsx";
 import { useRefreshOnReturn } from "../app-shell/use-refresh-on-return.ts";
 import { formatsFor } from "../language/formats.ts";
 import { useLanguage, useTexts } from "../language/texts.ts";
+import { refreshWallet } from "../wallet/wallet-query.ts";
 import { startCountdown } from "./countdown.ts";
 import { questsQuery, refreshQuests } from "./queries.ts";
 import { QuestCard } from "./quest-card.tsx";
@@ -16,6 +17,8 @@ import { describeQuest } from "./quest-text.ts";
 import { ReplaceDialog } from "./replace-dialog.tsx";
 
 const LINES = 14;
+/** Whoever read the balances within this time before may have read them too early. */
+const JUST_NOW_MS = 60_000;
 
 interface QuestSectionProps {
   /** What the server read for the first view of the page. */
@@ -32,7 +35,8 @@ export function QuestSection({ initial }: QuestSectionProps): ReactElement {
     ...(initial !== undefined && { initialData: initial, refetchOnMount: false }),
   });
   useRefreshOnReturn(refreshQuests);
-  const { dataUpdatedAt, refetch } = query;
+  const { data, dataUpdatedAt, refetch } = query;
+  useNewReward(data);
   const [question, setQuestion] = useState<Quest>();
   const [newQuestId, setNewQuestId] = useState<string>();
 
@@ -92,6 +96,21 @@ export function QuestSection({ initial }: QuestSectionProps): ReactElement {
     </>
   );
 }
+
+/** Reading the quests can complete one, while the header reads the balances. */
+function useNewReward(answer: Quests | undefined): void {
+  const client = useQueryClient();
+  const isNew = answer !== undefined && hasNewReward(answer);
+  useEffect(() => {
+    if (isNew) void refreshWallet(client);
+  }, [isNew, client]);
+}
+
+const hasNewReward = ({ quests, serverTime }: Quests): boolean =>
+  quests.some(
+    ({ completedAt }) =>
+      completedAt !== null && Date.parse(serverTime) - Date.parse(completedAt) < JUST_NOW_MS,
+  );
 
 interface TimeLeftProps extends Pick<Quests, "endsAt" | "serverTime"> {
   readonly arrivedAt: number;
