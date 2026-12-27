@@ -25,10 +25,10 @@ async function expectAccessible(page: Page): Promise<void> {
   }
 }
 
+test.afterEach(calm);
+
 // [test:daily-quests/fr-017-page#1]
 test.describe("The quests on the page of rewards", () => {
-  test.afterEach(calm);
-
   test("A player reads the quests on the page of rewards", async ({ page }) => {
     const email = await registerPlayer(page);
     await storePastSession(email, { chargedAt: new Date() });
@@ -77,23 +77,6 @@ test.describe("The quests on the page of rewards", () => {
     await expect(quests(page)).toContainText("No game is offered at the moment");
   });
 
-  test("The section waits for its data and then shows it", async ({ page }) => {
-    await registerPlayer(page);
-    await disturb("/v1/quests", "wait");
-    const release = Promise.withResolvers<void>();
-    await page.route(QUESTS, async (route) => {
-      await release.promise;
-      await route.fulfill({ json: describeQuests() });
-    });
-    await page.goto("/rewards");
-    await expect(quests(page).locator('[aria-busy="true"]')).toContainText("Loading…");
-    // The rest of the page works meanwhile.
-    await expect(page.getByRole("button", { name: /^Claim / })).toBeVisible();
-    release.resolve();
-    await expect(questCard(page, MEDIUM)).toContainText("720 of 1,550");
-    await expect(quests(page).locator('[aria-busy="true"]')).toHaveCount(0);
-  });
-
   test("The section says that it cannot be reached, and offers another try", async ({ page }) => {
     await registerPlayer(page);
     await disturb("/v1/quests", "fail");
@@ -102,22 +85,6 @@ test.describe("The quests on the page of rewards", () => {
     await calm();
     await quests(page).getByRole("button", { name: "Try again" }).click();
     await expect(questCard(page, HARD)).toBeVisible();
-  });
-
-  test("A guest sees an explanation and a way to sign in", async ({ page }) => {
-    let isAsked = false;
-    await page.route(QUESTS, async (route) => {
-      isAsked = true;
-      await route.continue();
-    });
-    await open(page, "/rewards");
-    await expect(quests(page)).toContainText("With an account you also get three quests a day");
-    await expect(quests(page).getByRole("progressbar")).toHaveCount(0);
-    const main = page.getByRole("main");
-    for (const name of ["Sign in", "Create an account"]) {
-      await expect(main.getByRole("link", { name })).toHaveAttribute("href", /\?to=/);
-    }
-    expect(isAsked).toBe(false);
   });
 
   test("The quests fit a phone without scrolling sideways", async ({ page }) => {
@@ -141,6 +108,41 @@ test.describe("The quests on the page of rewards", () => {
     await page.keyboard.press("Escape");
     await expectAccessible(page);
   });
+});
+
+// [test:daily-quests/fr-017-page-loading#1]
+test("The section waits for its data and then shows it", async ({ page }) => {
+  await registerPlayer(page);
+  await disturb("/v1/quests", "wait");
+  const release = Promise.withResolvers<void>();
+  await page.route(QUESTS, async (route) => {
+    await release.promise;
+    await route.fulfill({ json: describeQuests() });
+  });
+  await page.goto("/rewards");
+  await expect(quests(page).locator('[aria-busy="true"]')).toContainText("Loading…");
+  // The rest of the page works meanwhile.
+  await expect(page.getByRole("button", { name: /^Claim / })).toBeVisible();
+  release.resolve();
+  await expect(questCard(page, MEDIUM)).toContainText("720 of 1,550");
+  await expect(quests(page).locator('[aria-busy="true"]')).toHaveCount(0);
+});
+
+// [test:daily-quests/fr-017-page-guest#1]
+test("A guest sees an explanation and a way to sign in", async ({ page }) => {
+  let isAsked = false;
+  await page.route(QUESTS, async (route) => {
+    isAsked = true;
+    await route.continue();
+  });
+  await open(page, "/rewards");
+  await expect(quests(page)).toContainText("With an account you also get three quests a day");
+  await expect(quests(page).getByRole("progressbar")).toHaveCount(0);
+  const main = page.getByRole("main");
+  for (const name of ["Sign in", "Create an account"]) {
+    await expect(main.getByRole("link", { name })).toHaveAttribute("href", /\?to=/);
+  }
+  expect(isAsked).toBe(false);
 });
 
 // [test:daily-quests/fr-018-late#1]

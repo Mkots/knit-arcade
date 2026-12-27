@@ -24,27 +24,26 @@ async function findNamed(difficulty?: Quest["difficulty"]) {
 }
 
 // [test:daily-quests/fr-008#1]
-describe("Every quest can be fulfilled", () => {
-  it("Sessions with the smallest stake complete quests", async () => {
-    const player = await platform.createPlayer();
-    await platform.play(
-      player,
-      { stake: 10, performance: 500 },
-      { stake: 10, performance: 500, outcome: "completed" },
-    );
-    const { quests } = await platform.read(player);
-    expect(quests.map(({ state }) => state)).toEqual(["completed", "completed", "completed"]);
-  });
+it("Sessions with the smallest stake complete quests", async () => {
+  const player = await platform.createPlayer();
+  await platform.play(
+    player,
+    { stake: 10, performance: 500 },
+    { stake: 10, performance: 500, outcome: "completed" },
+  );
+  const { quests } = await platform.read(player);
+  expect(quests.map(({ state }) => state)).toEqual(["completed", "completed", "completed"]);
+});
 
-  it("No game is offered", async () => {
-    for (const gameId of GAMES) await platform.setGame(gameId, { state: "hidden" });
-    const player = await platform.createPlayer();
-    expect(await platform.read(player)).toMatchObject({ quests: [], replacementAvailable: false });
-    expect(await platform.readStored(player)).toEqual([]);
-    for (const gameId of GAMES) await platform.setGame(gameId);
-    expect(await platform.readShort(player)).toEqual(FIXED);
-    expect(await platform.read(player)).toMatchObject({ replacementAvailable: true });
-  });
+// [test:daily-quests/fr-008-empty#1]
+it("No game is offered", async () => {
+  for (const gameId of GAMES) await platform.setGame(gameId, { state: "hidden" });
+  const player = await platform.createPlayer();
+  expect(await platform.read(player)).toMatchObject({ quests: [], replacementAvailable: false });
+  expect(await platform.readStored(player)).toEqual([]);
+  for (const gameId of GAMES) await platform.setGame(gameId);
+  expect(await platform.readShort(player)).toEqual(FIXED);
+  expect(await platform.read(player)).toMatchObject({ replacementAvailable: true });
 });
 
 // [test:daily-quests/fr-009#1]

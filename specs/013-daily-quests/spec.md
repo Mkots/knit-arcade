@@ -225,7 +225,7 @@ Needs: impl, test, test:daily-quests/fr-007-boundary, test:daily-quests/fr-007-f
 
 A quest MUST only name games that are offered at its creation, MUST count sessions with every stake including the smallest one, and MUST NOT ask for a purchase, a continue, a tournament or a higher stake. While no game is offered, no quests MUST be created.
 
-Needs: impl, test, req:game-catalog/fr-006#*
+Needs: impl, test, req:game-catalog/fr-006#*, test:daily-quests/fr-008-empty
 
 #### FR-009: Exchange for a withdrawn game
 
@@ -297,7 +297,7 @@ Needs: impl, test, test:daily-quests/fr-016-late
 
 A player MUST see for each quest of the day its condition, difficulty, progress and target, its reward, whether it is completed, and one sentence about why it was chosen. The page MUST show the time until the end of the day and whether the replacement is available. A guest MUST see what quests are and a way to register or sign in, and MUST NOT see example progress.
 
-Needs: impl, test, test:daily-quests/fr-017-page
+Needs: impl, test, test:daily-quests/fr-017-page, test:daily-quests/fr-017-page-loading, test:daily-quests/fr-017-page-guest
 
 #### FR-018: News after a session
 
