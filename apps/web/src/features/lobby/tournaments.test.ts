@@ -10,7 +10,7 @@ const create = (name: string, start: number, end: number) => ({
   games: [],
   startsAt: at(start),
   endsAt: at(end),
-  entryBeads: 0,
+  entryBeads: 100,
 });
 
 it("shows at most four, the running ones by their end and then the next ones by their start", () => {

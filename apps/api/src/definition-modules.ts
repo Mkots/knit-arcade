@@ -11,6 +11,7 @@ import { createGameCatalog } from "./modules/game-catalog/index.ts";
 import { createLevelTrackKind, levelOf, levelTracks } from "./modules/progression/index.ts";
 import { createSeasonKind, runningSeason, seasonOf } from "./modules/seasons/index.ts";
 import { createItemKind } from "./modules/shop/index.ts";
+import { createTournamentKind, openTournaments } from "./modules/tournaments/index.ts";
 
 interface DefinitionModulesOptions {
   readonly database: Database;
@@ -44,8 +45,7 @@ export function createDefinitionModules({
     webOrigin: config.webOrigin,
     mediaUrl: config.mediaUrl,
     gameTitles: gameCatalog.gameTitles,
-    // Tournaments (021) bring `openTournaments`. Until then, there is none that a banner could lead to.
-    openTournaments: () => Promise.resolve(new Set()),
+    openTournaments: (tx, tournamentIds) => openTournaments(tx, tournamentIds, clock()),
     readLevel: (tx, accountId, instant) => levelOf(tx, accountId, seasonOf(instant)),
     runningSeason,
   });
@@ -53,6 +53,7 @@ export function createDefinitionModules({
     settingsKind,
     createItemKind({ clock, logger }),
     createCalendarKind({ clock }),
+    createTournamentKind({ clock, publishedGames: (tx) => gameCatalog.publishedGames(tx) }),
     createLevelTrackKind({ clock }),
     createSeasonKind({ clock, levelTracks }),
     ...gameCatalog.kinds,

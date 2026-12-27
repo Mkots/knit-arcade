@@ -514,6 +514,52 @@ export interface PlatformSignInSession {
   token_hash: Buffer;
 }
 
+export interface PlatformTournament {
+  accepted_at: Timestamp;
+  cancel_reason: string | null;
+  closed_at: Timestamp | null;
+  definition: Json;
+  ends_at: Timestamp;
+  entry_beads: number;
+  id: string;
+  kind: string;
+  starts_at: Timestamp;
+  state: string;
+}
+
+export interface PlatformTournamentAttempt {
+  account_id: string;
+  charged_at: Timestamp;
+  game_id: string;
+  game_session_id: string;
+  performance: number;
+  tournament_id: string;
+}
+
+export interface PlatformTournamentEntry {
+  account_id: string;
+  entered_at: Timestamp;
+  id: string;
+  operation_key: string;
+  paid_beads: number;
+  tournament_id: string;
+}
+
+export interface PlatformTournamentGame {
+  game_id: string;
+  position: number;
+  tournament_id: string;
+}
+
+export interface PlatformTournamentResult {
+  account_id: string;
+  attempts: number;
+  place: number;
+  prize_beads: number;
+  score: number;
+  tournament_id: string;
+}
+
 export interface PlatformWallet {
   account_id: string;
   beads: Int8;
@@ -595,6 +641,11 @@ export interface DB {
   "platform.season_progress": PlatformSeasonProgress;
   "platform.season_result": PlatformSeasonResult;
   "platform.sign_in_session": PlatformSignInSession;
+  "platform.tournament": PlatformTournament;
+  "platform.tournament_attempt": PlatformTournamentAttempt;
+  "platform.tournament_entry": PlatformTournamentEntry;
+  "platform.tournament_game": PlatformTournamentGame;
+  "platform.tournament_result": PlatformTournamentResult;
   "platform.wallet": PlatformWallet;
   "platform.wallet_correction": PlatformWalletCorrection;
   "platform.wallet_refill": PlatformWalletRefill;

@@ -2,6 +2,7 @@ import type { PublicProfile } from "@knit-arcade/contracts";
 import type { Transaction } from "@knit-arcade/database";
 
 import { chooseText } from "../../localized-text.ts";
+import { withinTime } from "../../within-time.ts";
 import { describeCosmetic, readAppearance } from "./appearance.ts";
 import type { PlayerProfileOptions } from "./dependencies.ts";
 import { readStatistics } from "./statistics.ts";
@@ -41,7 +42,10 @@ export async function readPublicProfile(
     work: (tx: Transaction) => Promise<Data>,
   ): Promise<{ status: "available"; data: Data } | { status: "unavailable" }> => {
     try {
-      return { status: "available", data: await inTime(database.transaction().execute(work)) };
+      return {
+        status: "available",
+        data: await withinTime(database.transaction().execute(work), PART_LIMIT_MS),
+      };
     } catch (error) {
       logger.warn({ part, requestId, err: error }, "profile part unavailable");
       return { status: "unavailable" };
@@ -113,13 +117,3 @@ const describeMonth = (seasonId: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(`${seasonId}-01T00:00:00Z`),
   );
-
-async function inTime<Data>(work: Promise<Data>): Promise<Data> {
-  const { promise: limit, reject } = Promise.withResolvers<never>();
-  const timer = setTimeout(() => reject(new Error("The part took too long")), PART_LIMIT_MS);
-  try {
-    return await Promise.race([work, limit]);
-  } finally {
-    clearTimeout(timer);
-  }
-}

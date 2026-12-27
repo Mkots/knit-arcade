@@ -97,7 +97,7 @@ functions it exports, not through its tables. `identity` has the accounts, `wall
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `loyalty` the
 stitches for play, `player-profile` the
-looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
+looks and results that everybody sees, `tournaments` entries, standings and prizes, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
 levels of a season, `game-storage` one document for each player and game, with the rules that it shares with the demos through
 `packages/game-protocol`, and `game-sessions` the paid sessions from their charge to their settlement or refund.
 
@@ -129,6 +129,12 @@ in `rules.ts`, which has no other dependency, and there is no function for the o
 `player-profile` counts settled sessions and keeps the places in tournaments, both from events. The sessions stay the truth, and
 `pnpm --filter @knit-arcade/api statistics:rebuild` calculates the statistics again, with `--account <id>` for one player. Every other list that shows
 players gets nickname, avatar and frame from `publicPlayers`, with one call for up to 100 of them, and shows them with `PlayerBadge`.
+
+`tournaments` takes part in a paid session as guard and as participant. An entry holds the tournament with a shared lock, and whatever ends or changes it takes the lock alone,
+so nobody enters or starts an attempt while it closes. The entries lie in an account of the ledger with the identifier of the tournament until they become prizes or are returned. A loop
+looks every 5 seconds for tournaments whose time is over, waits for their open sessions, and pays all prizes in one transaction. Attempts are the truth for the standings, and Valkey only
+keeps a copy for 3 seconds. The order of the locks is account, tournament, start of a session, entry, wallet. `openTournaments`, `tournamentNames` and `hasOpenTournaments` answer
+other modules.
 
 ## The catalog of games
 

@@ -10,6 +10,7 @@ import {
 } from "@knit-arcade/api/game-sessions";
 import { createInternalApp } from "@knit-arcade/api/internal-server";
 import {
+  type ArcadePart,
   gameSessionSchema,
   startedGameSessionSchema,
   type StartGameSession,
@@ -41,16 +42,24 @@ interface Answer {
   readonly body: unknown;
 }
 
+type Catalog = ReturnType<typeof createCatalog>["catalog"];
+
+/** A real module that takes part in starts and settlements, in place of the stand-ins. */
+interface JoinedModule extends Pick<GameSessionsOptions, "guard" | "participants"> {
+  readonly routes: ReturnType<NonNullable<WalletSettings["addRoutes"]>>;
+}
+
 interface SessionSettings extends Pick<WalletSettings, "addRoutes"> {
   /** A real participant that takes the place of the stand-in with its name. */
   readonly createParticipant?: (neighbours: Neighbours) => SettlementParticipant;
+  readonly join?: (parts: Neighbours, catalog: Catalog) => JoinedModule;
 }
 
 /**
  * The platform with paid sessions: real accounts, wallet, catalog and events, and stand-ins for the features that take part in a
  * start or a settlement.
  */
-export async function startSessions({ createParticipant, addRoutes }: SessionSettings = {}) {
+export async function startSessions({ createParticipant, addRoutes, join }: SessionSettings = {}) {
   await using stack = new AsyncDisposableStack();
   const granting = createParticipants(() => platform.wallet);
   const { privateKey, publicKey } = createTicketKeys();
@@ -62,13 +71,16 @@ export async function startSessions({ createParticipant, addRoutes }: SessionSet
     addRoutes: (parts) => {
       games = createCatalog(parts.database, parts.clock);
       const participant = createParticipant?.(parts);
+      const joined = join?.(parts, games.catalog);
       options = {
         ...parts,
         catalog: games.catalog,
-        guard,
-        participants: granting.participants.map((standIn) =>
-          standIn.name === participant?.name ? participant : standIn,
-        ),
+        guard: joined?.guard ?? guard,
+        participants:
+          joined?.participants ??
+          granting.participants.map((standIn) =>
+            standIn.name === participant?.name ? participant : standIn,
+          ),
         requirePartOpen,
         publish: parts.outbox.publish,
         wake: parts.outbox.wake,
@@ -76,6 +88,7 @@ export async function startSessions({ createParticipant, addRoutes }: SessionSet
         gameServerCredential: CREDENTIAL,
       };
       sessions = createGameSessions(options);
+      if (joined !== undefined) sessions.routes.route("/", joined.routes);
       if (addRoutes !== undefined) sessions.routes.route("/", addRoutes(parts));
       return sessions.routes;
     },
@@ -158,6 +171,20 @@ export async function startSessions({ createParticipant, addRoutes }: SessionSet
     };
   };
 
+  const switchTo = async (state: "open" | "closed", part: ArcadePart): Promise<void> => {
+    const values = {
+      open: state === "open",
+      changed_at: clock(),
+      administrator_id: randomUUID(),
+      reason: "Switched by a test",
+    };
+    await database
+      .insertInto("platform.part_switch")
+      .values({ part, ...values })
+      .onConflict((conflict) => conflict.column("part").doUpdateSet(values))
+      .execute();
+  };
+
   const owned = stack.move();
   return {
     ...platform,
@@ -181,19 +208,8 @@ export async function startSessions({ createParticipant, addRoutes }: SessionSet
     calls: granting.calls,
     failAt: granting.failAt,
     /** As the switch of an administrator does. */
-    switchPaidSessions: async (state: "open" | "closed") => {
-      const values = {
-        open: state === "open",
-        changed_at: clock(),
-        administrator_id: randomUUID(),
-        reason: "Switched by a test",
-      };
-      await database
-        .insertInto("platform.part_switch")
-        .values({ part: "paid_sessions", ...values })
-        .onConflict((conflict) => conflict.column("part").doUpdateSet(values))
-        .execute();
-    },
+    switchTo,
+    switchPaidSessions: (state: "open" | "closed") => switchTo(state, "paid_sessions"),
     sessionsForAdmin,
     publishGame,
     hideGame: () => publishGame(GAME_ID, { state: "hidden" }),

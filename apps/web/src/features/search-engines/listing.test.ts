@@ -13,6 +13,7 @@ const LISTED = [
   "/rankings",
   "/season",
   "/tournaments/",
+  "/tournaments/$tournamentId",
 ];
 
 /** The identifiers of all routes, as the router generated them from the files. */

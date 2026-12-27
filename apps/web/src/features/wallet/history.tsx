@@ -61,7 +61,7 @@ function Filter(): ReactElement {
   );
 }
 
-// `impl:wallet/fr-014` belongs here, as soon as the games have names. See tasks.md.
+// [impl:wallet/fr-014#1]
 function Entry({ entry }: { readonly entry: WalletEntry }): ReactElement {
   const kinds: Readonly<Record<string, string>> = useTexts(kindTexts);
   const { other } = useTexts(otherKindTexts);
