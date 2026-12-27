@@ -7,6 +7,7 @@ no requirement, no code and no placeholder exists for it.
 |---|---|---|
 | [001-engineering-foundation](../specs/001-engineering-foundation/spec.md) | Repository, applications without business features, connection of games, verification | |
 | [002-production-infrastructure](../specs/002-production-infrastructure/spec.md) | Server, releases, backups, error tracking | 001 |
+| [027-fast-verification](../specs/027-fast-verification/spec.md) | Full verification of a pull request in 3 minutes | 001, 002 |
 | 003-player-identity | Sign up, sign in, sessions | 001 |
 | 004-player-profile | Name, avatar, settings | 003 |
 | 005-game-catalog | Published games. Replaces the file with manifests | 001 |

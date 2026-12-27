@@ -57,6 +57,27 @@ pnpm graph:index
 `pnpm exec gortex doctor` shows what is missing. `pnpm exec gortex init --hooks-only` also installs the hooks that lead Claude Code to the
 graph. They stay on your machine, in `.claude/settings.local.json`.
 
+## Find out what a change affects
+
+These answer sooner than a full run, and replace none:
+
+```sh
+pnpm exec turbo run typecheck test:unit --affected    # Packages that changed, and those that depend on them
+pnpm exec specknit tests --base origin/main           # Tests that belong to the changed requirements
+pnpm exec specknit gate --base origin/main            # The verdict on what changed. Needs their reports
+```
+
+If the base is not in your clone, fetch it first. Turborepo then takes every package as affected, and Specknit stops. A change of a file that
+belongs to no package, such as `pnpm-lock.yaml` or `turbo.json`, needs the full suite, and Specknit says so. CI shows the same in the summary of
+the static checks, and still runs everything.
+
+## When CI is slow
+
+The summary of `Specification and gate` has the duration of each job, and the summary of each infrastructure job its slowest phases. If one of these
+jobs takes much longer than the others, update the durations in `tests/infrastructure/src/schedule.ts`.
+
+The verdict is `Specification and gate`. It fails if any other job did not succeed, so a rule for the branch needs only this one.
+
 ## Generated files
 
 | Files | Source | Regenerate | In Git |

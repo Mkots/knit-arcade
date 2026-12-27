@@ -67,7 +67,7 @@ decisions](.specify/memory/stack.md).
 | `packages/game-protocol`, `packages/game-sdk`, `packages/game-host` | The language between platform and games, and its two ends |
 | `tests/` | Contract, integration, end-to-end and tooling tests |
 | `infrastructure/` | Images, [production](docs/infrastructure/architecture.md) and its operations, and the list of games |
-| `specs/` | Specifications of the [foundation](specs/001-engineering-foundation/spec.md) and of [production](specs/002-production-infrastructure/spec.md), plans and tasks |
+| `specs/` | Specifications of the [foundation](specs/001-engineering-foundation/spec.md) and of [production](specs/002-production-infrastructure/spec.md) and of the [verification](specs/027-fast-verification/spec.md), plans and tasks |
 | `.specify/memory/` | [Constitution](.specify/memory/constitution.md), [stack](.specify/memory/stack.md) and [decision records](.specify/memory/adr/) |
 | `docs/` | [Product](docs/product-brief.md), [roadmap](docs/roadmap.md), architecture and [conventions](docs/conventions.md) |
 
@@ -80,8 +80,8 @@ decisions](.specify/memory/stack.md).
 | `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:infrastructure`, `test:e2e` | One layer of tests |
 | `pnpm format` | Formats everything |
 
-Integration, infrastructure and end-to-end tests start their own services in Docker. The infrastructure tests need privileged containers. The end-to-end tests need a browser once:
-`pnpm --filter @knit-arcade/e2e-tests browsers`.
+Integration, infrastructure and end-to-end tests start their own services in Docker. The infrastructure tests need privileged containers. The end-to-end tests use the stable
+Google Chrome of your machine. If there is none, install it with `pnpm --filter @knit-arcade/e2e-tests browsers`.
 
 ## From requirement to evidence
 
@@ -94,7 +94,7 @@ pnpm exec specknit gate      # Did those tests pass, on exactly these sources?
 pnpm exec specknit query --help
 ```
 
-CI does the same for each pull request and keeps the HTML reports as the artifact `specknit-reports`. A missing or outdated report fails
+CI does the same for each pull request, in about 3 minutes, and keeps the HTML reports as the artifact `specknit-reports`. A missing or outdated report fails
 the gate. A passing gate says that the linked tests passed. It does not say that they are good tests, which is why people review them.
 
 ## Contribute

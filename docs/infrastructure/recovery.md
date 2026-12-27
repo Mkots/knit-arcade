@@ -80,5 +80,5 @@ Needs the copy at another place, its credential, and access to DNS, GitHub and G
 
 Without a copy, steps 1 to 3 give a working platform **without any data**.
 
-The [tests](../../tests/infrastructure/src/backup.test.ts) do this with an empty second server in a container. The time on a real one was
+The [tests](../../tests/infrastructure/src/recovery.test.ts) do this with an empty second server in a container. The time on a real one was
 not measured yet.
