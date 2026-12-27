@@ -182,7 +182,7 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 
 | Requirement | Missing |
 |---|---|
-| FR-012 | The kinds of 011 to 014, 021 and 026, each added by its feature. Items, banners, promo tiles and pages have their forms |
+| FR-012 | The kinds of 011 to 013, 021 and 026, each added by its feature. Items, banners, promo tiles, pages and reward calendars have their forms |
 | FR-015 | `cancelTournament` of 021 |
 | FR-016 | `levelOf` of 011 |
 | FR-017 | `sessionsForAdmin` of 007 |
