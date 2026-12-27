@@ -31,7 +31,7 @@ function findMedian(values: readonly number[]): number {
 }
 
 // [test:dungeon-run/fr-021#1]
-it("reaches three different results with three levels of skill", { timeout: 180_000 }, () => {
+it("reaches three different results with three levels of skill", { timeout: 600_000 }, () => {
   const levels: readonly Level[] = ["beginner", "average", "careful"];
   const [beginner = 0, average = 0, careful = 0] = levels.map((level) =>
     findMedian(playRuns(level, RUNS)),

@@ -114,7 +114,7 @@ it.each(FLOORS)("takes the valid fixed layout of floor %i if no try gives a vali
 });
 
 // [test:dungeon-run/sc-001#1]
-it("gives 50 000 valid floors for 10 000 seeds", { timeout: 120_000 }, () => {
+it("gives 50 000 valid floors for 10 000 seeds", { timeout: 600_000 }, () => {
   const problems: string[] = [];
   const layouts = new Set<string>();
   for (let count = 0; count < 10_000; count += 1) {

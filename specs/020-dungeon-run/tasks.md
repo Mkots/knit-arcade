@@ -122,7 +122,7 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
   | `test` of fr-016, fr-016-empty, fr-016-invalid, fr-017, fr-017-newer and fr-017-conflict | The tests in games/dungeon-run/src/journal.test.ts, in this order |
   | `test` of fr-019, fr-019-declined, fr-019-failed, fr-019-demo and fr-019-offer-ended | The describe and the four tests after it in tests/e2e/src/dungeon-run/end.spec.ts, in this order |
 - [x] T064 Add the game to infrastructure/games/production.json and its origin to infrastructure/stacks/web.yaml. Ask the owner before anything is deployed
-- [ ] T065 Measure the size of the client and the time of a turn, walk through specs/020-dungeon-run/quickstart.md, and report what was not checked
+- [x] T065 Measure the size of the client and the time of a turn, walk through specs/020-dungeon-run/quickstart.md, and report what was not checked
 - [ ] T066 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature dungeon-run`, and expect all to pass
 
 ## Dependencies
