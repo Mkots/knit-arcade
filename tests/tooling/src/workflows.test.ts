@@ -238,7 +238,9 @@ describe("The checks of a pull request", () => {
     const { jobs } = await readWorkflow("ci.yml");
     const commands = Object.values(jobs).flatMap(({ steps }) => steps.map(({ run = "" }) => run));
     expect(commands).toContain(".github/scripts/affected.sh");
-    const gates = commands.filter((command) => /specknit.* gate/.test(command));
+    const gates = commands.filter((command) =>
+      /(?:specknit|specification\.ts|spec:gate).* gate/.test(command),
+    );
     expect(gates).toHaveLength(1);
     expect(gates[0]).not.toContain("--base");
     const all = ["ci.yml", "package.json"].map((name) =>

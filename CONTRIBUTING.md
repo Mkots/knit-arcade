@@ -23,6 +23,24 @@ revision of the requirement (`#1` to `#2`). Every tag with the old revision then
 A review of a test is a statement by a person. Only people fill in the column `Reviewed` in `scenarios.md` or run
 `specknit scenarios approve`.
 
+## Take a designed feature into implementation
+
+A design can be in `main` before its code. The head of its `spec.md`, above the first `##`, says what is not implemented, and `pnpm spec:trace` and
+`pnpm spec:gate` demand no code and no tests of that:
+
+| State | Head of `spec.md` | Code and tests are demanded of |
+|---|---|---|
+| Designed | `**Status**: Draft. Designed, not implemented` | Nothing |
+| Partly built | `**Status**: In implementation`<br>`**Not implemented yet**: FR-003, FR-004, SC-001` | Every requirement that is not in the list |
+| Built | `**Status**: Implemented`, without a list | Every requirement |
+
+1. In the pull request with the first code of the feature, change the status and list everything that this pull request does not finish, on one line.
+2. Take a requirement out of the list in the pull request that adds its code and all tests under its `Needs:`. A requirement in the list must not have
+   any tag, so a half-finished one cannot be merged.
+3. Remove the line with the last requirement.
+
+`Draft` alone excuses nothing. See [ADR-0039](.specify/memory/adr/0039-demand-evidence-only-for-requirements-that-are-implemented.md).
+
 ## Add a game
 
 See [games/README.md](games/README.md).

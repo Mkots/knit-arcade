@@ -38,14 +38,14 @@ jobs:
       # All at the same time. Each one is reported, and one that fails stops no other one.
       - run: >-
           pnpm exec turbo run --continue
-          typecheck lint format:check analyze secrets secrets:history infra:validate spec:lint spec:trace
+          typecheck lint format:check analyze secrets secrets:history infra:validate spec:lint spec:report
       # [impl:fast-verification/fr-008#1]
       - run: .github/scripts/affected.sh
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-      # The verdict needs this program and nothing else of the installation.
-      - run: .github/scripts/copy-specknit.sh reports/specknit
+      # The verdict needs this and nothing else of the installation.
+      - run: .github/scripts/copy-specknit.sh reports/program
         if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -188,11 +188,13 @@ jobs:
         with:
           name: specification
           path: reports/
+      # What the check needs comes from the static checks, so nothing has to be installed here.
       - run: |
-          chmod +x reports/specknit
-          reports/specknit --profile ci gate --html-report reports/gate.html
-      - run: rm reports/specknit
-        if: ${{ !cancelled() }}
+          mv reports/program/node_modules .
+          mv reports/program "$RUNNER_TEMP/program"
+          chmod +x "$RUNNER_TEMP/program/specknit"
+          echo "$RUNNER_TEMP/program" >> "$GITHUB_PATH"
+      - run: node tests/tooling/src/specification.ts gate --profile ci --html-report reports/gate.html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
