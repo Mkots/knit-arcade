@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation. Review by a person is open
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: one separate Game Server runs the rules of all games, with a module for each game, and each game can also
 be played alone in a demo mode with its own Game Server.

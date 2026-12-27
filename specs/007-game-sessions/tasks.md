@@ -68,7 +68,7 @@ Numbers of migrations are given when a task starts, because features share the l
 - [x] T027 [US1] Write the settlement in apps/api/src/modules/game-sessions/settle.ts (`req:game-sessions/fr-015#1`) (tag)
 - [x] T028 [US1] Write the routes for reports in apps/api/src/modules/game-sessions/report-routes.ts and those for the start and one session in apps/api/src/modules/game-sessions/routes.ts, and offer the module in apps/api/src/modules/game-sessions/index.ts (`req:game-sessions/fr-001#1`, `req:game-sessions/fr-008#1`, `req:game-sessions/fr-015#1`)
 - [x] T029 [US1] Write `settledSessionCount`, `hasOpenSessions`, `settledSessions` and `sessionsForAdmin` in apps/api/src/modules/game-sessions/queries.ts with their test in tests/integration/src/game-sessions/queries.test.ts, including a start that has not committed at midnight (`req:game-sessions/fr-003#1`, `req:game-sessions/fr-019#1`)
-- [ ] T030 [US1] Pass wallet, accounts, catalog, switches, guard and participants to the module, mount the public routes, and pass the conditions for the closing of a season and `sessionsForAdmin` to their users, in apps/api/src/app.ts, and mount the reports in apps/api/src/internal-server.ts (`req:game-sessions/fr-004#1`, `req:game-sessions/fr-015#1`)
+- [x] T030 [US1] Pass wallet, accounts, catalog, switches, guard and participants to the module, mount the public routes, and pass the conditions for the closing of a season and `sessionsForAdmin` to their users, in apps/api/src/app.ts, and mount the reports in apps/api/src/internal-server.ts (`req:game-sessions/fr-004#1`, `req:game-sessions/fr-015#1`)
 
 **Checkpoint**: A program can play a session for a stake.
 

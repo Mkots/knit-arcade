@@ -77,19 +77,19 @@ Every other feature that moves value needs phases 1 and 2 of this one.
 
 **Goal**: Every change can be looked up. **Independent test**: 45 transactions of all kinds.
 
-- [ ] T025 [P] [US4] Test the history in tests/integration/src/wallet/history.test.ts: "45 transactions are read in pages of 20, for both currencies or one, and never those of another player" as test:wallet/fr-013; "A filter without any entry" as test:wallet/fr-013-empty; "A new transaction appears between the first and the second page" as test:wallet/fr-013-paging; "Names follow the language of the page, and are English without a translation or for an unknown language" as test:wallet/fr-014-language (`req:wallet/fr-014#1`), (`req:wallet/fr-013#1`) (tag)
-- [ ] T026 [P] [US4] Test the entries of the page, with keyboard and 320 pixels, in tests/e2e/src/wallet-history.spec.ts: "An entry names kind, amount, balance, time and game, and a correction names no administrator" as test:wallet/fr-014 (`req:wallet/fr-014#1`) (tag)
+- [x] T025 [P] [US4] Test the history in tests/integration/src/wallet/history.test.ts: "45 transactions are read in pages of 20, for both currencies or one, and never those of another player" as test:wallet/fr-013; "A filter without any entry" as test:wallet/fr-013-empty; "A new transaction appears between the first and the second page" as test:wallet/fr-013-paging; "Names follow the language of the page, and are English without a translation or for an unknown language" as test:wallet/fr-014-language (`req:wallet/fr-014#1`), (`req:wallet/fr-013#1`) (tag)
+- [x] T026 [P] [US4] Test the entries of the page, with keyboard and 320 pixels, in tests/e2e/src/wallet-history.spec.ts: "An entry names kind, amount, balance, time and game, and a correction names no administrator" as test:wallet/fr-014 (`req:wallet/fr-014#1`) (tag)
 - [x] T027 [P] [US4] Read the history by the number of the transaction, with names from `SubjectNames` in the language of the request, in apps/api/src/modules/wallet/history.ts (depends on T025) (`req:wallet/fr-013#1`) (tag)
 - [x] T028 [US4] Answer `GET /v1/wallet/transactions` in apps/api/src/modules/wallet/routes.ts, and pass the names of games, tournaments and items in apps/api/src/main.ts (depends on T022) (`req:wallet/fr-013#1`, `req:wallet/fr-014#1`)
-- [ ] T029 [US4] Show the history with filter, more entries and words for every kind in apps/web/src/features/wallet/history.tsx, apps/web/src/features/wallet/wallet-query.ts and apps/web/src/texts/wallet.ts (depends on T023) (`req:wallet/fr-014#1`) (tag)
+- [x] T029 [US4] Show the history with filter, more entries and words for every kind in apps/web/src/features/wallet/history.tsx, apps/web/src/features/wallet/wallet-query.ts and apps/web/src/texts/wallet.ts (depends on T023) (`req:wallet/fr-014#1`) (tag)
 
 ## Phase 7: User Story 5 - Correct a mistake (P2)
 
 **Goal**: Corrections with a person and a reason. **Independent test**: correct up and down, and read as player and as administrator.
 
-- [ ] T030 [P] [US5] Test corrections and the view of administrators in tests/integration/src/wallet/administration.test.ts: "A correction needs the right, a reason of 10 to 500 characters and an amount up to 10 000" as test:wallet/fr-015; "A correction of −301 beads with a balance of 300" as test:wallet/fr-015-refused; "An administrator reads the transactions of an active, a blocked and a deleted account" as test:wallet/fr-016; "An exchange is the last of 50 transactions on a page of an administrator" as test:wallet/fr-016-paging (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`) (tag)
-- [ ] T031 [P] [US5] Implement `adjustBalance` and `transactionsForAdmin` in apps/api/src/modules/wallet/administration.ts (depends on T030) (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`) (tag)
-- [ ] T032 [US5] Export both from apps/api/src/modules/wallet/index.ts, and pass them to the administrative API in apps/api/src/main.ts (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`)
+- [x] T030 [P] [US5] Test corrections and the view of administrators in tests/integration/src/wallet/administration.test.ts: "A correction needs the right, a reason of 10 to 500 characters and an amount up to 10 000" as test:wallet/fr-015; "A correction of −301 beads with a balance of 300" as test:wallet/fr-015-refused; "An administrator reads the transactions of an active, a blocked and a deleted account" as test:wallet/fr-016; "An exchange is the last of 50 transactions on a page of an administrator" as test:wallet/fr-016-paging (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`) (tag)
+- [x] T031 [P] [US5] Implement `adjustBalance` and `transactionsForAdmin` in apps/api/src/modules/wallet/administration.ts (depends on T030) (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`) (tag)
+- [x] T032 [US5] Export both from apps/api/src/modules/wallet/index.ts, and pass them to the administrative API in apps/api/src/main.ts (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`)
 
 ## Phase 8: User Story 6 - Notice a wrong balance (P2)
 

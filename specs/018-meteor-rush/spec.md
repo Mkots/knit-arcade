@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: an arcade game in which the player survives a meteor shower, playable with mouse, keyboard and touch, with its rules on the server and with its own demo mode.
 

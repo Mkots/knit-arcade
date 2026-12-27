@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Implemented
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: games can save through the SDK, and saved games are separated by player and game.
 
