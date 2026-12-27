@@ -177,7 +177,7 @@ wallet, no game session of the platform and no CMS.
 - [X] T068 Define the static application in infrastructure/stacks/memory-grid.yaml, infrastructure/stacks/static.yaml, infrastructure/operations/src/inventory.ts and infrastructure/operations/src/build.ts, and its name in infrastructure/operations/src/smoke.ts, as docs/infrastructure/deployment.md describes
 - [X] T069 Add the game to infrastructure/games/production.json and its origin to infrastructure/stacks/web.yaml. Ask the owner before anything is deployed
 - [ ] T070 Listen to an attempt with a screen reader and walk through specs/019-memory-grid/quickstart.md, and report what was not checked
-- [ ] T071 Test a paid session with one continue from the charge to the result in tests/e2e/src/memory-grid/paid.spec.ts, once game-sessions and wallet exist (`req:memory-grid/fr-007#1`)
+- [X] T071 Test a paid session with one continue from the charge to the result in tests/e2e/src/memory-grid/paid.spec.ts, once game-sessions and wallet exist (`req:memory-grid/fr-007#1`)
 - [ ] T072 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature memory-grid`, and expect all to pass
 
 ## Dependencies
@@ -186,7 +186,6 @@ wallet, no game session of the platform and no CMS.
 - US1 has the module and the board that all other stories use. US2 adds limits to the module and US3 the client for everybody. US2 and US3 do not touch each other.
 - US4 needs the module of US2 and the board of US1. It is the first point at which the game can be shown.
 - US5 needs US2 for the defeat and US4 for the result. US6 only needs the client of US1.
-- T071 waits for other features. If they come later, the task moves to the feature game-sessions, and T072 does not wait for it. Such a move is recorded here.
 
 ## Parallel Work
 
@@ -204,4 +203,4 @@ game-catalog, and nothing that moves value.
 - T005 and all browser tests except T038, T039 and T047 use `tests/e2e/src/memory-grid/host-stand-in.ts` instead of the play page, see the test strategy in plan.md.
 - T045: a `package.json` cannot have a tag, so `impl:memory-grid/fr-019` stands at the line of the game in apps/game-server/src/registry.ts, which the command and the platform share.
 - T069: the definitions are complete, and nothing was deployed. After the merge, `memory.knit-arcade.win` needs `pnpm infra:bootstrap` and then a release.
-- T070 needs a person with a screen reader. T071 waits for the purchases of game-integration (phase 4 there), game-sessions and wallet.
+- T070 needs a person with a screen reader.
