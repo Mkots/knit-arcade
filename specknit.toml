@@ -54,6 +54,11 @@ root = "apps/api"
 
 [[verify.reports]]
 runner = "specknit"
+source = "cms"
+root = "apps/cms"
+
+[[verify.reports]]
+runner = "specknit"
 source = "web"
 root = "apps/web"
 

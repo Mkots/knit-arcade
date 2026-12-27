@@ -9,6 +9,7 @@ import { ticketKeyIdSchema, ticketPrivateKeySchema } from "@knit-arcade/game-tic
 import { z } from "zod";
 
 import type { MailSettings } from "./mailer.ts";
+import { type ProofKeys, proofKeysSchema } from "./modules/administration/index.ts";
 
 const portSchema = z
   .string()
@@ -30,6 +31,8 @@ const environmentSchema = z.object({
   API_PORT: portSchema,
   INTERNAL_HOST: z.union([z.ipv4(), z.ipv6(), z.literal("localhost")]).default("127.0.0.1"),
   INTERNAL_PORT: portSchema,
+  // Without a key, no request of the CMS is accepted.
+  ADMIN_PROOF_PUBLIC_KEYS: z.string().default("{}").pipe(proofKeysSchema),
   TICKET_PRIVATE_KEY: ticketPrivateKeySchema,
   TICKET_KEY_ID: ticketKeyIdSchema,
   GAME_SERVER_CREDENTIAL: z.string().min(32, "Must have at least 32 characters"),
@@ -54,6 +57,8 @@ interface ApiConfig {
   readonly port: number;
   /** Where other processes of the platform reach the API. Never public. */
   readonly internal: { readonly host: string; readonly port: number };
+  /** The CMS proves itself with one of them. */
+  readonly proofKeys: ProofKeys;
   /** Signs the tickets for the Game Server. */
   readonly ticketKey: { readonly privateKey: KeyObject; readonly keyId: string };
   /** What the Game Server proves itself with. */
@@ -80,6 +85,7 @@ export function readConfig(environment: Environment): ApiConfig {
     internal: { host: data.INTERNAL_HOST, port: data.INTERNAL_PORT },
     ticketKey: { privateKey: data.TICKET_PRIVATE_KEY, keyId: data.TICKET_KEY_ID },
     gameServerCredential: data.GAME_SERVER_CREDENTIAL,
+    proofKeys: data.ADMIN_PROOF_PUBLIC_KEYS,
     webOrigin: data.WEB_ORIGIN,
     gatewayKeys: data.GATEWAY_KEY,
     mail: data.SMTP_URL === "" ? undefined : { url: data.SMTP_URL, from: data.MAIL_FROM },

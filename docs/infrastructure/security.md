@@ -24,6 +24,7 @@ panel.
 | `POSTGRES_MIGRATIONS_PASSWORD` | data | Changes the schema, restores | migrations, jobs | command |
 | `POSTGRES_API_PASSWORD` | data | Reads and writes rows | api | command |
 | `POSTGRES_BACKUP_PASSWORD` | data | Reads everything | jobs | command |
+| `POSTGRES_CMS_PASSWORD` | data | Owns the schema `cms`, and has no right in another one | | command |
 | `VALKEY_PASSWORD` | data | Ephemeral store | api | command |
 | `TICKET_PRIVATE_KEY` | data | Signs the tickets for the Game Server | api | not yet |
 | `GAME_SERVER_CREDENTIAL` | data | Proves the Game Server to the API | api | command |

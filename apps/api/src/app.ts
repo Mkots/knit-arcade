@@ -1,22 +1,25 @@
-import type { ErrorEnvelope } from "@knit-arcade/contracts";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import type { Logger } from "pino";
 
 import type { ApiEnvironment } from "./environment.ts";
+import { failure } from "./failure.ts";
 import { requireGatewayKey } from "./gateway-key.ts";
 import type { Probes } from "./modules/health/readiness.ts";
 import { createHealthRoutes } from "./modules/health/routes.ts";
 import { Refusal, unavailable } from "./refusal.ts";
 import { isStoreFailure } from "./store-failure.ts";
 
-interface AppOptions {
+interface BaseOptions {
   readonly logger: Logger;
+  readonly reportError: (error: unknown, requestId: string) => void;
+}
+
+interface AppOptions extends BaseOptions {
   /** The only origin whose pages may read responses. */
   readonly webOrigin: string;
   readonly probes: Probes;
-  readonly reportError: (error: unknown, requestId: string) => void;
   /** What only the web application may use, on behalf of a browser. */
   readonly platform: PlatformOptions;
 }
@@ -54,10 +57,7 @@ export function createApp({
 }
 
 /** What the public and the internal listener have in common: identifiers, the log, and one form of errors. */
-export function createBaseApp({
-  logger,
-  reportError,
-}: Pick<AppOptions, "logger" | "reportError">): Hono<ApiEnvironment> {
+export function createBaseApp({ logger, reportError }: BaseOptions): Hono<ApiEnvironment> {
   const app = new Hono<ApiEnvironment>();
 
   app.use(async (context, next) => {
@@ -102,13 +102,4 @@ function refuse(context: Context<ApiEnvironment>, refusal: Refusal): Response {
   const { status, code, message, details, retryAfterSeconds } = refusal;
   if (retryAfterSeconds !== undefined) context.header("retry-after", String(retryAfterSeconds));
   return context.json(failure(code, message, context.get("requestId"), details), status);
-}
-
-function failure(
-  code: string,
-  message: string,
-  requestId: string,
-  details?: Refusal["details"],
-): ErrorEnvelope {
-  return { error: { code, message, requestId, ...(details !== undefined && { details }) } };
 }

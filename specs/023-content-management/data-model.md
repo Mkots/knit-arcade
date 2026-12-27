@@ -53,6 +53,7 @@ Payload keeps the latest 100 versions of each document. The one in force is alwa
 | `verifyAt` | instant or null | When to ask next whether a failed one is in force. Null once this is known |
 | `reasons` | JSON | Reasons of a refusal or a failure |
 | `answeredAt` | instant | |
+| `currentVersion` | integer or null | The version in force that the platform named with `outdated` or a conflict |
 
 ```text
 scheduled ─┐
@@ -67,12 +68,12 @@ waiting → outdated                  (never sent, and a newer version was publi
 scheduled, waiting → refused        (never sent, administrator inactive or without the permission)
 ```
 
-An accepted publication with `operation` `withdraw` is shown as withdrawn. At most one publication of a document is `sending`: unique index on (`kind`, `documentId`) where the state is
+An accepted publication with `operation` `withdraw` is shown as withdrawn. Taking over stores what is in force as an accepted publication, so that its version and its pictures are known here. At most one publication of a document is `sending`: unique index on (`kind`, `documentId`) where the state is
 `sending`. Index on (`state`, `nextAttemptAt`).
 
 ### pictures
 
-`path` (unique, `public/cms/<random 128 bits>.<ending>`), `type`, `bytes`, `width`, `height`, `alt` (localized) or `decorative`, `uploadedBy`. The file never changes; another picture is another row.
+`path` (unique, `public/cms/<random UUID>/<random UUID>.<ending>`), `type`, `bytes`, `width`, `height`, `alt` (localized) or `decorative`, `uploadedBy`. The file never changes; another picture is another row.
 
 A document refers to a row here. A picture that was taken over with a shipped item has no row: the document keeps its object with `path`, `width`, `height`, `type`, `bytes` and `alt` until another
 picture is chosen. The latest accepted publication of a document that is not a withdrawal is never removed.
@@ -80,7 +81,7 @@ picture is chosen. The latest accepted publication of a document that is not a w
 ### audit_entries
 
 `at`, `administrator` or null for a sign-in with an unknown address, `name`, `action`, `targetType`, `targetId`, `reason`, `result`, `details`. Actions: `sign-in`, `sign-out`, `administrator.*`, `role.*`,
-`document.save`, `picture.upload`, `picture.delete`, `schedule.create`, `schedule.cancel`, `schedule.refuse`, and `command.refused` for a command that the CMS did not send because of a missing permission. An entry about a player has the account identifier as `targetId`, and
+`document.save`, `picture.upload`, `picture.delete`, `schedule.create`, `schedule.cancel`, `schedule.refuse`, `publication.refuse` for one that the CMS did not send because of a missing permission, and `command.refused` for a command that the CMS did not send because of a missing permission. An entry about a player has the account identifier as `targetId`, and
 neither a reason nor a nickname or address.
 
 ## Schema `platform`

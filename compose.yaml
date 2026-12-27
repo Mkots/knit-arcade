@@ -13,6 +13,8 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
+      # Runs once, when the volume is new.
+      - ./infrastructure/docker/cms-role.sql:/docker-entrypoint-initdb.d/cms-role.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "--username=knit", "--dbname=knit_arcade"]
       interval: 2s

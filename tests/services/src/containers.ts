@@ -16,6 +16,7 @@ const composeSchema = z.object({
   services: z.object({ postgres: imageSchema, valkey: imageSchema, mailpit: imageSchema }),
 });
 
+const storageSchema = z.object({ services: z.object({ rustfs: imageSchema }) });
 const productionSchema = z.object({
   services: z.object({ valkey: imageSchema.extend({ command: z.array(z.string()) }) }),
 });
@@ -66,6 +67,69 @@ export async function startProductionValkey(password: string): Promise<StartedTe
     )
     .withWaitStrategy(Wait.forLogMessage("Ready to accept connections"))
     .start();
+}
+
+const STORAGE_PORT = 9000;
+const STORAGE_LOGIN = { accessKey: "test-access", secretKey: "test-secret-key" } as const;
+
+/** An object storage as in production, with the empty bucket of published media. */
+export async function startStorage() {
+  const file = new URL("infrastructure/stacks/storage.yaml", root);
+  const { rustfs } = storageSchema.parse(parse(await readFile(file, "utf8"))).services;
+  const bucket = "knit-arcade-assets";
+  const container = await new GenericContainer(rustfs.image)
+    .withExposedPorts(STORAGE_PORT)
+    .withEnvironment({
+      RUSTFS_ACCESS_KEY: STORAGE_LOGIN.accessKey,
+      RUSTFS_SECRET_KEY: STORAGE_LOGIN.secretKey,
+      RUSTFS_CONSOLE_ENABLE: "false",
+    })
+    .withWaitStrategy(Wait.forHttp("/health", STORAGE_PORT))
+    .start();
+  const ask = (path: string, ...options: string[]) =>
+    container.exec([
+      "curl",
+      "--fail",
+      "--silent",
+      "--show-error",
+      "--aws-sigv4=aws:amz:us-east-1:s3",
+      `--user=${STORAGE_LOGIN.accessKey}:${STORAGE_LOGIN.secretKey}`,
+      ...options,
+      `http://127.0.0.1:${STORAGE_PORT}/${bucket}${path}`,
+    ]);
+  const created = await ask("", "--request=PUT");
+  if (created.exitCode !== 0) throw new Error(`The bucket was not created: ${created.output}`);
+  return {
+    ...STORAGE_LOGIN,
+    bucket,
+    endpoint: `http://${container.getHost()}:${container.getMappedPort(STORAGE_PORT)}`,
+    /** The number of bytes of a stored file, or nothing if it does not exist. */
+    readSize: async (path: string): Promise<number | undefined> => {
+      const answer = await ask(`/${path}`, "--head");
+      const [, length] = /content-length: (\d+)/i.exec(answer.output) ?? [];
+      return answer.exitCode === 0 ? Number(length) : undefined;
+    },
+    [Symbol.asyncDispose]: async () => {
+      await container.stop();
+    },
+  };
+}
+
+/** Adds the role and the schema of the CMS, as local development has them, and returns the address for it. */
+export async function createCmsRole(postgres: StartedPostgreSqlContainer): Promise<string> {
+  const script = await readFile(new URL("infrastructure/docker/cms-role.sql", root), "utf8");
+  const created = await postgres.exec([
+    "psql",
+    "--set=ON_ERROR_STOP=1",
+    `--username=${postgres.getUsername()}`,
+    `--dbname=${postgres.getDatabase()}`,
+    `--command=${script}`,
+  ]);
+  if (created.exitCode !== 0) throw new Error(`The role was not created: ${created.output}`);
+  const url = new URL(postgres.getConnectionUri());
+  url.username = "knit_cms";
+  url.password = "knit";
+  return url.href;
 }
 
 /** The current address of a Valkey. It can change when the container restarts. */

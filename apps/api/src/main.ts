@@ -12,6 +12,11 @@ import { startErrorReports } from "./error-reports.ts";
 import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
+import {
+  applyShippedDefinitions,
+  type DefinitionKind,
+  settingsKind,
+} from "./modules/administration/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createShutdown } from "./shutdown.ts";
@@ -19,6 +24,8 @@ import { createShutdown } from "./shutdown.ts";
 const config = readConfig(process.env);
 const logger = createLogger(config.logLevel);
 const errorReports = startErrorReports(config.reports);
+
+const clock = () => new Date();
 
 const database = createDatabase({
   url: config.databaseUrl,
@@ -35,7 +42,7 @@ valkey.on("error", (error: Error) => logger.warn({ err: error }, "valkey connect
 const outbox = createOutbox({
   database,
   logger,
-  now: () => new Date(),
+  now: clock,
   payloads: domainEventPayloads,
 });
 
@@ -43,7 +50,7 @@ if (config.mail === undefined) logger.warn("no mail server is set, so emails wai
 const identity = createIdentity({
   database,
   valkey,
-  clock: () => new Date(),
+  clock,
   random: randomBytes,
   logger,
   reportError: errorReports.report,
@@ -54,6 +61,9 @@ const identity = createIdentity({
   // Every part is open until the module for the administration brings `requirePartOpen` (023, T049).
   requirePartOpen: () => Promise.resolve(),
 });
+
+/** Everything that the CMS can publish. Each module adds its kinds. */
+const kinds: readonly DefinitionKind[] = [settingsKind];
 
 const app = createApp({
   logger,
@@ -77,9 +87,14 @@ const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
 const internalServer = startInternalServer({
   ...config.internal,
   logger,
+  database,
+  clock,
+  kinds,
+  proofKeys: config.proofKeys,
   reportError: errorReports.report,
 });
 outbox.start();
+void applyShippedDefinitions({ database, clock, logger }, kinds);
 
 const shutdown = createShutdown({
   logger,

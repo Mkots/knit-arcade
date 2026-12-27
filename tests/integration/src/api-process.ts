@@ -26,6 +26,7 @@ interface ApiProcess {
 export async function startApi(
   databaseUrl: string,
   valkeyUrl: string,
+  settings: Readonly<Record<string, string>> = {},
 ): Promise<ApiProcess & AsyncDisposable> {
   const api = spawn(process.execPath, [API_ENTRY], {
     env: {
@@ -38,6 +39,7 @@ export async function startApi(
       GAME_SERVER_CREDENTIAL: randomUUID(),
       WEB_ORIGIN: "http://localhost:3000",
       GATEWAY_KEY: randomUUID(),
+      ...settings,
     },
     stdio: ["ignore", "pipe", "inherit"],
   });

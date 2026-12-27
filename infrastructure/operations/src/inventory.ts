@@ -29,6 +29,7 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       POSTGRES_MIGRATIONS_PASSWORD: 32,
       POSTGRES_API_PASSWORD: 32,
       POSTGRES_BACKUP_PASSWORD: 32,
+      POSTGRES_CMS_PASSWORD: 32,
       VALKEY_PASSWORD: 32,
       // No store uses these. They are here because only a stack that exists before the applications can own a credential.
       TICKET_PRIVATE_KEY: 32,

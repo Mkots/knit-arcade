@@ -4,6 +4,7 @@ import {
   API,
   API_BEHIND_PROXY,
   CATALOG,
+  CMS,
   GATEWAY_KEY,
   SANDBOX,
   TRACKER,
@@ -34,10 +35,10 @@ export default defineConfig({
     // For machines that have a browser already.
     ...(chromium === undefined ? {} : { launchOptions: { executablePath: chromium } }),
   },
-  // Each test runs in both, and has to pass in both.
+  // Each test runs in both, and has to pass in both. Only administrators use the CMS, and they work on a desktop.
   projects: [
     { name: "desktop", use: devices["Desktop Chrome"] },
-    { name: "phone", use: devices["Pixel 7"] },
+    { name: "phone", use: devices["Pixel 7"], testIgnore: "cms/**" },
   ],
   webServer: [
     {
@@ -51,6 +52,13 @@ export default defineConfig({
       name: "api-proxy",
       command: "node src/api-proxy-server.ts",
       url: `${API}/health/live`,
+      gracefulShutdown,
+    },
+    {
+      name: "cms",
+      command: "node src/cms-server.ts",
+      url: `${CMS}/admin/login`,
+      timeout: CONTAINERS_START_MS,
       gracefulShutdown,
     },
     {

@@ -31,6 +31,7 @@ describe("readConfig", () => {
       port: 3001,
       internal: { host: "127.0.0.1", port: 4001 },
       gameServerCredential: valid.GAME_SERVER_CREDENTIAL,
+      proofKeys: new Map(),
       webOrigin: valid.WEB_ORIGIN,
       gatewayKeys: [valid.GATEWAY_KEY],
       mail: undefined,
@@ -52,6 +53,7 @@ describe("readConfig", () => {
       GATEWAY_KEY: "too-short-to-be-a-key",
       SMTP_URL: "http://mail.example",
       LOG_LEVEL: "loud",
+      ADMIN_PROOF_PUBLIC_KEYS: '{"cms-1":"no key"}',
       SENTRY_DSN: "secret-address",
     };
     const read = (): unknown => readConfig(invalid);
@@ -68,6 +70,7 @@ describe("readConfig", () => {
       "GATEWAY_KEY",
       "SMTP_URL",
       "LOG_LEVEL",
+      "ADMIN_PROOF_PUBLIC_KEYS",
       "SENTRY_DSN",
     ]) {
       expect(read).toThrow(name);
