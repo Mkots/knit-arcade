@@ -54,6 +54,7 @@ import {
   createWalletRoutes,
   type SubjectNames,
 } from "./modules/wallet/index.ts";
+import { createWebVitals } from "./modules/web-vitals/index.ts";
 import { createShutdown } from "./shutdown.ts";
 
 const config = readConfig(process.env);
@@ -289,6 +290,8 @@ const booksCheck = createBooksCheck({
   reportError: errorReports.report,
 });
 
+const webVitals = createWebVitals({ database, clock, logger });
+
 const app = createApp({
   logger,
   webOrigin: config.webOrigin,
@@ -300,6 +303,7 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
+    anonymousRoutes: [webVitals.routes],
     routes: [
       identity.routes,
       walletRoutes,
@@ -358,6 +362,7 @@ leaderboards.start();
 achievements.start();
 const retention = startRetention({ database, clock, logger });
 const questRemoval = dailyQuests.start();
+const visitRemoval = webVitals.start();
 void applyShippedDefinitions({ database, clock, logger }, kinds);
 void gameCatalog.warnAboutUntrustedGames();
 
@@ -380,6 +385,7 @@ const shutdown = createShutdown({
     () => Promise.resolve(content.stop()),
     retention.stop,
     questRemoval.stop,
+    visitRemoval.stop,
     () => database.destroy(),
     () => {
       valkey.disconnect();

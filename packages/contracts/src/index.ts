@@ -55,3 +55,4 @@ export * from "./settings-document.ts";
 export * from "./shop.ts";
 export * from "./tournaments.ts";
 export * from "./wallet.ts";
+export * from "./web-vitals.ts";

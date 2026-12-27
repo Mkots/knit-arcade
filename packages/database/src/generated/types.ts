@@ -673,6 +673,15 @@ export interface PlatformWalletRefill {
   transaction_id: string;
 }
 
+export interface PlatformWebVitalCount {
+  bucket: number;
+  count: Int8;
+  day: Timestamp;
+  device: string;
+  metric: string;
+  page_type: string;
+}
+
 export interface PlatformXpAward {
   account_id: string;
   awarded_at: Timestamp;
@@ -750,5 +759,6 @@ export interface DB {
   "platform.wallet": PlatformWallet;
   "platform.wallet_correction": PlatformWalletCorrection;
   "platform.wallet_refill": PlatformWalletRefill;
+  "platform.web_vital_count": PlatformWebVitalCount;
   "platform.xp_award": PlatformXpAward;
 }
