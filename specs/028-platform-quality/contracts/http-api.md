@@ -6,9 +6,9 @@
 | **Version** | 1, in the path |
 | **Owner** | platform-quality (028) |
 | **Rights** | None needed. The [gateway](../../003-player-identity/contracts/gateway.md) checks the origin. The Platform API answers only with the `GATEWAY_KEY` of the web application, and ignores a sign-in session if one arrives |
-| **State** | Designed, not built |
+| **State** | Built |
 
-The schema and the ranges will live in `packages/contracts/src/web-vitals.ts`. The page, the Platform API and the report use them.
+The schema and the ranges live in `packages/contracts/src/web-vitals.ts`. The page, the Platform API and the report use them.
 
 ## Request
 

@@ -284,11 +284,11 @@ allow = []
 
 [[boundaries.rules]]
 from = "operations"
-allow = ["game-tickets"]
+allow = ["contracts", "game-tickets"]
 
 [[boundaries.rules]]
 from = "jobs"
-allow = []
+allow = ["contracts"]
 
 [duplication]
 mode = "structural"

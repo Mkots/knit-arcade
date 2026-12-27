@@ -8,6 +8,13 @@ export async function dumpPlatform(file: string): Promise<void> {
   await run("pg_dump", ["--format=custom", `--file=${file}`]);
 }
 
+/** Reads from the database of production, and cannot change it. Returns a line for each row, with commas between the values. */
+export async function queryPlatform(sql: string): Promise<string> {
+  return run("psql", ["--no-psqlrc", "--csv", "--tuples-only", `--command=${sql}`], {
+    PGOPTIONS: "-c default_transaction_read_only=on",
+  });
+}
+
 /** Restores into a PostgreSQL that only lives inside of this container. Returns what it then has. */
 export async function restoreIsolated(dump: string, directory: string) {
   await mkdir(directory, { recursive: true });

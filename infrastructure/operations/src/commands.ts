@@ -22,8 +22,9 @@ import { readSettings } from "./settings.ts";
 import { checkProduction } from "./smoke.ts";
 import { readUploadToken, uploadMaps } from "./source-maps.ts";
 import { readStatus } from "./status.ts";
-import { backUp, restore } from "./tasks.ts";
+import { backUp, readVisits, restore } from "./tasks.ts";
 import { validate } from "./validate.ts";
+import { describeVisits } from "./web-vitals.ts";
 
 export class UsageError extends Error {
   override name = "UsageError";
@@ -64,6 +65,7 @@ const REMOTE: Readonly<Record<string, Command>> = {
   restore: { usage: "<backup> --target isolated|production", prepare: prepareRestoration },
   rotate: { usage: "<credential>", prepare: prepareRotation },
   smoke: { usage: "", prepare: expectNothing(checkFromOutside) },
+  "web-vitals": { usage: "", prepare: expectNothing(showVisits) },
 };
 
 const LOCAL: Readonly<Record<string, Command>> = {
@@ -163,6 +165,10 @@ async function showStatus(context: Context): Promise<void> {
   const { lines, problems } = await readStatus(connect(context));
   for (const line of lines) context.report(line);
   if (problems.length > 0) throw new Error(`\nNot healthy\n${problems.join("\n")}`);
+}
+
+async function showVisits(context: Context): Promise<void> {
+  for (const line of describeVisits(await readVisits(connect(context)))) context.report(line);
 }
 
 /** Looks at the public addresses and at the state that only Pier knows, and then uses the platform in a browser. */

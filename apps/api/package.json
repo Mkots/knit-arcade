@@ -30,7 +30,8 @@
     "./seasons": "./src/modules/seasons/index.ts",
     "./shop": "./src/modules/shop/index.ts",
     "./tournaments": "./src/modules/tournaments/index.ts",
-    "./wallet": "./src/modules/wallet/index.ts"
+    "./wallet": "./src/modules/wallet/index.ts",
+    "./web-vitals": "./src/modules/web-vitals/index.ts"
   },
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",

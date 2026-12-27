@@ -11,11 +11,16 @@ test.beforeEach(async () => {
 });
 test.afterEach(() => servers[Symbol.asyncDispose]());
 
-/** The number of rows of every table of the platform, and a digest of what they say. */
+/** Counts how fast pages were, for every visit of any page. It has no column for a player, a game or a session. */
+const COUNTS_OF_VISITS = "web_vital_count";
+
+/** The number of rows of every other table of the platform, and a digest of what they say. */
 async function readRecords(): Promise<ReadonlyMap<string, string>> {
   await using database = await openDatabase();
   const tables = await database.introspection.getTables();
-  const names = tables.filter(({ schema }) => schema === "platform").map(({ name }) => name);
+  const names = tables
+    .filter(({ schema, name }) => schema === "platform" && name !== COUNTS_OF_VISITS)
+    .map(({ name }) => name);
   const records = await Promise.all(
     names.map(async (name) => {
       const { rows } = await sql<{ digest: string }>`

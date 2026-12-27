@@ -27,6 +27,8 @@ interface AppOptions extends BaseOptions {
 interface PlatformOptions {
   readonly gatewayKeys: readonly string[];
   readonly authenticate: MiddlewareHandler<ApiEnvironment>;
+  /** Routes below `/v1` that must not know who sends a request, so its sign-in session is not read. */
+  readonly anonymousRoutes?: readonly Hono<ApiEnvironment>[];
   /** The routes of the modules, all of them below `/v1`. */
   readonly routes: readonly Hono<ApiEnvironment>[];
 }
@@ -50,6 +52,7 @@ export function createApp({
     context.header("cache-control", "private, no-store");
     await next();
   });
+  for (const routes of platform.anonymousRoutes ?? []) app.route("/v1", routes);
   app.use("/v1/*", platform.authenticate);
   for (const routes of platform.routes) app.route("/v1", routes);
 

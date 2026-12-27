@@ -28,6 +28,11 @@ export async function backUp(pier: Pier): Promise<string> {
   return runTask(pier, ["backup"]);
 }
 
+/** Asks for the report about real visits, and returns it as the job wrote it. */
+export function readVisits(pier: Pier): Promise<string> {
+  return runTask(pier, ["web-vitals"]);
+}
+
 /** Restores a backup into nothing but the container of the job, and for production also into the running platform. */
 export async function restore({ pier, backup, target }: RestoreOptions): Promise<string> {
   if (!BACKUP.test(backup)) throw new Refusal(`${backup} is not the name of a backup`);

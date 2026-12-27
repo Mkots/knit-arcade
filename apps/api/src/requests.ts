@@ -27,6 +27,11 @@ export function readIdempotencyKey(context: Context<ApiEnvironment>): string {
   return key.data.toLowerCase();
 }
 
+/** The network address of the visitor. The gateway always sends it. Requests without one share their limits. */
+export function readClientAddress(context: Context<ApiEnvironment>): string {
+  return context.req.header("x-client-address") ?? "unknown";
+}
+
 export function readLocale(context: Context<ApiEnvironment>): Locale {
   return localeSchema.parse(context.req.query("locale"));
 }

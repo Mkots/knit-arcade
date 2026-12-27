@@ -366,6 +366,9 @@ catalogs:
     vitest:
       specifier: 5.1.2
       version: 5.1.2
+    web-vitals:
+      specifier: 6.2.3
+      version: 6.2.3
     ws:
       specifier: 8.23.4
       version: 8.23.4
@@ -766,6 +769,9 @@ importers:
       srvx:
         specifier: 'catalog:'
         version: 1.0.11
+      web-vitals:
+        specifier: 'catalog:'
+        version: 6.2.3
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -995,6 +1001,9 @@ importers:
 
   infrastructure/jobs:
     dependencies:
+      '@knit-arcade/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1014,6 +1023,9 @@ importers:
 
   infrastructure/operations:
     dependencies:
+      '@knit-arcade/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@knit-arcade/game-tickets':
         specifier: workspace:*
         version: link:../../packages/game-tickets
@@ -1600,6 +1612,12 @@ importers:
       '@knit-arcade/game-tickets':
         specifier: workspace:*
         version: link:../../packages/game-tickets
+      '@knit-arcade/jobs':
+        specifier: workspace:*
+        version: link:../../infrastructure/jobs
+      '@knit-arcade/operations':
+        specifier: workspace:*
+        version: link:../../infrastructure/operations
       '@knit-arcade/play-protocol':
         specifier: workspace:*
         version: link:../../packages/play-protocol

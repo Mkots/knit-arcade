@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> Built: phases 1 and 2 of [tasks.md](tasks.md), and the release without the ephemeral store. The rest is designed. No load test, page measurement or simulation has run.
+> Built: phases 1 and 2 of [tasks.md](tasks.md), the release without the ephemeral store, the budgets of scripts, the tools of the laboratory, and the field measurement. The rest is designed. No load test, page measurement or simulation has run.
 
 ## Summary
 
@@ -230,12 +230,12 @@ Docker gives a new container the lowest free address of the network, which is th
 
 The [contract](contracts/http-api.md) and the [table](data-model.md) say what is sent and stored.
 
-- **Browser**: `apps/web/src/features/web-vitals/measure.ts` loads `web-vitals` when the page is idle, keeps a value for each measure, and sends the unsent ones with `sendBeacon` when the page is hidden. It never throws, never waits and never repeats. This covers "A visitor leaves before any interaction" and "The
+- **Browser**: `apps/web/src/features/web-vitals/measure.ts` loads `collect-visit.ts` with `web-vitals` when the page is idle. That keeps a value for each measure, and sends the unsent ones with `sendBeacon` when the page is hidden. It never throws, never waits and never repeats. This covers "A visitor leaves before any interaction" and "The
   collection answers with an error".
-- **Platform API**: `/v1/web-vitals` is behind `GATEWAY_KEY` like all of `/v1`. The module `web-vitals` with `routes.ts`, `count-values.ts` and `delete-old.ts`. The limit of 60 messages is a counter in the memory of the process for each value of `x-client-address`, which the [gateway](../003-player-identity/contracts/gateway.md) sets, reset every minute, and at most 10 000 addresses. If there are more, new ones share one counter. There is one API process, so
+- **Platform API**: `/v1/web-vitals` is behind `GATEWAY_KEY` like all of `/v1`. The module `web-vitals` with `routes.ts`, `message-rate.ts`, `count-values.ts` and `delete-old.ts`. Its route stands before the one that reads the sign-in session, so it never knows a player. The limit of 60 messages is a counter in the memory of the process for each value of `x-client-address`, which the [gateway](../003-player-identity/contracts/gateway.md) sets, reset every minute, and at most 10 000 addresses. If there are more, new ones share one counter. There is one API process, so
   no store is needed. For "A sender sends 61 messages in a minute", the last one gets 429 before the body is read.
 - **Transaction**: one statement, no other lock. A failure loses this message and nothing else.
-- **Report**: `pnpm infra:web-vitals` runs the task `web-vitals` in the image of the jobs, like a backup on demand. It reads the table with a read-only transaction and prints it.
+- **Report**: `pnpm infra:web-vitals` runs the task `web-vitals` in the image of the jobs, like a backup on demand. It reads the table with a read-only transaction and answers with JSON, which the operation prints as a table.
 
 ### Failures
 
@@ -289,8 +289,8 @@ apps/api/src/rules.ts
 apps/api/src/modules/health/{serving,routes}.ts
 infrastructure/stacks/api.yaml
 docs/infrastructure/deployment.md
-apps/api/src/modules/web-vitals/{routes,count-values,delete-old}.ts
-apps/web/src/features/web-vitals/{measure,page-type}.ts
+apps/api/src/modules/web-vitals/{index,routes,message-rate,count-values,delete-old}.ts
+apps/web/src/features/web-vitals/{measure,collect-visit,page-type}.ts
 infrastructure/jobs/src/web-vitals.ts
 infrastructure/operations/src/web-vitals.ts
 tests/evidence/src/{index,layers,result,evidence,main}.ts

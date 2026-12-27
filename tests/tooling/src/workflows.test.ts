@@ -146,7 +146,12 @@ describe("The checks of a pull request", () => {
     const whole = entries.filter(({ shard }) => shard === undefined);
     const started = [...parts.keys(), ...whole.flatMap(({ tasks }) => tasks.split(" "))];
     expect(started.toSorted()).toEqual([...suites].toSorted());
-    expect(jobs["e2e"]?.steps.map(({ run }) => run)).toContain("pnpm test:e2e");
+    const steps = jobs["e2e"]?.steps ?? [];
+    expect(steps.map(({ run }) => run)).toContain("pnpm test:e2e");
+    // Whatever the number of parts is, the first one exists.
+    expect(steps.find(({ run }) => run === "pnpm quality:scripts")?.if).toBe(
+      "${{ !cancelled() && startsWith(matrix.shard, '1/') }}",
+    );
   });
 
   // [test:fast-verification/fr-002#1]

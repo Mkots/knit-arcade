@@ -1,6 +1,13 @@
 import { createHash } from "node:crypto";
 
-import { addTask, readDefinition, readStatus, restore } from "@knit-arcade/operations";
+import {
+  addTask,
+  describeVisits,
+  readDefinition,
+  readStatus,
+  readVisits,
+  restore,
+} from "@knit-arcade/operations";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -62,6 +69,21 @@ describe("Backups", () => {
     expect(text).toMatch(/^disk {2}.* GB are free$/m);
     expect(text).toMatch(/^data {2}knit-arcade-objects: [\d.]+ GB$/m);
     expect(await platform.readStart(API)).toBe(starts);
+  });
+
+  it("share their image with the report about real visits, which only reads", async () => {
+    await platform.query(
+      `create schema platform;
+       create table platform.web_vital_count (
+         day date, page_type text, device text, metric text, bucket smallint, count bigint
+       );
+       insert into platform.web_vital_count
+         values ((now() at time zone 'utc')::date - 1, 'lobby', 'phone', 'lcp', 4, 200)`,
+    );
+    const lines = describeVisits(await readVisits(server.pier));
+    expect(lines[2]).toMatch(/^lobby +phone +LCP +200 +2000 to 2500 ms +2500 ms +met$/);
+    // The backups that follow only have the data of these tests.
+    await platform.query("drop schema platform cascade");
   });
 
   // [test:production-infrastructure/fr-036-failure#1]
