@@ -93,8 +93,9 @@ apps/api/src/modules/<capability>/
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `player-profile` the
-looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, and `game-sessions` the paid
-sessions from their charge to their settlement or refund.
+looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `game-storage` one
+document for each player and game, with the rules that it shares with the demos through `packages/game-protocol`, and `game-sessions` the paid sessions
+from their charge to their settlement or refund.
 
 `game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
 list of `SettlementParticipant`, whose grants belong to the settlement. The Game Server reports to it over the internal listener, which no other network can reach. The tickets with which a

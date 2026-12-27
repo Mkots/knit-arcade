@@ -1,8 +1,10 @@
 import type { ComponentType } from "react";
 
 import { signOutTexts } from "../../texts/account.ts";
+import { savedGamesTexts } from "../../texts/saved-games.ts";
 import type { Language } from "../language/languages.ts";
 import { textsIn } from "../language/texts.ts";
+import { SavedGamesSection } from "../saved-games/saved-games-section.tsx";
 import { SignOutSection } from "./sign-out-section.tsx";
 
 interface Section {
@@ -14,6 +16,11 @@ interface Section {
 
 /** The parts of the page of the account, in their order. Another feature adds a line before the last ones of this feature. */
 export const SECTIONS: readonly Section[] = [
+  {
+    id: "saved-games",
+    describeTitle: (language) => textsIn(savedGamesTexts, language).title,
+    Content: SavedGamesSection,
+  },
   {
     id: "sign-out",
     describeTitle: (language) => textsIn(signOutTexts, language).title,
