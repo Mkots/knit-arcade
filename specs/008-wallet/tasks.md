@@ -64,7 +64,7 @@ Every other feature that moves value needs phases 1 and 2 of this one.
 **Goal**: A player without beads gets 100 once a day, and sees why or why not. **Independent test**: 9 beads, two requests, next day.
 
 - [x] T018 [P] [US3] Test the refill with a set clock in tests/integration/src/wallet/refill.test.ts: "Refill with 9, with 10 and with 0 beads" as test:wallet/fr-010; "With 10 beads, a refill and a stake of 10 at the same time" as test:wallet/fr-010-race; "A second refill on the same day is refused with the next instant" as test:wallet/fr-011; "Refill at 23:59:59.999 and at 00:00:00.000 UTC" as test:wallet/fr-011-midnight; "Two refills at the same time with different keys" as test:wallet/fr-011-concurrent (`req:wallet/fr-010#1`, `req:wallet/fr-011#1`) (tag)
-- [ ] T019 [P] [US3] Test the independence of Valkey in tests/integration/src/wallet/valkey.test.ts: "The ephemeral store is emptied" as test:wallet/sc-003 (`req:wallet/sc-003#1`) (tag)
+- [x] T019 [P] [US3] Test the independence of Valkey in tests/integration/src/wallet/ephemeral-store.test.ts: "The ephemeral store is emptied" as test:wallet/sc-003 (`req:wallet/sc-003#1`) (tag)
 - [ ] T020 [P] [US3] Test the page in tests/e2e/src/wallet.spec.ts, with axe, the keyboard and 320 pixels: "A player sees balances, the state of the refill and that nothing has a money value, and a guest is asked to sign in" as test:wallet/fr-012; "The wallet cannot be read" as test:wallet/fr-012-unavailable; "The whole page works without a mouse, and the result of a refill is announced", "The whole page fits a width of 320 pixels" as test:wallet/fr-020 (`req:wallet/fr-012#1`, `req:wallet/fr-020#1`) (tag)
 - [x] T021 [P] [US3] Implement the state of the refill and the refill in apps/api/src/modules/wallet/refill.ts (depends on T018) (`req:wallet/fr-010#1`, `req:wallet/fr-011#1`) (tag)
 - [x] T022 [US3] Answer `GET /v1/wallet` and `POST /v1/wallet/refill` in apps/api/src/modules/wallet/routes.ts, mount them in apps/api/src/app.ts, and pass `hasOpenSessions` in apps/api/src/main.ts (`req:wallet/fr-010#1`, `req:wallet/fr-011#1`, `req:wallet/fr-012#1`)
@@ -77,9 +77,9 @@ Every other feature that moves value needs phases 1 and 2 of this one.
 
 **Goal**: Every change can be looked up. **Independent test**: 45 transactions of all kinds.
 
-- [ ] T025 [P] [US4] Test the history in tests/integration/src/wallet/history.test.ts: "45 transactions are read in pages of 20, for both currencies or one, and never those of another player" as test:wallet/fr-013; "A filter without any entry" as test:wallet/fr-013-empty; "A new transaction appears between the first and the second page" as test:wallet/fr-013-paging; "Names follow the language of the page, and are English without a translation or for an unknown language" as test:wallet/fr-014-language (`req:wallet/fr-014#1`), (`req:wallet/fr-013#1`) (tag)
+- [x] T025 [P] [US4] Test the history in tests/integration/src/wallet/history.test.ts: "45 transactions are read in pages of 20, for both currencies or one, and never those of another player" as test:wallet/fr-013; "A filter without any entry" as test:wallet/fr-013-empty; "A new transaction appears between the first and the second page" as test:wallet/fr-013-paging; "Names follow the language of the page, and are English without a translation or for an unknown language" as test:wallet/fr-014-language (`req:wallet/fr-014#1`), (`req:wallet/fr-013#1`) (tag)
 - [ ] T026 [P] [US4] Test the entries of the page, with keyboard and 320 pixels, in tests/e2e/src/wallet-history.spec.ts: "An entry names kind, amount, balance, time and game, and a correction names no administrator" as test:wallet/fr-014 (`req:wallet/fr-014#1`) (tag)
-- [ ] T027 [P] [US4] Read the history by the number of the transaction, with names from `SubjectNames` in the language of the request, in apps/api/src/modules/wallet/history.ts (depends on T025) (`req:wallet/fr-013#1`) (tag)
+- [x] T027 [P] [US4] Read the history by the number of the transaction, with names from `SubjectNames` in the language of the request, in apps/api/src/modules/wallet/history.ts (depends on T025) (`req:wallet/fr-013#1`) (tag)
 - [ ] T028 [US4] Answer `GET /v1/wallet/transactions` in apps/api/src/modules/wallet/routes.ts, and pass the names of games, tournaments and items in apps/api/src/main.ts (depends on T022) (`req:wallet/fr-013#1`, `req:wallet/fr-014#1`)
 - [ ] T029 [US4] Show the history with filter, more entries and words for every kind in apps/web/src/features/wallet/history.tsx, apps/web/src/features/wallet/get-transactions.ts and apps/web/src/features/wallet/texts.en.ts (depends on T023) (`req:wallet/fr-014#1`) (tag)
 
@@ -87,24 +87,24 @@ Every other feature that moves value needs phases 1 and 2 of this one.
 
 **Goal**: Corrections with a person and a reason. **Independent test**: correct up and down, and read as player and as administrator.
 
-- [ ] T030 [P] [US5] Test corrections and the view of administrators in tests/integration/src/wallet/administration.test.ts: "A correction needs the right, a reason of 10 to 500 characters and an amount up to 10 000" as test:wallet/fr-015; "A correction of −301 beads with a balance of 300" as test:wallet/fr-015-refused; "An administrator reads the transactions of an active, a blocked and a deleted account" as test:wallet/fr-016; "An exchange is the last of 50 transactions on a page of an administrator" as test:wallet/fr-016-paging (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`) (tag)
-- [ ] T031 [P] [US5] Implement `adjustBalance` and `transactionsForAdmin` in apps/api/src/modules/wallet/administration.ts (depends on T030) (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`) (tag)
+- [x] T030 [P] [US5] Test corrections and the view of administrators in tests/integration/src/wallet/administration.test.ts: "A correction needs the right, a reason of 10 to 500 characters and an amount up to 10 000" as test:wallet/fr-015; "A correction of −301 beads with a balance of 300" as test:wallet/fr-015-refused; "An administrator reads the transactions of an active, a blocked and a deleted account" as test:wallet/fr-016; "An exchange is the last of 50 transactions on a page of an administrator" as test:wallet/fr-016-paging (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`) (tag)
+- [x] T031 [P] [US5] Implement `adjustBalance` and `transactionsForAdmin` in apps/api/src/modules/wallet/administration.ts (depends on T030) (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`) (tag)
 - [ ] T032 [US5] Export both from apps/api/src/modules/wallet/index.ts, and pass them to the administrative API in apps/api/src/main.ts (`req:wallet/fr-015#1`, `req:wallet/fr-016#1`)
 
 ## Phase 8: User Story 6 - Notice a wrong balance (P2)
 
 **Goal**: A difference raises an alarm within a day. **Independent test**: falsify one balance past the module.
 
-- [ ] T033 [P] [US6] Test the check in tests/integration/src/wallet/check.test.ts: "The check finds a balance that is wrong by 1, raises an alarm and changes nothing, also while transactions arrive" as test:wallet/fr-018 (`req:wallet/fr-018#1`) (tag)
-- [ ] T034 [P] [US6] Compare the books in one snapshot, store the report and remove old reports in apps/api/src/modules/wallet/check.ts (depends on T033) (`req:wallet/fr-018#1`) (tag)
-- [ ] T035 [US6] Run the check at 03:00 UTC and after a start without one, raise the alarms, and stop it with the process in apps/api/src/main.ts (`req:wallet/fr-018#1`)
+- [x] T033 [P] [US6] Test the check in tests/integration/src/wallet/check.test.ts: "The check finds a balance that is wrong by 1, raises an alarm and changes nothing, also while transactions arrive" as test:wallet/fr-018 (`req:wallet/fr-018#1`) (tag)
+- [x] T034 [P] [US6] Compare the books in one snapshot, store the report and remove old reports in apps/api/src/modules/wallet/check.ts (depends on T033) (`req:wallet/fr-018#1`) (tag)
+- [x] T035 [US6] Run the check at 03:00 UTC and after a start without one, raise the alarms, and stop it with the process in apps/api/src/main.ts (`req:wallet/fr-018#1`)
 
 ## Phase 9: User Story 7 - Take or leave the data (P2)
 
 **Goal**: Export and deletion are complete. **Independent test**: export, delete, and look for what is left.
 
-- [ ] T036 [P] [US7] Test export and deletion in tests/integration/src/wallet/closing.test.ts: "A deleted account has two balances of 0, one closing transaction and no reasons" as test:wallet/fr-017; "A payout arrives for a deleted account" as test:wallet/fr-017-closed; "The export has both balances and all transactions" as test:wallet/fr-019 (`req:wallet/fr-017#1`, `req:wallet/fr-019#1`) (tag)
-- [ ] T037 [P] [US7] Close and export the wallet as a participant in apps/api/src/modules/wallet/participant.ts (depends on T011, T036) (`req:wallet/fr-017#1`, `req:wallet/fr-019#1`) (tag)
+- [x] T036 [P] [US7] Test export and deletion in tests/integration/src/wallet/closing.test.ts: "A deleted account has two balances of 0, one closing transaction and no reasons" as test:wallet/fr-017; "A payout arrives for a deleted account" as test:wallet/fr-017-closed; "The export has both balances and all transactions" as test:wallet/fr-019 (`req:wallet/fr-017#1`, `req:wallet/fr-019#1`) (tag)
+- [x] T037 [P] [US7] Close and export the wallet as a participant in apps/api/src/modules/wallet/participant.ts (depends on T011, T036) (`req:wallet/fr-017#1`, `req:wallet/fr-019#1`) (tag)
 
 ## Phase 10: Polish
 
