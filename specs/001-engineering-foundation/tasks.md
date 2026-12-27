@@ -72,6 +72,7 @@
 - [X] T033 Review the assertions and the architecture independently, and resolve the findings
 - [X] T034 Follow quickstart.md from a clean checkout
 - [X] T035 Run all tests, `specknit lint`, `specknit trace` and `specknit gate` until each exits 0
+- [X] T036 Demand code and tests only of requirements that are not marked as not implemented in tests/tooling/src/specification.ts (`req:engineering-foundation/fr-027#1`) (tag)
 
 ## Dependencies
 

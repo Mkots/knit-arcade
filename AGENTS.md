@@ -25,6 +25,9 @@ Set `CHROMIUM_PATH` to use an installed browser in the end-to-end tests.
 ## Rules that are easy to miss
 
 - A tag `[impl:…]` or `[test:…]` exists exactly once, directly above code or a test that really does what the requirement says.
+- The first code of a designed feature changes the head of its `spec.md`, see
+  [CONTRIBUTING.md](CONTRIBUTING.md#take-a-designed-feature-into-implementation). Check with `pnpm spec:trace` and `pnpm spec:gate`, because `specknit trace`
+  and `specknit gate` also list what is only designed. Never mark something as not implemented to get rid of a failure.
 - Reports count as evidence only after a full run. A filter such as `-t` or `--grep` makes them unusable for the gate, so run the suite again
   without it.
 - Never edit `.specknit/results/`, never write `reviews.json`, and never set `Reviewed` in `scenarios.md`. A review is the statement of a

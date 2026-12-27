@@ -90,10 +90,13 @@ Each requirement has an identifier such as `engineering-foundation/fr-010`. A co
 it and the test that proves it. The test runners write a report, and Specknit compares all three:
 
 ```sh
-pnpm exec specknit trace     # Does every requirement have its code and its tests?
-pnpm exec specknit gate      # Did those tests pass, on exactly these sources?
+pnpm spec:trace              # Does every implemented requirement have its code and its tests?
+pnpm spec:gate               # Did those tests pass, on exactly these sources?
 pnpm exec specknit query --help
 ```
+
+A specification can be [designed before it is built](CONTRIBUTING.md#take-a-designed-feature-into-implementation). Both commands leave out what it marks
+as not implemented, and the HTML reports of Specknit still list it.
 
 CI does the same for each pull request and keeps the HTML reports as the artifact `specknit-reports`. A missing or outdated report fails
 the gate. A passing gate says that the linked tests passed. It does not say that they are good tests, which is why people review them.
