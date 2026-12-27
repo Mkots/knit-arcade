@@ -145,7 +145,7 @@ function Tournaments({
   history: { page, pages, entries },
 }: TournamentsProps): ReactElement {
   const texts = useTexts(publicProfileTexts);
-  const { number, day } = formatsFor(useLanguage());
+  const { number, date } = formatsFor(useLanguage());
   return (
     <>
       <ul className="xs:grid-cols-2 grid gap-4 lg:grid-cols-3">
@@ -157,7 +157,7 @@ function Tournaments({
             <p className="font-bold">{texts.place(number(place), number(participants))}</p>
             <p>{games.join(", ")}</p>
             <p className="text-bark">
-              <time dateTime={endedOn}>{day(endedOn)}</time>
+              <time dateTime={endedOn}>{date(endedOn)}</time>
             </p>
           </li>
         ))}

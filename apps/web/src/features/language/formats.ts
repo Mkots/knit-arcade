@@ -18,10 +18,12 @@ interface Formats {
   readonly duration: (seconds: number) => string;
   /** Day and time in a time zone, or in the one of the device. */
   readonly instant: (value: Date, timeZone?: string) => string;
-  /** A day in UTC such as `2027-01-04`. */
-  readonly day: (id: string) => string;
+  /** A day in UTC such as `2027-01-04`, with its year. */
+  readonly date: (id: string) => string;
   /** The month of a season such as `2027-01`. */
   readonly season: (id: string) => string;
+  /** A day such as `2027-01-05`, without its year. */
+  readonly day: (id: string) => string;
 }
 
 /** Numbers and times in the format of a language. Creating them is slow, so each language does it once. */
@@ -58,13 +60,17 @@ function createFormats(language: Language): Formats {
         timeStyle: "short",
         ...(timeZone === undefined ? {} : { timeZone }),
       }).format(value),
-    day: (id) =>
+    date: (id) =>
       new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" }).format(
         new Date(`${id}T00:00:00Z`),
       ),
     season: (id) =>
       new Intl.DateTimeFormat(language, { month: "long", year: "numeric", timeZone: "UTC" }).format(
         new Date(`${id}-01T00:00:00Z`),
+      ),
+    day: (id) =>
+      new Intl.DateTimeFormat(language, { month: "long", day: "numeric", timeZone: "UTC" }).format(
+        new Date(`${id}T00:00:00Z`),
       ),
   };
 }

@@ -1,6 +1,6 @@
 # Quickstart: Daily Rewards
 
-**After implementation.** None of this works today.
+Step 7 needs paid sessions with XP and stitches (007, 009, 011), and step 8 the form for calendars in the CMS (023). Everything else works.
 
 ## Automated
 

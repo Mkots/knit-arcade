@@ -20,6 +20,7 @@ import {
   requirePartOpen,
   startRetention,
 } from "./modules/administration/index.ts";
+import { createDailyRewards, rewardsParticipant } from "./modules/daily-rewards/index.ts";
 import { createExchange, exchangeParticipant } from "./modules/exchange/index.ts";
 import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
@@ -106,6 +107,7 @@ const identity = createIdentity({
     createProfileParticipant({ items: { defaults: DEFAULT_ITEMS, byId: itemsById } }),
     shopParticipant,
     exchangeParticipant,
+    rewardsParticipant,
     createAuditParticipant(clock),
   ],
   requirePartOpen,
@@ -144,6 +146,18 @@ const shop = createShop({
   lockWallets: wallet.lockWallets,
   balances: wallet.balances,
   post: wallet.post,
+});
+const dailyRewards = createDailyRewards({
+  database,
+  clock,
+  logger,
+  mediaUrl: config.mediaUrl,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  lockAccount: (tx, accountId) => identity.accounts.lockAccount(tx, accountId),
+  lockWallets: wallet.lockWallets,
+  balances: wallet.balances,
+  post: wallet.post,
+  grantItem: shop.grantItem,
 });
 const exchange = createExchange({
   database,
@@ -199,6 +213,7 @@ const app = createApp({
       shop.routes,
       exchange.routes,
       playerProfile.routes,
+      dailyRewards.routes,
     ],
   },
 });
