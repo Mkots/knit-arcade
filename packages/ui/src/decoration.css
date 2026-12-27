@@ -1,0 +1,51 @@
+/*
+ * The three knitted decorations. They carry no information, take no input, and are never behind a text: the padding of a
+ * card is wider than the place of its stitches.
+ */
+
+/* For cards and dialogs. */
+/* [impl:app-shell/fr-022#1] */
+@utility stitched {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 2px dashed color-mix(in oklab, var(--color-seam) 70%, transparent);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* A row of knit stitches, each made of two leaning loops. */
+@utility knitted-band {
+  height: 8px;
+  background-color: var(--color-berry);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0h3l3 5 3-5h3L7.5 8h-3z'/%3E%3C/svg%3E")
+    repeat-x center / 12px 8px;
+  pointer-events: none;
+
+  @media (forced-colors: active) {
+    display: none;
+  }
+}
+
+/* A thread that lies between two parts of a page. */
+@utility yarn-line {
+  height: 8px;
+  background-color: var(--color-seam);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M0 4q8-6 16 0t16 0'/%3E%3C/svg%3E")
+    repeat-x center / 32px 8px;
+  pointer-events: none;
+
+  @media (forced-colors: active) {
+    display: none;
+  }
+}

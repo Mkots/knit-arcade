@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { API, CATALOG, SANDBOX, TRACKER, WEB } from "./src/addresses.ts";
+import { API, API_BEHIND_PROXY, CATALOG, SANDBOX, TRACKER, WEB } from "./src/addresses.ts";
 import { REGISTRY_FILE } from "./src/registry.ts";
 
 const CONTAINERS_START_MS = 180_000;
@@ -35,8 +35,14 @@ export default defineConfig({
     {
       name: "api",
       command: "node src/api-server.ts",
-      url: `${API}/health/ready`,
+      url: `${API_BEHIND_PROXY}/health/ready`,
       timeout: CONTAINERS_START_MS,
+      gracefulShutdown,
+    },
+    {
+      name: "api-proxy",
+      command: "node src/api-proxy-server.ts",
+      url: `${API}/health/live`,
       gracefulShutdown,
     },
     {
@@ -48,6 +54,7 @@ export default defineConfig({
         API_URL: API,
         GAME_MANIFESTS_FILE: REGISTRY_FILE,
         TRUSTED_GAME_ORIGINS: `${SANDBOX},${WEB}`,
+        WEB_TEST_PAGES: "true",
         SENTRY_DSN: TRACKER.replace("//", "//web@") + "/1",
         SENTRY_ENVIRONMENT: "test",
         RELEASE: "4f2a91c",

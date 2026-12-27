@@ -29,22 +29,22 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 
 **Purpose**: Places for tests, settings and shared parts.
 
-- [ ] T001 Add Vitest with the source `ui` to packages/ui/vitest.config.ts, packages/ui/package.json and specknit.toml, like the other packages
-- [ ] T002 Add the setting `WEB_TEST_PAGES`, refused together with the environment `production`, with its unit test, to apps/web/src/config.server.ts, apps/web/src/config.server.test.ts, .env.example and turbo.json, and set it for the browser tests in tests/e2e/playwright.config.ts
+- [x] T001 Add Vitest with the source `ui` to packages/ui/vitest.config.ts, packages/ui/package.json and specknit.toml, like the other packages
+- [x] T002 Add the setting `WEB_TEST_PAGES`, refused together with the environment `production`, with its unit test, to apps/web/src/config.server.ts, apps/web/src/config.server.test.ts, .env.example and turbo.json, and set it for the browser tests in tests/e2e/playwright.config.ts
 
 ## Phase 2: Foundational
 
 **Purpose**: What every story uses.
 
-- [ ] T003 [P] Test "The stored preferences have the theme purple and sound off" as `test:app-shell/fr-020-invalid` in apps/web/src/features/preferences/preferences.test.ts. Cover each field, a broken value and another version, as data-model.md defines (`req:app-shell/fr-020#1`)
-- [ ] T004 [P] Test "The first painted frame has the theme of the device or the chosen one" as `test:app-shell/fr-003`, "A cache answers a guest with the dark theme with a page kept from a guest with the light theme" as `test:app-shell/fr-003-shared` in tests/e2e/src/shell-theme.spec.ts. Block all scripts of the application, set the cookie, and read the computed colors. Compare the bodies of two responses (`req:app-shell/fr-003#1` (tag))
-- [ ] T005 [P] Define the colors of both themes and the five season themes with `light-dark()`, the durations, the attributes and the visual rules of plan.md in packages/ui/src/theme.css, and check that the build keeps the function (`req:app-shell/fr-001#1` (tag))
-- [ ] T006 [P] Implement reading, checking, writing and renewing of the cookie, `usePreferences()` and `useEffectivePreferences()` as in data-model.md in apps/web/src/features/preferences/preferences.ts (depends on T003) (`req:app-shell/fr-020#1` (tag))
-- [ ] T007 [P] Implement languages, typed catalogs, the fallback and `useTexts()` in apps/web/src/features/language/languages.ts and apps/web/src/features/language/texts.ts (`req:app-shell/fr-019#1` (tag))
-- [ ] T008 Render the constant script in the head in apps/web/src/features/preferences/first-frame.tsx and use it in apps/web/src/routes/__root.tsx (depends on T005, T006, T004) (`req:app-shell/fr-003#1` (tag))
-- [ ] T009 Create the texts of the shell in apps/web/src/texts/shell.ts, and move the texts of apps/web/src/features/not-found.tsx, apps/web/src/features/unexpected-error.tsx, apps/web/src/features/platform-status/platform-status.tsx and apps/web/src/routes/index.tsx there (`req:app-shell/fr-019#1`)
-- [ ] T010 Create the layout with header, `<main id="content">` and places for navigation, notice and messages in apps/web/src/features/app-shell/app-shell.tsx, use it in apps/web/src/routes/__root.tsx, and remove the `<main>` of apps/web/src/routes/index.tsx and apps/web/src/routes/play.$gameId.tsx
-- [ ] T011 Create the page `/test/parts` and the answers of `/test/data`, both missing without the setting, in apps/web/src/routes/test.parts.tsx and apps/web/src/routes/test.data.ts
+- [x] T003 [P] Test "The stored preferences have the theme purple and sound off" as `test:app-shell/fr-020-invalid` in apps/web/src/features/preferences/preferences.test.ts. Cover each field, a broken value and another version, as data-model.md defines (`req:app-shell/fr-020#1`)
+- [x] T004 [P] Test "The first painted frame has the theme of the device or the chosen one" as `test:app-shell/fr-003`, "A cache answers a guest with the dark theme with a page kept from a guest with the light theme" as `test:app-shell/fr-003-shared` in tests/e2e/src/shell-theme.spec.ts. Block all scripts of the application, set the cookie, and read the computed colors. Compare the bodies of two responses (`req:app-shell/fr-003#1` (tag))
+- [x] T005 [P] Define the colors of both themes and the five season themes with `light-dark()`, the durations, the attributes and the visual rules of plan.md in packages/ui/src/theme.css, and check that the build keeps the function (`req:app-shell/fr-001#1` (tag))
+- [x] T006 [P] Implement reading, checking, writing and renewing of the cookie, `usePreferences()` and `useEffectivePreferences()` as in data-model.md in apps/web/src/features/preferences/preferences.ts (depends on T003) (`req:app-shell/fr-020#1` (tag))
+- [x] T007 [P] Implement languages, typed catalogs, the fallback and `useTexts()` in apps/web/src/features/language/languages.ts and apps/web/src/features/language/texts.ts (`req:app-shell/fr-019#1` (tag))
+- [x] T008 Render the constant script in the head in apps/web/src/features/preferences/first-frame.tsx and use it in apps/web/src/routes/__root.tsx (depends on T005, T006, T004) (`req:app-shell/fr-003#1` (tag))
+- [x] T009 Create the texts of the shell in apps/web/src/texts/shell.ts, and move the texts of apps/web/src/features/not-found.tsx, apps/web/src/features/unexpected-error.tsx, apps/web/src/features/platform-status/platform-status.tsx and apps/web/src/routes/index.tsx there (`req:app-shell/fr-019#1`)
+- [x] T010 Create the layout with header, `<main id="content">` and places for navigation, notice and messages in apps/web/src/features/app-shell/app-shell.tsx, use it in apps/web/src/routes/__root.tsx, and remove the `<main>` of apps/web/src/routes/index.tsx and apps/web/src/routes/play.$gameId.tsx
+- [x] T011 Create the page `/test/parts` and the answers of `/test/data`, both missing without the setting, in apps/web/src/routes/test.parts.tsx and apps/web/src/routes/test.data.ts
 
 **Checkpoint**: The existing pages appear in the layout, in the theme of the device.
 
@@ -56,19 +56,19 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 
 ### Tests for User Story 1
 
-- [ ] T012 [P] [US1] Test "Five entries at the bottom and a menu lead to every part of the platform on a phone" as `test:app-shell/fr-004`, "A visitor collapses the sidebar, and it stays collapsed on the next page" as `test:app-shell/fr-005`, "The window goes from 1100 to 900 pixels while a field contains text" as `test:app-shell/fr-005-resize`, "Every destination is at most two activations away" as `test:app-shell/sc-002` in tests/e2e/src/shell-navigation.spec.ts. Set the widths 320, 1023 and 1024 in the tests (`req:app-shell/fr-004#1` (tag), `req:app-shell/fr-005#1` (tag), `req:app-shell/sc-002#1` (tag))
-- [ ] T013 [P] [US1] Test "A visitor jumps to the content and reaches every function of the shell with the keyboard alone" as `test:app-shell/fr-007`, "The focus is at the heading after a change of the page, and going back restores the position" as `test:app-shell/fr-008`, "A visitor changes a filter, and focus and position stay" as `test:app-shell/fr-008-filter` in tests/e2e/src/shell-keyboard.spec.ts. Read the focused element and the live region, never a style alone (`req:app-shell/fr-007#1` (tag), `req:app-shell/fr-008#1` (tag))
-- [ ] T014 [P] [US1] Test "A page is complete at 320 pixels and with text enlarged to 200 percent" as `test:app-shell/fr-009` in tests/e2e/src/shell-small-screens.spec.ts. Check all routes of the shell, the measures of the controls and the width of the document (`req:app-shell/fr-009#1` (tag))
+- [x] T012 [P] [US1] Test "Five entries at the bottom and a menu lead to every part of the platform on a phone" as `test:app-shell/fr-004`, "A visitor collapses the sidebar, and it stays collapsed on the next page" as `test:app-shell/fr-005`, "The window goes from 1100 to 900 pixels while a field contains text" as `test:app-shell/fr-005-resize`, "Every destination is at most two activations away" as `test:app-shell/sc-002` in tests/e2e/src/shell-navigation.spec.ts. Set the widths 320, 1023 and 1024 in the tests (`req:app-shell/fr-004#1` (tag), `req:app-shell/fr-005#1` (tag), `req:app-shell/sc-002#1` (tag))
+- [x] T013 [P] [US1] Test "A visitor jumps to the content and reaches every function of the shell with the keyboard alone" as `test:app-shell/fr-007`, "The focus is at the heading after a change of the page, and going back restores the position" as `test:app-shell/fr-008`, "A visitor changes a filter, and focus and position stay" as `test:app-shell/fr-008-filter` in tests/e2e/src/shell-keyboard.spec.ts. Read the focused element and the live region, never a style alone (`req:app-shell/fr-007#1` (tag), `req:app-shell/fr-008#1` (tag))
+- [x] T014 [P] [US1] Test "A page is complete at 320 pixels and with text enlarged to 200 percent" as `test:app-shell/fr-009` in tests/e2e/src/shell-small-screens.spec.ts. Check all routes of the shell, the measures of the controls and the width of the document (`req:app-shell/fr-009#1` (tag))
 
 ### Implementation for User Story 1
 
-- [ ] T015 [P] [US1] Draw the symbols of the destinations in packages/ui/src/symbols.tsx with a story in packages/ui/src/symbols.stories.tsx
-- [ ] T016 [P] [US1] List the destinations in apps/web/src/features/app-shell/destinations.ts, and create a page that is not open yet for each one that has no route: apps/web/src/routes/games.index.tsx, apps/web/src/routes/tournaments.index.tsx, apps/web/src/routes/rewards.tsx, apps/web/src/routes/profile.tsx, apps/web/src/routes/rankings.tsx, apps/web/src/routes/shop.tsx and apps/web/src/routes/wallet.tsx
-- [ ] T017 [US1] Build the bar at the bottom and the menu of the header, hidden on the play page, in apps/web/src/features/app-shell/bottom-bar.tsx and apps/web/src/features/app-shell/menu.tsx (depends on T015, T016) (`req:app-shell/fr-004#1` (tag))
-- [ ] T018 [US1] Build the sidebar that can be collapsed in apps/web/src/features/app-shell/sidebar.tsx (`req:app-shell/fr-005#1` (tag))
-- [ ] T019 [US1] Add the link that jumps to the content and the order of the focus in apps/web/src/features/app-shell/skip-link.tsx and apps/web/src/features/app-shell/app-shell.tsx (`req:app-shell/fr-007#1` (tag))
-- [ ] T020 [US1] Move the focus and announce the title after a change of the path in apps/web/src/features/app-shell/page-change.tsx (`req:app-shell/fr-008#1` (tag))
-- [ ] T021 [US1] Set the smallest target, wrapping and spacing for 320 pixels and large text in packages/ui/src/button.tsx, apps/web/src/styles.css and apps/web/src/features/app-shell/app-shell.tsx, use wool for the text of the button, and give every focus a real outline (`req:app-shell/fr-009#1` (tag))
+- [x] T015 [P] [US1] Draw the symbols of the destinations in packages/ui/src/symbols.tsx with a story in packages/ui/src/symbols.stories.tsx
+- [x] T016 [P] [US1] List the destinations in apps/web/src/features/app-shell/destinations.ts, and create a page that is not open yet for each one that has no route: apps/web/src/routes/games.index.tsx, apps/web/src/routes/tournaments.index.tsx, apps/web/src/routes/rewards.tsx, apps/web/src/routes/profile.tsx, apps/web/src/routes/rankings.tsx, apps/web/src/routes/shop.tsx and apps/web/src/routes/wallet.tsx
+- [x] T017 [US1] Build the bar at the bottom and the menu of the header, hidden on the play page, in apps/web/src/features/app-shell/bottom-bar.tsx and apps/web/src/features/app-shell/menu.tsx (depends on T015, T016) (`req:app-shell/fr-004#1` (tag))
+- [x] T018 [US1] Build the sidebar that can be collapsed in apps/web/src/features/app-shell/sidebar.tsx (`req:app-shell/fr-005#1` (tag))
+- [x] T019 [US1] Add the link that jumps to the content and the order of the focus in apps/web/src/features/app-shell/skip-link.tsx and apps/web/src/features/app-shell/app-shell.tsx (`req:app-shell/fr-007#1` (tag))
+- [x] T020 [US1] Move the focus and announce the title after a change of the path in apps/web/src/features/app-shell/page-change.tsx (`req:app-shell/fr-008#1` (tag))
+- [x] T021 [US1] Set the smallest target, wrapping and spacing for 320 pixels and large text in packages/ui/src/button.tsx, apps/web/src/styles.css and apps/web/src/features/app-shell/app-shell.tsx, use wool for the text of the button, and give every focus a real outline (`req:app-shell/fr-009#1` (tag))
 
 **Checkpoint**: The platform can be explored. All its places exist.
 
@@ -81,7 +81,7 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 ### Tests for User Story 2
 
 - [ ] T022 [P] [US2] Test "A player with 1234567 beads opens a page on a phone" as `test:app-shell/fr-006-short` in apps/web/src/features/app-shell/short-number.test.ts. Include 99 999, 100 000 and 999 999 (`req:app-shell/fr-006#1`)
-- [ ] T023 [P] [US2] Create a proxy before the API that lets chosen paths fail or wait in tests/e2e/src/api-proxy.ts, and start it in tests/e2e/playwright.config.ts
+- [x] T023 [P] [US2] Create a proxy before the API that lets chosen paths fail or wait in tests/e2e/src/api-proxy.ts, and start it in tests/e2e/playwright.config.ts
 - [ ] T024 [P] [US2] Test "A player sees both balances and the remaining time of a booster" as `test:app-shell/fr-006`, "A guest sees how to sign in and to create an account, and no balance" as `test:app-shell/fr-006-guest`, "A player opens a page while the wallet does not answer" as `test:app-shell/fr-006-unavailable`, "The clock of the device is 1 hour ahead and a booster ends in 2 hours" as `test:app-shell/fr-006-clock`, "A booster ends while the page stays open" as `test:app-shell/fr-006-ended` in tests/e2e/src/shell-account.spec.ts. Use the clock of Playwright and accounts made by the test, and follow both entries of the account menu (depends on T023) (`req:app-shell/fr-006#1` (tag))
 
 ### Implementation for User Story 2
@@ -100,14 +100,14 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 
 ### Tests for User Story 3
 
-- [ ] T028 [P] [US3] Test "Texts and controls are readable in the light, the dark and every season theme" as `test:app-shell/fr-001` in packages/ui/src/theme.test.ts. Read the values from theme.css, and calculate every pair of both tables of plan.md (`req:app-shell/fr-001#1` (tag))
+- [x] T028 [P] [US3] Test "Texts and controls are readable in the light, the dark and every season theme" as `test:app-shell/fr-001` in packages/ui/src/theme.test.ts. Read the values from theme.css, and calculate every pair of both tables of plan.md (`req:app-shell/fr-001#1` (tag))
 - [ ] T029 [P] [US3] Test "A visitor chooses the dark theme, and the open page changes at once" as `test:app-shell/fr-002`, "Preferences survive a reload, signing in and signing out" as `test:app-shell/fr-020`, "The browser refuses to store preferences" as `test:app-shell/fr-020-refused` in tests/e2e/src/shell-preferences.spec.ts. Read the lifetime of the cookie from the browser. Refuse cookies in the context for the last case. Sign in and out only once 003 exists, and until then the tag of FR-020 stays away (`req:app-shell/fr-002#1` (tag), `req:app-shell/fr-020#1` (tag))
 
 ### Implementation for User Story 3
 
-- [ ] T030 [P] [US3] Add the choice of the theme to apps/web/src/features/preferences/theme-choice.tsx (`req:app-shell/fr-002#1` (tag))
-- [ ] T031 [US3] Build the settings page with theme, sound and motion, disabled until the start of the application, in apps/web/src/routes/settings.tsx with the texts in apps/web/src/texts/settings.ts (depends on T030) (`req:app-shell/fr-020#1`)
-- [ ] T032 [US3] Show both themes and the five season themes in the catalog in packages/ui/src/theme.stories.tsx and packages/ui/.ladle/components.tsx (`req:app-shell/fr-001#1`)
+- [x] T030 [P] [US3] Add the choice of the theme to apps/web/src/features/preferences/theme-choice.tsx (`req:app-shell/fr-002#1` (tag))
+- [x] T031 [US3] Build the settings page with theme, sound and motion, disabled until the start of the application, in apps/web/src/routes/settings.tsx with the texts in apps/web/src/texts/settings.ts (depends on T030) (`req:app-shell/fr-020#1`)
+- [x] T032 [US3] Show both themes and the five season themes in the catalog in packages/ui/src/theme.stories.tsx and packages/ui/.ladle/components.tsx (`req:app-shell/fr-001#1`)
 
 **Checkpoint**: Both themes are complete. This is the smallest useful delivery together with user story 1.
 
@@ -119,22 +119,22 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 
 ### Tests for User Story 4
 
-- [ ] T033 [P] [US4] Test "Escape closes a dialog without its action, and the focus returns" as `test:app-shell/fr-010`, "The element that opened a dialog is gone when the dialog closes" as `test:app-shell/fr-010-gone` in tests/e2e/src/shell-dialogs.spec.ts. (`req:app-shell/fr-010#1` (tag))
-- [ ] T034 [P] [US4] Test "A notice is announced, leaves the focus alone and stays until it is closed" as `test:app-shell/fr-011`, "Five notices arrive at once" as `test:app-shell/fr-011-waiting` in tests/e2e/src/shell-notices.spec.ts. (`req:app-shell/fr-011#1` (tag))
-- [ ] T035 [P] [US4] Test "A placeholder of about the later size appears after 200 milliseconds" as `test:app-shell/fr-012`, "A section answers after 150 milliseconds without a placeholder flashing up" as `test:app-shell/fr-012-fast`, "A section gets no answer for 10 seconds" as `test:app-shell/fr-012-limit`, "A section without content says so and names a next step" as `test:app-shell/fr-012-empty`, "One section fails, and its button loads it again while all others work" as `test:app-shell/fr-013`, "A service is unavailable, and the section says so" as `test:app-shell/fr-013-unavailable`, "The operator closed a part, and its section says so" as `test:app-shell/fr-013-closed`, "The backend answers with the unknown code yarn_tangled" as `test:app-shell/fr-013-unknown` in tests/e2e/src/shell-sections.spec.ts. Hold and give the answers of `/test/data` in the test, and move the clock of Playwright (`req:app-shell/fr-012#1` (tag), `req:app-shell/fr-013#1` (tag))
-- [ ] T036 [P] [US4] Test "The connection is lost, the content stays, and the message disappears afterwards" as `test:app-shell/fr-014`, "The connection is lost after an action was sent and returns 5 seconds later" as `test:app-shell/fr-014-action` in tests/e2e/src/shell-connection.spec.ts. Count the requests that leave the browser (`req:app-shell/fr-014#1` (tag))
+- [x] T033 [P] [US4] Test "Escape closes a dialog without its action, and the focus returns" as `test:app-shell/fr-010`, "The element that opened a dialog is gone when the dialog closes" as `test:app-shell/fr-010-gone` in tests/e2e/src/shell-dialogs.spec.ts. (`req:app-shell/fr-010#1` (tag))
+- [x] T034 [P] [US4] Test "A notice is announced, leaves the focus alone and stays until it is closed" as `test:app-shell/fr-011`, "Five notices arrive at once" as `test:app-shell/fr-011-waiting` in tests/e2e/src/shell-notices.spec.ts. (`req:app-shell/fr-011#1` (tag))
+- [x] T035 [P] [US4] Test "A placeholder of about the later size appears after 200 milliseconds" as `test:app-shell/fr-012`, "A section answers after 150 milliseconds without a placeholder flashing up" as `test:app-shell/fr-012-fast`, "A section gets no answer for 10 seconds" as `test:app-shell/fr-012-limit`, "A section without content says so and names a next step" as `test:app-shell/fr-012-empty`, "One section fails, and its button loads it again while all others work" as `test:app-shell/fr-013`, "A service is unavailable, and the section says so" as `test:app-shell/fr-013-unavailable`, "The operator closed a part, and its section says so" as `test:app-shell/fr-013-closed`, "The backend answers with the unknown code yarn_tangled" as `test:app-shell/fr-013-unknown` in tests/e2e/src/shell-sections.spec.ts. Hold and give the answers of `/test/data` in the test, and move the clock of Playwright (`req:app-shell/fr-012#1` (tag), `req:app-shell/fr-013#1` (tag))
+- [x] T036 [P] [US4] Test "The connection is lost, the content stays, and the message disappears afterwards" as `test:app-shell/fr-014`, "The connection is lost after an action was sent and returns 5 seconds later" as `test:app-shell/fr-014-action` in tests/e2e/src/shell-connection.spec.ts. Count the requests that leave the browser (`req:app-shell/fr-014#1` (tag))
 - [ ] T037 [P] [US4] Test "The notice of the operator is above the content of every page" as `test:app-shell/fr-021`, "The settings of the operator cannot be read, and the page works without notice and address" as `test:app-shell/fr-021-missing` in tests/e2e/src/shell-operator.spec.ts. Publish the settings through the API, and let the path fail in the proxy before the web application has kept an answer (depends on T023) (`req:app-shell/fr-021#1` (tag))
 
 ### Implementation for User Story 4
 
-- [ ] T038 [P] [US4] Build the dialog in packages/ui/src/dialog.tsx with packages/ui/src/dialog.stories.tsx (`req:app-shell/fr-010#1` (tag))
-- [ ] T039 [P] [US4] Build the placeholder and the view of a state in packages/ui/src/skeleton.tsx, packages/ui/src/section-state.tsx and packages/ui/src/section-state.stories.tsx
-- [ ] T040 [P] [US4] Build the list of notices in packages/ui/src/notice-list.tsx and its queue in apps/web/src/features/app-shell/notices.tsx (`req:app-shell/fr-011#1` (tag))
-- [ ] T041 [P] [US4] Map the common codes to texts in apps/web/src/texts/errors.ts and tell the kinds of failures apart in apps/web/src/features/app-shell/failure.ts (`req:app-shell/fr-013#1` (tag))
-- [ ] T042 [US4] Build `Section` with its times and the limit for its requests in apps/web/src/features/app-shell/section.tsx (depends on T039, T041) (`req:app-shell/fr-012#1` (tag))
-- [ ] T043 [US4] Set the network mode of queries and mutations in apps/web/src/router.tsx, show the lost connection in apps/web/src/features/app-shell/connection.tsx, and build apps/web/src/features/app-shell/action-button.tsx (`req:app-shell/fr-014#1` (tag))
+- [x] T038 [P] [US4] Build the dialog in packages/ui/src/dialog.tsx with packages/ui/src/dialog.stories.tsx (`req:app-shell/fr-010#1` (tag))
+- [x] T039 [P] [US4] Build the placeholder and the view of a state in packages/ui/src/skeleton.tsx, packages/ui/src/section-state.tsx and packages/ui/src/section-state.stories.tsx
+- [x] T040 [P] [US4] Build the list of notices in packages/ui/src/notice-list.tsx and its queue in apps/web/src/features/app-shell/notices.tsx (`req:app-shell/fr-011#1` (tag))
+- [x] T041 [P] [US4] Map the common codes to texts in apps/web/src/texts/errors.ts and tell the kinds of failures apart in apps/web/src/features/app-shell/failure.ts (`req:app-shell/fr-013#1` (tag))
+- [x] T042 [US4] Build `Section` with its times and the limit for its requests in apps/web/src/features/app-shell/section.tsx (depends on T039, T041) (`req:app-shell/fr-012#1` (tag))
+- [x] T043 [US4] Set the network mode of queries and mutations in apps/web/src/router.tsx, show the lost connection in apps/web/src/features/app-shell/connection.tsx, and build apps/web/src/features/app-shell/action-button.tsx (`req:app-shell/fr-014#1` (tag))
 - [ ] T044 [US4] Read the notice and the contact address with a limit of 1 second in apps/web/src/features/app-shell/site.ts, and show them in apps/web/src/routes/__root.tsx, apps/web/src/routes/settings.tsx and apps/web/src/features/app-shell/section.tsx (depends on T031, T042) (`req:app-shell/fr-021#1` (tag))
-- [ ] T045 [US4] Export the new parts in packages/ui/src/index.ts and show each of them in apps/web/src/routes/test.parts.tsx (depends on T038, T039, T040)
+- [x] T045 [US4] Export the new parts in packages/ui/src/index.ts and show each of them in apps/web/src/routes/test.parts.tsx (depends on T038, T039, T040)
 
 **Checkpoint**: Other features can use the shared states.
 
@@ -146,17 +146,17 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 
 ### Tests for User Story 5
 
-- [ ] T046 [P] [US5] Test "The mascot has the mood of the state and is hidden from assistive technology" as `test:app-shell/fr-015`, "The picture of the mascot cannot be loaded" as `test:app-shell/fr-015-missing` in tests/e2e/src/shell-mascot.spec.ts. Refuse the request for the picture for the second case (`req:app-shell/fr-015#1` (tag))
-- [ ] T047 [P] [US5] Test "Movements are short, change no layout, and layers of a parallax move by at most 12 pixels" as `test:app-shell/fr-016`, "A visitor reduces motion, and everything stands still at once" as `test:app-shell/fr-017` in tests/e2e/src/shell-motion.spec.ts. Read the running animations of the document and the way of each layer while scrolling (`req:app-shell/fr-016#1` (tag), `req:app-shell/fr-017#1` (tag))
-- [ ] T048 [P] [US5] Test "Cards, header and dividers have their knitted decoration in both themes, hidden from assistive technology" as `test:app-shell/fr-022`, "The device forces its own colors" as `test:app-shell/fr-022-forced` in tests/e2e/src/shell-decorations.spec.ts. Check both themes, the accessibility tree, that a click passes through, and that no text overlaps a decoration (`req:app-shell/fr-022#1` (tag))
+- [x] T046 [P] [US5] Test "The mascot has the mood of the state and is hidden from assistive technology" as `test:app-shell/fr-015`, "The picture of the mascot cannot be loaded" as `test:app-shell/fr-015-missing` in tests/e2e/src/shell-mascot.spec.ts. Refuse the request for the picture for the second case (`req:app-shell/fr-015#1` (tag))
+- [x] T047 [P] [US5] Test "Movements are short, change no layout, and layers of a parallax move by at most 12 pixels" as `test:app-shell/fr-016`, "A visitor reduces motion, and everything stands still at once" as `test:app-shell/fr-017` in tests/e2e/src/shell-motion.spec.ts. Read the running animations of the document and the way of each layer while scrolling (`req:app-shell/fr-016#1` (tag), `req:app-shell/fr-017#1` (tag))
+- [x] T048 [P] [US5] Test "Cards, header and dividers have their knitted decoration in both themes, hidden from assistive technology" as `test:app-shell/fr-022`, "The device forces its own colors" as `test:app-shell/fr-022-forced` in tests/e2e/src/shell-decorations.spec.ts. Check both themes, the accessibility tree, that a click passes through, and that no text overlaps a decoration (`req:app-shell/fr-022#1` (tag))
 
 ### Implementation for User Story 5
 
-- [ ] T049 [P] [US5] Build `Mascot` with its five pictures in packages/ui/src/mascot.tsx, packages/ui/src/mascot/happy.svg, packages/ui/src/mascot/sad.svg, packages/ui/src/mascot/thinking.svg, packages/ui/src/mascot/sleeping.svg, packages/ui/src/mascot/cheering.svg and packages/ui/src/mascot.stories.tsx, and use it in packages/ui/src/section-state.tsx (`req:app-shell/fr-015#1` (tag))
-- [ ] T050 [P] [US5] Build the parallax and the movements, including `lift` for cards, in packages/ui/src/parallax.tsx and packages/ui/src/motion.css (`req:app-shell/fr-016#1` (tag))
-- [ ] T051 [P] [US5] Build the stitched edge, the band and the yarn line in packages/ui/src/decoration.css, packages/ui/src/knitted-band.tsx, packages/ui/src/yarn-line.tsx and packages/ui/src/decoration.stories.tsx (`req:app-shell/fr-022#1` (tag))
-- [ ] T052 [US5] Switch all movement off for the device and for the setting in packages/ui/src/reduced-motion.css, and add the choice in apps/web/src/features/preferences/motion-choice.tsx and apps/web/src/routes/settings.tsx (depends on T050, T031) (`req:app-shell/fr-017#1` (tag))
-- [ ] T053 [US5] Import packages/ui/src/motion.css, packages/ui/src/reduced-motion.css and packages/ui/src/decoration.css in packages/ui/src/theme.css in place of the utility `stitched` there, export the parts in packages/ui/src/index.ts, put the band below the header and the yarn line between sections in apps/web/src/features/app-shell/app-shell.tsx, give the dialog in packages/ui/src/dialog.tsx its stitched edge, and show all parts in apps/web/src/routes/test.parts.tsx (depends on T051) (`req:app-shell/fr-022#1`)
+- [x] T049 [P] [US5] Build `Mascot` with its five pictures in packages/ui/src/mascot.tsx, packages/ui/src/mascot/happy.svg, packages/ui/src/mascot/sad.svg, packages/ui/src/mascot/thinking.svg, packages/ui/src/mascot/sleeping.svg, packages/ui/src/mascot/cheering.svg and packages/ui/src/mascot.stories.tsx, and use it in packages/ui/src/section-state.tsx (`req:app-shell/fr-015#1` (tag))
+- [x] T050 [P] [US5] Build the parallax and the movements, including `lift` for cards, in packages/ui/src/parallax.tsx and packages/ui/src/motion.css (`req:app-shell/fr-016#1` (tag))
+- [x] T051 [P] [US5] Build the stitched edge, the band and the yarn line in packages/ui/src/decoration.css, packages/ui/src/knitted-band.tsx, packages/ui/src/yarn-line.tsx and packages/ui/src/decoration.stories.tsx (`req:app-shell/fr-022#1` (tag))
+- [x] T052 [US5] Switch all movement off for the device and for the setting in packages/ui/src/reduced-motion.css, and add the choice in apps/web/src/features/preferences/motion-choice.tsx and apps/web/src/routes/settings.tsx (depends on T050, T031) (`req:app-shell/fr-017#1` (tag))
+- [x] T053 [US5] Import packages/ui/src/motion.css, packages/ui/src/reduced-motion.css and packages/ui/src/decoration.css in packages/ui/src/theme.css in place of the utility `stitched` there, export the parts in packages/ui/src/index.ts, put the band below the header and the yarn line between sections in apps/web/src/features/app-shell/app-shell.tsx, give the dialog in packages/ui/src/dialog.tsx its stitched edge, and show all parts in apps/web/src/routes/test.parts.tsx (depends on T051) (`req:app-shell/fr-022#1`)
 
 **Checkpoint**: The platform has its character.
 
@@ -168,25 +168,25 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 
 ### Tests for User Story 6
 
-- [ ] T054 [P] [US6] Test "The end of a season is shown in local time and in UTC" as `test:app-shell/fr-018` in apps/web/src/features/language/formats.test.ts. Use the time zones UTC, Europe/Berlin and America/Los_Angeles, the end of 2027-01 and a day with a change of the clock (`req:app-shell/fr-018#1` (tag))
-- [ ] T055 [P] [US6] Test "A text that is written directly into a page fails the check" as `test:app-shell/fr-019-literal` in tests/tooling/src/texts.test.ts. Run the linter with the configuration of the repository on a temporary file (`req:app-shell/fr-019#1`)
-- [ ] T056 [P] [US6] Test "Every visible text comes from the catalog, with its plural form" as `test:app-shell/fr-019`, "A text without a translation appears in English" as `test:app-shell/fr-019-fallback`, "The address starts with the language xx that is not offered" as `test:app-shell/fr-019-unknown`, "The pages show only marked texts in the test language" as `test:app-shell/sc-003` in tests/e2e/src/shell-language.spec.ts. Read visible texts and accessible names (`req:app-shell/fr-019#1` (tag), `req:app-shell/sc-003#1` (tag))
+- [x] T054 [P] [US6] Test "The end of a season is shown in local time and in UTC" as `test:app-shell/fr-018` in apps/web/src/features/language/formats.test.ts. Use the time zones UTC, Europe/Berlin and America/Los_Angeles, the end of 2027-01 and a day with a change of the clock (`req:app-shell/fr-018#1` (tag))
+- [x] T055 [P] [US6] Test "A text that is written directly into a page fails the check" as `test:app-shell/fr-019-literal` in tests/tooling/src/texts.test.ts. Run the linter with the configuration of the repository on a temporary file (`req:app-shell/fr-019#1`)
+- [x] T056 [P] [US6] Test "Every visible text comes from the catalog, with its plural form" as `test:app-shell/fr-019`, "A text without a translation appears in English" as `test:app-shell/fr-019-fallback`, "The address starts with the language xx that is not offered" as `test:app-shell/fr-019-unknown`, "The pages show only marked texts in the test language" as `test:app-shell/sc-003` in tests/e2e/src/shell-language.spec.ts. Read visible texts and accessible names (`req:app-shell/fr-019#1` (tag), `req:app-shell/sc-003#1` (tag))
 
 ### Implementation for User Story 6
 
-- [ ] T057 [P] [US6] Implement numbers, dates, durations and plural forms in apps/web/src/features/language/formats.ts and `Instant` in apps/web/src/features/language/instant.tsx (depends on T054) (`req:app-shell/fr-018#1` (tag))
-- [ ] T058 [P] [US6] Forbid texts in pages and parts, except stories and tests, in .oxlintrc.json (`req:app-shell/fr-019#1`)
-- [ ] T059 [P] [US6] Add the test language with one missing text in apps/web/src/features/language/test-language.ts, and the language of the address in apps/web/src/router.tsx and apps/web/src/routes/__root.tsx (`req:app-shell/fr-019#1`)
-- [ ] T060 [US6] Add the choice of the language and the offer of the stored one, both only with more than one language, in apps/web/src/features/language/language-choice.tsx and apps/web/src/routes/settings.tsx (depends on T059, T031) (`req:app-shell/fr-019#1`, `req:app-shell/fr-020#1`)
+- [x] T057 [P] [US6] Implement numbers, dates, durations and plural forms in apps/web/src/features/language/formats.ts and `Instant` in apps/web/src/features/language/instant.tsx (depends on T054) (`req:app-shell/fr-018#1` (tag))
+- [x] T058 [P] [US6] Forbid texts in pages and parts, except stories and tests, in .oxlintrc.json (`req:app-shell/fr-019#1`)
+- [x] T059 [P] [US6] Add the test language with one missing text in apps/web/src/features/language/test-language.ts, and the language of the address in apps/web/src/router.tsx and apps/web/src/routes/__root.tsx (`req:app-shell/fr-019#1`)
+- [x] T060 [US6] Add the choice of the language and the offer of the stored one, both only with more than one language, in apps/web/src/features/language/language-choice.tsx and apps/web/src/routes/settings.tsx (depends on T059, T031) (`req:app-shell/fr-019#1`, `req:app-shell/fr-020#1`)
 
 **Checkpoint**: A second language needs translations and one line in the list.
 
 ## Phase 9: Polish
 
-- [ ] T061 [P] Test "The shell has no violation of WCAG that an automated check finds" as `test:app-shell/sc-001` in tests/e2e/src/shell-accessibility.spec.ts. Check the lobby, the settings page and `/test/parts` in both themes (`req:app-shell/sc-001#1` (tag))
-- [ ] T062 [P] Adapt tests/e2e/src/start-page.spec.ts, tests/e2e/src/game-connection.spec.ts and tests/e2e/src/button.spec.ts to the layout without changing what they prove
-- [ ] T063 [P] Describe layout, texts, preferences and shared parts in docs/architecture/overview.md and docs/conventions.md
-- [ ] T064 Go through specs/025-app-shell/quickstart.md, measure the compressed size of the shell against plan.md, and name the checks that a person still has to do
+- [x] T061 [P] Test "The shell has no violation of WCAG that an automated check finds" as `test:app-shell/sc-001` in tests/e2e/src/shell-accessibility.spec.ts. Check the lobby, the settings page and `/test/parts` in both themes (`req:app-shell/sc-001#1` (tag))
+- [x] T062 [P] Adapt tests/e2e/src/start-page.spec.ts, tests/e2e/src/game-connection.spec.ts and tests/e2e/src/button.spec.ts to the layout without changing what they prove
+- [x] T063 [P] Describe layout, texts, preferences and shared parts in docs/architecture/overview.md and docs/conventions.md
+- [x] T064 Go through specs/025-app-shell/quickstart.md, measure the compressed size of the shell against plan.md, and name the checks that a person still has to do
 - [ ] T065 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature app-shell`. All of them exit with 0
 
 ## Dependencies & Execution Order
