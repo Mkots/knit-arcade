@@ -9,18 +9,25 @@ const originSchema = z
   .url({ protocol: /^https?$/ })
   .refine((value) => URL.parse(value)?.origin === value, "Must be an origin without a path");
 
-const environmentSchema = z.object({
-  API_URL: originSchema,
-  API_INTERNAL_URL: originSchema,
-  GATEWAY_KEY: z.string().min(32),
-  WEB_ORIGIN: originSchema,
-  GAME_MANIFESTS_FILE: z.string().min(1),
-  TRUSTED_GAME_ORIGINS: z
-    .string()
-    .transform((value) => value.split(",").map((origin) => origin.trim()))
-    .pipe(z.array(originSchema)),
-  ...reportVariables,
-});
+const environmentSchema = z
+  .object({
+    API_URL: originSchema,
+    API_INTERNAL_URL: originSchema,
+    GATEWAY_KEY: z.string().min(32),
+    WEB_ORIGIN: originSchema,
+    GAME_MANIFESTS_FILE: z.string().min(1),
+    TRUSTED_GAME_ORIGINS: z
+      .string()
+      .transform((value) => value.split(",").map((origin) => origin.trim()))
+      .pipe(z.array(originSchema)),
+    WEB_TEST_PAGES: z.enum(["true", "false"]).default("false"),
+    ...reportVariables,
+  })
+  .refine(
+    (settings) =>
+      settings.WEB_TEST_PAGES === "false" || settings.SENTRY_ENVIRONMENT !== "production",
+    { path: ["WEB_TEST_PAGES"], error: "Must not be true in production" },
+  );
 
 export interface WebConfig {
   /** The address of the API for browsers. */
@@ -32,6 +39,8 @@ export interface WebConfig {
   readonly webOrigin: string;
   readonly gameManifestsFile: string;
   readonly trustedGameOrigins: readonly string[];
+  /** Whether the pages and the language for tests exist. */
+  readonly testPages: boolean;
   /** For the server and for the browser. */
   readonly reports: ReportSettings | undefined;
 }
@@ -52,6 +61,7 @@ export function readWebConfig(
     webOrigin: data.WEB_ORIGIN,
     gameManifestsFile: data.GAME_MANIFESTS_FILE,
     trustedGameOrigins: data.TRUSTED_GAME_ORIGINS,
+    testPages: data.WEB_TEST_PAGES === "true",
     reports: readReportSettings(data),
   };
 }

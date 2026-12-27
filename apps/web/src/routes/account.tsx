@@ -4,7 +4,8 @@ import type { ReactElement } from "react";
 import { AccountPage } from "../features/account/account-page.tsx";
 import { loadVisitor } from "../features/account/account-query.ts";
 import { accountRoute } from "../features/account/account-route.ts";
-import { texts } from "../features/account/texts.en.ts";
+import { textsIn } from "../features/language/texts.ts";
+import { accountTexts } from "../texts/account.ts";
 
 export const Route = createFileRoute("/account")({
   loader: async () => {
@@ -15,7 +16,8 @@ export const Route = createFileRoute("/account")({
     return visitor;
   },
   headers: accountRoute.headers,
-  head: () => accountRoute.describe(texts.account.title),
+  head: ({ match: { context } }) =>
+    accountRoute.describe(context.language, textsIn(accountTexts, context.language).title),
   component: Page,
 });
 

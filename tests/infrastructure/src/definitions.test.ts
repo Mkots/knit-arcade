@@ -6,6 +6,10 @@ import { z } from "zod";
 
 const stacks = new URL("../../../infrastructure/stacks/", import.meta.url);
 
+const networksSchema = z
+  .union([z.array(z.string()), z.record(z.string(), z.unknown())])
+  .default([]);
+
 const serviceSchema = z.object({
   image: z.string(),
   container_name: z.string().optional(),
@@ -19,6 +23,7 @@ const serviceSchema = z.object({
   environment: z.record(z.string(), z.unknown()).default({}),
   logging: z.object({ options: z.record(z.string(), z.string()) }).optional(),
   ports: z.array(z.string()).default([]),
+  networks: networksSchema,
 });
 const resourcesSchema = z.record(z.string(), z.object({ name: z.string().optional() })).default({});
 const definitionSchema = z.object({
@@ -26,6 +31,7 @@ const definitionSchema = z.object({
   networks: resourcesSchema,
   volumes: resourcesSchema,
 });
+const addressSchema = z.object({ data: z.object({ ipv4_address: z.string() }) });
 
 const files = (await readdir(stacks)).filter((file) => file !== "placeholder.yaml");
 const definitions = await Promise.all(
@@ -91,6 +97,36 @@ describe("The definitions of the stacks", () => {
     const api = await readFile(new URL("api.yaml", stacks), "utf8");
     expect(api).toContain("postgres://knit_api:");
     expect(api).not.toMatch(/knit_migrations|ADMIN/);
+  });
+
+  it("leave the address of a store to this store, also while it is down", () => {
+    const users = services.filter(({ service: { networks } }) =>
+      (Array.isArray(networks) ? networks : Object.keys(networks)).includes("data"),
+    );
+    // The roles are created by the stack that starts the stores.
+    const others = users.filter(({ id }) => id !== "data.yaml: roles");
+    expect(others.length).toBeGreaterThan(5);
+    const addresses = others.map(
+      ({ service }) => addressSchema.parse(service.networks).data.ipv4_address,
+    );
+    expect(new Set(addresses).size).toBe(others.length);
+  });
+
+  it("bind the port of the API for other processes to the network without a way out", async () => {
+    const definition = z
+      .object({
+        services: z.object({
+          api: serviceSchema.extend({
+            networks: z.object({ internal: z.object({ ipv4_address: z.string() }) }),
+          }),
+        }),
+        networks: z.object({ internal: z.object({ name: z.string(), internal: z.boolean() }) }),
+      })
+      .parse(parse(await readFile(new URL("api.yaml", stacks), "utf8")));
+    const { environment, networks, ports } = definition.services.api;
+    expect(environment["INTERNAL_HOST"]).toBe(networks.internal.ipv4_address);
+    expect(definition.networks.internal).toEqual({ name: "knit-arcade-internal", internal: true });
+    expect(ports.join()).not.toContain(String(environment["INTERNAL_PORT"]));
   });
 
   it("replace a container when its config changes, which Compose does not notice", () => {

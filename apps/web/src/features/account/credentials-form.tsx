@@ -4,8 +4,9 @@ import { useMutation } from "@tanstack/react-query";
 import { useHydrated } from "@tanstack/react-router";
 import { type ComponentProps, type ReactElement, useEffect, useRef } from "react";
 
+import { accountTexts } from "../../texts/account.ts";
+import { useLanguage, useTexts } from "../language/texts.ts";
 import { describeFailure } from "./describe-failure.ts";
-import { texts } from "./texts.en.ts";
 
 interface CredentialsFormProps {
   readonly submit: string;
@@ -20,13 +21,15 @@ interface CredentialsFormProps {
 /** The two fields with which a guest becomes a player. The platform decides about the rules, and the form shows the answer. */
 export function CredentialsForm(props: CredentialsFormProps): ReactElement {
   const { submit, busy, passwordHint, passwordAutoComplete, send, onSuccess } = props;
+  const texts = useTexts(accountTexts);
+  const language = useLanguage();
   const form = useRef<HTMLFormElement>(null);
   const isHydrated = useHydrated();
   const { mutate, error, isPending, isSuccess } = useMutation({ mutationFn: send, onSuccess });
   const isBusy = isPending || isSuccess;
   // The state changes with the next rendering, and a second press may come before.
   const isSending = useRef(false);
-  const failure = error === null ? {} : describeFailure(error);
+  const failure = error === null ? {} : describeFailure(error, language);
   useFailureFocus(form, error);
 
   return (
@@ -60,14 +63,14 @@ export function CredentialsForm(props: CredentialsFormProps): ReactElement {
         </p>
       )}
       <Field
-        label={texts.fields.address}
+        label={texts.address}
         name="email"
         type="email"
         autoComplete="username"
         failure={failure.email}
       />
       <Field
-        label={texts.fields.secret}
+        label={texts.secret}
         name="password"
         type="password"
         autoComplete={passwordAutoComplete}

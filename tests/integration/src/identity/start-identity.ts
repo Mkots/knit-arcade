@@ -129,7 +129,7 @@ export async function startIdentity(settings: IdentitySettings): Promise<TestIde
   const app = createApp({
     logger,
     webOrigin: WEB_ORIGIN,
-    probes: {},
+    probes: { database: () => Promise.resolve() },
     reportError,
     platform: {
       gatewayKeys: [GATEWAY_KEY],

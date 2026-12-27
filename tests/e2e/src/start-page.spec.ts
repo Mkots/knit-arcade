@@ -1,13 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { findAccessibilityViolations } from "./accessibility.ts";
 import { API, WEB } from "./addresses.ts";
+
+/** The frame of the page has regions for messages of its own. */
+const status = (page: Page) => page.getByRole("main").getByRole("status");
 
 // [test:engineering-foundation/fr-007#1]
 test.describe("The start page", () => {
   test("tells that the platform is ready", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("status")).toHaveText("The workshop is open");
+    await expect(status(page)).toHaveText("The workshop is open");
   });
 
   test("shows the brand without scripts", async ({ browser, baseURL }) => {
@@ -38,7 +41,7 @@ test.describe("The start page tells that the platform is not ready", () => {
   test("while the backend cannot be reached", async ({ page }) => {
     await page.route(`${API}/**`, (route) => route.abort());
     await page.goto("/");
-    await expect(page.getByRole("status")).toHaveText(closed);
+    await expect(status(page)).toHaveText(closed);
     await expect(page.getByRole("heading", { name: "Knit Arcade" })).toBeVisible();
   });
 
@@ -51,19 +54,19 @@ test.describe("The start page tells that the platform is not ready", () => {
       }),
     );
     await page.goto("/");
-    await expect(page.getByRole("status")).toHaveText(closed);
+    await expect(status(page)).toHaveText(closed);
   });
 
   test("after the backend went away, and when it is back", async ({ page }) => {
     await page.clock.install();
     await page.goto("/");
-    await expect(page.getByRole("status")).toHaveText(open);
+    await expect(status(page)).toHaveText(open);
     await page.route(`${API}/**`, (route) => route.abort());
     await page.clock.fastForward("00:16");
-    await expect(page.getByRole("status")).toHaveText(closed);
+    await expect(status(page)).toHaveText(closed);
     await page.unroute(`${API}/**`);
     await page.clock.fastForward("00:16");
-    await expect(page.getByRole("status")).toHaveText(open);
+    await expect(status(page)).toHaveText(open);
   });
 });
 
@@ -71,7 +74,7 @@ test.describe("The start page tells that the platform is not ready", () => {
 test("The start page fits on the narrowest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/");
-  await expect(page.getByRole("status")).toBeInViewport({ ratio: 1 });
+  await expect(status(page)).toBeInViewport({ ratio: 1 });
   const { scrollWidth, clientWidth } = await page.evaluate(() => document.documentElement);
   expect(scrollWidth).toBe(clientWidth);
 });
@@ -80,13 +83,13 @@ test("The start page fits on the narrowest phone", async ({ page }) => {
 test.describe("An accessibility check finds nothing", () => {
   test("on the start page", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("status")).toHaveText("The workshop is open");
+    await expect(status(page)).toHaveText("The workshop is open");
     expect(await findAccessibilityViolations(page)).toEqual([]);
   });
 
   test("on the page of a game", async ({ page }) => {
     await page.goto("/play/sandbox");
-    await expect(page.getByRole("status")).toHaveText("Connected");
+    await expect(status(page)).toHaveText("Connected");
     expect(await findAccessibilityViolations(page)).toEqual([]);
   });
 });

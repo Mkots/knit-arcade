@@ -3,8 +3,8 @@ import { type AddressInfo, connect, createServer, type Socket } from "node:net";
 
 interface Proxy {
   readonly port: number;
-  /** Keeps back what clients send from now on. Resolves when something was kept back. */
-  hold(): Promise<void>;
+  /** Keeps back what clients send from now on. Resolves when something with this text was kept back. */
+  hold(text: string): Promise<void>;
   /** Passes on what was kept back, and everything after it. */
   release(): void;
   /** Loses everything on the open connections without closing them, as a broken network does. */
@@ -20,7 +20,9 @@ export async function startProxy(
 ): Promise<Proxy & AsyncDisposable> {
   const sockets = new Set<Socket>();
   const silenced = new Set<Socket>();
-  let held: { readonly flush: (() => void)[]; readonly onFirst: () => void } | undefined;
+  let held:
+    | { readonly flush: (() => void)[]; readonly text: string; readonly onText: () => void }
+    | undefined;
   let last: Buffer | undefined;
 
   const server = createServer((client) => {
@@ -40,7 +42,7 @@ export async function startProxy(
         store.write(data);
       } else {
         held.flush.push(() => store.write(data));
-        held.onFirst();
+        if (data.includes(held.text)) held.onText();
       }
     });
     store.on("data", (data) => {
@@ -54,9 +56,9 @@ export async function startProxy(
 
   return {
     port: address.port,
-    hold: () =>
+    hold: (text) =>
       new Promise((resolve) => {
-        held = { flush: [], onFirst: resolve };
+        held = { flush: [], text, onText: resolve };
       }),
     release: () => {
       const flush = held?.flush ?? [];

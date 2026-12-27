@@ -1,11 +1,11 @@
 # Dead code, dependencies, duplication, complexity and architecture. See ADR-0011.
 "$schema" = "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json"
 
-# Ladle finds its settings and the stories by itself.
-entry = ["packages/ui/src/**/*.stories.tsx", "packages/ui/.ladle/*"]
+# Ladle finds its settings and the stories by itself, and Payload every file in the directory of its migrations.
+entry = ["packages/ui/src/**/*.stories.tsx", "packages/ui/.ladle/*", "apps/cms/src/migrations/*.ts"]
 # Hidden directories are skipped otherwise.
 ignorePatterns = ["!packages/ui/.ladle/**"]
-supportEntry = ["packages/database/scripts/*.ts"]
+supportEntry = ["packages/database/scripts/*.ts", "packages/game-tickets/scripts/*.ts"]
 # Test suites start built applications. The dependencies order the tasks of Turborepo and are never imported.
 ignoreDependencies = ["@knit-arcade/api", "@knit-arcade/web", "@knit-arcade/game-sandbox"]
 rulePacks = ["tools/fallow-rules.jsonc"]
@@ -24,9 +24,18 @@ name = "api"
 patterns = ["apps/api/**"]
 
 [[boundaries.zones]]
+name = "game-server"
+patterns = ["apps/game-server/**"]
+
+[[boundaries.zones]]
+name = "cms"
+patterns = ["apps/cms/**"]
+
+[[boundaries.zones]]
 name = "game-sandbox"
 patterns = ["apps/game-sandbox/**"]
 
+# The first matching zone counts. So the zone of games/<id>/server has to stand before the one of games/<id>.
 [[boundaries.zones]]
 name = "games/meteor-rush"
 patterns = ["games/meteor-rush/**"]
@@ -64,6 +73,22 @@ name = "game-host"
 patterns = ["packages/game-host/**"]
 
 [[boundaries.zones]]
+name = "properties"
+patterns = ["packages/properties/**"]
+
+[[boundaries.zones]]
+name = "game-tickets"
+patterns = ["packages/game-tickets/**"]
+
+[[boundaries.zones]]
+name = "play-protocol"
+patterns = ["packages/play-protocol/**"]
+
+[[boundaries.zones]]
+name = "game-module"
+patterns = ["packages/game-module/**"]
+
+[[boundaries.zones]]
 name = "ui"
 patterns = ["packages/ui/**"]
 
@@ -83,13 +108,19 @@ patterns = ["tests/**"]
 from = "tests"
 allow = [
   "api",
+  "cms",
   "contracts",
   "database",
   "game-protocol",
   "game-sdk",
   "game-host",
+  "game-tickets",
+  "game-server",
+  "game-module",
+  "play-protocol",
   "jobs",
   "operations",
+  "properties",
 ]
 
 [[boundaries.rules]]
@@ -98,7 +129,15 @@ allow = ["contracts", "error-reports", "game-host", "game-protocol", "ui"]
 
 [[boundaries.rules]]
 from = "api"
-allow = ["contracts", "database", "error-reports"]
+allow = ["contracts", "database", "error-reports", "game-tickets", "properties"]
+
+[[boundaries.rules]]
+from = "game-server"
+allow = ["contracts", "error-reports", "game-module", "game-tickets", "play-protocol"]
+
+[[boundaries.rules]]
+from = "cms"
+allow = ["contracts"]
 
 [[boundaries.rules]]
 from = "game-sandbox"
@@ -139,6 +178,22 @@ allow = ["game-protocol"]
 [[boundaries.rules]]
 from = "game-host"
 allow = ["game-protocol"]
+
+[[boundaries.rules]]
+from = "properties"
+allow = []
+
+[[boundaries.rules]]
+from = "game-tickets"
+allow = []
+
+[[boundaries.rules]]
+from = "play-protocol"
+allow = []
+
+[[boundaries.rules]]
+from = "game-module"
+allow = []
 
 [[boundaries.rules]]
 from = "ui"

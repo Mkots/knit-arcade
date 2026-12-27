@@ -3,14 +3,15 @@ import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { z } from "zod";
 
+import { signOutTexts } from "../../texts/account.ts";
 import { askPlatform } from "../gateway/ask-platform.ts";
+import { useLanguage, useTexts } from "../language/texts.ts";
 import { describeFailure } from "./describe-failure.ts";
 import { changePlayer } from "./player-change.ts";
-import { texts } from "./texts.en.ts";
-
-const { signOut } = texts;
 
 export function SignOutSection(): ReactElement {
+  const texts = useTexts(signOutTexts);
+  const language = useLanguage();
   const { mutate, error, isPending, isSuccess } = useMutation({
     mutationFn: (everywhere: boolean) =>
       askPlatform("/auth/sign-out", {
@@ -25,17 +26,17 @@ export function SignOutSection(): ReactElement {
     <div className="flex flex-col items-start gap-4">
       {error !== null && (
         <p role="alert" className="text-berry-deep font-bold">
-          {describeFailure(error).form}
+          {describeFailure(error, language).form}
         </p>
       )}
       <Button disabled={isBusy} onClick={() => mutate(false)}>
-        {signOut.here}
+        {texts.here}
       </Button>
       <Button disabled={isBusy} onClick={() => mutate(true)} aria-describedby="sign-out-everywhere">
-        {signOut.everywhere}
+        {texts.everywhere}
       </Button>
       <p id="sign-out-everywhere" className="text-bark text-sm">
-        {signOut.explanation}
+        {texts.explanation}
       </p>
     </div>
   );

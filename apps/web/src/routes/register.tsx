@@ -3,12 +3,14 @@ import type { ReactElement } from "react";
 
 import { accountRoute, returnSearchSchema } from "../features/account/account-route.ts";
 import { RegisterForm } from "../features/account/register-form.tsx";
-import { texts } from "../features/account/texts.en.ts";
+import { textsIn } from "../features/language/texts.ts";
+import { registerTexts } from "../texts/account.ts";
 
 export const Route = createFileRoute("/register")({
   validateSearch: returnSearchSchema,
   headers: accountRoute.headers,
-  head: () => accountRoute.describe(texts.register.title),
+  head: ({ match: { context } }) =>
+    accountRoute.describe(context.language, textsIn(registerTexts, context.language).title),
   component: Page,
 });
 

@@ -126,9 +126,9 @@ jobs:
       - run: mkdir reports
       - run: pnpm exec specknit --profile ci lint
         if: ${{ !cancelled() }}
-      - run: pnpm exec specknit --profile ci trace --html-report reports/traceability.html
+      - run: pnpm spec:trace --profile ci --html-report reports/traceability.html
         if: ${{ !cancelled() }}
-      - run: pnpm exec specknit --profile ci gate --html-report reports/gate.html
+      - run: pnpm spec:gate --profile ci --html-report reports/gate.html
         if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

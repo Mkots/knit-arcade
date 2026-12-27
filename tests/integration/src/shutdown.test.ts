@@ -18,7 +18,7 @@ it("answers the request in progress, takes no new ones, closes its connections a
   expect((await fetch(`${api.url}/health/ready`)).status).toBe(200);
 
   // The query of this request does not reach the database before the signal.
-  const isWaiting = proxy.hold();
+  const isWaiting = proxy.hold("select 1");
   const inProgress = fetch(`${api.url}/health/ready`);
   await isWaiting;
   const stopping = api.waitForLog("shutting down");

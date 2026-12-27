@@ -1,6 +1,6 @@
 # Quickstart: App Shell
 
-> After implementation. None of these commands shows the feature today.
+> The account area and the notice of the operator do not exist yet.
 
 ## Prepare
 

@@ -9,8 +9,9 @@ services:
       - dist/migrate.mjs
     environment:
       DATABASE_URL: postgres://knit_migrations:${POSTGRES_MIGRATIONS_PASSWORD}@10.87.10.2:5432/knit_arcade
+    # Fixed, see api.yaml.
     networks:
-      data: {}
+      data: { ipv4_address: 10.87.10.12 }
     read_only: true
     cap_drop:
       - ALL

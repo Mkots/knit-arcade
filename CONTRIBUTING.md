@@ -23,6 +23,24 @@ revision of the requirement (`#1` to `#2`). Every tag with the old revision then
 A review of a test is a statement by a person. Only people fill in the column `Reviewed` in `scenarios.md` or run
 `specknit scenarios approve`.
 
+## Take a designed feature into implementation
+
+A design can be in `main` before its code. The head of its `spec.md`, above the first `##`, says what is not implemented, and `pnpm spec:trace` and
+`pnpm spec:gate` demand no code and no tests of that:
+
+| State | Head of `spec.md` | Code and tests are demanded of |
+|---|---|---|
+| Designed | `**Status**: Draft. Designed, not implemented` | Nothing |
+| Partly built | `**Status**: In implementation`<br>`**Not implemented yet**: FR-003, FR-004, SC-001` | Every requirement that is not in the list |
+| Built | `**Status**: Implemented`, without a list | Every requirement |
+
+1. In the pull request with the first code of the feature, change the status and list everything that this pull request does not finish, on one line.
+2. Take a requirement out of the list in the pull request that adds its code and all tests under its `Needs:`. A requirement in the list must not have
+   any tag, so a half-finished one cannot be merged.
+3. Remove the line with the last requirement.
+
+`Draft` alone excuses nothing. See [ADR-0039](.specify/memory/adr/0039-demand-evidence-only-for-requirements-that-are-implemented.md).
+
 ## Add a game
 
 See [games/README.md](games/README.md).
@@ -63,6 +81,9 @@ graph. They stay on your machine, in `.claude/settings.local.json`.
 |---|---|---|---|
 | `packages/database/src/generated/types.ts` | The migrated database | `pnpm db:codegen` | yes |
 | `apps/web/src/routeTree.gen.ts` | The files in `apps/web/src/routes` | `pnpm --filter @knit-arcade/web build`, or `pnpm dev` | yes |
+| `apps/cms/src/routeTree.gen.ts` | The files in `apps/cms/src/routes` | `pnpm --filter @knit-arcade/cms build` | yes |
+| `apps/cms/src/routes/_payload/importMap.js` | The components that the collections of the CMS name | `pnpm --filter @knit-arcade/cms payload generate:importmap` | yes |
+| `apps/cms/src/migrations/*_initial.*`, and later ones for the collections | The collections of the CMS | `pnpm --filter @knit-arcade/cms payload migrate:create <name>`, then complete the imports with `type` and delete the new `index.ts` | yes |
 | `pnpm-lock.yaml` | The manifests and the catalog | `pnpm install` | yes |
 | The marked overview at the top of `CLAUDE.md` | Gortex | `pnpm graph:overview` | yes |
 | `.claude/skills/spec*`, `.specify/templates`, the marked block in `CLAUDE.md` | Specknit | `specknit init --claude-md` | yes |

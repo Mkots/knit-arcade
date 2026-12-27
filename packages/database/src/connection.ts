@@ -23,5 +23,8 @@ export function createDatabase({ url, onError }: DatabaseOptions): Database {
     keepAliveInitialDelayMillis: 10_000,
   });
   pool.on("error", onError);
+  // The pool only listens to idle connections. Without a listener, one that breaks between two statements of a transaction would
+  // end the process. The next statement fails and tells the caller.
+  pool.on("connect", (client) => client.on("error", () => {}));
   return new Kysely<DB>({ dialect: new PostgresDialect({ pool }) });
 }

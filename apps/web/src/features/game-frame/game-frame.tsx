@@ -1,20 +1,11 @@
-import {
-  type GameFailure,
-  type GameSession,
-  type GameSessionState,
-  openGame,
-} from "@knit-arcade/game-host";
+import { type GameSession, type GameSessionState, openGame } from "@knit-arcade/game-host";
 import type { GameManifest } from "@knit-arcade/game-protocol";
 import { Button } from "@knit-arcade/ui";
 import { useBlocker } from "@tanstack/react-router";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 
-const FAILURES: Record<GameFailure, string> = {
-  untrusted_origin: "This game comes from a place that the arcade does not trust",
-  platform_origin: "This game must not share the address of the arcade",
-  timeout: "The game did not answer in time",
-  unsupported_version: "The game does not fit this version of the arcade",
-};
+import { playTexts } from "../../texts/play.ts";
+import { useTexts } from "../language/texts.ts";
 
 interface GameFrameProps {
   readonly manifest: GameManifest;
@@ -23,6 +14,7 @@ interface GameFrameProps {
 
 /** Shows a game, its state, and the button that closes it. */
 export function GameFrame({ manifest, trustedOrigins }: GameFrameProps): ReactElement {
+  const texts = useTexts(playTexts);
   const container = useRef<HTMLDivElement>(null);
   const session = useRef<GameSession>(null);
   const [state, setState] = useState<GameSessionState>({ status: "loading" });
@@ -51,27 +43,16 @@ export function GameFrame({ manifest, trustedOrigins }: GameFrameProps): ReactEl
   const isOpen = state.status === "loading" || state.status === "connected";
   return (
     <>
-      <output className="font-bold">{describe(state)}</output>
+      <output className="font-bold">
+        {texts[state.status === "failed" ? state.reason : state.status]}
+      </output>
       <div
         ref={container}
-        className="rounded-patch bg-linen aspect-video w-full overflow-hidden shadow-lg *:size-full"
+        className="rounded-patch bg-linen aspect-video w-full overflow-hidden shadow-patch *:size-full"
       />
       <Button disabled={!isOpen} onClick={() => void session.current?.close()}>
-        Close the game
+        {texts.close}
       </Button>
     </>
   );
-}
-
-function describe(state: GameSessionState): string {
-  switch (state.status) {
-    case "loading":
-      return "Connecting…";
-    case "connected":
-      return "Connected";
-    case "closed":
-      return "The game is closed";
-    case "failed":
-      return FAILURES[state.reason];
-  }
 }

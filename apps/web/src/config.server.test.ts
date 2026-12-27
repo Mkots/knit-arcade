@@ -2,16 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import { readWebConfig } from "./config.server.ts";
 
+const environment = {
+  API_URL: "https://api.arcade.example",
+  API_INTERNAL_URL: "http://api:4000",
+  GATEWAY_KEY: "a".repeat(32),
+  WEB_ORIGIN: "https://arcade.example",
+  GAME_MANIFESTS_FILE: "games.json",
+  TRUSTED_GAME_ORIGINS: "https://one.example, https://two.example",
+};
+
 describe("readWebConfig", () => {
   it("reads valid settings", () => {
-    const environment = {
-      API_URL: "https://api.arcade.example",
-      API_INTERNAL_URL: "http://api:4000",
-      GATEWAY_KEY: "a".repeat(32),
-      WEB_ORIGIN: "https://arcade.example",
-      GAME_MANIFESTS_FILE: "games.json",
-      TRUSTED_GAME_ORIGINS: "https://one.example, https://two.example",
-    };
     expect(readWebConfig(environment)).toEqual({
       apiUrl: "https://api.arcade.example",
       apiInternalUrl: "http://api:4000",
@@ -19,8 +20,17 @@ describe("readWebConfig", () => {
       webOrigin: "https://arcade.example",
       gameManifestsFile: "games.json",
       trustedGameOrigins: ["https://one.example", "https://two.example"],
+      testPages: false,
       reports: undefined,
     });
+  });
+
+  it("offers the pages for tests, but never in production", () => {
+    const testing = { ...environment, WEB_TEST_PAGES: "true" };
+    expect(readWebConfig(testing).testPages).toBe(true);
+    const inProduction = { ...testing, SENTRY_ENVIRONMENT: "production" };
+    expect(() => readWebConfig(inProduction)).toThrow("WEB_TEST_PAGES");
+    expect(readWebConfig({ ...inProduction, WEB_TEST_PAGES: "false" }).testPages).toBe(false);
   });
 
   it("names every invalid setting, and shows no value", () => {

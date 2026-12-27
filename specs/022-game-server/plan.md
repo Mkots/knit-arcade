@@ -6,7 +6,7 @@
 
 `apps/game-server` is one Node.js process that accepts WebSockets, checks tickets, keeps running sessions in memory and reports to the Platform API. Each game runs in a
 worker, a child process of its own, so that it can be ended whatever its code does. Two small packages hold the play protocol and the contract of a module with its shared tests.
-`apps/game-demo` starts the same server with one game and a minimal page. Nothing of this is implemented.
+`apps/game-demo` starts the same server with one game and a minimal page. Phases 1 to 7 of the [tasks](./tasks.md) are implemented. The standalone demo, the numbers and production are not.
 
 ## Technical Context
 
@@ -79,7 +79,7 @@ and the tests call. A test passes the counter game and never changes the registr
 
 `supervisor.ts` starts a worker for each game with `child_process.fork`:
 
-- The entry `worker.ts` gets the identifier of its game as argument, loads this one module from the registry and says `ready` with its version, rate of steps and contract.
+- The entry `worker.ts` gets the identifier of its game as argument, loads this one module from the registry, checks its version, rate of steps and contract, and says `ready` with its version.
 - The environment has only `NODE_ENV`, `TZ` and the identifier. The credential, the keys and the address of the Platform API stay in the server process.
 - `--max-old-space-size=64` limits the heap. Memory outside of the heap is not covered by it. So the supervisor reads the resident memory of each worker once a second from
   `/proc/<pid>/statm`, and ends a worker above 128 MB. Outside of Linux this second check is off.
@@ -94,11 +94,11 @@ Messages between server and worker are JSON with a Zod schema on both sides, and
 | `create` with seed | `created` with the view |
 | `command` with number and body | `applied` or `rejected`, with number |
 | `pause`, `run` | none |
-| `continue` | `applied` with the view |
+| `continue` | `view` |
 | `finish` with the reason | `finished` with score, performance, metrics and duration |
 | `drop` | none |
 
-Without being asked, a worker sends `view`, `completed` with the result, `defeated` with `continueAllowed`, and `session_failed`. It makes the view, turns it into text and checks its size. The server process passes this text on without parsing it.
+Without being asked, a worker sends `view`, `completed` with the result, `defeated` with `continueAllowed` and the result with which the session ends unless a continue is applied, and `session_failed`. It makes the view, turns it into text and checks its size. The server process passes this text on without parsing it.
 
 **Case "A module runs in an endless loop"**: the answers stop, the worker is killed after 2 seconds. **Case "A module allocates memory without an end"**: the heap limit or the check of the resident memory ends it.
 **Case "A module returns a performance of 1001"**: the worker checks every result with the schema of the contract, and sends `session_failed` for this session only. An exception of the module is handled in the same way.
@@ -139,8 +139,8 @@ A demo is dropped. **Case "A session is resumed after the server restarted"**: t
 lost connection (**case "The connection is lost while a continue is offered"**). A ticket for this number leads to `continue`, `continued` and `run`. The timer ends the session as `defeated`. A ticket after that gets `continue_expired` and does not change
 the result (**case "A ticket for a continue arrives after the offer ended"**).
 
-**End**: the worker decides, because it handles all messages of a session one after the other. The server sends `finish` when the player leaves or a time is over. If the worker has already sent `completed` or `defeated`, it ignores `finish`, and the first end stands. The outcome of `finish` is
-`defeated` while an offer is open or being asked for, and `abandoned` otherwise. The result is kept for 5 minutes for a page that returns.
+**End**: the worker decides, because it handles all messages of a session one after the other. The server sends `finish` when the player leaves or a time is over, unless the game waits for a continue. Then it ends the session with the result of the defeat. If the worker has already sent `completed` or `defeated`, it ignores `finish`, and the first end stands. The outcome of `finish` is
+`abandoned`. The result is kept for 5 minutes for a page that returns.
 
 ### Game time
 
@@ -242,19 +242,24 @@ specs/022-game-server/
 
 ```text
 apps/game-server/
-├── package.json             # exports ./server and ./worker
+├── package.json             # exports ./run and ./worker
 ├── tsdown.config.ts         # entries main and worker
 ├── vitest.config.ts         # source game-server
 └── src/
-    ├── main.ts              # settings, error reports, signals
+    ├── main.ts              # runs the games of the registry
+    ├── run.ts               # settings, error reports, signals
+    ├── clock.ts
     ├── config.ts
+    ├── error-reports.ts
     ├── server.ts            # HTTP, WebSocket, startGameServer
+    ├── play.ts              # all games and sessions, without HTTP
     ├── registry.ts          # the games
     ├── admission.ts
     ├── tickets.ts           # used tickets
     ├── start.ts             # confirmed start
     ├── demo.ts
     ├── capacity.ts
+    ├── running-session.ts   # the data of a session
     ├── session.ts           # state machine
     ├── ends.ts              # outcome and the one end
     ├── interruptions.ts     # lost connections
@@ -267,6 +272,7 @@ apps/game-server/
     ├── lease.ts
     ├── supervisor.ts
     ├── worker.ts            # entry of the child process
+    ├── worker-process.ts    # loads one module and connects it, also for tests
     ├── worker-runtime.ts    # calls the module, checks its answers
     ├── worker-messages.ts
     ├── game-clock.ts

@@ -4,7 +4,7 @@ const SANDBOX = "https://sandbox.knit-arcade.win";
 
 test("the start page tells that the platform is ready", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("status")).toHaveText("The workshop is open");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText("The workshop is open");
 });
 
 test("the start page only names files that exist", async ({ request }) => {
@@ -30,7 +30,7 @@ for (const { name, address, ready, project } of [
 ]) {
   test(`the error tracking accepts an error of the ${name}`, async ({ page }) => {
     await page.goto(address, { waitUntil: "networkidle" });
-    await expect(page.getByRole("status")).toHaveText(ready);
+    await expect(page.getByRole("main").getByRole("status")).toHaveText(ready);
     const answer = page.waitForResponse((response) =>
       response.url().startsWith(`https://errors.knit-arcade.win/api/${project}/envelope/`),
     );

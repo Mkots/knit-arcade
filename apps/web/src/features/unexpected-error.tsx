@@ -1,14 +1,25 @@
+import { SectionState } from "@knit-arcade/ui";
 import type { ReactElement } from "react";
+
+import { pageTexts } from "../texts/shell.ts";
+import { addressIn } from "./language/languages.ts";
+import { useLanguage, useTexts } from "./language/texts.ts";
 
 /** Says nothing about the cause, because the error may contain details of the server. */
 export function UnexpectedError(): ReactElement {
+  const texts = useTexts(pageTexts);
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-8">
-      <h1 className="text-3xl font-bold">A tangled thread</h1>
-      <p>Something went wrong. Please try again in a moment.</p>
-      <a href="/" className="underline">
-        Back to the start page
-      </a>
-    </main>
+    <div className="flex flex-col gap-4">
+      <h1 className="text-3xl font-bold">{texts.unexpected}</h1>
+      <SectionState mood="sad" text={texts.unexpectedReason}>
+        {/* Loads the page again, because the application may be broken. */}
+        <a
+          href={addressIn(useLanguage(), "/")}
+          className="inline-flex min-h-11 items-center underline"
+        >
+          {texts.back}
+        </a>
+      </SectionState>
+    </div>
   );
 }

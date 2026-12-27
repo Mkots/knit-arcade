@@ -1,0 +1,37 @@
+/* Only `transform` and `opacity` move, so nothing changes its place in the layout. */
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(-12px);
+  }
+
+  to {
+    transform: translateY(12px);
+  }
+}
+
+/* A card that rises a little under the pointer or with the focus. */
+@utility lift {
+  transition: transform 150ms ease-out;
+
+  &:hover,
+  &:focus-visible,
+  &:focus-within {
+    transform: translateY(-4px);
+  }
+}
+
+/* The way of a layer follows the scrolling. Browsers without this show it standing still. */
+@utility parallax {
+  @supports (animation-timeline: view()) {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+}

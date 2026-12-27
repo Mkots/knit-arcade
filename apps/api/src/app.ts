@@ -1,22 +1,25 @@
-import type { ErrorEnvelope } from "@knit-arcade/contracts";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import type { Logger } from "pino";
 
 import type { ApiEnvironment } from "./environment.ts";
+import { failure } from "./failure.ts";
 import { requireGatewayKey } from "./gateway-key.ts";
-import type { Probe } from "./modules/health/readiness.ts";
+import type { Probes } from "./modules/health/readiness.ts";
 import { createHealthRoutes } from "./modules/health/routes.ts";
 import { Refusal, unavailable } from "./refusal.ts";
 import { isStoreFailure } from "./store-failure.ts";
 
-interface AppOptions {
+interface BaseOptions {
   readonly logger: Logger;
+  readonly reportError: (error: unknown, requestId: string) => void;
+}
+
+interface AppOptions extends BaseOptions {
   /** The only origin whose pages may read responses. */
   readonly webOrigin: string;
-  readonly probes: Readonly<Record<string, Probe>>;
-  readonly reportError: (error: unknown, requestId: string) => void;
+  readonly probes: Probes;
   /** What only the web application may use, on behalf of a browser. */
   readonly platform: PlatformOptions;
 }
@@ -35,6 +38,26 @@ export function createApp({
   reportError,
   platform,
 }: AppOptions): Hono<ApiEnvironment> {
+  const app = createBaseApp({ logger, reportError });
+  app.use(secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
+  // Before everything that answers by itself, such as the next line.
+  app.use("/v1/*", requireGatewayKey(platform.gatewayKeys));
+  app.use(cors({ origin: webOrigin, exposeHeaders: ["x-request-id"] }));
+
+  app.route("/health", createHealthRoutes(probes));
+
+  app.use("/v1/*", async (context, next) => {
+    context.header("cache-control", "private, no-store");
+    await next();
+  });
+  app.use("/v1/*", platform.authenticate);
+  for (const routes of platform.routes) app.route("/v1", routes);
+
+  return app;
+}
+
+/** What the public and the internal listener have in common: identifiers, the log, and one form of errors. */
+export function createBaseApp({ logger, reportError }: BaseOptions): Hono<ApiEnvironment> {
   const app = new Hono<ApiEnvironment>();
 
   app.use(async (context, next) => {
@@ -54,19 +77,6 @@ export function createApp({
       "request",
     );
   });
-  app.use(secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
-  // Before everything that answers by itself, such as the next line.
-  app.use("/v1/*", requireGatewayKey(platform.gatewayKeys));
-  app.use(cors({ origin: webOrigin, exposeHeaders: ["x-request-id"] }));
-
-  app.route("/health", createHealthRoutes(probes));
-
-  app.use("/v1/*", async (context, next) => {
-    context.header("cache-control", "private, no-store");
-    await next();
-  });
-  app.use("/v1/*", platform.authenticate);
-  for (const routes of platform.routes) app.route("/v1", routes);
 
   // [impl:engineering-foundation/fr-009#1]
   app.notFound((context) =>
@@ -92,13 +102,4 @@ function refuse(context: Context<ApiEnvironment>, refusal: Refusal): Response {
   const { status, code, message, details, retryAfterSeconds } = refusal;
   if (retryAfterSeconds !== undefined) context.header("retry-after", String(retryAfterSeconds));
   return context.json(failure(code, message, context.get("requestId"), details), status);
-}
-
-function failure(
-  code: string,
-  message: string,
-  requestId: string,
-  details?: Refusal["details"],
-): ErrorEnvelope {
-  return { error: { code, message, requestId, ...(details !== undefined && { details }) } };
 }

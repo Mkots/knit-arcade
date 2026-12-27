@@ -8,6 +8,8 @@
     "test:tooling": "vitest run"
   },
   "devDependencies": {
+    "@knit-arcade/evidence": "workspace:*",
+    "@knit-arcade/operations": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",
