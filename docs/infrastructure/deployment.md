@@ -124,6 +124,7 @@ Releases up to `v0.1.2` have no such tag, so neither way can deploy them.
 |---|---|
 | What runs, from which image, how full is the disk, how old is the backup? | `pnpm infra:status` |
 | Does it work for visitors? | `pnpm infra:smoke` |
+| Are the pages fast at real visits of the last 28 days? | `pnpm infra:web-vitals` |
 | What went wrong inside? | `https://errors.knit-arcade.win`, or the logs of the container in the panel of Pier |
 
 The check from outside sends one error, "Check of production. Nothing is wrong", to the projects of the web application and the sandbox.

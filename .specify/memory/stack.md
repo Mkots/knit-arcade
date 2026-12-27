@@ -70,7 +70,7 @@ What the project uses today. Versions are in the linked files and are not repeat
 | Browser | Playwright with Google Chrome, and axe | [`playwright`](../../tests/e2e/package.json) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
 | Properties | fast-check | [`fast-check`](../../packages/properties/package.json) | [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) |
 | Laboratory checks of pages, approved and not installed | Lighthouse | [`lighthouse`](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) | [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) |
-| Field measurement of pages, approved and not installed | web-vitals | [`web-vitals`](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) | [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) |
+| Field measurement of pages | web-vitals | [`web-vitals`](../../apps/web/package.json) | [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) |
 | Requirements and evidence | Specknit | [`specknit`](../../package.json), [`gate`](../../specknit.toml) | [ADR-0012](adr/0012-develop-from-specifications-with-specknit.md) |
 
 ## Production

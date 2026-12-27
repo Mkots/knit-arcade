@@ -99,7 +99,7 @@ their prices and owners, `exchange` the way from stitches to beads, `daily-rewar
 stitches for play, `player-profile` the
 looks and results that everybody sees, `tournaments` entries, standings and prizes, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
 levels of a season, `daily-quests` three goals for each player and day, `achievements` goals in three tiers, `leaderboards` the rankings of seasons and games, `game-storage` one document for each player and game, with the rules that it shares with the demos through
-`packages/game-protocol`, and `game-sessions` the paid sessions from their charge to their settlement or refund.
+`packages/game-protocol`, `game-sessions` the paid sessions from their charge to their settlement or refund, and `web-vitals` counts of how fast pages were at real visits. Its route is the only one that never learns who the player is.
 
 `game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
 list of `SettlementParticipant`, whose grants belong to the settlement. The Game Server reports to it over the internal listener, which no other network can reach. The tickets with which a
