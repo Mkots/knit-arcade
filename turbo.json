@@ -63,6 +63,11 @@
       "env": ["VITE_TRUSTED_HOST_ORIGINS"],
       "outputs": ["dist/**"]
     },
+    "@knit-arcade/memory-grid#build": {
+      "dependsOn": ["topology"],
+      "env": ["VITE_TRUSTED_HOST_ORIGINS"],
+      "outputs": ["dist/**"]
+    },
     "typecheck": {
       "dependsOn": ["topology"],
       "outputs": []

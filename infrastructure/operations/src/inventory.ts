@@ -73,7 +73,12 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
     credentials: {},
     route: {
       service: "caddy",
-      names: ["www.knit-arcade.win", "sandbox.knit-arcade.win", "ui.knit-arcade.win"],
+      names: [
+        "www.knit-arcade.win",
+        "sandbox.knit-arcade.win",
+        "memory.knit-arcade.win",
+        "ui.knit-arcade.win",
+      ],
     },
   },
 ];
@@ -119,7 +124,15 @@ export interface ApplicationStack {
 }
 
 /** The names of the applications of a release, in the order of their deployment. */
-export const APPLICATION_NAMES = ["api", "game-server", "web", "sandbox", "ui", "jobs"] as const;
+export const APPLICATION_NAMES = [
+  "api",
+  "game-server",
+  "web",
+  "sandbox",
+  "memory-grid",
+  "ui",
+  "jobs",
+] as const;
 export type ApplicationName = (typeof APPLICATION_NAMES)[number];
 
 /** The stacks of each application, in their order. A failure stops before the next one. */
@@ -185,6 +198,7 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
       job: "publish",
     },
   ],
+  "memory-grid": [{ name: "knit-arcade-memory-grid", file: "memory-grid.yaml", job: "publish" }],
   ui: [{ name: "knit-arcade-ui", file: "ui.yaml", job: "publish" }],
   jobs: [
     {

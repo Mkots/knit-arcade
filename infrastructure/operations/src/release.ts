@@ -14,10 +14,11 @@ const releaseSchema = z.object({
   commit: commitSchema,
   applications: z.object({
     api: applicationSchema,
-    // Releases from before this application do not have it, and can still be deployed.
+    // Releases from before an optional application do not have it, and can still be deployed.
     "game-server": applicationSchema.optional(),
     web: applicationSchema,
     sandbox: applicationSchema,
+    "memory-grid": applicationSchema.optional(),
     ui: applicationSchema,
     jobs: applicationSchema,
   } satisfies Record<ApplicationName, z.ZodType>),

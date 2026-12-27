@@ -135,6 +135,13 @@ const ANSWERS: readonly Answer[] = [
     headers: { "content-security-policy": `frame-ancestors ${PLATFORM}` },
   },
   {
+    name: "Memory Grid",
+    address: "https://memory.knit-arcade.win/",
+    status: 200,
+    body: /<title>Memory Grid</,
+    headers: { "content-security-policy": `frame-ancestors ${PLATFORM}` },
+  },
+  {
     name: "component catalog",
     address: "https://ui.knit-arcade.win/",
     status: 200,

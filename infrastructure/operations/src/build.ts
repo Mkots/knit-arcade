@@ -56,6 +56,14 @@ const RECIPES: Readonly<Record<ApplicationName, Recipe>> = {
     maps: { directory: "dist/assets" },
     environment: { VITE_TRUSTED_HOST_ORIGINS: "https://knit-arcade.win" },
   },
+  "memory-grid": {
+    workspace: "@knit-arcade/memory-grid",
+    dockerfile: "static.Dockerfile",
+    context: "games/memory-grid/dist",
+    options: staticOptions("memory-grid"),
+    files: [`${SCRIPTS}/publish.sh`],
+    environment: { VITE_TRUSTED_HOST_ORIGINS: "https://knit-arcade.win" },
+  },
   ui: {
     workspace: "@knit-arcade/ui",
     dockerfile: "static.Dockerfile",

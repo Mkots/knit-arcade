@@ -21,6 +21,7 @@ const NAMES = [
   "game-server",
   "web",
   "sandbox",
+  "memory-grid",
   "ui",
   "jobs",
 ] as const satisfies ApplicationName[];
@@ -269,7 +270,7 @@ describe("A release", () => {
       .object({ tree: z.array(z.object({ path: z.string(), content: z.string() })) })
       .parse(tree);
     expect(files.map(({ path }) => path).toSorted()).toEqual(
-      ["api", "game-server", "jobs", "migrations", "sandbox", "ui", "web"].map(
+      ["api", "game-server", "jobs", "memory-grid", "migrations", "sandbox", "ui", "web"].map(
         (name) => `knit-arcade-${name}/docker-compose.yml`,
       ),
     );

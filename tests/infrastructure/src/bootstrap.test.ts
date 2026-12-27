@@ -197,7 +197,7 @@ describe("Provisioning", () => {
 
     const names = (await server.pier.listDomains()).map(({ domain }) => domain);
     expect(names.toSorted()).toEqual(
-      ["errors", "s3", "sandbox", "ui", "www"].map((name) => `${name}.knit-arcade.win`),
+      ["errors", "memory", "s3", "sandbox", "ui", "www"].map((name) => `${name}.knit-arcade.win`),
     );
     for (const name of names) {
       const options = ["-s", "-o", "/dev/null", "-w", "%{redirect_url}"];

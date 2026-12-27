@@ -163,7 +163,17 @@ describe("A game is added to the server without access to a store or a player", 
   });
 
   it("by a release that replaces its container alone, and gives it no key to sign with", async () => {
-    const stacks = ["migrations", "api", "game-server", "web", "sandbox", "ui", "jobs", "data"]
+    const stacks = [
+      "migrations",
+      "api",
+      "game-server",
+      "web",
+      "sandbox",
+      "memory-grid",
+      "ui",
+      "jobs",
+      "data",
+    ]
       .concat("errors", "storage")
       .map((name) => ({ id: name, name: `knit-arcade-${name}`, status: "running" }));
     const owned = new Map<string, Record<string, string>>([
