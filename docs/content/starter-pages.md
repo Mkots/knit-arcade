@@ -84,7 +84,7 @@ Knit Arcade is a demonstration project, hosted in Ukraine. It stores only what t
 | Data | Why | How long |
 |---|---|---|
 | Email address and password, which is only stored in a form that cannot be read | To sign you in and to send you links | Until you delete your account |
-| Nickname, look, results, places | To show them to you and to others | Until you delete your account. Places in finished tournaments then show "Former player" |
+| Nickname, month of registration, look, results, places | To show them to you and to others | Until you delete your account. Places in finished tournaments then show "Former player" |
 | Movements of beads and stitches | To explain your balance | They stay after a deletion, without your address and nickname |
 | Network address, in the logs of the servers | To find failures and to stop attacks | Until newer entries push the old ones out. The logs have a limit in size and none in time |
 | Reports of errors in your browser | To repair the arcade | 90 days |
