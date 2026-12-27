@@ -48,6 +48,7 @@ export const viewSchema = z.object({
   turnsLeft: z.int().min(0),
   secondsLeft: z.int().min(0),
   walls: z.array(positionSchema),
+  entrance: positionSchema,
   stairs: positionSchema,
   chest: positionSchema,
   chestOpen: z.boolean(),

@@ -23,6 +23,7 @@ export interface Monster {
 /** Everything that decides how a turn goes on one floor. A client sees all of it. */
 export interface Situation {
   readonly walls: readonly Position[];
+  readonly entrance: Position;
   readonly stairs: Position;
   readonly chest: Position;
   readonly chestOpen: boolean;

@@ -13,6 +13,7 @@ export function drawRun(drawing: string, changes: Partial<Run> = {}): Run {
   return {
     ...startRun(SEED),
     walls: plan.walls,
+    entrance: plan.entrance,
     stairs: plan.stairs,
     chest: plan.chest,
     hero: plan.entrance,

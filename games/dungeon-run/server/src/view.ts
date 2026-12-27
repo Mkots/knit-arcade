@@ -17,6 +17,7 @@ export function describeView(run: Run): View {
     turnsLeft: MAX_TURNS - run.turn,
     secondsLeft: Math.max(0, Math.ceil((MAX_PLAY_MS - run.playedMs) / SECOND_MS)),
     walls: [...run.walls],
+    entrance: run.entrance,
     stairs: run.stairs,
     chest: run.chest,
     chestOpen: run.chestOpen,

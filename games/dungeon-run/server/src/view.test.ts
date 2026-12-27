@@ -12,6 +12,7 @@ const SHOWN = [
   "chest",
   "chestOpen",
   "chests",
+  "entrance",
   "floor",
   "health",
   "hero",

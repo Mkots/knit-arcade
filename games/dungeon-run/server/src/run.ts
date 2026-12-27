@@ -44,6 +44,7 @@ export function enterFloor(journey: Journey, floor: number): Run {
     random,
     floor,
     walls: plan.walls,
+    entrance: plan.entrance,
     stairs: plan.stairs,
     chest: plan.chest,
     chestOpen: false,
