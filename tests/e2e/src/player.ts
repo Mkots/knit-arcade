@@ -34,6 +34,12 @@ export async function sendCredentials(
   await page.locator("form").getByRole("button").click();
 }
 
+/** Follows an entry of the menu of the account in the header. */
+export async function followAccountMenu(page: Page, name: string): Promise<void> {
+  await page.getByRole("button", { name: "Account", exact: true }).click();
+  await page.getByRole("navigation", { name: "Account" }).getByRole("link", { name }).click();
+}
+
 /** Registers a player, whose account page is open afterwards. */
 export async function registerPlayer(page: Page, email = createEmail()): Promise<string> {
   await page.goto("/register?to=/account");

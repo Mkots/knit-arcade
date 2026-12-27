@@ -24,6 +24,9 @@ interface Refused {
   readonly reasons: readonly Reason[];
 }
 
+/** The answer of a module to a document. */
+export type Applied = { readonly status: "accepted" } | Refused;
+
 export type PreviewResult =
   | { readonly status: "created"; readonly url: string; readonly expiresAt: Date }
   | Refused;
@@ -38,13 +41,36 @@ export interface DefinitionKind<Document = unknown> {
   readonly schema: z.ZodType<Document>;
   readonly withdrawable: boolean;
   /** The document is `null` for a withdrawal. */
-  applyDefinition(
-    tx: Transaction,
-    definition: Definition<Document | null>,
-  ): Promise<{ readonly status: "accepted" } | Refused>;
+  applyDefinition(tx: Transaction, definition: Definition<Document | null>): Promise<Applied>;
   createPreview?(tx: Transaction, definition: Definition<Document>): Promise<PreviewResult>;
   /** What exists from the first start. */
   readonly shipped?: readonly { readonly id: string; readonly document: JsonValue }[];
+}
+
+interface PermanentKind<Document> {
+  readonly kind: DefinitionKindName;
+  readonly schema: z.ZodType<Document>;
+  readonly apply: (tx: Transaction, definition: Definition<Document>) => Promise<Applied>;
+  readonly shipped?: DefinitionKind["shipped"];
+}
+
+/** A kind whose documents are never withdrawn, so that its module always gets a document. */
+export function createPermanentKind<Document>({
+  kind,
+  schema,
+  apply,
+  shipped = [],
+}: PermanentKind<Document>): DefinitionKind<Document> {
+  return {
+    kind,
+    schema,
+    withdrawable: false,
+    applyDefinition: (tx, { document, ...rest }) => {
+      if (document === null) throw new Error(`A document of the kind ${kind} was withdrawn`);
+      return apply(tx, { ...rest, document });
+    },
+    shipped,
+  };
 }
 
 export interface Publication {
@@ -52,7 +78,8 @@ export interface Publication {
   readonly id: string;
   readonly version: number;
   readonly document: JsonValue;
-  readonly actor: Actor;
+  /** `null` for a command of an operator, which leaves no entry in the audit of the administrators. */
+  readonly actor: Actor | null;
 }
 
 type PublicationResult =
@@ -84,8 +111,9 @@ export async function publishDefinition(
     const inForce = await lockDefinition(tx, kind.kind, id);
     const at = clock();
     const hash = hashContent(document);
-    const record = async (result: string, details: Readonly<Record<string, JsonValue>>) =>
-      writeAuditEntry(tx, {
+    const record = async (result: string, details: Readonly<Record<string, JsonValue>>) => {
+      if (actor === null) return;
+      await writeAuditEntry(tx, {
         at,
         actor,
         action: document === null ? "definition.withdraw" : "definition.publish",
@@ -93,6 +121,7 @@ export async function publishDefinition(
         result,
         details: { version, ...details },
       });
+    };
 
     if (inForce !== undefined && version <= inForce.version) {
       const currentVersion = inForce.version;
@@ -119,7 +148,7 @@ export async function publishDefinition(
 /** Asks the module of the kind for a page that shows a draft. What is in force does not change. */
 export async function createPreview(
   { database, clock }: Dependencies,
-  { kind, id, version, document, actor }: Publication,
+  { kind, id, version, document, actor }: Publication & { readonly actor: Actor },
 ): Promise<PreviewResult | { readonly status: "not_possible" }> {
   return database.transaction().execute(async (tx) => {
     const preview = await showDraft(tx, { kind, id, version, document, actor });
@@ -221,7 +250,7 @@ export async function readDefinitions(
 /** Checks the document and hands it to its module. A refusal leaves nothing of the module behind. */
 async function applyDocument(
   tx: Transaction,
-  { kind, document, ...rest }: Omit<Publication, "actor"> & { readonly actor: Actor | null },
+  { kind, document, ...rest }: Publication,
 ): Promise<{ readonly status: "accepted" } | Refused> {
   if (document === null && !kind.withdrawable) {
     const message = `A document of the kind ${kind.kind} cannot be withdrawn`;
@@ -265,7 +294,7 @@ async function lockDefinition(tx: Transaction, kind: DefinitionKindName, id: str
 
 async function storeDefinition(
   tx: Transaction,
-  { kind, id, version, document, actor }: Omit<Publication, "actor"> & { actor: Actor | null },
+  { kind, id, version, document, actor }: Publication,
   { at, hash }: { readonly at: Date; readonly hash: Buffer },
 ): Promise<void> {
   const row = {

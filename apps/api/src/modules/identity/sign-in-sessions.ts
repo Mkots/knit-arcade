@@ -50,28 +50,36 @@ export async function startSession(
   return token;
 }
 
+/** A session is over that was last used, or started, at one of these instants or before. */
+export function findExpiry(now: Date): { readonly lastUse: Date; readonly start: Date } {
+  return {
+    lastUse: new Date(now.getTime() - MAX_IDLE_MS),
+    start: new Date(now.getTime() - MAX_AGE_MS),
+  };
+}
+
 /** Finds the player of a proof and records the use. One that is expired, ended or unknown belongs to nobody. */
 export async function readSession(
   database: Database,
   token: string,
   now: Date,
 ): Promise<Player | undefined> {
-  const before = (milliseconds: number): Date => new Date(now.getTime() - milliseconds);
+  const { lastUse, start } = findExpiry(now);
   const tokenHash = hashToken(token);
   const session = await database
     .selectFrom("platform.sign_in_session as session")
     .innerJoin("platform.account as account", "account.id", "session.account_id")
     .select(["session.account_id", "session.last_used_at"])
     .where("session.token_hash", "=", tokenHash)
-    .where("session.last_used_at", ">", before(MAX_IDLE_MS))
-    .where("session.started_at", ">", before(MAX_AGE_MS))
+    .where("session.last_used_at", ">", lastUse)
+    .where("session.started_at", ">", start)
     .where("account.closed_at", "is", null)
     .where(sql<boolean>`not ${isBlocked(sql.ref("account.id"), now)}`)
     .executeTakeFirst();
   if (session === undefined) return undefined;
 
   // Many requests of one page write nothing.
-  const isRecorded = session.last_used_at > before(HOUR_MS);
+  const isRecorded = session.last_used_at.getTime() > now.getTime() - HOUR_MS;
   if (!isRecorded) {
     await database
       .updateTable("platform.sign_in_session")
@@ -90,6 +98,23 @@ export async function endSession(database: Database, tokenHash: Buffer): Promise
     .execute();
 }
 
-export async function endAllSessions(tx: Transaction, accountId: string): Promise<void> {
-  await tx.deleteFrom("platform.sign_in_session").where("account_id", "=", accountId).execute();
+/** Ends the sessions of an account, apart from the one that is kept. */
+export async function endAllSessions(
+  tx: Transaction,
+  accountId: string,
+  kept?: Player,
+): Promise<void> {
+  let sessions = tx.deleteFrom("platform.sign_in_session").where("account_id", "=", accountId);
+  if (kept !== undefined) sessions = sessions.where("token_hash", "!=", kept.tokenHash);
+  await sessions.execute();
+}
+
+/** Tells whether the session of a request has not ended since the request began. */
+export async function hasSession(tx: Transaction, { tokenHash }: Player): Promise<boolean> {
+  const session = await tx
+    .selectFrom("platform.sign_in_session")
+    .select("account_id")
+    .where("token_hash", "=", tokenHash)
+    .executeTakeFirst();
+  return session !== undefined;
 }

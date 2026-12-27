@@ -53,6 +53,7 @@ interface LimitsOptions {
 }
 
 /** Counts in Valkey. While it fails or is slow, the process counts for itself. Nothing of value depends on either. */
+// [impl:player-identity/fr-020#1]
 export function createLimits({ valkey, clock, logger }: LimitsOptions): Limits {
   const shared = createSharedCounter(valkey);
   const own = createOwnCounter();

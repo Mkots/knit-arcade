@@ -1,14 +1,13 @@
 import { SETTINGS_ID, type SettingsDocument, settingsDocumentSchema } from "@knit-arcade/contracts";
 import type { Transaction } from "@knit-arcade/database";
 
-import type { DefinitionKind } from "./definitions.ts";
+import { createPermanentKind } from "./definitions.ts";
 
 /** The global settings. The table of the definitions is their only place, so there is nothing else to store. */
-export const settingsKind: DefinitionKind<SettingsDocument> = {
+export const settingsKind = createPermanentKind<SettingsDocument>({
   kind: "settings",
   schema: settingsDocumentSchema,
-  withdrawable: false,
-  applyDefinition(_tx, { id }) {
+  apply(_tx, { id }) {
     if (id === SETTINGS_ID) return Promise.resolve({ status: "accepted" });
     const message = `The only document of this kind is ${SETTINGS_ID}`;
     return Promise.resolve({
@@ -16,7 +15,7 @@ export const settingsKind: DefinitionKind<SettingsDocument> = {
       reasons: [{ field: "", code: "not_unique", message }],
     });
   },
-};
+});
 
 /** The global settings in force. Everything is empty until the first publication. */
 export async function siteSettings(tx: Transaction): Promise<SettingsDocument> {

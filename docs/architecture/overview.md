@@ -60,7 +60,7 @@ beads. Without a ticket, the Game Server offers a demo that nobody else hears of
 ```mermaid
 flowchart TD
   web[apps/web] --> contracts & host[game-host] & protocol[game-protocol] & ui & reports[error-reports]
-  api[apps/api] --> contracts & database & reports & tickets[game-tickets]
+  api[apps/api] --> contracts & database & protocol & reports & tickets[game-tickets]
   rules[apps/game-server] --> contracts & reports & tickets & play[play-protocol] & module[game-module] & modules
   demo[apps/game-demo] --> host & rules
   sandbox[apps/game-sandbox] --> sdk[game-sdk] & reports
@@ -89,7 +89,8 @@ apps/api/src/modules/<capability>/
 ```
 
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
-functions it exports, not through its tables. `health` is the only module today.
+functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
+`administration` what the CMS publishes, and `game-sessions` so far only the question whether a paid session is open.
 
 ## The frame of the pages
 
@@ -129,7 +130,7 @@ decides nothing. `pnpm --filter @knit-arcade/dungeon-run demo` plays it without 
 
 ## Designed and not built
 
-The features 003 to 024, 026 and 028 have specifications, plans and tasks, and no code. Feature 025 is built except for the account area, the notice of the operator
+The features 003 to 024, 026 and 028 have specifications, plans and tasks, and no code. Feature 025 is built except for active boosters in the header, the notice of the operator
 and its contact address. They change this picture as follows:
 
 | Today | Designed | Record, proposed |

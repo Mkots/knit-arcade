@@ -1,6 +1,7 @@
 import type { Account } from "@knit-arcade/contracts";
 import type { Database, Transaction } from "@knit-arcade/database";
 import { sql } from "kysely";
+import { z } from "zod";
 
 import { Refusal } from "../../refusal.ts";
 
@@ -33,7 +34,7 @@ export function createAccounts(clock: () => Date): Accounts {
     requireActiveAccount: async (tx, accountId) => {
       const account = await lockRow(tx, accountId);
       if (account === undefined) {
-        throw new Refusal(401, "sign_in_required", "The operation needs a player");
+        throw signInRequired();
       }
       await refuseBlocked(tx, accountId, clock());
       return { registeredAt: account.registeredAt };
@@ -113,22 +114,62 @@ export async function refuseBlocked(
   });
 }
 
+export interface LockedAccount {
+  readonly registeredAt: Date;
+  readonly passwordHash: string;
+  readonly email: string;
+  readonly emailKey: string;
+  readonly isEmailConfirmed: boolean;
+}
+
 /** Locks an account that is not deleted. Everything that changes an account waits here for the operation before. */
 export async function lockRow(
   tx: Transaction,
   accountId: string,
-): Promise<{ registeredAt: Date; passwordHash: string } | undefined> {
+): Promise<LockedAccount | undefined> {
   const account = await tx
     .selectFrom("platform.account")
-    .select(["registered_at", "password_hash"])
+    .select(["registered_at", "password_hash", "email", "email_key", "email_confirmed_at"])
     .where("id", "=", accountId)
+    .where("closed_at", "is", null)
     .forUpdate()
     .executeTakeFirst();
-  // A deletion leaves only the identifier, so both are missing together.
-  if (account === undefined || account.registered_at === null || account.password_hash === null) {
-    return undefined;
+  if (account === undefined) return undefined;
+  const {
+    registered_at: registeredAt,
+    password_hash: passwordHash,
+    email,
+    email_key: emailKey,
+  } = account;
+  // The table allows this only for a deleted account.
+  if (registeredAt === null || passwordHash === null || email === null || emailKey === null) {
+    throw new Error("An account without its data is not deleted");
   }
-  return { registeredAt: account.registered_at, passwordHash: account.password_hash };
+  return {
+    registeredAt,
+    passwordHash,
+    email,
+    emailKey,
+    isEmailConfirmed: account.email_confirmed_at !== null,
+  };
+}
+
+const takenSchema = z.object({
+  code: z.literal("23505"),
+  constraint: z.literal("account_email_key"),
+});
+
+/** Turns the violation of the unique key for addresses into its refusal, and leaves every other error as it is. */
+export function describeAddressError(error: unknown): unknown {
+  return takenSchema.safeParse(error).success ? emailTaken() : error;
+}
+
+export function emailTaken(): Refusal {
+  return new Refusal(409, "email_taken", "The address belongs to an account");
+}
+
+export function signInRequired(): Refusal {
+  return new Refusal(401, "sign_in_required", "The operation needs a player");
 }
 
 /** The account as its player sees it, or nothing if it is deleted. */

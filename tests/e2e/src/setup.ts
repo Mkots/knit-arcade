@@ -1,3 +1,7 @@
+import { publishSharedGames } from "./games.ts";
 import { resetRegistry } from "./registry.ts";
 
-export default resetRegistry;
+export default async function prepare(): Promise<void> {
+  await resetRegistry();
+  await publishSharedGames();
+}

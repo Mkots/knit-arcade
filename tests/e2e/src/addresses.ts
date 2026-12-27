@@ -8,6 +8,11 @@ export const TRACKER = "http://localhost:3202";
 export const CMS = "http://localhost:3205";
 /** The platform as the CMS reaches it. A test can make it wait here. */
 export const CMS_PLATFORM = "http://localhost:3204";
+/** A web application that a test starts for itself, and the stand-in for the API behind it. */
+export const OWN_WEB = "http://localhost:3206";
+export const OWN_API = "http://localhost:3207";
+/** Where the API of the tests writes the address of its database, whose port changes with each start. */
+export const DATABASE_FILE = new URL("../node_modules/.e2e-database", import.meta.url);
 export const SANDBOX = "http://localhost:4200";
 export const MEMORY_GRID = "http://localhost:4202";
 export const DUNGEON_RUN = "http://localhost:4204";

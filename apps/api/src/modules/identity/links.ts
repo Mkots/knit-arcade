@@ -1,5 +1,6 @@
-import type { Transaction } from "@knit-arcade/database";
+import type { Database, Transaction } from "@knit-arcade/database";
 
+import { Refusal } from "../../refusal.ts";
 import { createToken, hashToken } from "./sign-in-sessions.ts";
 
 const MINUTE_MS = 60_000;
@@ -40,4 +41,37 @@ export async function createLink(tx: Transaction, link: NewLink): Promise<string
     })
     .execute();
   return `${link.webOrigin}${path}#token=${token}`;
+}
+
+interface StoredLink {
+  readonly accountId: string;
+  readonly purpose: string;
+  readonly emailKey: string;
+  readonly changeId: string | null;
+  readonly expiresAt: Date;
+  readonly isUsed: boolean;
+}
+
+/** Finds a link by its secret. The answer may be outdated until the account is locked. */
+export async function findLink(database: Database, token: string): Promise<StoredLink | undefined> {
+  const row = await database
+    .selectFrom("platform.email_link")
+    .select(["account_id", "purpose", "email_key", "change_id", "expires_at", "used_at"])
+    .where("token_hash", "=", hashToken(token))
+    .executeTakeFirst();
+  return (
+    row && {
+      accountId: row.account_id,
+      purpose: row.purpose,
+      emailKey: row.email_key,
+      changeId: row.change_id,
+      expiresAt: row.expires_at,
+      isUsed: row.used_at !== null,
+    }
+  );
+}
+
+/** The answer is the same for a link that is used, expired, replaced or unknown. */
+export function linkInvalid(): Refusal {
+  return new Refusal(410, "link_invalid", "The link does not work, or not any more");
 }
