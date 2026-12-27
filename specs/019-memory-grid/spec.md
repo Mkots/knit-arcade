@@ -6,8 +6,6 @@
 
 **Status**: In implementation
 
-**Not implemented yet**: FR-010, FR-011, FR-012, FR-013, FR-014, FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, SC-001, SC-003
-
 **Input**: The brief of the owner: a memory puzzle built with TypeScript and the DOM, as one of three original games. It is playable with mouse,
 keyboard and touch, its rules run on the server, and it also runs alone in demo mode.
 

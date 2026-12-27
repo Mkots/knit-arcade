@@ -10,6 +10,7 @@ import thimble from "./motifs/thimble.svg?raw";
 import type { Texts } from "./texts/index.ts";
 
 /** By the number of the motif. The texts have a name for each `id`. */
+// [impl:memory-grid/fr-018#1]
 const motifs = [
   { id: "ballOfYarn", drawing: ballOfYarn },
   { id: "button", drawing: button },

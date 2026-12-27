@@ -118,6 +118,9 @@ result belong to `packages/game-host`, and the page around them to `apps/web/src
 [play protocol](../../specs/022-game-server/contracts/play-protocol.md) and the [methods for games](../../specs/006-game-integration/contracts/game-protocol-methods.md)
 have the details.
 
+Memory Grid is the first game. Its client in `games/memory-grid` draws the last view that it got and sends the numbers of selected cards. Its rules in
+`games/memory-grid/server` never send the motif of a closed card. `pnpm --filter @knit-arcade/memory-grid demo` plays it without the platform.
+
 [games/README.md](../../games/README.md) says how to add one.
 
 ## Designed and not built
@@ -128,7 +131,7 @@ and its contact address. They change this picture as follows:
 | Today | Designed | Record, proposed |
 |---|---|---|
 | A game plays through the page | It also saves and asks for purchases | [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md) |
-| The Game Server has no game yet | It runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
+| The Game Server runs Memory Grid | It runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
 | Manifests are in a file | The catalog is in PostgreSQL, and the CMS publishes into it | [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) |
 | No administration | Payload CMS runs in its own process, with its own schema, and changes the platform only through commands of the API | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
 | The browser may call the API | It calls the web application, which passes requests on | [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |

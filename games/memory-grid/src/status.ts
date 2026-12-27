@@ -49,7 +49,8 @@ export function createStatus() {
         group.classList.toggle("scarce", isScarce[name]);
       }
       hint.hidden = state.screen !== "playing" && state.screen !== "paused";
-      write(hint, describeStep(view, texts));
+      // Its line stays during an interruption, so that the board does not move.
+      write(hint, state.screen === "playing" ? describeStep(view, texts) : "");
     },
   };
 }
