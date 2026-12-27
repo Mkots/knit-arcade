@@ -102,7 +102,7 @@ functions it exports, not through its tables. `identity` has the accounts, `wall
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `loyalty` the
 stitches for play, `player-profile` the
-looks and results that everybody sees, `tournaments` entries, standings and prizes, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
+looks and results that everybody sees, `tournaments` entries, standings and prizes, `seasons` the calendar, the definitions of seasons, their closing and the multiplier of a player, `progression` the XP and
 levels of a season, `daily-quests` three goals for each player and day, `achievements` goals in three tiers, `leaderboards` the rankings of seasons and games, `game-storage` one document for each player and game, with the rules that it shares with the demos through
 `packages/game-protocol`, and `game-sessions` the paid sessions from their charge to their settlement or refund.
 
@@ -135,6 +135,11 @@ the XP belong to the same transaction. The definition of kind `quest-template` o
 `achievements` counts settled sessions, levels and tournaments from their events, once for each event and account, and grants a new tier through `grantBundle` and `awardXp` in the same
 transaction. `rules.ts` decides what counts, without the database. The definitions of kind `achievement` come from the CMS and from `first-set.ts`, and their rules never change once they are
 accepted. The profile reads `highestTiers`.
+
+`seasons` closes a month without any action of a person. A loop asks every 30 seconds whether a session, a tournament or an event of the ended season is open, in this order, because
+each of them can only cause the next one. Then one transaction writes the results, makes the multipliers of the next season final and publishes `season.finalized`. `main.ts` passes in the
+questions, the XP and the order of the players, so `seasons` imports none of the modules behind them. Nobody can force a closing. What to do when it waits is in the
+[runbook](../infrastructure/deployment.md#a-season-is-not-closed).
 
 `leaderboards` only reads what others decided, and nothing depends on it except for the closing of a season, which takes its `seasonOrder`. The ranking of a season lives in Valkey and
 [survives its loss](data.md#rankings).
