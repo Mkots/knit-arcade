@@ -48,7 +48,7 @@ afterEach(() => vi.restoreAllMocks());
 const readAddresses = (sitemap: string | undefined) =>
   [...(sitemap ?? "").matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, address]) => address);
 
-const ALWAYS = ["/", "/games", "/tournaments", "/rankings"].map((path) => ORIGIN + path);
+const ALWAYS = ["/", "/games", "/tournaments", "/rankings", "/season"].map((path) => ORIGIN + path);
 
 // [test:lobby-content/fr-019#1]
 describe("The site map has exactly the listed pages, and the rules for programs name it", () => {

@@ -20,7 +20,7 @@ The form is checked with the schema, before the module is called, and gives the 
 |---|---|---|
 | `not_unique` | `seasonId` | Another document defines this season |
 | `not_changeable` | `seasonId` | An earlier version of the document had another season |
-| `season_finalized` | `seasonId` | The results of the season are final |
+| `season_finalized` | `seasonId` | The results of the season are final, or it lies before the first season of the platform |
 | `unknown_reference` | `levelTrackId` | The platform has no such track |
 | `level_track_fixed` | `levelTrackId` | The value differs from the one in force, and the season starts in less than 60 seconds or has started |
 

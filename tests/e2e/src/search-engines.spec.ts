@@ -84,7 +84,14 @@ test.describe("The lobby opened with additional parameters has one canonical add
 
   test("Every other listed page has a title and a description of its own", async ({ page }) => {
     const heads = [];
-    for (const path of ["/", "/games", "/games/yarn-chase", "/tournaments", "/rankings"]) {
+    for (const path of [
+      "/",
+      "/games",
+      "/games/yarn-chase",
+      "/tournaments",
+      "/rankings",
+      "/season",
+    ]) {
       await page.goto(`${path}?from=friend`);
       const head = await readHead(page);
       expect(head.canonical).toBe(new URL(path, WEB).href);
@@ -98,7 +105,7 @@ test.describe("The lobby opened with additional parameters has one canonical add
 
 test("Every answer that nobody may list says so", async ({ request }) => {
   const readRobots = async (path: string) => (await request.get(path)).headers()["x-robots-tag"];
-  for (const path of ["/", "/games", "/games/yarn-chase", "/tournaments", "/rankings"]) {
+  for (const path of ["/", "/games", "/games/yarn-chase", "/tournaments", "/rankings", "/season"]) {
     expect(await readRobots(path), path).toBeUndefined();
   }
   const others = [
