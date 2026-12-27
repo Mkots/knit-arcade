@@ -1,3 +1,4 @@
+import { succeed } from "@knit-arcade/game-host";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createWindowPair, GAME_ORIGIN, PLATFORM_ORIGIN } from "./fake-windows.ts";
@@ -361,32 +362,50 @@ describe("cleanup", () => {
   });
 });
 
-// [test:engineering-foundation/fr-020#1]
-it("tells the game nothing but version, session and capabilities", async () => {
-  const platform = startPlatform();
-  await exchange(platform, handshake());
-  await exchange(platform, request({ id: "request-2" }));
-  await exchange(platform, request({ id: "request-3", method: "unknown" }));
-  platform.connection.sendEnded("closed");
+// [test:engineering-foundation/fr-020#2]
+describe("what a game gets", () => {
+  it("tells the game nothing but version, session and capabilities", async () => {
+    const platform = startPlatform();
+    await exchange(platform, handshake());
+    await exchange(platform, request({ id: "request-2" }));
+    await exchange(platform, request({ id: "request-3", method: "unknown" }));
+    platform.connection.sendEnded("closed");
 
-  const envelope = { protocol: "knit-arcade", version: 1, id: expect.any(String) };
-  const response = { ...envelope, kind: "response" };
-  expect(platform.windows.game.received.map(({ data }) => data)).toEqual([
-    {
-      ...response,
-      correlationId: "request-1",
-      ok: true,
-      result: { version: 1, sessionId: "session-1", capabilities: ["diagnostics"] },
-    },
-    { ...response, correlationId: "request-2", ok: true, result: {} },
-    {
-      ...response,
-      correlationId: "request-3",
-      ok: false,
-      error: { code: "unknown_method", message: "There is no such method" },
-    },
-    { ...envelope, kind: "event", name: "session.ended", payload: { reason: "closed" } },
-  ]);
+    const envelope = { protocol: "knit-arcade", version: 1, id: expect.any(String) };
+    const response = { ...envelope, kind: "response" };
+    expect(platform.windows.game.received.map(({ data }) => data)).toEqual([
+      {
+        ...response,
+        correlationId: "request-1",
+        ok: true,
+        result: { version: 1, sessionId: "session-1", capabilities: ["diagnostics"] },
+      },
+      { ...response, correlationId: "request-2", ok: true, result: {} },
+      {
+        ...response,
+        correlationId: "request-3",
+        ok: false,
+        error: { code: "unknown_method", message: "There is no such method" },
+      },
+      { ...envelope, kind: "event", name: "session.ended", payload: { reason: "closed" } },
+    ]);
+  });
+
+  it("is nothing else, also when a function knows more", async () => {
+    const lists = { quests: [], achievements: [] };
+    const known = { ...lists, nickname: "purl", accountId: "account-1" };
+    const { windows, connection } = startPlatform({
+      capabilities: ["progress"],
+      functions: { methods: { "progress.list": () => succeed(known) } },
+    });
+    const game = await connectSdk(windows, { capabilities: ["progress"] });
+    await expect(game.progress?.list()).resolves.toEqual(lists);
+    connection.sendEvent("progress.updated", known);
+    const [, answer, event] = windows.game.received.map(({ data }) => data);
+    expect(answer).toMatchObject({ result: lists });
+    expect(event).toMatchObject({ payload: lists });
+    expect(JSON.stringify([answer, event])).not.toMatch(/purl|account/);
+  });
 });
 
 function targets(messages: readonly { targetOrigin: string }[]): string[] {

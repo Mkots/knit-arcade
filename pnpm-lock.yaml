@@ -734,13 +734,25 @@ importers:
       '@knit-arcade/game-protocol':
         specifier: workspace:*
         version: link:../game-protocol
+      '@knit-arcade/play-protocol':
+        specifier: workspace:*
+        version: link:../play-protocol
     devDependencies:
       '@knit-arcade/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/game-module:
     dependencies:
@@ -942,6 +954,9 @@ importers:
       '@knit-arcade/game-sdk':
         specifier: workspace:*
         version: link:../../packages/game-sdk
+      '@knit-arcade/play-protocol':
+        specifier: workspace:*
+        version: link:../../packages/play-protocol
       '@knit-arcade/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
@@ -1000,6 +1015,9 @@ importers:
       '@knit-arcade/api':
         specifier: workspace:*
         version: link:../../apps/api
+      '@knit-arcade/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@knit-arcade/game-protocol':
         specifier: workspace:*
         version: link:../../packages/game-protocol
@@ -1009,6 +1027,9 @@ importers:
       '@knit-arcade/game-tickets':
         specifier: workspace:*
         version: link:../../packages/game-tickets
+      '@knit-arcade/play-protocol':
+        specifier: workspace:*
+        version: link:../../packages/play-protocol
       '@knit-arcade/test-services':
         specifier: workspace:*
         version: link:../services

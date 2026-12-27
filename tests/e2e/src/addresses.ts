@@ -7,3 +7,5 @@ export const API_BEHIND_PROXY = "http://localhost:3203";
 export const TRACKER = "http://localhost:3202";
 export const SANDBOX = "http://localhost:4200";
 export const CATALOG = "http://localhost:61200";
+/** The Game Server for the page. `play-stand-ins.ts` answers here, so nothing listens. */
+export const PLAY = "ws://localhost:3204";

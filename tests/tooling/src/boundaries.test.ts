@@ -20,6 +20,7 @@ const PACKAGES = [
   "packages/game-sdk",
   "packages/game-host",
   "packages/game-tickets",
+  "packages/play-protocol",
   "packages/ui",
   "tests/services",
 ];
@@ -80,7 +81,7 @@ describe("The architecture", () => {
         "games/meteor-rush/src/index.ts": importing("@knit-arcade/game-sdk"),
         "tests/services/src/index.ts": importing("@knit-arcade/game-tickets"),
         "packages/game-sdk/src/index.ts": importing("@knit-arcade/game-protocol"),
-        "packages/game-host/src/index.ts": importing("@knit-arcade/game-protocol"),
+        "packages/game-host/src/index.ts": `${importing("@knit-arcade/game-protocol")}export * from "@knit-arcade/play-protocol";\n`,
       }),
     ).toEqual([]);
   });
@@ -95,6 +96,8 @@ describe("The architecture", () => {
     ["a game imports the design system", "games/dungeon-run", "@knit-arcade/ui"],
     ["the SDK imports the host", "packages/game-sdk", "@knit-arcade/game-host"],
     ["the host imports the SDK", "packages/game-host", "@knit-arcade/game-sdk"],
+    ["the SDK imports the play protocol", "packages/game-sdk", "@knit-arcade/play-protocol"],
+    ["a game imports the play protocol", "games/memory-grid", "@knit-arcade/play-protocol"],
     ["the protocol imports the SDK", "packages/game-protocol", "@knit-arcade/game-sdk"],
     ["the protocol imports the host", "packages/game-protocol", "@knit-arcade/game-host"],
     ["the API imports a game", "apps/api", "@knit-arcade/meteor-rush"],
@@ -156,13 +159,15 @@ describe("The architecture", () => {
 
   it("lets the connection of games depend on nothing but schemas", async () => {
     const dependencies = await Promise.all(
-      ["game-protocol", "game-sdk", "game-host"].map(async (name) => {
+      ["game-protocol", "game-sdk", "game-host", "play-protocol"].map(async (name) => {
         const manifest: unknown = JSON.parse(await read(`packages/${name}/package.json`));
         const schema = z.object({ dependencies: z.record(z.string(), z.string()) });
         return Object.keys(schema.parse(manifest).dependencies);
       }),
     );
-    expect(new Set(dependencies.flat())).toEqual(new Set(["@knit-arcade/game-protocol", "zod"]));
+    expect(new Set(dependencies.flat())).toEqual(
+      new Set(["@knit-arcade/game-protocol", "@knit-arcade/play-protocol", "zod"]),
+    );
   });
 
   it("keeps every game away from the database", async () => {

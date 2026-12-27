@@ -11,9 +11,11 @@
   "devDependencies": {
     "@axe-core/playwright": "catalog:",
     "@knit-arcade/api": "workspace:*",
+    "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/game-protocol": "workspace:*",
     "@knit-arcade/game-sandbox": "workspace:*",
     "@knit-arcade/game-tickets": "workspace:*",
+    "@knit-arcade/play-protocol": "workspace:*",
     "@knit-arcade/test-services": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
     "@knit-arcade/ui": "workspace:*",

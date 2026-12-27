@@ -168,7 +168,7 @@ allow = ["game-protocol"]
 
 [[boundaries.rules]]
 from = "game-host"
-allow = ["game-protocol"]
+allow = ["game-protocol", "play-protocol"]
 
 [[boundaries.rules]]
 from = "properties"
