@@ -10,6 +10,10 @@ There are no games yet. Each one gets a directory here when its feature is imple
 
 Their assets will be original.
 
+All three are [designed](../docs/design/README.md) and not built. The design adds a server part to each game, `games/<id>/server`, with its rules, and a demo mode without the
+platform. The rules below describe what works today, and change with [ADR-0026](../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md)
+if the owner accepts it.
+
 ## Rules
 
 A game is a static application on its own origin. It depends on `@knit-arcade/game-sdk` and its own engine, and on nothing else of this
