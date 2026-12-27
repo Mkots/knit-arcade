@@ -157,6 +157,8 @@ async function createPlayerWithEverything() {
       values (${accountId}, 'session', ${session.id}, '2027-01', 200, 1000, 200, 200, ${now}, ${now})`,
     sql`insert into platform.level_reward
       values (${accountId}, '2027-01', 2, 'session', ${session.id}, null, false, ${now})`,
+    sql`insert into platform.game_best_score
+      values ('2027-01', 'meteor-rush', ${accountId}, 1728, ${now}, ${session.id})`,
     sql`insert into platform.player_game_statistics
       values (${accountId}, 'meteor-rush', 3, 1728, 720)`,
     sql`insert into platform.player_counted_session values (${session.id}, ${accountId})`,
@@ -202,6 +204,7 @@ it("An export has a part for every module with data of the player", async () => 
       awards: [{ source: "session", xp: 200 }],
       levelRewards: [{ level: 2 }],
     },
+    leaderboards: { bestScores: [{ season: "2027-01", gameId: "meteor-rush", score: 1728 }] },
   });
   expect(JSON.stringify(body)).not.toContain(accountId);
   expect(JSON.stringify(body)).not.toContain("wrote from");

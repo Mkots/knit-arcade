@@ -22,8 +22,13 @@ import {
 } from "./modules/administration/index.ts";
 import { createDailyRewards } from "./modules/daily-rewards/index.ts";
 import { createExchange } from "./modules/exchange/index.ts";
-import { createGameSessions, hasOpenSessions } from "./modules/game-sessions/index.ts";
+import {
+  createGameSessions,
+  hasOpenSessions,
+  settledSessions,
+} from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
+import { createLeaderboards } from "./modules/leaderboards/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile } from "./modules/player-profile/index.ts";
 import { createProgression, levelOf } from "./modules/progression/index.ts";
@@ -212,6 +217,17 @@ const playerProfile = createPlayerProfile({
   highestTiers: () => Promise.resolve([]), // 012. Without achievements, nobody has unlocked one.
 });
 for (const consumer of playerProfile.consumers) outbox.subscribe(consumer);
+const leaderboards = createLeaderboards({
+  database,
+  valkey,
+  clock,
+  logger,
+  accounts: identity.accounts,
+  publicPlayers: playerProfile.publicPlayers,
+  gameTitles: gameCatalog.gameTitles,
+  settledSessions,
+});
+for (const consumer of leaderboards.consumers) outbox.subscribe(consumer);
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -241,6 +257,7 @@ const app = createApp({
       playerProfile.routes,
       dailyRewards.routes,
       progression.routes,
+      leaderboards.routes,
       createSeasonRoutes({ database, clock }),
     ],
   },
@@ -270,6 +287,7 @@ outbox.start();
 booksCheck.start();
 gameSessions.start();
 content.start();
+leaderboards.start();
 const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
 void gameCatalog.warnAboutUntrustedGames();
@@ -284,6 +302,7 @@ const shutdown = createShutdown({
     gameSessions.stop,
     // Waits for the deliveries in progress.
     outbox.stop,
+    leaderboards.stop,
     identity.stop,
     booksCheck.stop,
     () => Promise.resolve(content.stop()),

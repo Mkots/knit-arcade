@@ -16,7 +16,7 @@ export { DEFAULT_TRACK } from "./default-track.ts";
 export type { ProgressionOptions } from "./dependencies.ts";
 export { createLevelTrackKind, levelTracks } from "./level-track.ts";
 export { levelForXp, xpForLevel } from "./levels.ts";
-export { levelOf } from "./season-xp.ts";
+export { levelOf, seasonXp, seasonXpPlace } from "./season-xp.ts";
 export { XP_AMOUNTS } from "./xp-amounts.ts";
 
 interface ProgressionModule {

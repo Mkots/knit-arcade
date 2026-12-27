@@ -3,6 +3,7 @@ import { rewardsParticipant } from "./modules/daily-rewards/index.ts";
 import { exchangeParticipant } from "./modules/exchange/index.ts";
 import { sessionsParticipant } from "./modules/game-sessions/index.ts";
 import type { AccountParticipant } from "./modules/identity/index.ts";
+import { leaderboardsParticipant } from "./modules/leaderboards/index.ts";
 import { createProfileParticipant } from "./modules/player-profile/index.ts";
 import { progressionParticipant } from "./modules/progression/index.ts";
 import { DEFAULT_ITEMS, itemsById, shopParticipant } from "./modules/shop/index.ts";
@@ -28,6 +29,7 @@ export function createAccountParticipants({
     exchangeParticipant,
     rewardsParticipant,
     progressionParticipant,
+    leaderboardsParticipant,
     createAuditParticipant(clock),
   ];
 }

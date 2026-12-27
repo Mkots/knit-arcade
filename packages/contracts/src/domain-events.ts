@@ -85,6 +85,15 @@ const levelReachedSchema = z.object({
   sourceId: z.string(),
 });
 
+/** The results of a season cannot change any more. See specs/026-seasons/data-model.md. */
+export const seasonFinalizedSchema = z.object({
+  seasonId: seasonIdSchema,
+  nextSeasonId: seasonIdSchema,
+  finalizedAt: instant,
+  /** The number of results. */
+  participants: z.int().nonnegative(),
+});
+
 /** The envelope says everything. Nothing about the person is left at this time. */
 const accountClosedSchema = z.object({});
 
@@ -96,6 +105,7 @@ export const domainEventPayloads: Readonly<
   "game_session.settled": { 1: gameSessionSettledSchema },
   "game_session.refunded": { 1: gameSessionRefundedSchema },
   "level.reached": { 1: levelReachedSchema },
+  "season.finalized": { 1: seasonFinalizedSchema },
   "tournament.finalized": { 1: tournamentFinalizedSchema },
   "xp.awarded": { 1: xpAwardedSchema },
 };
