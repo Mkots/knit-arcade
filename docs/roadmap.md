@@ -1,6 +1,6 @@
 # Roadmap
 
-001, 002, 015 and 027 are built. An entry **in progress** names in its specification what is missing. One that is **designed** has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
+001, 002, 014, 015 and 027 are built. An entry **in progress** names in its specification what is missing. One that is **designed** has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
 everything that blocks it, is in the [implementation graph](design/implementation-graph.md).
 
 | Feature | Subject | Builds on | State |
@@ -18,7 +18,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [011-progression](../specs/011-progression/spec.md) | XP and levels | 007, 014, 026 | designed |
 | [012-achievements](../specs/012-achievements/spec.md) | Tiered, seasonal and time-limited achievements | 007, 011, 014 | designed |
 | [013-daily-quests](../specs/013-daily-quests/spec.md) | Personal quests | 007, 011, 014 | designed |
-| [014-daily-rewards](../specs/014-daily-rewards/spec.md) | Calendar, reward bundles, boosters | 008, 015 | designed |
+| [014-daily-rewards](../specs/014-daily-rewards/spec.md) | Calendar, reward bundles, boosters | 008, 015 | built |
 | [015-shop](../specs/015-shop/spec.md) | Items, purchases, inventory | 003, 008 | built |
 | [016-leaderboards](../specs/016-leaderboards/spec.md) | Season ranking and ranking of each game | 007, 011, 026 | designed |
 | [017-game-storage](../specs/017-game-storage/spec.md) | Saved games, separated by game and player | 003, 006 | designed |
