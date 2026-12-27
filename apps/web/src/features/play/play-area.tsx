@@ -20,6 +20,7 @@ import type { Launch } from "./launch-choice.ts";
 import { LeaveDialog, useLeaveQuestion } from "./leave-dialog.tsx";
 import { createPaidSession } from "./platform-services.ts";
 import { PlayMessage } from "./play-message.tsx";
+import { useGamePreferences } from "./preferences.ts";
 import { PurchaseDialog, usePurchaseQuestion } from "./purchase-dialog.tsx";
 
 interface PlayAreaProps {
@@ -150,6 +151,8 @@ function usePlay(
     session.current = opened;
     return () => void opened.close();
   }, [launch, manifest, trustedOrigins, gameServerUrl, queryClient, confirmPurchase]);
+
+  useGamePreferences(session, game);
 
   // The frame would take the focus with it. The message in its place gets it, and any other focus stays.
   // [impl:game-integration/fr-021#1]

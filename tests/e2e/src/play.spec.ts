@@ -2,6 +2,7 @@ import type { GameSession } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
 import { SANDBOX } from "./addresses.ts";
+import { createGame, publish } from "./games.ts";
 import {
   beReady,
   gameIn,
@@ -100,6 +101,26 @@ test("A game from the file is opened as a demo without a choice", async ({ page 
   await beReady(page);
   expect(server.received).toMatchObject([{ type: "hello", mode: "demo" }]);
   expect(platform.charges()).toBe(0);
+});
+
+test("A link to the play page is opened without a choice and leads to the page of the game", async ({
+  page,
+}) => {
+  const change = createGame("linked-game", "Linked Game", { capabilities: ["play"] });
+  await publish(change());
+  try {
+    const { platform, server } = await preparePlayer(page);
+    await page.goto("/play/linked-game");
+    await expect(page).toHaveURL("/games/linked-game");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Linked Game");
+    // The address was replaced, so that the way back does not lead there again.
+    await page.goBack();
+    await expect(page).not.toHaveURL(/linked-game/);
+    expect(platform.charges()).toBe(0);
+    expect(server.connections()).toBe(0);
+  } finally {
+    await publish(change({ state: "hidden" }));
+  }
 });
 
 test("The visitor sees that the game is loading and that nothing is charged yet", async ({

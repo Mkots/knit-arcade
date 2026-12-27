@@ -6,6 +6,7 @@ import { type ReactElement, useEffect, useRef, useState } from "react";
 
 import { playTexts } from "../../texts/play.ts";
 import { useTexts } from "../language/texts.ts";
+import { useGamePreferences } from "../play/preferences.ts";
 
 interface GameFrameProps {
   readonly manifest: GameManifest;
@@ -30,6 +31,8 @@ export function GameFrame({ manifest, trustedOrigins }: GameFrameProps): ReactEl
     session.current = opened;
     return () => void opened.close();
   }, [manifest, trustedOrigins]);
+
+  useGamePreferences(session, state);
 
   // Leaving the page removes the frame, so the game hears about the end before.
   useBlocker({
