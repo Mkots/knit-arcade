@@ -23,6 +23,8 @@ import { expect } from "vitest";
 import { describeCharge } from "../game-sessions/charge.ts";
 
 const START = new Date("2027-01-04T18:00:00.000Z");
+/** The tests queue more transactions than a pool has connections, and on a busy machine the last of them wait long. */
+const PATIENCE_MS = 30_000;
 const GATEWAY_KEY = "test-gateway-key-".padEnd(32, "x");
 
 /** The header that stands for the sign-in session of a player. */
@@ -69,7 +71,11 @@ export async function startWallet({ names = {}, createRoutes = () => [] }: Walle
     await Promise.all(pools.map((pool) => pool.destroy()));
   });
   const connect = (address = url): Database => {
-    const pool = createDatabase({ url: address, onError: () => {} });
+    const pool = createDatabase({
+      url: address,
+      onError: () => {},
+      connectionTimeoutMs: PATIENCE_MS,
+    });
     pools.push(pool);
     return pool;
   };

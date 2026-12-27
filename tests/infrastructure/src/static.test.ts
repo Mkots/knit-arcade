@@ -10,6 +10,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startServer, type Server } from "./pier/server.ts";
+import { findImages } from "./platform.ts";
 
 const infrastructure = new URL("../../../infrastructure/", import.meta.url);
 const SANDBOX = "sandbox.knit-arcade.win";
@@ -26,7 +27,7 @@ describe("Static applications", () => {
   let server: Server;
 
   beforeAll(async () => {
-    server = await startServer();
+    server = await startServer({ images: await findImages("static.yaml") });
     await createStack(server.pier, "knit-arcade-static", await readDefinition("static.yaml"));
     for (const name of ["static.Dockerfile", "publish.sh"]) {
       const content = await readFile(new URL(`docker/${name}`, infrastructure), "base64");
