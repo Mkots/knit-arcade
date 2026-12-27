@@ -21,7 +21,7 @@ it whenever a definition of the infrastructure changed.
 ## Release
 
 Once, for the first release: its images are new packages on GHCR, which can start as private. Then the deployment stops at the API. Make the
-five packages `knit-arcade-*` public, or give Pier a login for `ghcr.io` under its registries, and start the failed jobs again.
+packages `knit-arcade-*` public, or give Pier a login for `ghcr.io` under its registries, and start the failed jobs again.
 
 Publish a release with a tag such as `v0.2.0` on GitHub, from a commit of `main` whose checks passed.
 
@@ -47,6 +47,21 @@ A failed check from outside does not return the release, because its cause is of
 the result and decide.
 
 Start no second operation that changes production while one is waiting. GitHub keeps only the last one that waits, and cancels the other.
+
+### The first release of the Game Server
+
+The names of its stack, its credentials and its project of the error tracking are new, so do this once and in this order:
+
+1. Register a game in [`registry.ts`](../../apps/game-server/src/registry.ts). Without one, the server never becomes ready, and the release stops there.
+2. Point `play.knit-arcade.win` to the server.
+3. `pnpm infra:bootstrap`. It creates `ERRORS_GAME_SERVER_KEY`. Without it, the release is refused before anything changes.
+4. Publish the release, and make the new package `knit-arcade-game-server` public.
+
+Releases from before it have no Game Server. They can still be deployed, and leave the one that runs alone. The operations derive its public
+key for tickets from the private one of the API at each deployment.
+
+A release of the Game Server ends all open games, and paid sessions are refunded. Choose a quiet hour. If only other applications changed, it
+keeps running.
 
 ## Go back
 
@@ -103,11 +118,13 @@ It is removed with all other errors after 90 days.
 | `This release does not work with the schema after …` | See [Go back](#go-back) |
 | The API answers 503 at `/health/ready` | The answer names the store. The API recovers by itself when the store is back |
 | The API answers 503 at `/health/serving` | The database does not answer. Only this decides about the container, so a release or a return works while the ephemeral store is down, and fails while the database is |
+| `ERRORS_GAME_SERVER_KEY of knit-arcade-errors` is missing | `pnpm infra:bootstrap` was not run since the Game Server was added |
+| The Game Server answers 503 at `/health/ready` | No module of a game runs. Its log says why each worker failed |
 | `The latest backup failed` | See [recovery](recovery.md#a-backup-failed) |
 
 ## Add a game
 
-1. Build it as [games/README.md](../../games/README.md) describes. Its specification comes first.
+1. Build it as [games/README.md](../../games/README.md) describes. Its specification comes first. Its rules are part of the Game Server and need nothing here.
 2. Add a stack such as [`sandbox.yaml`](../../infrastructure/stacks/sandbox.yaml), and its name in the settings of Caddy in
    [`static.yaml`](../../infrastructure/stacks/static.yaml) with `import application <id> https://knit-arcade.win`.
 3. Add it to `APPLICATIONS` and the names of `knit-arcade-static` in [`inventory.ts`](../../infrastructure/operations/src/inventory.ts), and its

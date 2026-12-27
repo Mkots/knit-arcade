@@ -115,7 +115,7 @@ Nothing starts before the owner has accepted the amendment 2.0.0 of the constitu
 - [x] T054 Define the stack in infrastructure/stacks/game-server.yaml, and add the application, its name, its credentials and its error project to infrastructure/operations/src/inventory.ts, infrastructure/operations/src/domains.ts and infrastructure/operations/src/credentials.ts (`req:game-server/fr-001#1`)
 - [ ] T055 Measure the resident memory of the server and three workers in the Linux container, test there that a worker that allocates buffers is ended, and that a WebSocket stays open through the proxy for 60 seconds, in tests/infrastructure/src/game-server.test.ts. Correct the table in specs/022-game-server/plan.md if the values differ (`req:game-server/fr-017#1`)
 - [x] T056 Add the connection of a demo session to the check of production in tests/production/src/platform.spec.ts
-- [ ] T057 Describe the server, its settings and its release in docs/architecture/overview.md, docs/infrastructure/architecture.md, docs/infrastructure/deployment.md and games/README.md, and add `ws` and `fast-check` to .specify/memory/stack.md
+- [x] T057 Describe the server, its settings and its release in docs/architecture/overview.md, docs/infrastructure/architecture.md, docs/infrastructure/deployment.md and games/README.md, and add `ws` and `fast-check` to .specify/memory/stack.md
 - [ ] T058 Follow specs/022-game-server/quickstart.md from top to bottom except for production, and correct what differs
 - [ ] T059 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace` until all pass
 

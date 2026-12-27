@@ -7,6 +7,7 @@ All names are under `knit-arcade.win` and lead to the server. The proxy ends TLS
 | `knit-arcade.win` | Web application | nobody |
 | `www.knit-arcade.win` | Permanent redirect to `knit-arcade.win`, with path and query | |
 | `api.knit-arcade.win` | Backend | nobody |
+| `play.knit-arcade.win` | Game Server: health, and the WebSocket for pages of `https://knit-arcade.win` | nobody |
 | `sandbox.knit-arcade.win` | Game sandbox | `https://knit-arcade.win` |
 | `ui.knit-arcade.win` | Component catalog | nobody |
 | `s3.knit-arcade.win` | S3 interface of the object storage, without its console | nobody |
