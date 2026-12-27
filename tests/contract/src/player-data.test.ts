@@ -75,9 +75,6 @@ describe("An answer of the platform contains a balance, and the game gets the me
   });
 });
 
-/** The random IDs of messages. Their digits can look like a balance by chance. */
-const RANDOM_ID = /"[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}"/g;
-
 describe("A whole paid session with a purchase", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -98,6 +95,6 @@ describe("A whole paid session with a purchase", () => {
     await player.decide(true);
     await expect(bought).resolves.toEqual({ status: "completed" });
     const told = JSON.stringify(frame.windows.game.received.map(({ data }) => data));
-    expect(told.replaceAll(RANDOM_ID, '"id"')).not.toMatch(/ticket|price|balance|950|"25"|:25\b/);
+    expect(told).not.toMatch(/ticket|price|balance|950|"25"|:25\b/);
   });
 });
