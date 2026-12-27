@@ -115,6 +115,30 @@ export interface PlatformEmailMessage {
   state: string;
 }
 
+export interface PlatformGame {
+  accepted_at: Timestamp;
+  accepted_by: string | null;
+  category_id: string | null;
+  definition: Json | null;
+  document_id: string | null;
+  first_published_at: Timestamp | null;
+  id: string;
+  imported_manifest: Json | null;
+  position: number;
+  state: string;
+  version: number;
+}
+
+export interface PlatformGameCategory {
+  accepted_at: Timestamp;
+  accepted_by: string | null;
+  definition: Json;
+  document_id: string;
+  id: string;
+  position: number;
+  version: number;
+}
+
 export interface PlatformGameSession {
   account_id: string;
   cancel_key: string | null;
@@ -174,6 +198,51 @@ export interface PlatformGameSessionReport {
   session_id: string;
 }
 
+export interface PlatformGameVersion {
+  accepted_at: Timestamp;
+  accepted_by: string | null;
+  definition: Json;
+  game_id: string;
+  version: number;
+}
+
+export interface PlatformLedgerCheck {
+  checked_balances: number;
+  day: Timestamp;
+  difference_count: number;
+  differences: Json;
+  finished_at: Timestamp;
+}
+
+export interface PlatformLedgerEscrow {
+  beads: Int8;
+  tournament_id: string;
+}
+
+export interface PlatformLedgerPosting {
+  account_id: string | null;
+  amount: Int8;
+  balance_after: Int8 | null;
+  currency: string;
+  position: number;
+  side: string;
+  tournament_id: string | null;
+  transaction_id: string;
+}
+
+export interface PlatformLedgerTransaction {
+  account_id: string | null;
+  created_at: Timestamp;
+  game_id: string | null;
+  id: string;
+  key: string;
+  kind: string;
+  posting_count: number;
+  reference_id: string;
+  reference_type: string;
+  sequence: Int8 | null;
+}
+
 export interface PlatformOutboxDelivery {
   account_id: string | null;
   attempts: Generated<number>;
@@ -217,6 +286,27 @@ export interface PlatformSignInSession {
   token_hash: Buffer;
 }
 
+export interface PlatformWallet {
+  account_id: string;
+  beads: Int8;
+  closed_at: Timestamp | null;
+  last_sequence: Generated<Int8>;
+  stitches: Int8;
+}
+
+export interface PlatformWalletCorrection {
+  administrator_id: string;
+  reason: string | null;
+  transaction_id: string;
+}
+
+export interface PlatformWalletRefill {
+  account_id: string;
+  day: Timestamp;
+  request_key: string;
+  transaction_id: string;
+}
+
 export interface DB {
   "platform.account": PlatformAccount;
   "platform.account_block": PlatformAccountBlock;
@@ -226,12 +316,22 @@ export interface DB {
   "platform.email_change": PlatformEmailChange;
   "platform.email_link": PlatformEmailLink;
   "platform.email_message": PlatformEmailMessage;
+  "platform.game": PlatformGame;
+  "platform.game_category": PlatformGameCategory;
   "platform.game_session": PlatformGameSession;
   "platform.game_session_continue": PlatformGameSessionContinue;
   "platform.game_session_report": PlatformGameSessionReport;
+  "platform.game_version": PlatformGameVersion;
+  "platform.ledger_check": PlatformLedgerCheck;
+  "platform.ledger_escrow": PlatformLedgerEscrow;
+  "platform.ledger_posting": PlatformLedgerPosting;
+  "platform.ledger_transaction": PlatformLedgerTransaction;
   "platform.outbox_delivery": PlatformOutboxDelivery;
   "platform.outbox_event": PlatformOutboxEvent;
   "platform.part_switch": PlatformPartSwitch;
   "platform.registration_key": PlatformRegistrationKey;
   "platform.sign_in_session": PlatformSignInSession;
+  "platform.wallet": PlatformWallet;
+  "platform.wallet_correction": PlatformWalletCorrection;
+  "platform.wallet_refill": PlatformWalletRefill;
 }

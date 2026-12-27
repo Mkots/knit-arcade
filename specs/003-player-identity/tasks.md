@@ -39,7 +39,7 @@ because it needs the form.
 - [x] T011 [P] Define `AccountParticipant` in apps/api/src/modules/identity/participants.ts, and implement `requireActiveAccount`, `lockAccount` and `publicAccounts` in apps/api/src/modules/identity/accounts.ts (depends on T004)
 - [x] T012 [P] Hash and check passwords, at most 2 at once, in apps/api/src/modules/identity/password-hash.ts, with apps/api/src/modules/identity/password-hash.test.ts
 - [x] T013 [P] Create, read, renew and end sessions in apps/api/src/modules/identity/sign-in-sessions.ts, and give each request its identity in apps/api/src/modules/identity/authenticate.ts (depends on T004) (`req:player-identity/fr-007#1`) (tag)
-- [ ] T014 [P] Test "Each limit refuses the next attempt and names the time to wait" as `test:player-identity/fr-020`; "The store of the counters stops between two wrong passwords" as `test:player-identity/fr-020-store` in tests/integration/src/identity/limits.test.ts (depends on T006) (`req:player-identity/fr-020#1`) (tag). Open: only the rows for sign-in and registration have an operation so far, so the main test has no tag. The tests for the store and the repetition are done
+- [x] T014 [P] Test "Each limit refuses the next attempt and names the time to wait" as `test:player-identity/fr-020`; "The store of the counters stops between two wrong passwords" as `test:player-identity/fr-020-store` in tests/integration/src/identity/limits.test.ts (depends on T006) (`req:player-identity/fr-020#1`) (tag).
 - [x] T015 [P] Count attempts in Valkey, and in the process without it, in apps/api/src/modules/identity/limits.ts with the table of FR-020 (depends on T014) (`req:player-identity/fr-020#1`) (tag)
 - [x] T016 Assemble the module in apps/api/src/modules/identity/index.ts and apps/api/src/modules/identity/routes.ts, and start and stop it in apps/api/src/app.ts and apps/api/src/main.ts
 
@@ -172,18 +172,8 @@ Stories 1 and 2: accounts with sign-in. Story 3 has to follow before real player
 
 ## Tags that are still to be set
 
-The code of FR-020 and two of its tests exist, and only the rows of the table for operations of the later stories are missing. The tags follow with T014:
-
-| Tag | Place |
-|---|---|
-| `impl:player-identity/fr-020` | `createLimits` in apps/api/src/modules/identity/limits.ts |
-| `test:player-identity/fr-020-store` | "goes on with the limits in the process …" in tests/integration/src/identity/limits.test.ts |
-| `test:player-identity/fr-020-repeat` | "The limit for registrations" in tests/integration/src/identity/registration.test.ts |
-| `test:player-identity/fr-020` | The test of all rows, which T014 still has to write |
-
-The code of FR-001, FR-002 and SC-003 and all their tests exist. Two things are missing in the platform itself: the switch for the registration, which the tests
-replace, and the wallet with its starting balance, for which the tests use a participant of their own. The tags follow in the pull request that connects the last
-of them in apps/api/src/main.ts, `requirePartOpen` of 023 for FR-001 and the participant of 008 for the other two:
+The code of FR-001 and all its tests exist. The switch for the registration is missing in the platform itself, and the tests replace it. The tags follow in
+the pull request that connects `requirePartOpen` of 023 in apps/api/src/main.ts:
 
 | Tag | Place |
 |---|---|
@@ -191,8 +181,35 @@ of them in apps/api/src/main.ts, `requirePartOpen` of 023 for FR-001 and the par
 | `test:player-identity/fr-001` | "A guest registers with address and password and is a player with a nickname" in tests/e2e/src/registration.spec.ts |
 | `test:player-identity/fr-001-pending` | "The button is busy while a registration runs, …" in tests/e2e/src/registration.spec.ts |
 | `test:player-identity/fr-001-closed` | "refuses a registration while it is switched off, …" in tests/integration/src/identity/registration.test.ts |
-| `impl:player-identity/fr-002` | `register` in apps/api/src/modules/identity/register.ts |
-| `test:player-identity/fr-002` | "creates account, nickname, wallet and starting balance together" in the same file of tests |
-| `test:player-identity/fr-002-replay` | "A repeated registration" in the same file of tests |
-| `test:player-identity/fr-002-rollback` | "leaves nothing behind if the starting balance cannot be written" in the same file of tests |
-| `test:player-identity/sc-003` | "leaves one account after 20 simultaneous registrations with one address" in the same file of tests |
+
+The API can do everything of FR-010 to FR-014 and FR-016 to FR-019, and the tests of it exist. But a player cannot reach it yet: the pages of T040, T042, T044, T046,
+T051, T054 and T057 are missing, and administrators cannot block anybody before the administrative routes of 023 exist. The tags for FR-010 to FR-018 follow in the pull request with
+these pages, together with the tags `fr-010-page`, `fr-012-page` and `fr-017-page` for the tests in the browser, and those for FR-019 with the routes:
+
+| Tag | Place |
+|---|---|
+| `impl:player-identity/fr-010` | `resetPassword` in apps/api/src/modules/identity/reset-password.ts |
+| `test:player-identity/fr-010` | "A reset of the password" in tests/integration/src/identity/password-reset.test.ts |
+| `test:player-identity/fr-010-race` | "sets one password when two requests use one link at the same instant" in tests/integration/src/identity/password-reset.test.ts |
+| `impl:player-identity/fr-011` | `changePassword` in apps/api/src/modules/identity/change-password.ts |
+| `test:player-identity/fr-011` | "A change of the password" in tests/integration/src/identity/change-password.test.ts |
+| `impl:player-identity/fr-012` | `confirmEmail` in apps/api/src/modules/identity/confirm-email.ts |
+| `test:player-identity/fr-012` | "The link for confirmation" in tests/integration/src/identity/email-confirmation.test.ts |
+| `impl:player-identity/fr-013` | The call of `grantEmailBonus` in apps/api/src/modules/identity/confirm-email.ts |
+| `test:player-identity/fr-013` | "The bonus for a confirmed address" in tests/integration/src/identity/email-confirmation.test.ts |
+| `test:player-identity/fr-013-change` | "The bonus after a change of the address" in tests/integration/src/identity/change-email.test.ts |
+| `impl:player-identity/fr-014` | `requestEmailChange` in apps/api/src/modules/identity/change-email.ts |
+| `test:player-identity/fr-014` | "A change of the address" in tests/integration/src/identity/change-email.test.ts |
+| `test:player-identity/fr-014-taken` | "gives an address to the first of two accounts that confirm it" in tests/integration/src/identity/change-email.test.ts |
+| `impl:player-identity/fr-016` | `exportAccount` in apps/api/src/modules/identity/export-account.ts |
+| `test:player-identity/fr-016` | "An export" in tests/integration/src/identity/export-account.test.ts |
+| `test:player-identity/fr-016-incomplete` | "fails as a whole if one module cannot deliver its data" in tests/integration/src/identity/export-account.test.ts |
+| `impl:player-identity/fr-017` | `closeAccount` in apps/api/src/modules/identity/close-account.ts |
+| `test:player-identity/fr-017` | "A deletion" in tests/integration/src/identity/close-account.test.ts |
+| `test:player-identity/fr-017-race` | "never lets a deletion and the start of a paid session both succeed" in tests/integration/src/identity/close-account.test.ts |
+| `impl:player-identity/fr-018` | `erase` in apps/api/src/modules/identity/close-account.ts |
+| `test:player-identity/fr-018` | "After a deletion" in tests/integration/src/identity/close-account.test.ts |
+| `impl:player-identity/fr-019` | `createBlocks` in apps/api/src/modules/identity/blocks.ts |
+| `test:player-identity/fr-019` | "A block" in tests/integration/src/identity/blocks.test.ts |
+| `test:player-identity/fr-019-end` | "stops by itself exactly at its end" in tests/integration/src/identity/blocks.test.ts |
+| `test:player-identity/fr-019-past` | "refuses an end that is not in the future, without any effect" in tests/integration/src/identity/blocks.test.ts |

@@ -10,13 +10,19 @@ export interface DatabaseOptions {
   readonly url: string;
   /** Called when an idle connection breaks. The pool replaces it by itself. */
   readonly onError: (error: Error) => void;
+  /** How long a caller waits for a connection, also while all of them are in use. By default 2 seconds. */
+  readonly connectionTimeoutMs?: number;
 }
 
 /** Opens a pool of connections. The caller ends it with `destroy()`. */
-export function createDatabase({ url, onError }: DatabaseOptions): Database {
+export function createDatabase({
+  url,
+  onError,
+  connectionTimeoutMs = 2000,
+}: DatabaseOptions): Database {
   const pool = new Pool({
     connectionString: url,
-    connectionTimeoutMillis: 2000,
+    connectionTimeoutMillis: connectionTimeoutMs,
     max: 10,
     // Lets the operating system find connections that went silent without being closed.
     keepAlive: true,

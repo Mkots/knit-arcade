@@ -8,17 +8,21 @@ import { sql } from "kysely";
 
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
+import { createDefinitionModules } from "./definition-modules.ts";
 import { startErrorReports } from "./error-reports.ts";
 import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
-import {
-  applyShippedDefinitions,
-  type DefinitionKind,
-  settingsKind,
-} from "./modules/administration/index.ts";
+import { applyShippedDefinitions } from "./modules/administration/index.ts";
+import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
+import {
+  createBooksCheck,
+  createWallet,
+  createWalletRoutes,
+  type SubjectNames,
+} from "./modules/wallet/index.ts";
 import { createShutdown } from "./shutdown.ts";
 
 const config = readConfig(process.env);
@@ -46,6 +50,17 @@ const outbox = createOutbox({
   payloads: domainEventPayloads,
 });
 
+const { gameCatalog, kinds } = createDefinitionModules({ database, logger, clock, config });
+
+/** What the history of a wallet calls its games. Tournaments (021) and items (015) add their lines. */
+const names: SubjectNames = {
+  game: async (tx, ids) => {
+    const games = await gameCatalog.gameTitles(tx, ids);
+    return new Map(Array.from(games, ([id, { title }]) => [id, title]));
+  },
+};
+const wallet = createWallet({ clock, names });
+
 if (config.mail === undefined) logger.warn("no mail server is set, so emails wait");
 const identity = createIdentity({
   database,
@@ -56,14 +71,28 @@ const identity = createIdentity({
   reportError: errorReports.report,
   webOrigin: config.webOrigin,
   mailer: config.mail && createMailer(config.mail),
-  // The modules with data of players follow here.
-  participants: [],
+  // The modules with data of players, in the order of their locks. Others follow the wallet.
+  participants: [wallet.walletParticipant],
   // Every part is open until the module for the administration brings `requirePartOpen` (023, T049).
   requirePartOpen: () => Promise.resolve(),
+  grantEmailBonus: wallet.grantEmailBonus,
+  publish: outbox.publish,
 });
 
-/** Everything that the CMS can publish. Each module adds its kinds. */
-const kinds: readonly DefinitionKind[] = [settingsKind];
+const walletRoutes = createWalletRoutes({
+  database,
+  clock,
+  logger,
+  names,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  hasOpenSessions,
+});
+const booksCheck = createBooksCheck({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+});
 
 const app = createApp({
   logger,
@@ -76,7 +105,7 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
-    routes: [identity.routes],
+    routes: [identity.routes, walletRoutes, gameCatalog.routes],
   },
 });
 
@@ -94,7 +123,9 @@ const internalServer = startInternalServer({
   reportError: errorReports.report,
 });
 outbox.start();
+booksCheck.start();
 void applyShippedDefinitions({ database, clock, logger }, kinds);
+void gameCatalog.warnAboutUntrustedGames();
 
 const shutdown = createShutdown({
   logger,
@@ -106,6 +137,7 @@ const shutdown = createShutdown({
     // Waits for the deliveries in progress.
     outbox.stop,
     identity.stop,
+    booksCheck.stop,
     () => database.destroy(),
     () => {
       valkey.disconnect();

@@ -43,10 +43,14 @@ export const gameSessionRefundedSchema = sessionSchema.extend({
   reason: refundReasonSchema,
 });
 
+/** The envelope says everything. Nothing about the person is left at this time. */
+const accountClosedSchema = z.object({});
+
 /** The schema of the payload for each name and version. Every producer adds its events here. */
 export const domainEventPayloads: Readonly<
   Record<string, Readonly<Record<number, z.ZodType<Record<string, unknown>>>>>
 > = {
+  "account.closed": { 1: accountClosedSchema },
   "game_session.settled": { 1: gameSessionSettledSchema },
   "game_session.refunded": { 1: gameSessionRefundedSchema },
 };

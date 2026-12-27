@@ -1,0 +1,42 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import type { ReactElement } from "react";
+
+import { describePage } from "../features/app-shell/page-title.ts";
+import { GamePage, WithdrawnGame } from "../features/game-catalog/game-page.tsx";
+import { getGameDetails } from "../features/game-catalog/get-catalog.ts";
+import { Unavailable } from "../features/game-catalog/unavailable.tsx";
+import { textsIn, useTexts } from "../features/language/texts.ts";
+import { describeFreshness } from "../public-page.ts";
+import { gamePageTexts } from "../texts/games.ts";
+import { destinationTexts } from "../texts/shell.ts";
+
+export const Route = createFileRoute("/games/$gameId")({
+  loader: async ({ context: { language }, params: { gameId } }) => {
+    const answer = await getGameDetails({ data: { gameId, language } });
+    describeFreshness(answer.status);
+    if (answer.status === "missing") throw notFound();
+    return answer;
+  },
+  head: ({ loaderData, match: { context } }) => {
+    const { games } = textsIn(destinationTexts, context.language);
+    const title =
+      loaderData === undefined || loaderData.status === "unavailable"
+        ? games
+        : loaderData.value.game.title;
+    return describePage(context.language, title);
+  },
+  component: Page,
+});
+
+function Page(): ReactElement {
+  const answer = Route.useLoaderData();
+  const { unavailable } = useTexts(gamePageTexts);
+  if (answer.status === "unavailable") return <Unavailable text={unavailable} />;
+  const { value, status } = answer;
+  return value.status === "offered" ? (
+    // Another game is another page, also for what the visitor chose here.
+    <GamePage key={value.game.id} game={value.game} isOutdated={status === "outdated"} />
+  ) : (
+    <WithdrawnGame key={value.game.id} game={value.game} />
+  );
+}

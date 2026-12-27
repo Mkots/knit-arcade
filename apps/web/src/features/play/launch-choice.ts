@@ -29,10 +29,12 @@ export function readLaunchChoice(state: unknown): LaunchChoice | undefined {
   return stateSchema.safeParse(state).data?.launch;
 }
 
+/** Where the game is registered, or that nobody can start it any more. */
+export type GameSource = "catalog" | "file" | "withdrawn";
+
 interface Situation {
   readonly gameId: string;
-  /** Where the game is registered. */
-  readonly source: "catalog" | "file";
+  readonly source: GameSource;
   readonly choice: LaunchChoice | undefined;
   /** The open paid session of the visitor, whatever its game is. */
   readonly session: GameSession | undefined;
@@ -43,11 +45,14 @@ export type Launch =
   | { readonly kind: "paid"; readonly choice: PaidChoice }
   | { readonly kind: "demo" }
   /** The visitor chooses there. */
-  | { readonly kind: "game_page" };
+  | { readonly kind: "game_page" }
+  | { readonly kind: "withdrawn" };
 
 export function decideLaunch({ gameId, source, choice, session }: Situation): Launch {
-  if (choice?.mode === "demo") return { kind: "demo" };
+  const isWithdrawn = source === "withdrawn";
+  if (choice?.mode === "demo") return { kind: isWithdrawn ? "withdrawn" : "demo" };
   if (session?.game.id === gameId) return { kind: "resume", session };
+  if (isWithdrawn) return { kind: "withdrawn" };
   if (choice !== undefined) return { kind: "paid", choice };
   return { kind: source === "file" ? "demo" : "game_page" };
 }

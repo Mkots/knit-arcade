@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactElement } from "react";
+import type { MouseEventHandler, ReactElement } from "react";
 
 import { destinationTexts } from "../../texts/shell.ts";
 import { useTexts } from "../language/texts.ts";
@@ -9,7 +9,7 @@ interface DestinationLinkProps {
   readonly destination: Destination;
   readonly className: string;
   readonly nameClassName?: string;
-  readonly onFollow?: () => void;
+  readonly onFollow?: MouseEventHandler<HTMLElement>;
 }
 
 /** The link of the current part has a filled symbol and a line, in addition to its `aria-current`. */

@@ -9,12 +9,20 @@ export class PlatformError extends Error {
   readonly code: string;
   readonly details: Readonly<Record<string, unknown>> | undefined;
   readonly retryAfterSeconds: number | undefined;
+  /** By which an operator finds the answer in the logs. */
+  readonly requestId: string | undefined;
 
-  constructor(code: string, details?: PlatformError["details"], retryAfterSeconds?: number) {
+  constructor(
+    code: string,
+    details?: PlatformError["details"],
+    retryAfterSeconds?: number,
+    requestId?: string,
+  ) {
     super(`The platform answered ${code}`);
     this.code = code;
     this.details = details;
     this.retryAfterSeconds = retryAfterSeconds;
+    this.requestId = requestId;
   }
 }
 
@@ -57,6 +65,7 @@ export async function askPlatform<Schema extends z.ZodType>(
     envelope.data.error.code,
     envelope.data.error.details,
     retryAfter === null ? undefined : Number(retryAfter),
+    envelope.data.error.requestId,
   );
 }
 

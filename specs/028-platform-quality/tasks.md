@@ -47,6 +47,11 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 - [ ] T011 [P] [US1] Write the operations and one invariant for each line of the requirement in tests/integration/src/properties/operations.ts and tests/integration/src/properties/invariants.ts (depends on T009) (`req:platform-quality/fr-004#1`) (tag)
 - [ ] T012 [P] [US1] Write the simultaneous requests and the list of operations in tests/integration/src/simultaneously.ts (depends on T010) (`req:platform-quality/fr-005#1`) (tag)
 
+**State**: The files of T009 to T012 exist with the operations and the invariants of 008. FR-004 and FR-005 stay in the list of what is not implemented until the other owners have
+added theirs. Then these tags are set: `test:platform-quality/fr-004` and `test:platform-quality/fr-004-defect` above the two cases of economy.property.test.ts,
+`impl:platform-quality/fr-004` above `INVARIANTS` in invariants.ts, `test:platform-quality/fr-005` and `impl:platform-quality/fr-005` in concurrency.test.ts. The simultaneous requests are
+in concurrency.test.ts until a second suite needs them. The comparison with the routes that demand `Idempotency-Key` is still missing.
+
 **Checkpoint**: This phase starts with 008 and grows. Every later feature with value adds its operations and its invariant here.
 
 ## Phase 4: User Story 2 - Know that 100 players fit (P1)

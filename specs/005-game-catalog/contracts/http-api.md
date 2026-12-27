@@ -6,7 +6,7 @@
 Both requests are readable by everybody, change nothing and are the same for every caller. They carry `cache-control: private, no-store`: only the web
 application keeps copies, for the times in the [plan](../plan.md#copy-in-the-web-application).
 
-`?locale=en` is optional, and `en` without it. An unknown one is answered like `en`. Texts come in this language, and each missing one in English. The schemas will be in
+`?locale=en` is optional, and `en` without it. An unknown one is answered like `en`. Texts come in this language, and each missing one in English. The schemas are in
 `packages/contracts/src/game-catalog.ts`.
 
 ## `GET /v1/games`

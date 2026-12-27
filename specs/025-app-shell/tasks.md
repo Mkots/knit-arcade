@@ -80,15 +80,19 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 
 ### Tests for User Story 2
 
-- [ ] T022 [P] [US2] Test "A player with 1234567 beads opens a page on a phone" as `test:app-shell/fr-006-short` in apps/web/src/features/app-shell/short-number.test.ts. Include 99 999, 100 000 and 999 999 (`req:app-shell/fr-006#1`)
+- [x] T022 [P] [US2] Test "A player with 1234567 beads opens a page on a phone" as `test:app-shell/fr-006-short` in apps/web/src/features/app-shell/short-number.test.ts. Include 99 999, 100 000 and 999 999 (`req:app-shell/fr-006#1`)
 - [x] T023 [P] [US2] Create a proxy before the API that lets chosen paths fail or wait in tests/e2e/src/api-proxy.ts, and start it in tests/e2e/playwright.config.ts
 - [ ] T024 [P] [US2] Test "A player sees both balances and the remaining time of a booster" as `test:app-shell/fr-006`, "A guest sees how to sign in and to create an account, and no balance" as `test:app-shell/fr-006-guest`, "A player opens a page while the wallet does not answer" as `test:app-shell/fr-006-unavailable`, "The clock of the device is 1 hour ahead and a booster ends in 2 hours" as `test:app-shell/fr-006-clock`, "A booster ends while the page stays open" as `test:app-shell/fr-006-ended` in tests/e2e/src/shell-account.spec.ts. Use the clock of Playwright and accounts made by the test, and follow both entries of the account menu (depends on T023) (`req:app-shell/fr-006#1` (tag))
 
 ### Implementation for User Story 2
 
-- [ ] T025 [P] [US2] Implement the short form of numbers in apps/web/src/features/app-shell/short-number.ts (depends on T022) (`req:app-shell/fr-006#1`)
+- [x] T025 [P] [US2] Implement the short form of numbers in apps/web/src/features/app-shell/short-number.ts (depends on T022) (`req:app-shell/fr-006#1`)
 - [ ] T026 [P] [US2] Implement the remaining time from the time of the backend, with its unit test, in apps/web/src/features/app-shell/remaining-time.ts and apps/web/src/features/app-shell/remaining-time.test.ts (`req:app-shell/fr-006#1`)
 - [ ] T027 [US2] Build the account area for guest, player and unavailable values, with the account menu to `/progress` and `/account`, in apps/web/src/features/app-shell/account-area.tsx, create the page that is not open yet in apps/web/src/routes/progress.tsx if progression has not added it, load it for at most 1 second in apps/web/src/routes/__root.tsx, and repeat its queries as in plan.md (depends on T025, T026) (`req:app-shell/fr-006#1` (tag))
+
+**State of FR-006**: name, both balances with their short form, the unavailable state, the guest and the account menu are built and tested. Active boosters need 014, so T024, T026 and T027 stay open and
+FR-006 has no tag. With the boosters, set `impl:app-shell/fr-006` above `AccountArea` in apps/web/src/features/app-shell/account-area.tsx, `test:app-shell/fr-006-short` in short-number.test.ts, and
+`test:app-shell/fr-006`, `test:app-shell/fr-006-guest` and `test:app-shell/fr-006-unavailable` in tests/e2e/src/shell-account.spec.ts, and add the cases of a wrong clock and of an ended booster with remaining-time.ts.
 
 **Checkpoint**: A player always knows their balance.
 

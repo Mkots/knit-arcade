@@ -66,6 +66,18 @@ describe("The play page", () => {
     });
   });
 
+  it("opens nothing of a withdrawn game but its open session", () => {
+    const withdrawn = { ...open, source: "withdrawn" } as const;
+    for (const choice of [demo, paid, undefined]) {
+      expect(decideLaunch({ ...withdrawn, session: undefined, choice })).toEqual({
+        kind: "withdrawn",
+      });
+    }
+    expect(decideLaunch({ ...withdrawn, choice: demo })).toEqual({ kind: "withdrawn" });
+    expect(decideLaunch({ ...withdrawn, choice: paid })).toEqual({ kind: "resume", session });
+    expect(decideLaunch({ ...withdrawn, choice: undefined })).toEqual({ kind: "resume", session });
+  });
+
   it("charges nothing without a choice", () => {
     const nothing = { gameId: "yarn", choice: undefined, session: undefined };
     expect(decideLaunch({ ...nothing, source: "file" })).toEqual({ kind: "demo" });

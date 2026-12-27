@@ -35,8 +35,10 @@ export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>;
 
 export * from "./admin-api.ts";
 export * from "./domain-events.ts";
+export * from "./game-catalog.ts";
 export * from "./game-sessions.ts";
 export * from "./permissions.ts";
 export * from "./publications.ts";
 export * from "./session-reports.ts";
 export * from "./settings-document.ts";
+export * from "./wallet.ts";

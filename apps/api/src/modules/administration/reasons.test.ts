@@ -33,11 +33,13 @@ it("returns a right document as the schema reads it", () => {
 
 it.each([
   [{ title: undefined }, "title", "required"],
+  [{ title: null }, "title", "required"],
   [{ title: 5 }, "title", "invalid"],
   [{ title: "" }, "title", "too_short"],
   [{ title: "Frosty" }, "title", "too_long"],
   [{ theme: "desert" }, "theme", "not_in_list"],
   [{ theme: undefined }, "theme", "required"],
+  [{ theme: null }, "theme", "required"],
   [{ days: [{ day: 1 }, { day: 32 }] }, "days.1.day", "out_of_range"],
   [{ days: [{ day: 1, amount: 9 }] }, "days.0.amount", "unknown_field"],
   [{ days: [{ day: 1 }, { day: 2 }, { day: 3 }] }, "days", "too_long"],

@@ -6,6 +6,7 @@ import {
   createEmail,
   createNetwork,
   expect,
+  followAccountMenu,
   NICKNAME,
   PASSWORD,
   registerPlayer,
@@ -31,7 +32,7 @@ test("A guest registers with address and password and is a player with a nicknam
   await page.reload();
   await expectPlayer(page);
 
-  await page.getByRole("link", { name: "Your account" }).click();
+  await followAccountMenu(page, "Your account");
   await expect(page.getByText(email)).toBeVisible();
   await expect(page.getByText("Not confirmed yet")).toBeVisible();
   await expect(page.locator("dd").first()).toHaveText(NICKNAME);
@@ -188,7 +189,7 @@ test.describe("From the start page to the lobby as a player with exactly two fie
     await sendCredentials(page, { email: createEmail() });
     await expectPlayer(page);
     await expectToFit();
-    await page.getByRole("link", { name: "Your account" }).click();
+    await followAccountMenu(page, "Your account");
     await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
     await expectToFit();
   });
