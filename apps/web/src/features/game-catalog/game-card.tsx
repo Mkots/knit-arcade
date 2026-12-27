@@ -5,9 +5,32 @@ import type { ReactElement } from "react";
 interface GameCardProps {
   readonly game: GameList["games"][number];
   readonly category: string | undefined;
+  /** One level below the heading over the cards. */
+  readonly heading?: "h2" | "h3" | undefined;
 }
 
-export function GameCard({ game, category }: GameCardProps): ReactElement {
+/** Games in the order of the catalog. */
+export function GameCards({
+  games,
+  categories,
+  heading,
+}: GameList & Pick<GameCardProps, "heading">): ReactElement {
+  const names = new Map(categories.map(({ id, name }) => [id, name]));
+  return (
+    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {games.map((game) => (
+        <GameCard
+          key={game.id}
+          game={game}
+          category={names.get(game.categoryId)}
+          heading={heading}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function GameCard({ game, category, heading: Heading = "h2" }: GameCardProps): ReactElement {
   const { id, title, shortDescription, cover } = game;
   const { url, width, height, alt } = cover.landscape;
   return (
@@ -23,7 +46,7 @@ export function GameCard({ game, category }: GameCardProps): ReactElement {
         />
       </div>
       <div className="flex flex-col gap-2 p-4">
-        <h2 className="text-xl font-bold">
+        <Heading className="text-xl font-bold">
           {/* The whole card belongs to this link. */}
           <Link
             to="/games/$gameId"
@@ -32,7 +55,7 @@ export function GameCard({ game, category }: GameCardProps): ReactElement {
           >
             {title}
           </Link>
-        </h2>
+        </Heading>
         <p>{shortDescription}</p>
         {category !== undefined && <p className="text-bark text-sm">{category}</p>}
       </div>

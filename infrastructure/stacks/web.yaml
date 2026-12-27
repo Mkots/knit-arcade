@@ -22,13 +22,14 @@ services:
       - "127.0.0.1:18083:3000"
     networks:
       - web
+    # Only the process counts. The start page is a failure during an outage of the backend, and has to stay reachable then.
     healthcheck:
       test:
         - CMD
         - wget
         - --quiet
         - --output-document=/dev/null
-        - http://127.0.0.1:3000/
+        - http://127.0.0.1:3000/live
       interval: 5s
       timeout: 5s
       retries: 12

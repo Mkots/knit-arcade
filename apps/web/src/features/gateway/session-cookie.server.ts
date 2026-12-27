@@ -8,13 +8,18 @@ const TOKEN = /^[\w-]{43}$/;
 
 /** The proof of the sign-in session, if the cookie is there and has the form of one. */
 export function readSessionToken(cookies: string | null): string | undefined {
-  const values = (cookies ?? "")
+  return readValues(cookies).find((value) => TOKEN.test(value));
+}
+
+/** Whether the cookie is there, whatever it contains. */
+export const hasSessionCookie = (cookies: string | null): boolean => readValues(cookies).length > 0;
+
+const readValues = (cookies: string | null): string[] =>
+  (cookies ?? "")
     .split(";")
     .map((cookie) => cookie.trim())
     .filter((cookie) => cookie.startsWith(`${NAME}=`))
     .map((cookie) => cookie.slice(NAME.length + 1));
-  return values.find((value) => TOKEN.test(value));
-}
 
 /** The cookie for a new session, or the one that removes it. */
 export function writeSessionCookie(token: string | undefined): string {

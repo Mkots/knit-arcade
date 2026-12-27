@@ -12,6 +12,9 @@ most of this binds future features. It follows from [ADR-0005](../../.specify/me
 | Accounts, balances, transactions, rewards, progression, items, achievements | PostgreSQL | Restored from a backup |
 | Caches, projections such as leaderboards | Valkey | Rebuilt from PostgreSQL |
 | Rate limits, presence, launch tickets | Valkey | Starts again from nothing |
+| Published banners, promo tiles and pages | PostgreSQL | Restored from a backup, or sent again by the CMS |
+| Drafts for a preview, for 10 minutes | PostgreSQL | The administrator creates another one |
+| Copies of public answers | Memory of the web application | Asked again |
 
 The [design of the product](../design/README.md) changes one line: tickets for the Game Server are signed and not stored anywhere.
 

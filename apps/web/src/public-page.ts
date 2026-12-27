@@ -1,24 +1,43 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { getRequest, setResponseHeader, setResponseStatus } from "@tanstack/react-start/server";
+import {
+  getResponseHeader,
+  setResponseHeader,
+  setResponseStatus,
+} from "@tanstack/react-start/server";
 
-import { readSessionToken } from "./features/gateway/session-cookie.server.ts";
+import { MAX_SHARED_SECONDS, SHARED_SECONDS_HEADER } from "./features/caching/cache-policy.ts";
 import type { PublicAnswer } from "./public-copy.server.ts";
 
-const RETRY_SECONDS = 30;
+export const RETRY_SECONDS = 30;
 
-/** Tells the browser how long it may keep a page with this content, and that a page without its content is only a failure. */
+type Status = PublicAnswer<unknown>["status"];
+
+/**
+ * Says that others may keep this page, which is the same for every guest, and that a page without its content is only a failure. The
+ * shortest time of all that belongs to a page counts.
+ */
 export const describeFreshness = createIsomorphicFn()
-  .server((status: PublicAnswer<unknown>["status"]) => {
+  .server((status: Status) => {
     if (status === "unavailable") {
       setResponseStatus(503);
       setResponseHeader("retry-after", String(RETRY_SECONDS));
     }
-    const isForGuests = readSessionToken(getRequest().headers.get("cookie")) === undefined;
     // Without the backend the page is not kept, so that its return is visible at once.
-    if (isForGuests && status === "current") {
-      setResponseHeader("cache-control", "public, max-age=60");
-      // Somebody who signs in gets another page.
-      setResponseHeader("vary", "Cookie");
-    } else setResponseHeader("cache-control", "private, no-store");
+    shareFor(status === "current" ? MAX_SHARED_SECONDS : 0);
   })
-  .client((_status: PublicAnswer<unknown>["status"]) => {});
+  .client((_status: Status) => {});
+
+/** Says that nobody may keep this page, because a part of it is older than it could be. */
+export const keepPrivate = createIsomorphicFn()
+  .server(() => shareFor(0))
+  .client(() => {});
+
+/** Says that search engines may not list this page, although they may list others of its kind. */
+export const hideFromSearch = createIsomorphicFn()
+  .server(() => setResponseHeader("x-robots-tag", "noindex"))
+  .client(() => {});
+
+function shareFor(seconds: number): void {
+  const before = Number(getResponseHeader(SHARED_SECONDS_HEADER) ?? MAX_SHARED_SECONDS);
+  setResponseHeader(SHARED_SECONDS_HEADER, String(Math.min(seconds, before)));
+}

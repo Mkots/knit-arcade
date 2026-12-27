@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { API, GATEWAY_KEY, OWN_WEB } from "./addresses.ts";
+import { answerSite } from "./content.ts";
 import { startOwnWeb } from "./own-web.ts";
 
 const readAnswer = async (path: string): Promise<unknown> =>
@@ -15,11 +16,12 @@ test("The backend stops, and the catalog stays usable as a copy", async ({ page 
   const answers = {
     "/v1/games": await readAnswer("/v1/games"),
     "/v1/games/yarn-chase": await readAnswer("/v1/games/yarn-chase"),
+    "/v1/site": answerSite(),
   };
   await using web = await startOwnWeb(answers);
   const main = page.locator("main");
   // Not with the page, whose browser would keep what it got for a minute.
-  for (const path of Object.keys(answers)) await fetch(`${OWN_WEB}${path.slice("/v1".length)}`);
+  for (const path of ["/games", "/games/yarn-chase"]) await fetch(`${OWN_WEB}${path}`);
   web.answer(undefined);
 
   await expect(async () => {

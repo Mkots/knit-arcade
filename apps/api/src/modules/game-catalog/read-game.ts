@@ -7,10 +7,10 @@ import {
 } from "@knit-arcade/contracts";
 import type { Database } from "@knit-arcade/database";
 
+import { createPictures, type Locale } from "../../pictures.ts";
 import { isOffered } from "./offered.ts";
-import { createPictures } from "./pictures.ts";
 import { toManifest } from "./playable-game.ts";
-import type { Locale, Presentation } from "./read-catalog.ts";
+import type { Presentation } from "./read-catalog.ts";
 
 /** One game for its page. Nothing about a game that was never published, so that a planned one stays unknown. */
 export async function readGame(

@@ -105,16 +105,16 @@ it("gives up the email for a reset after 60 minutes, and tells the operator with
   const address = await findClosedAddress();
   await using platform = await startIdentity({ stores, smtpUrl: address.url });
   const { email } = await registerPlayer(platform);
+  // It is a millisecond away from 60 minutes. Moving the clock instead could meet an attempt that is on its way.
+  const queuedAt = new Date(platform.now().getTime() - 60 * MINUTE_MS + 1);
   await platform.database
     .transaction()
-    .execute((tx) => queueEmail(tx, { kind: "reset", recipient: email, now: platform.now() }));
-  platform.advance(60 * MINUTE_MS - 1);
-  const before = (await readRows(platform, "reset"))[0]?.attempts ?? 0;
+    .execute((tx) => queueEmail(tx, { kind: "reset", recipient: email, now: queuedAt }));
   await vi.waitFor(
     async () => {
       const [row] = await readRows(platform, "reset");
       expect(row).toMatchObject({ state: "waiting", recipient: email });
-      expect(row?.attempts).toBeGreaterThan(before);
+      expect(row?.attempts).toBeGreaterThan(0);
     },
     { timeout: 20_000 },
   );

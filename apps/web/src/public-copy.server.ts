@@ -31,6 +31,7 @@ const REST_SECONDS = 5;
  * without content is not kept, so invented ones do not fill the memory.
  */
 // [impl:game-catalog/fr-018#1]
+// [impl:lobby-content/fr-012#1]
 export function createPublicCopy<Value>({
   read,
   now,

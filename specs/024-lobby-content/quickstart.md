@@ -1,6 +1,6 @@
 # Quickstart: Lobby, Banners, Targeting, Editorial Pages and Search Engines
 
-> **After implementation.** None of this works today.
+> The daily block, tournaments, levels and the forms of the CMS for this content come with their features.
 
 ## Start
 
