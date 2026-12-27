@@ -32,7 +32,9 @@ interface SectionProps<T> extends SectionFrame<T>, EmptyState<T> {
 /** Content that is never empty leaves out both parts of `EmptyState`. */
 type LoadedSectionProps<T> = SectionFrame<T> &
   Partial<EmptyState<T>> & {
-    readonly query: Pick<UseQueryResult<T>, "data" | "error" | "isFetching" | "refetch">;
+    readonly query: Pick<UseQueryResult<T>, "data" | "error" | "isFetching"> & {
+      readonly refetch: () => Promise<unknown>;
+    };
     /** Stays visible in every state, such as a filter. */
     readonly controls?: ReactNode;
     /** After a failure, content that was loaded before is not shown any more, because it may be wrong by now. */
