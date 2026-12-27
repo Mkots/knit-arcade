@@ -31,6 +31,10 @@ the short ones end soon. The same without the image of the server: 241, 233 and 
 The goal of 2 minutes is out of reach with these tests. The files with one server each take 85 to 130, of which 60 to 70 belong to a deployment that has
 to fail by its real limit.
 
+**After the first features of the product**, on the same day, `main` had 262 end-to-end tests, which took 258 on one runner and made the total 273. They now run on
+three. The [first run](https://github.com/Mkots/knit-arcade/actions/runs/52085602489) with this division took 204, with the longest part at 166 and 38 for the start and the work of the last job. The series
+above was not repeated, so whether the median still is below 180 is not known.
+
 ## Where the time went
 
 | Phase | Before | Now |
