@@ -1,6 +1,6 @@
 # Quickstart: Seasons
 
-> Stage A works. The closing, its interruptions and the 10 000 players follow with stage B, and level tracks with 011.
+> Stage A works. The closing, its interruptions and the 10 000 players follow with stage B.
 
 ## Automated
 
