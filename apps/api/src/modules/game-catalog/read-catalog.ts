@@ -3,15 +3,13 @@ import {
   gameCategoryDocumentSchema,
   gameDocumentSchema,
   type GameList,
-  type LOCALES,
 } from "@knit-arcade/contracts";
 import type { Database } from "@knit-arcade/database";
 
+import { createPictures, type Locale } from "../../pictures.ts";
 import { type GameOrigins, type GameState, isOffered } from "./offered.ts";
-import { createPictures } from "./pictures.ts";
 
 type LocalizedText = GameDocument["title"];
-export type Locale = (typeof LOCALES)[number];
 
 /** What decides how a game looks from outside. */
 export interface Presentation {

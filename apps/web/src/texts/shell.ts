@@ -3,6 +3,7 @@ export const shellTexts = {
     brand: "Knit Arcade",
     title: (page: string) => `${page} – Knit Arcade`,
     description: "A cozy arcade of small games, knitted by hand.",
+    sharePicture: "The name Knit Arcade between two rows of stitches",
     skip: "Skip to the content",
     navigation: "Main navigation",
     menu: "Menu",
@@ -32,8 +33,6 @@ export const destinationTexts = {
 
 export const pageTexts = {
   en: {
-    startIntroduction:
-      "A cozy arcade of small games, knitted by hand. The needles are still moving, and the first games are not finished yet.",
     statusPending: "Checking the workshop…",
     statusReady: "The workshop is open",
     statusUnavailable: "The workshop is closed right now",

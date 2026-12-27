@@ -16,6 +16,29 @@ test("the start page only names files that exist", async ({ request }) => {
   for (const file of files) expect((await request.get(file)).status(), file).toBe(200);
 });
 
+test("the lobby has its games, and guests may keep it for a minute", async ({ page }) => {
+  const response = await page.goto("/");
+  expect(response?.headers()["cache-control"]).toBe("public, max-age=60");
+  await expect(page.getByRole("region", { name: "Announcements" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "All games" })).toBeVisible();
+});
+
+test("the site map names pages that exist", async ({ request }) => {
+  expect((await request.get("/live")).status()).toBe(200);
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  const addresses = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    ([, address = ""]) => address,
+  );
+  expect(addresses).toContain("https://knit-arcade.win/");
+  // The editorial pages are among them as soon as there are some.
+  for (const address of addresses) {
+    const page = await request.get(address);
+    expect(page.status(), address).toBe(200);
+    expect(page.headers()["x-robots-tag"], address).toBeUndefined();
+  }
+});
+
 test("an embedded game connects to the platform", async ({ page }) => {
   await page.goto("/play/sandbox");
   await expect(page.getByRole("main").getByRole("status")).toHaveText("Connected");
