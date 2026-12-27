@@ -4,9 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
-import { accountLinkTexts } from "../../texts/account.ts";
+import { accountLinkTexts, currencyTexts } from "../../texts/header.ts";
 import { destinationTexts } from "../../texts/shell.ts";
-import { currencyTexts } from "../../texts/wallet.ts";
 import { useAccount, type Visitor } from "../account/account-query.ts";
 import { useLanguage, useTexts } from "../language/texts.ts";
 import { describeAmount } from "../wallet/amounts.ts";

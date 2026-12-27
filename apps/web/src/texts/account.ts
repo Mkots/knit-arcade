@@ -9,23 +9,6 @@ export const accountTexts = {
   },
 };
 
-/** The way to the account in the header. */
-export const accountLinkTexts = {
-  en: {
-    register: "Create an account",
-    signIn: "Sign in",
-    greeting: (nickname: string) => `Hello, ${nickname}`,
-    account: "Your account",
-    menu: "Account",
-    balancesPending: "Counting your beads…",
-    balancesUnavailable: "Beads and stitches unavailable",
-    boosters: "Active boosters",
-    boostersUnavailable: "Boosters unavailable",
-    xp: (time: string) => `XP booster: ${time} left`,
-    loyalty: (time: string) => `Stitch booster: ${time} left`,
-  },
-};
-
 export const registerTexts = {
   en: {
     intro: "An address and a password are all it takes. The arcade knits a nickname for you.",

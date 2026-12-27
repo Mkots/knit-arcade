@@ -1,6 +1,6 @@
 import type { Currency } from "@knit-arcade/contracts";
 
-import { currencyTexts } from "../../texts/wallet.ts";
+import { currencyTexts } from "../../texts/header.ts";
 import { formatsFor } from "../language/formats.ts";
 import type { Language } from "../language/languages.ts";
 import { textsIn } from "../language/texts.ts";

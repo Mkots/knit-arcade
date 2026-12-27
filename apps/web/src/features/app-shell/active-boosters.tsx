@@ -2,7 +2,7 @@ import { type Boosters, boosterKindSchema } from "@knit-arcade/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useState } from "react";
 
-import { accountLinkTexts } from "../../texts/account.ts";
+import { accountLinkTexts } from "../../texts/header.ts";
 import { boostersQuery, refreshBoosters } from "../calendar/calendar-queries.ts";
 import { useReloadAt } from "../calendar/use-reload-at.ts";
 import { formatsFor } from "../language/formats.ts";
