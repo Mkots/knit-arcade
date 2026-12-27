@@ -198,6 +198,23 @@ const INVARIANTS: readonly Invariant[] = [
       return rows;
     },
   },
+
+  {
+    owner: "013 daily quests",
+    rule: "each completed quest was paid once, with its stitches and its XP",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select quest.id from platform.quest as quest
+        left join platform.reward_grant as bundle on bundle.account_id = quest.account_id
+          and bundle.source = 'quest' and bundle.source_key = quest.id::text
+        left join platform.xp_award as award on award.account_id = quest.account_id
+          and award.source = 'quest' and award.source_id = quest.id::text
+        where quest.account_id = any(${players}::uuid[])
+          and (quest.state = 'completed') is distinct from
+            (bundle.stitches is not null and award.source_id is not null)`.execute(database);
+      return rows;
+    },
+  },
 ];
 
 /** Every broken rule with what breaks it. Nothing if all of them hold. */
