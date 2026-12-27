@@ -14,6 +14,7 @@ import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
 import { applyShippedDefinitions } from "./modules/administration/index.ts";
+import { createDailyRewards, rewardsParticipant } from "./modules/daily-rewards/index.ts";
 import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
@@ -80,7 +81,7 @@ const identity = createIdentity({
   webOrigin: config.webOrigin,
   mailer: config.mail && createMailer(config.mail),
   // The modules with data of players, in the order of their locks. Others follow the wallet.
-  participants: [wallet.walletParticipant, shopParticipant],
+  participants: [wallet.walletParticipant, shopParticipant, rewardsParticipant],
   requirePartOpen,
   grantEmailBonus: wallet.grantEmailBonus,
   publish: outbox.publish,
@@ -106,6 +107,18 @@ const shop = createShop({
   balances: wallet.balances,
   post: wallet.post,
 });
+const dailyRewards = createDailyRewards({
+  database,
+  clock,
+  logger,
+  mediaUrl: config.mediaUrl,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  lockAccount: (tx, accountId) => identity.accounts.lockAccount(tx, accountId),
+  lockWallets: wallet.lockWallets,
+  balances: wallet.balances,
+  post: wallet.post,
+  grantItem: shop.grantItem,
+});
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -124,7 +137,7 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
-    routes: [identity.routes, walletRoutes, gameCatalog.routes, shop.routes],
+    routes: [identity.routes, walletRoutes, gameCatalog.routes, shop.routes, dailyRewards.routes],
   },
 });
 

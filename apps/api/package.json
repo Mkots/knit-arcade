@@ -6,6 +6,7 @@
   "exports": {
     "./administration": "./src/modules/administration/index.ts",
     "./app": "./src/app.ts",
+    "./daily-rewards": "./src/modules/daily-rewards/index.ts",
     "./game-catalog": "./src/modules/game-catalog/index.ts",
     "./game-sessions": "./src/modules/game-sessions/index.ts",
     "./identity": "./src/modules/identity/index.ts",
