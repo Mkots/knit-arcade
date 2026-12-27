@@ -1,15 +1,14 @@
 import type { ReactElement } from "react";
 
 interface ProgressBarProps {
-  /** What makes progress. */
+  /** What the way leads to. */
   readonly label: string;
-  /** The same as the bar shows, in words. */
+  /** The same as the bar in words. It is also visible next to it, because the bar is never the only carrier. */
   readonly text: string;
   readonly value: number;
   readonly max: number;
 }
 
-/** Shows how far something is. The text has to be on the page as well. */
 export function ProgressBar({ label, text, value, max }: ProgressBarProps): ReactElement {
   return (
     <progress

@@ -60,7 +60,7 @@ Quests (013), achievements (012), rankings (016), the profile (004) and the clos
 - [x] T020 [P] [US2] Write the default track with the items of the shop in apps/api/src/modules/progression/default-track.ts (`req:progression/fr-016#1`)
 - [x] T021 [US2] Build and grant the bundle of a level in apps/api/src/modules/progression/level-rewards.ts (`req:progression/fr-009#1`, `req:progression/fr-010#1`) (tag)
 - [x] T022 [US2] Grant every level between the XP before and after, in the transaction of the caller, in apps/api/src/modules/progression/award-xp.ts, and name them in the answer of apps/api/src/modules/progression/settlement.ts (depends on T011, T012) (`req:progression/fr-011#1`, `req:progression/fr-012#1`, `req:progression/fr-013#1`) (tag)
-- [x] T023 [US2] Offer `levelOf` to other modules in apps/api/src/modules/progression/season-xp.ts (`req:progression/fr-008#1`). `seasonXp` and `seasonXpPlace` come with 016, and the standings for the closing with stage B of 026, because nothing calls them before
+- [x] T023 [US2] Offer `levelOf` to other modules in apps/api/src/modules/progression/season-xp.ts (`req:progression/fr-008#1`). `seasonXp` and `seasonXpPlace` came with 016, and the standings for the closing with stage B of 026, because nothing calls them before
 
 ## Phase 5: User Story 3 - See the progress (P1)
 
@@ -106,13 +106,6 @@ Quests (013), achievements (012), rankings (016), the profile (004) and the clos
 
 Stories 1 and 2: XP and levels with their rewards. They can be released together with the settlement of 007, before a page shows them.
 
-## Tags that are still to be set
+## Causes in other features
 
-These requirements are built and tested, but nothing on the running platform calls them yet. They stay in the list of [spec.md](spec.md) and have no tags until the feature that
-owns the cause calls `awardXp`. Its pull request sets the tags and removes the requirement from the list.
-
-| Requirement | Missing | Place of the tags |
-|---|---|---|
-| FR-004 | The unlocked tiers of 012 | `impl`: `XP_AMOUNTS` in xp-amounts.ts. `test`: "Bronze, silver and gold unlocked together give 850 XP" in progression-awards.test.ts |
-
-The XP of tournaments (FR-005) follow from the event `tournament.finalized`, which 021 has to publish as packages/contracts/src/domain-events.ts describes it.
+The tags of the XP of quests (FR-003) came with 013, and those of the tiers of achievements (FR-004) with 012. The XP of tournaments (FR-005) follow from the event `tournament.finalized`, which 021 publishes as packages/contracts/src/domain-events.ts describes it.

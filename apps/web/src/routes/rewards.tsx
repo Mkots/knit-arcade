@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { loadVisitor } from "../features/account/account-query.ts";
+import { AchievementsSection } from "../features/achievements/achievement-list.tsx";
+import { loadAchievements } from "../features/achievements/achievement-queries.ts";
 import { describePage } from "../features/app-shell/page-title.ts";
 import { BoosterStatus } from "../features/boosters/booster-status.tsx";
 import { loadRewards } from "../features/calendar/calendar-queries.ts";
@@ -9,6 +11,7 @@ import { CalendarSection } from "../features/calendar/calendar-section.tsx";
 import { DEFAULT_PICTURE } from "../features/calendar/default-picture.ts";
 import { loadQuests } from "../features/daily-quests/queries.ts";
 import { QuestSection } from "../features/daily-quests/quest-section.tsx";
+import { getGames } from "../features/game-catalog/get-catalog.ts";
 import { textsIn, useTexts } from "../features/language/texts.ts";
 import { questTexts } from "../texts/daily-quests.ts";
 import { rewardsTexts } from "../texts/rewards.ts";
@@ -17,10 +20,15 @@ import { destinationTexts } from "../texts/shell.ts";
 export const Route = createFileRoute("/rewards")({
   loader: async ({ context: { language } }) => {
     const visitor = await loadVisitor();
-    // Nobody is asked for the rewards of a guest.
-    if (visitor.status === "known" && visitor.account === null) return { rewards: null };
-    const [rewards, quests] = await Promise.all([loadRewards(language), loadQuests(language)]);
-    return { rewards: { ...rewards, quests } };
+    const isGuest = visitor.status === "known" && visitor.account === null;
+    const [rewards, quests, achievements, games] = await Promise.all([
+      // Nobody is asked for the calendar and the quests of a guest.
+      isGuest ? null : loadRewards(language),
+      isGuest ? undefined : loadQuests(language),
+      loadAchievements(language),
+      getGames({ data: language }),
+    ]);
+    return { rewards, quests, achievements, titles: readTitles(games) };
   },
   // Calendar and quests belong to one player.
   headers: () => ({ "cache-control": "private, no-store" }),
@@ -29,13 +37,19 @@ export const Route = createFileRoute("/rewards")({
   component: Page,
 });
 
+/** Without the catalog, achievements do not name their games. */
+const readTitles = (answer: Awaited<ReturnType<typeof getGames>>): Record<string, string> =>
+  "value" in answer
+    ? Object.fromEntries(answer.value.games.map(({ id, title }) => [id, title]))
+    : {};
+
 const LINK = "inline-flex min-h-11 items-center underline";
 
-/** Each section loads and fails alone. Achievements add theirs after the quests. */
+/** Each section loads and fails alone. */
 function Page(): ReactElement {
   const names = useTexts(destinationTexts);
   const texts = useTexts(rewardsTexts);
-  const { rewards } = Route.useLoaderData();
+  const { rewards, quests, achievements, titles } = Route.useLoaderData();
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold">{names.rewards}</h1>
@@ -46,7 +60,7 @@ function Page(): ReactElement {
         <>
           <BoosterStatus initial={rewards.boosters} />
           <CalendarSection initial={rewards.calendar} />
-          <QuestSection initial={rewards.quests} />
+          <QuestSection initial={quests} />
           <p>
             <Link to="/progress" className={LINK}>
               {texts.progress}
@@ -54,6 +68,7 @@ function Page(): ReactElement {
           </p>
         </>
       )}
+      <AchievementsSection initial={achievements} games={titles} isGuest={rewards === null} />
     </div>
   );
 }

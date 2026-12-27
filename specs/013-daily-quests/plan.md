@@ -215,7 +215,7 @@ apps/api/src/
 apps/web/src/features/daily-quests/
 ├── quest-section.tsx, quest-card.tsx, replace-dialog.tsx, quest-news.tsx
 ├── queries.ts, read-quests.server.ts, replace-quest.ts, quest-text.ts, countdown.ts
-apps/web/src/features/play/session-news.tsx     # reads the news after a settlement
+apps/web/src/features/play/result-news.tsx      # reads the news after a settlement
 apps/web/src/features/lobby/daily-block.tsx     # the quests in the lobby
 apps/web/src/texts/daily-quests.ts
 packages/contracts/src/daily-quests.ts

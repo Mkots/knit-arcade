@@ -34,6 +34,7 @@ interface LobbyProps {
 
 /** The start page. Its sections and their order are fixed, and the editors only fill them. */
 // [impl:engineering-foundation/fr-007#1]
+// [impl:lobby-content/fr-001#1]
 export function Lobby({ apiUrl, lobby }: LobbyProps): ReactElement {
   const { viewer, content, tournaments, games, daily, loadedAt } = lobby;
   const { brand } = useTexts(shellTexts);

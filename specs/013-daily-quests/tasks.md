@@ -48,7 +48,7 @@ All of them exist. The table says what the feature builds on.
 - [x] T013 [US1] Process `game_session.settled` in apps/api/src/modules/daily-quests/consume-event.ts, export the consumer from apps/api/src/modules/daily-quests/index.ts, and register it in apps/api/src/main.ts (`req:daily-quests/fr-010#1`) (tag)
 - [x] T014 [US1] Offer GET /v1/quests with its parameter, errors and headers in apps/api/src/modules/daily-quests/routes.ts, and mount it in apps/api/src/main.ts (`req:daily-quests/fr-017#1`) (tag)
 - [x] T015 [US1] Write the queries, texts, section and card, with the explanation for guests, in apps/web/src/features/daily-quests/queries.ts, apps/web/src/texts/daily-quests.ts, apps/web/src/features/daily-quests/quest-text.ts, apps/web/src/features/daily-quests/quest-section.tsx and apps/web/src/features/daily-quests/quest-card.tsx (`req:daily-quests/fr-017#1`)
-- [x] T016 [US1] Write the news with their live region, which take their quests as props, in apps/web/src/features/daily-quests/quest-news.tsx, and read them after a settlement in apps/web/src/features/play/session-news.tsx (`req:daily-quests/fr-018#1`) (tag)
+- [x] T016 [US1] Write the news with their live region, which take their quests as props, in apps/web/src/features/daily-quests/quest-news.tsx, and read them after a settlement in apps/web/src/features/play/result-news.tsx (`req:daily-quests/fr-018#1`) (tag)
 - [x] T017 [US1] Show the section in apps/web/src/routes/rewards.tsx (`req:daily-quests/fr-017#1`)
 
 ## Phase 4: User Story 2 - Get quests that fit (P1)

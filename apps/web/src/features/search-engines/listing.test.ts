@@ -13,6 +13,7 @@ const LISTED = [
   "/rankings",
   "/season",
   "/tournaments/",
+  "/tournaments/$tournamentId",
 ];
 
 /** The identifiers of all routes, as the router generated them from the files. */
@@ -39,6 +40,8 @@ describe("Each route says what the table of the specification says about its lis
   it("leaves out another view of a listed page, and ignores what is no view", () => {
     expect(isListed("/games/", { category: "arcade" })).toBe(false);
     expect(isListed("/games/", { category: undefined, utm_source: "friend" })).toBe(true);
+    expect(isListed("/rankings", { game: "yarn-chase" })).toBe(false);
+    expect(isListed("/rankings", { season: "2027-01" })).toBe(false);
     expect(isListed("/", { category: "arcade" })).toBe(true);
   });
 

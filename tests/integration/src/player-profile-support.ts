@@ -30,7 +30,7 @@ import { describeGame, GAME_ORIGIN } from "./game-catalog-support.ts";
 import { describeSettledRow } from "./game-sessions/charge.ts";
 import { describeSettlement } from "./game-sessions/test-database.ts";
 import { MEDIA_URL, startShop, WEB_ORIGIN } from "./shop-support.ts";
-import type { Neighbours } from "./wallet/fixture.ts";
+import type { Neighbours, Routes } from "./wallet/fixture.ts";
 
 type SessionResult = Partial<Pick<GameSessionSettled, "gameId" | "score" | "performance">>;
 
@@ -64,8 +64,17 @@ function createNeighbours() {
   };
 }
 
+/** What the profile and the catalog offer to another module. */
+type ProfileFunctions = Pick<ReturnType<typeof createPlayerProfile>, "publicPlayers"> &
+  Pick<ReturnType<typeof createGameCatalog>, "gameTitles">;
+
+interface ProfileSettings {
+  /** The routes of a module that shows players. */
+  readonly addRoutes?: (neighbours: Neighbours & ProfileFunctions) => Routes;
+}
+
 /** The profile beside the real accounts, shop, catalog and outbox, with a clock that only the test moves. */
-export async function startProfiles() {
+export async function startProfiles({ addRoutes }: ProfileSettings = {}) {
   const others = createNeighbours();
   const byId: PlayerProfileOptions["items"]["byId"] = async (tx, ids) => {
     await others.ask("itemsById", null);
@@ -101,7 +110,15 @@ export async function startProfiles() {
     return { catalog, profile };
   };
   const platform = await startShop({
-    addRoutes: (neighbours) => createModules(neighbours).profile.routes,
+    addRoutes: (neighbours) => {
+      const modules = createModules(neighbours);
+      const { routes, publicPlayers } = modules.profile;
+      const { gameTitles } = modules.catalog;
+      if (addRoutes !== undefined) {
+        routes.route("/", addRoutes({ ...neighbours, publicPlayers, gameTitles }));
+      }
+      return routes;
+    },
   });
   const { database, clock, logger, run, request } = platform;
   const { catalog, profile } = createModules(platform);

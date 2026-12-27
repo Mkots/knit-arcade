@@ -1,22 +1,28 @@
 import { randomUUID } from "node:crypto";
 
 import { calm, disturb } from "./api-proxy.ts";
-import { changeWallet, describeSession, describeStitches } from "./ledger.ts";
+import { changeWallet, describeEntry, describeSession, describeStitches } from "./ledger.ts";
 import { expect, registerPlayer, test } from "./player.ts";
 import { open } from "./shell.ts";
+import { forgetTournaments, storeTournament } from "./tournament-data.ts";
 
 const REASON = "Payout was lost in the incident of 4 January";
 
-test.afterEach(calm);
+test.afterEach(async () => {
+  await calm();
+  await forgetTournaments();
+});
 
-// `test:wallet/fr-014` belongs here as soon as the catalog gives names to games (005). See tasks.md.
-test("An entry has kind, signed amount, balance and time, and a correction names no administrator", async ({
+// [test:wallet/fr-014#1]
+test("An entry has kind, name, signed amount, balance and time, and a correction names no administrator", async ({
   page,
 }) => {
   const email = await registerPlayer(page);
+  const tournamentId = await storeTournament({ name: "Winter Weekend" });
   await changeWallet(email, async (wallet, tx, accountId) => {
-    await wallet.post(tx, describeSession(accountId, 50));
-    await wallet.post(tx, describeSession(accountId, -54));
+    await wallet.post(tx, describeSession(accountId, 50, "yarn-chase"));
+    await wallet.post(tx, describeSession(accountId, -54, "yarn-chase"));
+    await wallet.post(tx, describeEntry(accountId, tournamentId));
     await wallet.post(tx, describeStitches(accountId, 320));
     await wallet.adjustBalance(tx, {
       accountId,
@@ -34,12 +40,19 @@ test("An entry has kind, signed amount, balance and time, and a correction names
   await open(page, "/wallet");
   const history = page.getByRole("region", { name: "History" });
   const entries = history.getByRole("list").last().getByRole("listitem");
-  await expect(entries).toHaveCount(5);
+  await expect(entries).toHaveCount(6);
   for (const [index, texts] of [
-    ["Correction by the arcade", "−1 bead", "1 bead spent", "Then you had 1,003 beads"],
+    ["Correction by the arcade", "−1 bead", "1 bead spent", "Then you had 903 beads"],
     ["Reward", "+320 stitches", "320 stitches received", "Then you had 320 stitches"],
-    ["Payout of a game", "+54 beads", "54 beads received", "Then you had 1,004 beads"],
-    ["Stake for a game", "−50 beads", "50 beads spent", "Then you had 950 beads"],
+    ["Entry to a tournament", "Winter Weekend", "−100 beads", "Then you had 904 beads"],
+    [
+      "Payout of a game",
+      "Yarn Chase",
+      "+54 beads",
+      "54 beads received",
+      "Then you had 1,004 beads",
+    ],
+    ["Stake for a game", "Yarn Chase", "−50 beads", "50 beads spent", "Then you had 950 beads"],
     ["Starting balance", "+1,000 beads", "1,000 beads received", "Then you had 1,000 beads"],
   ].entries()) {
     for (const text of texts) await expect(entries.nth(index)).toContainText(text);

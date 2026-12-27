@@ -59,6 +59,7 @@ interface CommandRule<Body extends { readonly reason: string }> {
 }
 
 /** The commands of administrators below `/admin`. The Platform API checks the right for each, whatever the CMS showed. */
+// [impl:content-management/fr-015#1]
 export function addCommandRoutes(
   routes: Hono<AdministrationEnvironment>,
   options: CommandOptions,

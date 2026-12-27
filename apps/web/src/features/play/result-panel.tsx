@@ -12,8 +12,8 @@ import { GameNumbers, SessionWorth } from "../game-sessions/session-result.tsx";
 import { useTexts } from "../language/texts.ts";
 import { refreshProgression } from "../progression/progression-queries.ts";
 import { refreshWallet } from "../wallet/wallet-query.ts";
+import { ResultNews } from "./result-news.tsx";
 import { nextReadMs, RESULT_TIMEOUT_MS } from "./result-schedule.ts";
-import { SessionNews } from "./session-news.tsx";
 
 const LINK = "inline-flex min-h-11 items-center underline";
 
@@ -62,7 +62,9 @@ export function PaidResult({
           <p>{waiting}</p>
         )}
       </div>
-      <SessionNews sessionId={sessionId} isSettled={session?.state === "settled"} />
+      {session?.state === "settled" && (
+        <ResultNews sessionId={sessionId} chargedAt={session.chargedAt} />
+      )}
     </>
   );
 }

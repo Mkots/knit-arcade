@@ -8,6 +8,7 @@ import type { Actor } from "./audit.ts";
  * Refuses the start of something new while an administrator has switched its part off. It reads in the transaction of the caller and
  * keeps no copy, so a switch counts from its commit on. What began before never asks.
  */
+// [impl:content-management/fr-018#1]
 export async function requirePartOpen(tx: Transaction, part: ArcadePart): Promise<void> {
   const row = await readSwitch(tx, part);
   if (row?.open !== false) return;

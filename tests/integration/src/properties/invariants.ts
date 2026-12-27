@@ -225,7 +225,92 @@ const INVARIANTS: readonly Invariant[] = [
       return rows;
     },
   },
-
+  {
+    owner: "021 tournaments",
+    rule: "each entry, prize and returned entry is in the ledger with its amount, and nothing else is",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        with entry as (
+          select entry.*, state from platform.tournament_entry as entry
+          join platform.tournament on tournament.id = tournament_id
+          where tournament_id in (
+            select tournament_id from platform.tournament_entry
+            where account_id = any(${players}::uuid[])
+          )
+        )
+        select * from (
+          select recorded.key, posting.amount
+          from platform.ledger_transaction as recorded
+          join platform.ledger_posting as posting on posting.transaction_id = recorded.id
+          where posting.side = 'escrow' and posting.tournament_id in (select tournament_id from entry)
+        ) as recorded
+        full join (
+          select 'tournament:' || tournament_id || ':entry:' || account_id as key, paid_beads as expected
+          from entry
+          union all
+          select 'tournament:' || tournament_id || ':refund:' || id, -paid_beads
+          from entry where state = 'cancelled'
+          union all
+          select 'tournament:' || tournament_id || ':prize:' || place, -prize_beads
+          from platform.tournament_result
+          where prize_beads > 0 and tournament_id in (select tournament_id from entry)
+        ) as expected using (key)
+        where amount is distinct from expected`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "021 tournaments",
+    rule: "a tournament that ended holds nothing",
+    findBreaches: async (database) => {
+      const { rows } = await sql`
+        select id, state, beads from platform.tournament
+        join platform.ledger_escrow on tournament_id = id
+        where state in ('finalized', 'cancelled') and beads <> 0`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "012 achievements",
+    rule: "a tier is unlocked exactly if the value reached its threshold",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select * from (
+          select progress.account_id, achievement_id, period_key, tier
+          from platform.achievement_progress as progress
+          join platform.achievement_definition as definition on definition.id = achievement_id
+          cross join lateral (values ('bronze', bronze), ('silver', silver), ('gold', gold))
+            as step (tier, threshold)
+          where value >= threshold and account_id = any(${players}::uuid[])
+        ) as reached
+        full join (
+          select account_id, achievement_id, period_key, tier from platform.achievement_tier
+          where account_id = any(${players}::uuid[])
+        ) as unlocked using (account_id, achievement_id, period_key, tier)
+        where reached is null or unlocked is null`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "012 achievements",
+    rule: "each unlocked tier has its bundle and its XP with the fixed amounts",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select key, bundle.stitches, award.base_xp from (
+          select account_id, concat_ws(':', achievement_id, period_key, tier) as key,
+            case tier when 'bronze' then 100 when 'silver' then 300 else 1000 end as stitches,
+            case tier when 'bronze' then 100 when 'silver' then 250 else 500 end as xp
+          from platform.achievement_tier where account_id = any(${players}::uuid[])
+        ) as unlocked
+        left join platform.reward_grant as bundle on bundle.source = 'achievement'
+          and bundle.account_id = unlocked.account_id and bundle.source_key = key
+        left join platform.xp_award as award on award.source = 'achievement_tier'
+          and award.account_id = unlocked.account_id and award.source_id = key
+        where unlocked.stitches is distinct from bundle.stitches
+          or unlocked.xp is distinct from award.base_xp`.execute(database);
+      return rows;
+    },
+  },
   {
     owner: "013 daily quests",
     rule: "each completed quest was paid once, with its stitches and its XP",

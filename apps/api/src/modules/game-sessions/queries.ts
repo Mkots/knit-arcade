@@ -2,7 +2,7 @@ import { sessionOutcomeSchema } from "@knit-arcade/contracts";
 import type { Transaction } from "@knit-arcade/database";
 import { sql } from "kysely";
 
-import { type Position, readCursor, writeCursor } from "./cursor.ts";
+import { type Position, readCursor, writeCursor } from "../../instant-cursor.ts";
 import { readStake } from "./events.ts";
 import type { SettledSession } from "./participants.ts";
 import { OPEN_STATES } from "./sessions.ts";
@@ -47,6 +47,22 @@ export async function settledSessionCount(tx: Transaction, accountId: string): P
     .where("state", "=", "settled")
     .executeTakeFirstOrThrow();
   return Number(count);
+}
+
+/** The settled session of an account that was charged at this instant, or nothing. */
+export async function settledSessionAt(
+  tx: Transaction,
+  accountId: string,
+  chargedAt: Date,
+): Promise<string | null> {
+  const session = await tx
+    .selectFrom("platform.game_session")
+    .select("id")
+    .where("account_id", "=", accountId)
+    .where("charged_at", "=", chargedAt)
+    .where("state", "=", "settled")
+    .executeTakeFirst();
+  return session?.id ?? null;
 }
 
 interface SettledSearch {
@@ -144,8 +160,8 @@ export async function sessionsForAdmin(
   if (gameId !== undefined) query = query.where("game_id", "=", gameId);
   const position: Position | undefined = after === undefined ? undefined : readCursor(after);
   if (position !== undefined) {
-    const { chargedAt, id } = position;
-    query = query.where(sql<boolean>`(charged_at, id) < (${chargedAt}, ${id}::uuid)`);
+    const { instant, id } = position;
+    query = query.where(sql<boolean>`(charged_at, id) < (${instant}, ${id}::uuid)`);
   }
   const rows = await query.execute();
   const page = rows.slice(0, ADMIN_PAGE);
@@ -170,7 +186,7 @@ export async function sessionsForAdmin(
       refund: row.refund_amount,
       failure: row.refund_reason,
     })),
-    next: last === undefined ? null : writeCursor({ chargedAt: last.charged_at, id: last.id }),
+    next: last === undefined ? null : writeCursor({ instant: last.charged_at, id: last.id }),
   };
 }
 

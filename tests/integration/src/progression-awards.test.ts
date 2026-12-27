@@ -25,6 +25,7 @@ it("An easy and a hard quest give 50 XP each", async () => {
   await expect(platform.award(player, "quest", { baseXp: 100 })).rejects.toThrow("invalid_award");
 });
 
+// [test:progression/fr-004#1]
 it("Bronze, silver and gold unlocked together give 850 XP", async () => {
   const player = await platform.createPlayer();
   await platform.run(async (tx) => {

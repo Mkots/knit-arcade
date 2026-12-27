@@ -5,6 +5,7 @@ import { MAX_SHARED_SECONDS, SHARED_SECONDS_HEADER } from "../features/caching/c
 import { loadGames } from "../features/game-catalog/load-catalog.server.ts";
 import { loadSite } from "../features/public-content/load-site.server.ts";
 import { buildSitemap } from "../features/search-engines/sitemap.ts";
+import { loadListedTournaments } from "../features/tournaments/read-tournaments.server.ts";
 import { RETRY_SECONDS } from "../public-page.ts";
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -12,12 +13,16 @@ export const Route = createFileRoute("/sitemap.xml")({
 });
 
 async function answerWithSitemap(): Promise<Response> {
-  const [games, site] = await Promise.all([loadGames("en"), loadSite("en")]);
-  const sitemap = buildSitemap(readWebConfig().webOrigin, { games, site });
+  const [games, site, tournaments] = await Promise.all([
+    loadGames("en"),
+    loadSite("en"),
+    loadListedTournaments(),
+  ]);
+  const sitemap = buildSitemap(readWebConfig().webOrigin, { games, site, tournaments });
   if (sitemap === undefined) {
     return new Response(null, { status: 503, headers: { "retry-after": String(RETRY_SECONDS) } });
   }
-  const isCurrent = games.status === "current" && site.status === "current";
+  const isCurrent = [games, site, tournaments].every(({ status }) => status === "current");
   return new Response(sitemap, {
     headers: {
       "content-type": "application/xml; charset=utf-8",

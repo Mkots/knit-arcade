@@ -49,6 +49,50 @@ export interface PlatformAccountBlock {
   starts_at: Timestamp;
 }
 
+export interface PlatformAchievementDefinition {
+  bronze: number;
+  counts_from: Timestamp;
+  description: Json;
+  ends_at: Timestamp | null;
+  game_id: string | null;
+  gold: number;
+  id: string;
+  metric: string;
+  minimum_performance: number | null;
+  period: string;
+  picture: Json | null;
+  silver: number;
+  sort_order: Generated<number>;
+  starts_at: Timestamp | null;
+  title: Json;
+  updated_at: Timestamp;
+  version: number;
+  withdrawn_at: Timestamp | null;
+}
+
+export interface PlatformAchievementMark {
+  account_id: string;
+  achievement_id: string;
+  mark: string;
+  period_key: string;
+}
+
+export interface PlatformAchievementProgress {
+  account_id: string;
+  achievement_id: string;
+  period_key: string;
+  value: number;
+}
+
+export interface PlatformAchievementTier {
+  account_id: string;
+  achievement_id: string;
+  game_session_id: string | null;
+  period_key: string;
+  tier: string;
+  unlocked_at: Timestamp;
+}
+
 export interface PlatformAdminAuditEntry {
   action: string;
   administrator_id: string;
@@ -190,6 +234,15 @@ export interface PlatformGame {
   version: number;
 }
 
+export interface PlatformGameBestScore {
+  account_id: string;
+  game_id: string;
+  game_session_id: string;
+  score: number;
+  season_id: string;
+  settled_at: Timestamp;
+}
+
 export interface PlatformGameCategory {
   accepted_at: Timestamp;
   accepted_by: string | null;
@@ -198,6 +251,11 @@ export interface PlatformGameCategory {
   id: string;
   position: number;
   version: number;
+}
+
+export interface PlatformGameRankingFill {
+  completed_at: Timestamp;
+  season_id: string;
 }
 
 export interface PlatformGameSession {
@@ -548,6 +606,52 @@ export interface PlatformSignInSession {
   token_hash: Buffer;
 }
 
+export interface PlatformTournament {
+  accepted_at: Timestamp;
+  cancel_reason: string | null;
+  closed_at: Timestamp | null;
+  definition: Json;
+  ends_at: Timestamp;
+  entry_beads: number;
+  id: string;
+  kind: string;
+  starts_at: Timestamp;
+  state: string;
+}
+
+export interface PlatformTournamentAttempt {
+  account_id: string;
+  charged_at: Timestamp;
+  game_id: string;
+  game_session_id: string;
+  performance: number;
+  tournament_id: string;
+}
+
+export interface PlatformTournamentEntry {
+  account_id: string;
+  entered_at: Timestamp;
+  id: string;
+  operation_key: string;
+  paid_beads: number;
+  tournament_id: string;
+}
+
+export interface PlatformTournamentGame {
+  game_id: string;
+  position: number;
+  tournament_id: string;
+}
+
+export interface PlatformTournamentResult {
+  account_id: string;
+  attempts: number;
+  place: number;
+  prize_beads: number;
+  score: number;
+  tournament_id: string;
+}
+
 export interface PlatformWallet {
   account_id: string;
   beads: Int8;
@@ -585,6 +689,10 @@ export interface PlatformXpAward {
 export interface DB {
   "platform.account": PlatformAccount;
   "platform.account_block": PlatformAccountBlock;
+  "platform.achievement_definition": PlatformAchievementDefinition;
+  "platform.achievement_mark": PlatformAchievementMark;
+  "platform.achievement_progress": PlatformAchievementProgress;
+  "platform.achievement_tier": PlatformAchievementTier;
   "platform.admin_audit_entry": PlatformAdminAuditEntry;
   "platform.admin_command": PlatformAdminCommand;
   "platform.booster": PlatformBooster;
@@ -598,7 +706,9 @@ export interface DB {
   "platform.email_link": PlatformEmailLink;
   "platform.email_message": PlatformEmailMessage;
   "platform.game": PlatformGame;
+  "platform.game_best_score": PlatformGameBestScore;
   "platform.game_category": PlatformGameCategory;
+  "platform.game_ranking_fill": PlatformGameRankingFill;
   "platform.game_session": PlatformGameSession;
   "platform.game_session_continue": PlatformGameSessionContinue;
   "platform.game_session_report": PlatformGameSessionReport;
@@ -632,6 +742,11 @@ export interface DB {
   "platform.season_progress": PlatformSeasonProgress;
   "platform.season_result": PlatformSeasonResult;
   "platform.sign_in_session": PlatformSignInSession;
+  "platform.tournament": PlatformTournament;
+  "platform.tournament_attempt": PlatformTournamentAttempt;
+  "platform.tournament_entry": PlatformTournamentEntry;
+  "platform.tournament_game": PlatformTournamentGame;
+  "platform.tournament_result": PlatformTournamentResult;
   "platform.wallet": PlatformWallet;
   "platform.wallet_correction": PlatformWalletCorrection;
   "platform.wallet_refill": PlatformWalletRefill;

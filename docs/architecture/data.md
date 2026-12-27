@@ -83,6 +83,23 @@ A [paid session](../../specs/007-game-sessions/spec.md) is one row of `game_sess
   Game Server repeats its report.
 - A session without a sign of life is refunded by the sweeper, which looks every 10 seconds. After an interruption of the platform it waits for 90 seconds, so that the Game Server can repeat its reports.
 
+## Rankings
+
+A [ranking](../../specs/016-leaderboards/plan.md) is a view of data that exists elsewhere, and nothing is paid because of it.
+
+- The ranking of a season is a copy of `season_progress` in Valkey, for every season that is not final: a sorted set, the entry of each player and their number, under
+  `rank:season:<season>:<generation>`. One loop in the API applies who changed every half second, always with the present XP.
+- Only the process knows which generation is complete. If a part of it is missing, or Valkey does not answer within 200 ms, PostgreSQL answers, and the loop builds another generation. It also
+  does so at its start and every hour. `flushall` therefore changes nothing that a visitor sees.
+- The best scores of the running season are rows of `game_best_score`, written from `game_session.settled`. They go when their season is final.
+- A final season is read from `season_result`.
+
+## Achievements
+
+`achievement_definition` has every accepted achievement, also withdrawn ones. `achievement_progress` has the value of a player for each period, `achievement_mark` the games and days that were
+counted already, and `achievement_tier` what was unlocked, with the instant of its cause. Whoever writes them holds the lock of the account, and the primary key of a tier is the last guard against a second
+reward. Values and marks leave 62 days after their period, tiers stay as long as the account. The [data model](../../specs/012-achievements/data-model.md) has the details.
+
 ## Events between modules
 
 A module that tells others what happened stores an event in `outbox_event` with its change. `outbox_delivery` has a row for each consumer, and one for each account if the

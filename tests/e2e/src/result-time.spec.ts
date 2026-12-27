@@ -11,7 +11,7 @@ const PLAYERS = 10;
 /** As many as the platform lets one player start within a minute. */
 const SESSIONS_EACH = 10;
 
-// Both tests share the servers and the game.
+// The tests share the servers and the game.
 test.describe.configure({ mode: "serial" });
 
 let gameId: string;
@@ -33,9 +33,8 @@ test.afterAll(async () => {
   await publish(change({ state: "hidden" }));
 });
 
-/** Plays a paid game to its end, which is a win with all points. */
+/** Pays 50 beads for a game and wins it with the highest performance. */
 async function win(page: Page): Promise<void> {
-  await registerPlayer(page);
   await open(page, `/games/${gameId}`);
   await page.getByRole("radio", { name: /50/ }).check();
   await page.getByRole("button", { name: "Play with this stake" }).click();
@@ -51,40 +50,88 @@ async function win(page: Page): Promise<void> {
   await expect(page.getByRole("main")).toContainText("Won75 beads");
 }
 
-test("A player pays for a game, wins, and sees the payout", async ({ page }) => {
-  await win(page);
-  await open(page, "/wallet");
-  // The balance may already have more, because the same win completes quests and levels.
-  await expect(page.getByRole("listitem").filter({ hasText: "Payout of a game" })).toContainText(
-    "Then you had 1,025 beads",
-  );
-});
-
 // [test:daily-quests/fr-018#1]
 test("A completed quest is named and announced with the result of the session", async ({
   page,
 }) => {
+  await registerPlayer(page);
   await win(page);
-  const news = page
+  const completed = page
     .getByRole("main")
     .locator('[aria-live="polite"]', { hasText: "Quest completed" });
   // The limit is 10 seconds from the settlement, which was a moment ago.
-  await expect(news.getByText(/^Quest completed: /)).toHaveText(
+  await expect(completed.getByText(/^Quest completed: /)).toHaveText(
     [
       "Quest completed: Collect a performance of 1,000 in all games together",
       "Quest completed: Reach a performance of 500 in one game of your choice",
     ],
     { timeout: 9000 },
   );
-  await expect(news).toContainText("You received 90 stitches and 50 XP.");
-  await expect(news).toContainText("You received 150 stitches and 50 XP.");
-  // The page never loaded again, and its header knows the rewards. The session and the day give stitches as well.
+  await expect(completed).toContainText("You received 90 stitches and 50 XP.");
+  await expect(completed).toContainText("You received 150 stitches and 50 XP.");
+  // The page never loaded again, and its header knows the rewards, whatever else the same win brought.
   await expect(async () => {
-    const header = await page.getByRole("banner").textContent();
-    expect(Number(/(\d+) stitches/.exec(header ?? "")?.[1])).toBeGreaterThanOrEqual(90 + 150);
+    const { stitches } = await (await page.request.get("/api/v1/wallet")).json();
+    expect(stitches).toBeGreaterThanOrEqual(90 + 150);
+    const shown = `${Number(stitches).toLocaleString("en")} stitches`;
+    await expect(page.getByRole("banner")).toContainText(shown, { timeout: 500 });
   }).toPass({ timeout: 5000 });
   await open(page, "/rewards");
   await expect(page.getByRole("region", { name: "Daily quests" })).toContainText("1 of 2");
+});
+
+const news = (page: Page) =>
+  page.getByRole("main").locator("[aria-live]").filter({ hasText: "Steady Hands" });
+
+// [test:achievements/fr-016#1]
+test("A player wins a paid game, and the result names the payout and each new tier", async ({
+  page,
+}) => {
+  await registerPlayer(page);
+  await win(page);
+  // The highest performance reaches all tiers at once.
+  await expect(news(page)).toBeVisible({ timeout: 10_000 });
+  await expect(news(page)).toContainText("Bronze in Steady Hands!100 stitches, 100 XP");
+  await expect(news(page)).toContainText("Silver in Steady Hands!300 stitches, 250 XP");
+  await expect(news(page)).toContainText(
+    "Gold in Steady Hands!1,000 stitches, stitch booster for 24 hours, 500 XP",
+  );
+  await expect(news(page)).toHaveAttribute("aria-live", "polite");
+  await expect(page.getByText("Gold in Steady Hands!")).toHaveCount(1);
+  // The payout, and 50 beads for each of the three levels that the XP reached.
+  await expect(page.getByRole("banner")).toContainText("1,175 beads");
+  await open(page, "/wallet");
+  await expect(page.getByRole("region", { name: "Your balance" })).toContainText("1,175");
+  await open(page, "/rewards");
+  await expect(page.getByRole("region", { name: "Achievements" })).toContainText(
+    "All three tiers are yours.",
+  );
+});
+
+// [test:achievements/fr-016-late#1]
+test("The settlement is processed 12 seconds after it was stored", async ({ page }) => {
+  let questions = 0;
+  // For as long as the page asks, the platform does not know of any tier.
+  await page.route("**/api/v1/achievements?gameSessionId=*", (route) => {
+    questions += 1;
+    return route.fulfill({ json: { achievements: [] } });
+  });
+  await registerPlayer(page);
+  await win(page);
+  await expect.poll(() => questions, { timeout: 12_000 }).toBe(5);
+  await page.unroute("**/api/v1/achievements?gameSessionId=*");
+  // Nobody asks any more, so the page never says anything about it.
+  const late = page.waitForRequest(/gameSessionId=/, { timeout: 4000 }).then(
+    () => "asked",
+    () => "quiet",
+  );
+  expect(await late).toBe("quiet");
+  await expect(page.getByRole("main")).toContainText("Won75 beads");
+  await expect(page.getByRole("main")).not.toContainText("Steady Hands");
+  await open(page, "/rewards");
+  await expect(page.getByRole("region", { name: "Achievements" })).toContainText(
+    "All three tiers are yours.",
+  );
 });
 
 /** Plays one session as the page of a player does, and returns the milliseconds from its end to the settled result. */
