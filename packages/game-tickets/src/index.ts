@@ -1,5 +1,6 @@
 export {
   createTicketKeys,
+  derivePublicKey,
   ticketKeyIdSchema,
   ticketPrivateKeySchema,
   type TicketPublicKeys,

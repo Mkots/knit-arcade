@@ -50,7 +50,7 @@ function handleCommands(session: RunningSession, context: PlayContext): void {
 
 function handleCommand(session: RunningSession, context: PlayContext, command: Command): void {
   const { connection, lastHandled, rate, view } = session;
-  const { seq, body } = command;
+  const { seq, body, arrivedAt } = command;
   const isRunning = session.state === "running" && !session.isFinishing;
   const decision = decide(command, { lastHandled, isRunning, rate });
   switch (decision.kind) {
@@ -68,6 +68,7 @@ function handleCommand(session: RunningSession, context: PlayContext, command: C
       return connection?.send({ type: "rejected", seq, reason: decision.reason });
     case "apply":
       session.pending = seq;
+      session.pendingSince = arrivedAt;
       context.workers
         .get(session.gameId)
         ?.send({ type: "command", session: session.key, seq, body });
@@ -115,7 +116,11 @@ function handleAnswer(
         : { type: "rejected", seq, reason: answer.reason },
     );
   }
-  if (answer.type === "applied" && answer.view !== undefined) showView(session, answer.view);
+  if (answer.type === "applied" && answer.view !== undefined) {
+    showView(session, answer.view);
+    const delayMs = context.clock.now() - session.pendingSince;
+    context.numbers.of(session.gameId)?.countStateDelay(delayMs);
+  }
   greet(session, context);
   handleCommands(session, context);
 }

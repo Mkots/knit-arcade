@@ -10,9 +10,11 @@ export const CMS = "http://localhost:3205";
 export const CMS_PLATFORM = "http://localhost:3204";
 export const SANDBOX = "http://localhost:4200";
 export const MEMORY_GRID = "http://localhost:4202";
+/** The game of the tests. Only the test that plays it starts it. */
+export const COUNTER = "http://localhost:4104";
 export const CATALOG = "http://localhost:61200";
 
-/** The Game Server for the page. `play-stand-ins.ts` answers here, so nothing listens. */
+/** The Game Server for the page. `play-stand-ins.ts` answers for it, except in the test that starts a real one. */
 export const PLAY = "ws://localhost:3210";
 
 /** The web application proves itself to the API of the tests with it. */

@@ -195,7 +195,9 @@ describe("Backups", () => {
     // Only what was not released yet is missing.
     await expect
       .poll(read, { timeout: 60_000, interval: 1000 })
-      .toEqual(["web", "sandbox", "ui"].map((name) => `knit-arcade-${name}: not deployed`));
+      .toEqual(
+        ["game-server", "web", "sandbox", "ui"].map((name) => `knit-arcade-${name}: not deployed`),
+      );
 
     const starts = await readStart(API);
     const { lines } = await readStatus(server.pier);

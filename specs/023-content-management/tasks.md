@@ -179,3 +179,11 @@ Phases 1 to 4: one kind, the settings, can be published safely, by administrator
 
 The check of permissions for FR-004 exists. `impl:content-management/fr-004` belongs above `requires` in apps/cms/src/administrators/permissions.ts as soon as
 T030 has added `test:content-management/fr-004`.
+
+The mechanism of FR-012 exists, but only for the global settings. Its tags follow with the last kind of its list:
+
+| Tag | Place |
+|---|---|
+| `impl:content-management/fr-012` | `createTakeOverEndpoint` in apps/cms/src/documents/take-over.ts |
+| `test:content-management/fr-012` | "of $slug can be taken over, edited and published" in tests/integration/src/cms-kinds.test.ts |
+| `test:content-management/fr-012-shipped` | "keep the picture of a shipped item until another one is chosen" in tests/integration/src/cms-kinds.test.ts |

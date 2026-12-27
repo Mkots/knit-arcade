@@ -38,6 +38,7 @@ function supervise() {
       };
     },
     onMessage: () => undefined,
+    onStart: () => undefined,
     onFailure: (reason) => failures.push(reason),
   });
   return { worker, process, startedAt, failures, kill };

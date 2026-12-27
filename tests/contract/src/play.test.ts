@@ -18,7 +18,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// [test:game-integration/fr-003#1]
 describe("the start of a paid session", () => {
   it("comes after the game is ready, with one charge", async () => {
     const platform = standInForPlatform();
@@ -126,7 +125,6 @@ describe("the start of a paid session", () => {
   });
 });
 
-// [test:game-integration/fr-003-repeat#1]
 it("starts one session, however often the game reports that it is ready", async () => {
   const platform = standInForPlatform();
   const frame = openFrame(platform);
@@ -195,7 +193,6 @@ async function openCharged() {
   return { ...frame, platform };
 }
 
-// [test:game-integration/fr-003-unconfirmed#1]
 describe("a charged session whose start is not confirmed", () => {
   it("begins with a new ticket and without another charge", async () => {
     const frame = await openCharged();

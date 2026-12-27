@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
+import { derivePublicKey } from "@knit-arcade/game-tickets";
+
 const stacks = new URL("../../stacks/", import.meta.url);
 
 /** The public names that lead to one service of a stack. */
@@ -61,6 +63,7 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       ERRORS_WEB_KEY: 16,
       ERRORS_API_KEY: 16,
       ERRORS_SANDBOX_KEY: 16,
+      ERRORS_GAME_SERVER_KEY: 16,
     },
     route: { service: "rustrak", names: ["errors.knit-arcade.win"] },
   },
@@ -97,18 +100,26 @@ export function insertConfigHash(definition: string): string {
   return definition.replaceAll("{{configs}}", hash);
 }
 
+interface DerivedValue {
+  readonly owner: string;
+  readonly credential: string;
+  readonly derive: (credential: string) => string;
+}
+
 export interface ApplicationStack {
   readonly name: string;
   readonly file: string;
   /** Credentials that other stacks own, by the name of the owner. */
   readonly borrowed?: Readonly<Record<string, readonly string[]>>;
+  /** Values that are made of a credential which the stack must not have, by their name. */
+  readonly derived?: Readonly<Record<string, DerivedValue>>;
   /** The one-off service whose output explains a failure. */
   readonly job?: string;
   readonly route?: Route;
 }
 
 /** The names of the applications of a release, in the order of their deployment. */
-export const APPLICATION_NAMES = ["api", "web", "sandbox", "ui", "jobs"] as const;
+export const APPLICATION_NAMES = ["api", "game-server", "web", "sandbox", "ui", "jobs"] as const;
 export type ApplicationName = (typeof APPLICATION_NAMES)[number];
 
 /** The stacks of each application, in their order. A failure stops before the next one. */
@@ -134,6 +145,25 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
         "knit-arcade-errors": ["ERRORS_API_KEY"],
       },
       route: { service: "api", names: ["api.knit-arcade.win"] },
+    },
+  ],
+  "game-server": [
+    {
+      name: "knit-arcade-game-server",
+      file: "game-server.yaml",
+      borrowed: {
+        "knit-arcade-data": ["GAME_SERVER_CREDENTIAL"],
+        "knit-arcade-errors": ["ERRORS_GAME_SERVER_KEY"],
+      },
+      // Whoever has the private key could start paid sessions.
+      derived: {
+        TICKET_PUBLIC_KEY: {
+          owner: "knit-arcade-data",
+          credential: "TICKET_PRIVATE_KEY",
+          derive: derivePublicKey,
+        },
+      },
+      route: { service: "game-server", names: ["play.knit-arcade.win"] },
     },
   ],
   web: [
@@ -169,7 +199,12 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
           "STORAGE_RESTORE_USER",
           "STORAGE_RESTORE_PASSWORD",
         ],
-        "knit-arcade-errors": ["ERRORS_WEB_KEY", "ERRORS_API_KEY", "ERRORS_SANDBOX_KEY"],
+        "knit-arcade-errors": [
+          "ERRORS_WEB_KEY",
+          "ERRORS_API_KEY",
+          "ERRORS_SANDBOX_KEY",
+          "ERRORS_GAME_SERVER_KEY",
+        ],
       },
     },
   ],

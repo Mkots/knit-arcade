@@ -33,6 +33,12 @@ const RECIPES: Readonly<Record<ApplicationName, Recipe>> = {
     context: ".",
     options: ["--target=api"],
   },
+  "game-server": {
+    workspace: "@knit-arcade/game-server",
+    dockerfile: "application.Dockerfile",
+    context: ".",
+    options: ["--target=game-server"],
+  },
   web: {
     workspace: "@knit-arcade/web",
     dockerfile: "application.Dockerfile",
@@ -170,7 +176,7 @@ export async function pushImage(
   image: string,
   commit: string,
   run: Run,
-): Promise<Release["applications"][ApplicationName]> {
+): Promise<Release["applications"]["api"]> {
   const push = () => run("docker", ["push", "--quiet", image]);
   // GHCR creates a package during its first push, and refuses the rest of that push.
   await push().catch(push);

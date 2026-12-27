@@ -5,8 +5,10 @@ import {
   API_BEHIND_PROXY,
   CATALOG,
   CMS,
+  COUNTER,
   GATEWAY_KEY,
   MEMORY_GRID,
+  PLAY,
   SANDBOX,
   TRACKER,
   WEB,
@@ -33,8 +35,12 @@ export default defineConfig({
   use: {
     baseURL: WEB,
     trace: "retain-on-failure",
-    // For machines that have a browser already.
-    ...(chromium === undefined ? {} : { launchOptions: { executablePath: chromium } }),
+    launchOptions: {
+      // Without a camera, a browser would refuse every page for that reason, also one that may use it.
+      args: ["--use-fake-device-for-media-stream"],
+      // For machines that have a browser already.
+      ...(chromium === undefined ? {} : { executablePath: chromium }),
+    },
   },
   // Each test runs in both, and has to pass in both. Only administrators use the CMS, and they work on a desktop.
   projects: [
@@ -73,7 +79,8 @@ export default defineConfig({
         GATEWAY_KEY,
         WEB_ORIGIN: WEB,
         GAME_MANIFESTS_FILE: REGISTRY_FILE,
-        TRUSTED_GAME_ORIGINS: `${SANDBOX},${MEMORY_GRID},${WEB}`,
+        TRUSTED_GAME_ORIGINS: [SANDBOX, COUNTER, MEMORY_GRID, WEB].join(","),
+        GAME_SERVER_URL: PLAY,
         WEB_TEST_PAGES: "true",
         SENTRY_DSN: TRACKER.replace("//", "//web@") + "/1",
         SENTRY_ENVIRONMENT: "test",

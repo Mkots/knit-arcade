@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./demo": "./src/demo-server.ts",
+    "./registry": "./src/registry.ts",
     "./run": "./src/run.ts",
     "./worker": "./src/worker-process.ts"
   },

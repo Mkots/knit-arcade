@@ -53,6 +53,14 @@ function importPublicKey(value: string): KeyObject {
   return createPublicKey({ key: { kty: "OKP", crv: "Ed25519", x }, format: "jwk" });
 }
 
+/** The public half of `TICKET_PRIVATE_KEY`, in the form of `TICKET_PUBLIC_KEYS`. */
+export function derivePublicKey(privateKey: string): string {
+  const { x = "" } = createPublicKey(ticketPrivateKeySchema.parse(privateKey)).export({
+    format: "jwk",
+  });
+  return toHex(x);
+}
+
 /** A new pair of keys, in the form of the settings. */
 export function createTicketKeys(): { readonly privateKey: string; readonly publicKey: string } {
   const pair = generateKeyPairSync("ed25519");
