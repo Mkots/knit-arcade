@@ -24,18 +24,18 @@ The other features need T003, T004, T007 and the module `administration` of user
 
 **Purpose**: Know that Payload 4 works here, and create the application.
 
-- [ ] T001 Carry out the trial with the 6 criteria of [plan.md](plan.md#trial-before-everything-else) outside of the repository, and write the results and the pinned version into specs/023-content-management/research.md. Stop and ask the owner if it fails
+- [X] T001 Carry out the trial with the 6 criteria of [plan.md](plan.md#trial-before-everything-else) outside of the repository, and write the results and the pinned version into specs/023-content-management/research.md. Stop and ask the owner if it fails
 - [ ] T002 Create apps/cms/package.json, apps/cms/tsconfig.json, apps/cms/vite.config.ts and apps/cms/vitest.config.ts, add the pinned packages to pnpm-workspace.yaml, the zone `cms` to fallow.toml, the ban of Payload outside of it to tools/fallow-rules.jsonc, the source `cms` to specknit.toml, and the new variables to turbo.json and .env.example
 
 ## Phase 2: Foundational
 
 **Purpose**: What every story needs: schemas, tables, the internal listener, the proof and the check of permissions.
 
-- [ ] T003 [P] Write the schemas of the contracts in packages/contracts/src/permissions.ts, packages/contracts/src/publications.ts, packages/contracts/src/admin-api.ts and packages/contracts/src/settings-document.ts, and export them in packages/contracts/src/index.ts
-- [ ] T004 [P] Create the tables `definition`, `part_switch`, `admin_command` and `admin_audit_entry` with the trigger as in [data-model.md](data-model.md#schema-platform) in packages/database/src/migrations/<next>-administration.ts, packages/database/src/migrate.ts and packages/database/src/generated/types.ts
+- [X] T003 [P] Write the schemas of the contracts in packages/contracts/src/permissions.ts, packages/contracts/src/publications.ts, packages/contracts/src/admin-api.ts and packages/contracts/src/settings-document.ts, and export them in packages/contracts/src/index.ts
+- [X] T004 [P] Create the tables `definition`, `part_switch`, `admin_command` and `admin_audit_entry` with the trigger as in [data-model.md](data-model.md#schema-platform) in packages/database/src/migrations/<next>-administration.ts, packages/database/src/migrate.ts and packages/database/src/generated/types.ts
 - [ ] T005 [P] Create the role `knit_cms` and the schema `cms` without rights in `platform` in compose.yaml and infrastructure/stacks/data.yaml
 - [ ] T006 [P] Build the configuration of Payload from arguments (database, storage, platform, clock), without GraphQL, in apps/cms/src/payload.config.ts and apps/cms/src/settings.ts, with the server in apps/cms/src/server.ts and the routes of the panel in apps/cms/src/routes/ (depends on T003, T005)
-- [ ] T007 [P] Open the internal listener in apps/api/src/internal-server.ts, start it in apps/api/src/main.ts with its settings in apps/api/src/settings.ts, or extend it if 007 created it (depends on T003)
+- [X] T007 [P] Open the internal listener in apps/api/src/internal-server.ts, start it in apps/api/src/main.ts with its settings in apps/api/src/settings.ts, or extend it if 007 created it (depends on T003)
 - [ ] T008 Write the helpers that start the CMS, the API and a server that loses answers, and the stand-ins for kinds and operations, in tests/integration/src/cms-support.ts and tests/integration/src/platform-stand-ins.ts
 - [ ] T009 Test "A request without a valid proof or through the public address is refused" (`test:content-management/fr-014`), "The proof for an adjustment of 500 beads is sent with an amount of 5000" (`test:content-management/fr-014-changed`), an age of 61 seconds, another key and an unknown permission in tests/integration/src/admin-proof.test.ts, with the vectors that both sides share in tests/contract/src/admin-proof.test.ts (`req:content-management/fr-014#1`) (tag)
 - [ ] T010 Sign the proof and call the listener in apps/cms/src/platform/proof.ts and apps/cms/src/platform/client.ts, and check it before every route in apps/api/src/modules/administration/proof.ts and apps/api/src/modules/administration/routes.ts (`req:content-management/fr-014#1`) (tag)
