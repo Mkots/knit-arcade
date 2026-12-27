@@ -9,6 +9,8 @@ import { playAt } from "./test-history.ts";
 
 const CASES = 1000;
 const GAMES = Array.from({ length: 10 }, (_, index) => `game-${index}`);
+/** A thousand histories of two weeks take a second alone, and much longer on a busy machine. */
+const TIME_LIMIT = { timeout: 60_000 };
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface Generated {
@@ -58,11 +60,12 @@ const LIMITS = {
   different_games: { easy: [NaN, NaN], medium: [2, 2], hard: [3, 3] },
 } as const;
 
+type Roles = ReturnType<typeof findGames>;
+
 /** The rules that a quest breaks. */
-function findFaults(goal: Goal, { offered, history }: ChoiceInput): string[] {
+function findFaults(goal: Goal, offered: readonly string[], { favourite, rare }: Roles): string[] {
   const { kind, gameId, target, reason, difficulty } = goal;
   const [min, max] = LIMITS[kind][difficulty];
-  const { favourite, rare } = findGames(readHabits(history), offered);
   const rules = {
     "a target within the limits":
       reason === "first_steps" || (target >= min && target <= max && Number.isInteger(target)),
@@ -77,7 +80,7 @@ function findFaults(goal: Goal, { offered, history }: ChoiceInput): string[] {
 }
 
 // [test:daily-quests/sc-001#1]
-it("Every generated history gives valid quests", async () => {
+it("Every generated history gives valid quests", TIME_LIMIT, async () => {
   await checkProperty(
     "Quests follow the rules, and a second computation gives the same ones",
     { arbitrary: describeHistories(0), cases: CASES },
@@ -88,14 +91,15 @@ it("Every generated history gives valid quests", async () => {
       expect(goals.every(({ reason }) => reason === "first_steps")).toBe(input.history.length < 5);
       const chosen = goals.filter(({ reason }) => reason !== "first_steps");
       expect(new Set(chosen.map(({ kind }) => kind)).size).toBe(chosen.length);
-      expect(goals.flatMap((goal) => findFaults(goal, input))).toEqual([]);
+      const roles = findGames(readHabits(input.history), input.offered);
+      expect(goals.flatMap((goal) => findFaults(goal, input.offered, roles))).toEqual([]);
       expect(chooseTrio(toInput(generated, clock()))).toEqual(goals);
     },
   );
 });
 
 // [test:daily-quests/sc-002#1]
-it("No quest needs more than 10 sessions of the usual result", async () => {
+it("No quest needs more than 10 sessions of the usual result", TIME_LIMIT, async () => {
   await checkProperty(
     "Ten sessions of the usual result are enough",
     { arbitrary: describeHistories(100), cases: CASES },
