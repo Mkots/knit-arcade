@@ -1251,6 +1251,9 @@ importers:
       '@knit-arcade/play-protocol':
         specifier: workspace:*
         version: link:../../packages/play-protocol
+      '@knit-arcade/properties':
+        specifier: workspace:*
+        version: link:../../packages/properties
       '@knit-arcade/test-services':
         specifier: workspace:*
         version: link:../services

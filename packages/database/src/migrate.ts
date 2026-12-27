@@ -16,7 +16,7 @@ export interface SchemaChange extends Migration {
 }
 
 /** Every migration in its order. An entry never changes after it was merged. */
-const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
+export const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
   "0001-create-platform-schema": createPlatformSchema,
   "0002-create-outbox": createOutbox,
   "0003-create-game-sessions": createGameSessions,

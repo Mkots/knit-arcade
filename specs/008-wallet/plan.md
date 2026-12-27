@@ -202,7 +202,7 @@ specs/008-wallet/
 
 ```text
 packages/contracts/src/wallet.ts
-packages/database/src/migrations/<next>-create-ledger.ts
+packages/database/src/migrations/0006-create-ledger.ts
 apps/api/src/modules/wallet/
 ├── index.ts           # the only entrance for other modules
 ├── kinds.ts           # rules of transactions, pure
@@ -218,7 +218,7 @@ apps/api/src/modules/wallet/
 └── routes.ts
 apps/web/src/routes/wallet.tsx
 apps/web/src/features/wallet/
-tests/integration/src/wallet-*.test.ts
+tests/integration/src/wallet/
 tests/e2e/src/wallet*.spec.ts
 ```
 
