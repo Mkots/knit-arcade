@@ -1,6 +1,9 @@
 import {
   type Capability,
-  emptySchema,
+  checkDocument,
+  type EventName,
+  type EventPayloads,
+  EVENTS,
   type GameManifest,
   type GameRequest,
   grantCapabilities,
@@ -8,17 +11,22 @@ import {
   handshakePayloadSchema,
   type HandshakeResult,
   type IncomingMessage,
+  isMethodName,
   type MessageReceiver,
   type MessageTarget,
-  METHOD_CAPABILITIES,
+  type MethodName,
+  type MethodPayloads,
+  METHODS,
   negotiateVersion,
   PROTOCOL,
-  type ProtocolErrorCode,
   readRequestId,
   requestSchema,
   type SessionEndReason,
   SUPPORTED_VERSIONS,
 } from "@knit-arcade/game-protocol";
+
+import { checkMessageSize, createCommandGate } from "./message-limits.ts";
+import { type Answer, type GameFunctions, type Refusal, refuse, succeed } from "./services.ts";
 
 export interface GameConnectionOptions {
   readonly manifest: Pick<GameManifest, "protocolVersions" | "capabilities">;
@@ -28,61 +36,85 @@ export interface GameConnectionOptions {
   readonly platformWindow: MessageReceiver;
   /** The window of the game, or null while there is none. */
   readonly gameWindow: () => MessageTarget | null;
-  /** Called after each successful handshake. */
+  /** What the methods of the game do. */
+  readonly functions?: GameFunctions;
+  /** Milliseconds that only go forward. */
+  readonly now?: () => number;
+  /** Called after the answer to each successful handshake. */
   readonly onConnected: (agreement: HandshakeResult) => void;
   /** Called if the game and the platform have no version in common. */
   readonly onUnsupported: () => void;
 }
 
 export interface PlatformConnection {
+  /** Tells the game something, if it has the capability for it. */
+  sendEvent<E extends EventName>(name: E, payload: EventPayloads[E]): void;
   /** Tells the game that its session is over. */
   sendEnded(reason: SessionEndReason): void;
-  /** Stops listening. No message is handled afterwards. */
+  /** Stops listening. No message is handled or answered afterwards. */
   dispose(): void;
 }
 
 type Outcome =
   | { readonly ok: true; readonly result: unknown }
-  | {
-      readonly ok: false;
-      readonly code: ProtocolErrorCode;
-      readonly message: string;
-      readonly supportedVersions?: readonly number[];
-    };
+  | (Refusal & { readonly supportedVersions?: readonly number[] });
+
+const NO_FUNCTIONS: GameFunctions = { methods: {} };
+const MISSING = refuse("unavailable", "The page does not offer this function");
 
 /** Answers the messages of one game. Knows windows and origins, but no document. */
 export function connectGame(options: GameConnectionOptions): PlatformConnection {
+  const functions = options.functions ?? NO_FUNCTIONS;
+  const gate = createCommandGate(options.now ?? (() => performance.now()));
+  const refusals = new Map<string, number>();
   let agreement: HandshakeResult | undefined;
+  /** Rises when the game is loaded again, because an answer for the document before it has no receiver. */
+  let epoch = 0;
 
   // [impl:engineering-foundation/fr-013#1]
   const receive = (event: IncomingMessage): void => {
     if (event.source === null || event.source !== options.gameWindow()) return;
     if (event.origin !== options.gameOrigin) return;
 
+    const refusal = checkMessageSize(event.data);
     const request = requestSchema.safeParse(event.data);
-    if (request.success) {
-      const { id, method } = request.data;
-      const outcome = answer(request.data);
-      // A game that connects again reads the answer in the version of the handshake.
-      respond(id, outcome, method === "handshake" ? HANDSHAKE_VERSION : currentVersion());
+    if (refusal === undefined && request.success) {
+      handle(request.data);
       return;
     }
     const id = readRequestId(event.data);
     if (id === undefined) return;
-    respond(id, invalid("The message does not fit the protocol"), currentVersion());
+    respond(id, refusal ?? invalid("The message does not fit the protocol"), currentVersion());
   };
 
-  const answer = (request: GameRequest): Outcome => {
-    if (request.method === "handshake") return shakeHands(request);
-    if (agreement === undefined) {
-      return { ok: false, code: "handshake_required", message: "Send the handshake first" };
+  const handle = (request: GameRequest): void => {
+    const { id, method } = request;
+    if (method === "handshake") {
+      // A game that connects again reads the answer in the version of the handshake.
+      const outcome = shakeHands(request);
+      respond(id, outcome, HANDSHAKE_VERSION);
+      if (outcome.ok && agreement !== undefined) options.onConnected(agreement);
+      return;
     }
-    return answerRequest(request, agreement);
+    const outcome = answer(request);
+    if (!(outcome instanceof Promise)) {
+      respond(id, outcome, currentVersion());
+      return;
+    }
+    const askedIn = epoch;
+    const respondLate = (late: Outcome): void => {
+      if (askedIn === epoch) respond(id, late, currentVersion());
+    };
+    outcome.then(respondLate, (error: unknown) => {
+      respondLate(refuse("unavailable", "The function failed"));
+      // Nobody expected this one, so it has to be seen like every other error of the page.
+      throw error;
+    });
   };
 
   // [impl:engineering-foundation/fr-010#1]
   // [impl:engineering-foundation/fr-011#1]
-  // [impl:engineering-foundation/fr-020#1]
+  // [impl:engineering-foundation/fr-020#2]
   const shakeHands = (request: GameRequest): Outcome => {
     if (request.version !== HANDSHAKE_VERSION) return unsupported([HANDSHAKE_VERSION]);
     const payload = handshakePayloadSchema.safeParse(request.payload);
@@ -101,8 +133,52 @@ export function connectGame(options: GameConnectionOptions): PlatformConnection 
     }
     const capabilities = grantCapabilities(requestedCapabilities, manifest.capabilities);
     agreement = { version, sessionId, capabilities };
-    options.onConnected(agreement);
+    epoch += 1;
+    gate.restart();
     return { ok: true, result: agreement };
+  };
+
+  // [impl:engineering-foundation/fr-012#1]
+  // [impl:engineering-foundation/fr-014#1]
+  // [impl:engineering-foundation/fr-017#1]
+  // [impl:game-integration/fr-002#1]
+  const answer = ({ method, payload, version }: GameRequest): Outcome | Promise<Outcome> => {
+    if (agreement === undefined) return refuse("handshake_required", "Send the handshake first");
+    if (version !== agreement.version) return unsupported([agreement.version]);
+    if (!isMethodName(method)) return refuse("unknown_method", "There is no such method");
+    const definition = METHODS[method];
+    const { capability } = definition;
+    if (!agreement.capabilities.includes(capability)) return denied(capability);
+    return call(method, definition, payload);
+  };
+
+  const call = <M extends MethodName>(
+    method: M,
+    definition: (typeof METHODS)[M],
+    content: unknown,
+  ): Outcome | Promise<Outcome> => {
+    const payload = definition.payload.safeParse(content);
+    if (!payload.success) return invalid("The payload is invalid");
+    const { [method]: run } = methods;
+    if (run === undefined) return MISSING;
+    // The schema drops everything that the contract does not name.
+    const finish = (answered: Answer<unknown>): Outcome =>
+      answered.ok ? succeed(definition.result.parse(answered.result)) : answered;
+    const answered = run(payload.data);
+    return answered instanceof Promise ? answered.then(finish) : finish(answered);
+  };
+
+  const methods: GameFunctions["methods"] = {
+    ...functions.methods,
+    "diagnostics.ping": () => succeed({}),
+    "play.command": (command) => {
+      const decision = gate.decide(command, functions.isPlaying?.() ?? false);
+      if (decision === "repeated") return succeed({});
+      if (decision !== "accepted") return decision;
+      return functions.methods["play.command"]?.(command) ?? MISSING;
+    },
+    "storage.save": (save) =>
+      checkSave(save) ?? functions.methods["storage.save"]?.(save) ?? MISSING,
   };
 
   const currentVersion = (): number => agreement?.version ?? HANDSHAKE_VERSION;
@@ -112,6 +188,7 @@ export function connectGame(options: GameConnectionOptions): PlatformConnection 
       send({ kind: "response", version, correlationId, ok: true, result: outcome.result });
     } else {
       const { ok, ...error } = outcome;
+      refusals.set(error.code, (refusals.get(error.code) ?? 0) + 1);
       send({ kind: "response", version, correlationId, ok, error });
     }
   };
@@ -128,39 +205,47 @@ export function connectGame(options: GameConnectionOptions): PlatformConnection 
   options.platformWindow.addEventListener("message", receive);
 
   return {
+    sendEvent: (name, payload) => {
+      if (agreement?.capabilities.includes(EVENTS[name].capability) !== true) return;
+      const { version } = agreement;
+      send({ kind: "event", version, name, payload: EVENTS[name].payload.parse(payload) });
+    },
     sendEnded: (reason) => {
       if (agreement === undefined) return;
       const { version } = agreement;
       send({ kind: "event", version, name: "session.ended", payload: { reason } });
     },
-    dispose: () => options.platformWindow.removeEventListener("message", receive),
+    dispose: () => {
+      options.platformWindow.removeEventListener("message", receive);
+      epoch += 1;
+      if (refusals.size === 0) return;
+      // Helps the developer of the game.
+      console.info("The game sent messages that were refused", Object.fromEntries(refusals));
+      refusals.clear();
+    },
   };
 }
 
-// [impl:engineering-foundation/fr-012#1]
-// [impl:engineering-foundation/fr-014#1]
-// [impl:engineering-foundation/fr-017#1]
-function answerRequest(request: GameRequest, agreement: HandshakeResult): Outcome {
-  if (request.version !== agreement.version) return unsupported([agreement.version]);
-  const needed = METHOD_CAPABILITIES.get(request.method);
-  if (needed === undefined) {
-    return { ok: false, code: "unknown_method", message: "There is no such method" };
+function checkSave({ document }: MethodPayloads["storage.save"]): Refusal | undefined {
+  switch (checkDocument(document)) {
+    case "valid":
+      return undefined;
+    case "invalid":
+      return refuse("invalid_message", "The document is not a JSON object with at most 32 levels");
+    case "too_large":
+      return refuse("storage_too_large", "The document is too large");
   }
-  if (!agreement.capabilities.includes(needed)) return denied(needed);
-  // The only method so far, `diagnostics.ping`, takes and returns nothing.
-  if (!emptySchema.safeParse(request.payload).success) return invalid("The payload is invalid");
-  return { ok: true, result: {} };
 }
 
-function invalid(message: string): Outcome {
-  return { ok: false, code: "invalid_message", message };
+function invalid(message: string): Refusal {
+  return refuse("invalid_message", message);
 }
 
-function denied(capability: Capability): Outcome {
-  return { ok: false, code: "capability_denied", message: `Needs the capability ${capability}` };
+function denied(capability: Capability): Refusal {
+  return refuse("capability_denied", `Needs the capability ${capability}`);
 }
 
 function unsupported(supportedVersions: readonly number[]): Outcome {
   const message = "This protocol version is not supported";
-  return { ok: false, code: "unsupported_version", message, supportedVersions };
+  return { ...refuse("unsupported_version", message), supportedVersions };
 }

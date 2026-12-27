@@ -97,7 +97,7 @@ test("A game in an unsupported version is ended with a reason", async ({ page })
   await expect(page.locator("iframe")).toHaveCount(0);
 });
 
-// [test:engineering-foundation/fr-020-browser#1]
+// [test:engineering-foundation/fr-020-browser#2]
 test("The address of a game only tells it the origin of the platform", async ({ page }) => {
   await openSandbox(page);
   const address = new URL(findSandboxFrame(page).url());

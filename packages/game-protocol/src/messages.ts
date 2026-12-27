@@ -27,6 +27,8 @@ const protocolErrorSchema = z.object({
   code: z.string().min(1),
   message: z.string(),
   supportedVersions: z.array(versionSchema).optional(),
+  /** When a repetition makes sense. */
+  retryAfterMs: z.int().nonnegative().optional(),
 });
 
 export const requestSchema = z.object({
@@ -85,7 +87,15 @@ export type ProtocolErrorCode =
   | "unsupported_version"
   | "handshake_required"
   | "unknown_method"
-  | "capability_denied";
+  | "capability_denied"
+  | "message_too_large"
+  | "rate_limited"
+  | "not_playing"
+  | "sign_in_required"
+  | "not_found"
+  | "unavailable"
+  | "storage_too_large"
+  | "storage_format_outdated";
 
 export type ProtocolError = z.infer<typeof protocolErrorSchema>;
 export type GameRequest = z.infer<typeof requestSchema>;
