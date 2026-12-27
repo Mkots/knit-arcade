@@ -33,7 +33,7 @@ export async function forgetDatabase(): Promise<void> {
 }
 
 interface Definition {
-  readonly kind: "game" | "game-category" | "banner" | "promotion" | "page";
+  readonly kind: "game" | "game-category" | "item" | "banner" | "promotion" | "page";
   readonly id: string;
   readonly version: number;
   /** Null withdraws. */

@@ -7,6 +7,7 @@ import type { readDefinitionsConfig } from "./config.ts";
 import { type DefinitionKind, settingsKind } from "./modules/administration/index.ts";
 import { createContent } from "./modules/content/index.ts";
 import { createGameCatalog } from "./modules/game-catalog/index.ts";
+import { createItemKind } from "./modules/shop/index.ts";
 
 interface DefinitionModulesOptions {
   readonly database: Database;
@@ -47,7 +48,12 @@ export function createDefinitionModules({
     // Seasons (026) bring `runningSeason`, with the name and the theme of a definition.
     runningSeason: (_tx, instant) => Promise.resolve(describeMonth(instant)),
   });
-  const kinds: readonly DefinitionKind[] = [settingsKind, ...gameCatalog.kinds, ...content.kinds];
+  const kinds: readonly DefinitionKind[] = [
+    settingsKind,
+    createItemKind({ clock, logger }),
+    ...gameCatalog.kinds,
+    ...content.kinds,
+  ];
   return { gameCatalog, content, kinds };
 }
 

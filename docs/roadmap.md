@@ -19,7 +19,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [012-achievements](../specs/012-achievements/spec.md) | Tiered, seasonal and time-limited achievements | 007, 011, 014 | designed |
 | [013-daily-quests](../specs/013-daily-quests/spec.md) | Personal quests | 007, 011, 014 | designed |
 | [014-daily-rewards](../specs/014-daily-rewards/spec.md) | Calendar, reward bundles, boosters | 008, 015 | designed |
-| [015-shop](../specs/015-shop/spec.md) | Items, purchases, inventory | 003, 008 | designed |
+| [015-shop](../specs/015-shop/spec.md) | Items, purchases, inventory | 003, 008 | in progress |
 | [016-leaderboards](../specs/016-leaderboards/spec.md) | Season ranking and ranking of each game | 007, 011, 026 | designed |
 | [017-game-storage](../specs/017-game-storage/spec.md) | Saved games, separated by game and player | 003, 006 | designed |
 | [018-meteor-rush](../specs/018-meteor-rush/spec.md) | Arcade game with Phaser | 006, 022 | designed |

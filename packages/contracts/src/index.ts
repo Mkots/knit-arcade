@@ -42,4 +42,5 @@ export * from "./permissions.ts";
 export * from "./publications.ts";
 export * from "./session-reports.ts";
 export * from "./settings-document.ts";
+export * from "./shop.ts";
 export * from "./wallet.ts";

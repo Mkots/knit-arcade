@@ -90,7 +90,12 @@ apps/api/src/modules/<capability>/
 
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
-`administration` what the CMS publishes, `content` banners, promo tiles and pages, and `game-sessions` so far only the question whether a paid session is open.
+`administration` what the CMS publishes, `content` banners, promo tiles and pages, `shop` the items with their prices and owners, and `game-sessions`
+so far only the question whether a paid session is open.
+
+Only `shop` decides who owns an item. Another module that gives one calls `grantItem` in its own transaction, after it has locked the account and then
+the wallet. Whoever has the item gets stitches instead. The starter set and the rewards of the first levels come with the platform, as definitions in
+`platform-items.ts` with their pictures in `apps/web/public/items`. Everything else is published.
 
 ## The frame of the pages
 
