@@ -6,7 +6,7 @@ import { z } from "zod";
 import {
   createPng,
   type Environment,
-  itemKind,
+  achievementKind,
   type Person,
   readCmsAudit,
   readMessage,
@@ -29,7 +29,7 @@ let now = new Date();
 beforeAll(async () => {
   environment = await startEnvironment({
     platformKinds: [settingsKind, createThingKind()],
-    cmsKinds: [itemKind],
+    cmsKinds: [achievementKind],
     clock: () => now,
   });
   await createThings(environment.platform.database);
@@ -48,9 +48,9 @@ const pass = async (milliseconds: number) => {
 const after = (milliseconds: number) => new Date(now.getTime() + milliseconds).toISOString();
 
 const createItem = async (name: string) =>
-  readSaved(await mara.create("items", { name, rarity: "common" })).id;
+  readSaved(await mara.create("achievements", { name, rarity: "common" })).id;
 const schedule = async (person: Person, id: string, version: number, times: object) =>
-  person.write("POST", `/items/${id}/schedule`, { version, ...times });
+  person.write("POST", `/achievements/${id}/schedule`, { version, ...times });
 const readScheduled = ({ status, body }: Awaited<ReturnType<typeof schedule>>) => {
   expect(status).toBe(200);
   return z.object({ publications: z.array(z.string()), version: z.number() }).parse(body);
@@ -71,7 +71,7 @@ describe("a schedule", () => {
     const times = { publishAt: after(2 * HOUR), withdrawAt: after(5 * HOUR) };
     expect(readScheduled(await schedule(mara, id, 1, times)).version).toBe(2);
     // A later draft needs a schedule of its own.
-    readSaved(await mara.save("items", id, { version: 2, name: "Long scarf" }));
+    readSaved(await mara.save("achievements", id, { version: 2, name: "Long scarf" }));
     const before = environment.line.countRequests();
     await pass(2 * HOUR - 1000);
     expect(environment.line.countRequests()).toBe(before);
@@ -92,7 +92,7 @@ describe("a schedule", () => {
       await schedule(mara, id, 1, { publishAt: after(HOUR), withdrawAt: after(2 * HOUR) }),
     );
     const cancel = async (publication = "") =>
-      mara.write("POST", `/items/${id}/cancel`, { publication });
+      mara.write("POST", `/achievements/${id}/cancel`, { publication });
     expect((await cancel(publications[1])).status).toBe(200);
     await pass(HOUR);
     const late = await cancel(publications[0]);
@@ -131,7 +131,7 @@ describe("a schedule", () => {
     expect(readMessage(settings)).toBe("This document cannot be withdrawn");
 
     const picture = readUploaded(await upload(mara, createPng(4, 4)));
-    readSaved(await mara.save("items", id, { version: 1, picture: picture.id }));
+    readSaved(await mara.save("achievements", id, { version: 1, picture: picture.id }));
     readScheduled(
       await schedule(mara, id, 2, { publishAt: after(HOUR), withdrawAt: after(2 * HOUR) }),
     );
@@ -145,8 +145,8 @@ describe("a schedule", () => {
   it("does not send an older version after a newer one was accepted", async () => {
     const id = await createItem("Sock");
     readScheduled(await schedule(mara, id, 1, { publishAt: after(HOUR) }));
-    readSaved(await mara.save("items", id, { version: 1, name: "Warm sock" }));
-    expect(readPublication(await mara.publish("items", id, 2)).state).toBe("accepted");
+    readSaved(await mara.save("achievements", id, { version: 1, name: "Warm sock" }));
+    expect(readPublication(await mara.publish("achievements", id, 2)).state).toBe("accepted");
     const before = environment.line.countRequests();
     await pass(HOUR);
     expect(environment.line.countRequests()).toBe(before);
@@ -229,13 +229,13 @@ describe("a schedule", () => {
   it("keeps the picture that it will show", async () => {
     const picture = readUploaded(await upload(mara, createPng(4, 4), { alt: "A cap" }));
     const id = readSaved(
-      await mara.create("items", { name: "Cap", rarity: "rare", picture: picture.id }),
+      await mara.create("achievements", { name: "Cap", rarity: "rare", picture: picture.id }),
     ).id;
     const { publications } = readScheduled(await schedule(mara, id, 1, { publishAt: after(HOUR) }));
-    readSaved(await mara.save("items", id, { version: 1, picture: null }));
+    readSaved(await mara.save("achievements", id, { version: 1, picture: null }));
     const remove = async () => mara.write("DELETE", `/pictures/${picture.id}`);
     expect((await remove()).status).toBe(409);
-    await mara.write("POST", `/items/${id}/cancel`, { publication: publications[0] });
+    await mara.write("POST", `/achievements/${id}/cancel`, { publication: publications[0] });
     expect((await remove()).status).toBe(200);
   });
 });

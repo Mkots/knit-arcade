@@ -1,4 +1,4 @@
-import { APPLICATIONS, findServices, INFRASTRUCTURE, readDefinition } from "./inventory.ts";
+import { findServices, PUBLIC_NAMES, readDefinition, STACKS } from "./inventory.ts";
 import type { Pier } from "./pier.ts";
 import { Refusal } from "./refusal.ts";
 
@@ -53,9 +53,8 @@ async function describeMemory(
   pier: Pick<Pier, "findStack">,
   { memory_total, memory_used }: Metrics,
 ): Promise<string | undefined> {
-  const stacks = [...INFRASTRUCTURE, ...Object.values(APPLICATIONS).flat()];
   const limits = await Promise.all(
-    stacks.map(async ({ name, file }) =>
+    STACKS.map(async ({ name, file }) =>
       (await pier.findStack(name)) === undefined ? sumLimits(await readDefinition(file)) : 0,
     ),
   );
@@ -74,11 +73,8 @@ function sumLimits(definition: string): number {
 async function describeNames(resolve: Resolve): Promise<string[]> {
   const server = await resolve(PANEL);
   if (server.length === 0) return [`${PANEL} has no address`];
-  const names = [...INFRASTRUCTURE, ...Object.values(APPLICATIONS).flat()].flatMap(
-    ({ route }) => route?.names ?? [],
-  );
   const wrong = await Promise.all(
-    names.map(async (name) => {
+    PUBLIC_NAMES.map(async (name) => {
       const addresses = await resolve(name);
       const leads = addresses.length > 0 && addresses.every((address) => server.includes(address));
       return leads ? [] : [`${name} does not lead to the server`];

@@ -16,6 +16,7 @@ const releaseSchema = z.object({
     api: applicationSchema,
     // Releases from before an optional application do not have it, and can still be deployed.
     "game-server": applicationSchema.optional(),
+    cms: applicationSchema.optional(),
     web: applicationSchema,
     sandbox: applicationSchema,
     "memory-grid": applicationSchema.optional(),

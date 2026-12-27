@@ -3,6 +3,7 @@ import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
 import { removeOldEntries } from "./audit/retention.ts";
 import { createDelivery } from "./config.ts";
+import { reportFailure, startErrorReports } from "./error-reports.ts";
 import { openPayload } from "./open-payload.ts";
 import { deliverDue } from "./publications/deliver.ts";
 import { readSettings } from "./settings.ts";
@@ -23,8 +24,10 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
 ].join("; ");
 
+const settings = readSettings(process.env);
+startErrorReports(settings.reports);
 const payload = await openPayload(await config);
-const delivery = createDelivery(readSettings(process.env), () => new Date());
+const delivery = createDelivery(settings, () => new Date());
 
 /** Does something again and again. The next round tries again after a failure, for example when the database is back. */
 async function repeat(work: () => Promise<unknown>, pause: number, failed: string): Promise<void> {
@@ -32,6 +35,7 @@ async function repeat(work: () => Promise<unknown>, pause: number, failed: strin
     await work();
   } catch (error) {
     payload.logger.error({ err: error }, failed);
+    reportFailure(error);
   }
   setTimeout(() => void repeat(work, pause, failed), pause);
 }
@@ -44,8 +48,19 @@ void repeat(
   "old entries of the audit could not be removed",
 );
 
+/** For the check of the container. The platform may be down, because publications wait for it. */
+async function answerReady(): Promise<Response> {
+  try {
+    await payload.db.pool.query("select 1");
+    return Response.json({ status: "ready" });
+  } catch {
+    return Response.json({ status: "not_ready" }, { status: 503 });
+  }
+}
+
 export default createServerEntry({
   async fetch(request) {
+    if (new URL(request.url).pathname === "/health/ready") return answerReady();
     const response = await handler.fetch(request);
     response.headers.set("content-security-policy", CONTENT_SECURITY_POLICY);
     response.headers.set("referrer-policy", "same-origin");

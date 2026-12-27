@@ -32,7 +32,7 @@ function collect(stages: ReturnType<typeof readStages>, name: string): string[] 
 
 describe("The images of the applications", () => {
   // [test:production-infrastructure/fr-009#1]
-  it.each(["api", "game-server", "web"])(
+  it.each(["api", "game-server", "cms", "web"])(
     "run %s without rights, from the committed lock file",
     async (name) => {
       const stages = readStages(await read("infrastructure/docker/application.Dockerfile"));

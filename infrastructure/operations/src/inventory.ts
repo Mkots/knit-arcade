@@ -37,6 +37,8 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       TICKET_PRIVATE_KEY: 32,
       GAME_SERVER_CREDENTIAL: 32,
       GATEWAY_KEY: 32,
+      ADMIN_PROOF_PRIVATE_KEY: 32,
+      CMS_SECRET: 32,
     },
   },
   {
@@ -49,6 +51,8 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       STORAGE_BACKUP_PASSWORD: 20,
       STORAGE_RESTORE_USER: 10,
       STORAGE_RESTORE_PASSWORD: 20,
+      STORAGE_CMS_USER: 10,
+      STORAGE_CMS_PASSWORD: 20,
     },
     route: { service: "rustfs", names: ["s3.knit-arcade.win"] },
   },
@@ -64,6 +68,7 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       ERRORS_API_KEY: 16,
       ERRORS_SANDBOX_KEY: 16,
       ERRORS_GAME_SERVER_KEY: 16,
+      ERRORS_CMS_KEY: 16,
     },
     route: { service: "rustrak", names: ["errors.knit-arcade.win"] },
   },
@@ -123,17 +128,53 @@ export interface ApplicationStack {
   readonly route?: Route;
 }
 
-/** The names of the applications of a release, in the order of their deployment. */
-export const APPLICATION_NAMES = [
+/** Every application of the repository, in the order of their deployment. */
+export const KNOWN_APPLICATIONS = [
   "api",
   "game-server",
+  "cms",
   "web",
   "sandbox",
   "memory-grid",
   "ui",
   "jobs",
 ] as const;
-export type ApplicationName = (typeof APPLICATION_NAMES)[number];
+export type ApplicationName = (typeof KNOWN_APPLICATIONS)[number];
+
+/** The betas of Payload that the owner accepted for production, such as `4.0.0-beta.15`. Only the owner adds one. */
+const ACCEPTED_BETAS: readonly string[] = [];
+
+/**
+ * The applications of a release. The CMS stays out of it while its Payload is a beta that nobody accepted. The others do not
+ * wait for that, and a CMS that already runs stays as it is.
+ */
+export function selectReleased(
+  payloadVersion: string,
+  acceptedBetas: readonly string[] = ACCEPTED_BETAS,
+): readonly ApplicationName[] {
+  const isAllowed =
+    /^\d+\.\d+\.\d+$/.test(payloadVersion) || acceptedBetas.includes(payloadVersion);
+  return KNOWN_APPLICATIONS.filter((name) => name !== "cms" || isAllowed);
+}
+
+/** The exact version that the workspace pins for every package of Payload. */
+export async function readPayloadVersion(): Promise<string> {
+  const workspace = await readFile(
+    new URL("../../../pnpm-workspace.yaml", import.meta.url),
+    "utf8",
+  );
+  const version = /^ {2}payload: (\S+)$/m.exec(workspace)?.[1];
+  if (version === undefined) throw new Error("The workspace pins no version of Payload");
+  return version;
+}
+
+export const APPLICATION_NAMES = selectReleased(await readPayloadVersion());
+
+/** Payload reads all of its settings, also for its migrations. */
+const CMS_CREDENTIALS = {
+  "knit-arcade-data": ["POSTGRES_CMS_PASSWORD", "ADMIN_PROOF_PRIVATE_KEY", "CMS_SECRET"],
+  "knit-arcade-storage": ["STORAGE_CMS_USER", "STORAGE_CMS_PASSWORD"],
+} as const;
 
 /** The stacks of each application, in their order. A failure stops before the next one. */
 export const APPLICATIONS: Readonly<Record<ApplicationName, readonly ApplicationStack[]>> = {
@@ -157,6 +198,14 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
         ],
         "knit-arcade-errors": ["ERRORS_API_KEY"],
       },
+      // Whoever has the private key could act as any administrator.
+      derived: {
+        ADMIN_PROOF_PUBLIC_KEY: {
+          owner: "knit-arcade-data",
+          credential: "ADMIN_PROOF_PRIVATE_KEY",
+          derive: derivePublicKey,
+        },
+      },
       route: { service: "api", names: ["api.knit-arcade.win"] },
     },
   ],
@@ -177,6 +226,20 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
         },
       },
       route: { service: "game-server", names: ["play.knit-arcade.win"] },
+    },
+  ],
+  cms: [
+    {
+      name: "knit-arcade-cms-migrations",
+      file: "cms-migrations.yaml",
+      borrowed: CMS_CREDENTIALS,
+      job: "migrate",
+    },
+    {
+      name: "knit-arcade-cms",
+      file: "cms.yaml",
+      borrowed: { ...CMS_CREDENTIALS, "knit-arcade-errors": ["ERRORS_CMS_KEY"] },
+      route: { service: "cms", names: ["cms.knit-arcade.win"] },
     },
   ],
   web: [
@@ -218,17 +281,21 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
           "ERRORS_API_KEY",
           "ERRORS_SANDBOX_KEY",
           "ERRORS_GAME_SERVER_KEY",
+          "ERRORS_CMS_KEY",
         ],
       },
     },
   ],
 };
 
-/** Every public name of production. */
-export const PUBLIC_NAMES: readonly string[] = [
+/** Every stack that production has after a release. */
+export const STACKS: readonly (StackEntry | ApplicationStack)[] = [
   ...INFRASTRUCTURE,
-  ...Object.values(APPLICATIONS).flat(),
-].flatMap(({ route }) => route?.names ?? []);
+  ...APPLICATION_NAMES.flatMap((name) => APPLICATIONS[name]),
+];
+
+/** Every public name of production. */
+export const PUBLIC_NAMES: readonly string[] = STACKS.flatMap(({ route }) => route?.names ?? []);
 
 /** Puts the image of a release into the definition of its application. */
 export function insertImage(definition: string, image: string): string {

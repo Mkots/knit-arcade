@@ -90,13 +90,15 @@ describe("The definitions of the stacks", () => {
     );
     expect(users.map(({ file }) => file).toSorted()).toEqual([
       "api.yaml",
+      "cms-migrations.yaml",
+      "cms.yaml",
       "data.yaml",
       "jobs.yaml",
       "migrations.yaml",
     ]);
     const api = await readFile(new URL("api.yaml", stacks), "utf8");
     expect(api).toContain("postgres://knit_api:");
-    expect(api).not.toMatch(/knit_migrations|ADMIN/);
+    expect(api).not.toMatch(/knit_migrations|_ADMIN_|ADMIN_PROOF_PRIVATE/);
   });
 
   it("leave the address of a store to this store, also while it is down", () => {

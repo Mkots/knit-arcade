@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { APPLICATIONS, findServices, INFRASTRUCTURE, readDefinition } from "./inventory.ts";
+import { findServices, readDefinition, STACKS } from "./inventory.ts";
 import type { Pier } from "./pier.ts";
 
 const GIGABYTE = 1024 ** 3;
@@ -36,9 +36,8 @@ export async function readStatus(pier: Pier): Promise<Status> {
 
 async function describeServices(pier: Pier): Promise<Status> {
   const containers = await pier.listContainers();
-  const stacks = [...INFRASTRUCTURE, ...Object.values(APPLICATIONS).flat()];
   const states = await Promise.all(
-    stacks.map(async ({ name, file }) => {
+    STACKS.map(async ({ name, file }) => {
       const stack = await pier.findStack(name);
       if (stack === undefined) return [{ name, state: "not deployed", works: false, image: "" }];
       const services = findServices(await readDefinition(file)).map((service) => {
