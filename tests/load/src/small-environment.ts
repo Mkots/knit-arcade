@@ -73,11 +73,16 @@ export async function publishGames(databaseUrl: string, addresses: Addresses): P
 
 /** Gives the cookies of new players, who come from as many network addresses as they need. */
 export async function registerPlayers(web: string, count: number): Promise<string[]> {
-  return Promise.all(
-    Array.from({ length: count }, async (_, index) => {
-      const network = Math.floor(index / REGISTRATIONS_PER_ADDRESS);
-      const { cookie } = await registerPlayer(web, `198.51.100.${network + 1}`);
-      return cookie;
-    }),
-  );
+  const cookies: string[] = [];
+  while (cookies.length < count) {
+    const address = `198.51.100.${cookies.length / REGISTRATIONS_PER_ADDRESS + 1}`;
+    const size = Math.min(REGISTRATIONS_PER_ADDRESS, count - cookies.length);
+    // One group after the other, because hashing many passwords at once is refused.
+    // oxlint-disable-next-line no-await-in-loop
+    const group = await Promise.all(
+      Array.from({ length: size }, () => registerPlayer(web, address)),
+    );
+    cookies.push(...group.map(({ cookie }) => cookie));
+  }
+  return cookies;
 }
