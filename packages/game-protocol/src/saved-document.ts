@@ -38,6 +38,7 @@ export const savedDocumentSchema = z.union([
 export type SavedDocument = z.infer<typeof savedDocumentSchema>;
 
 /** Checks the rules for a document that a schema cannot express. */
+// [impl:game-storage/fr-005#1]
 export function checkDocument(document: unknown): "valid" | "invalid" | "too_large" {
   const size = measureJson(document);
   if (size === undefined || !isPlainObject(document)) return "invalid";
