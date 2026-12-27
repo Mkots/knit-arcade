@@ -29,7 +29,6 @@ function findLastSeason(): { readonly id: string; readonly instant: Date } {
   return { id: instant.toISOString().slice(0, 7), instant };
 }
 
-// [test:achievements/fr-014-page#1]
 test.describe("The achievements on the page of rewards", () => {
   let achievement: Awaited<ReturnType<typeof publishAchievement>>;
   test.beforeAll(async () => {
@@ -38,6 +37,7 @@ test.describe("The achievements on the page of rewards", () => {
   test.afterEach(calm);
   test.afterAll(() => achievement[Symbol.asyncDispose]());
 
+  // [test:achievements/fr-014-page#1]
   test("A player reads the list on the page of rewards", async ({ page }) => {
     const email = await registerPlayer(page);
     const unlocked = new Date("2026-12-26T18:22:10.000Z");
@@ -86,6 +86,7 @@ test.describe("The achievements on the page of rewards", () => {
     expect(await answer.text()).toContain("37 of 100 paid games");
   });
 
+  // [test:achievements/fr-014-loading#1]
   test("The section waits for its data and then shows it", async ({ page }) => {
     await registerPlayer(page);
     await disturb("/v1/achievements", "wait");
@@ -101,6 +102,7 @@ test.describe("The achievements on the page of rewards", () => {
     await expect(card(page, "Warming Up")).toContainText("0 of 10 paid games");
   });
 
+  // [test:achievements/fr-014-keyboard#1]
   test("The list is read and narrowed with the keyboard alone", async ({ page }) => {
     await registerPlayer(page);
     await open(page, "/rewards");
@@ -118,6 +120,7 @@ test.describe("The achievements on the page of rewards", () => {
     await expect(card(page, "Warming Up")).toBeVisible();
   });
 
+  // [test:achievements/fr-014-phone#1]
   test("The list fits a phone without scrolling sideways", async ({ page }) => {
     await registerPlayer(page);
     await page.setViewportSize({ width: 320, height: 800 });

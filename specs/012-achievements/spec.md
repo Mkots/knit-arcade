@@ -266,7 +266,7 @@ Needs: impl, test, test:achievements/fr-013-open
 
 A player MUST see for each open achievement its title and description, the three thresholds with their rewards, the own value, the unlocked tiers with their dates, the instant from which it counts, and the end of a season or window. It MUST be possible to narrow the list to one game. An achievement for a game that is not offered MUST NOT be shown as open.
 
-Needs: impl, test, test:achievements/fr-014-hidden, test:achievements/fr-014-page
+Needs: impl, test, test:achievements/fr-014-empty, test:achievements/fr-014-hidden, test:achievements/fr-014-keyboard, test:achievements/fr-014-loading, test:achievements/fr-014-page, test:achievements/fr-014-phone
 
 #### FR-015: Ended achievements
 

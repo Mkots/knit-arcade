@@ -28,8 +28,6 @@ const PICTURE = {
 // [test:achievements/fr-014#1]
 it("A player gets values, tiers, rewards and ends, also for one game", async () => {
   const player = await platform.createPlayer();
-  expect(await platform.readList(player)).toEqual([]);
-
   const window = { kind: "window", startsOn: "2027-01-21", endsOn: "2027-01-28" } as const;
   const ofGame = await platform.add({
     title: { en: "Star Knitter" },
@@ -103,6 +101,15 @@ it("A player gets values, tiers, rewards and ends, also for one game", async () 
   const ofOneGame = await platform.readList(player, `?gameId=${GAME_ID}`);
   expect(ofOneGame.map(({ id }) => id)).toEqual([ofGame]);
   expect(await platform.readList(player, "?gameId=another-game")).toEqual([]);
+});
+
+// [test:achievements/fr-014-empty#1]
+it("No achievement is published", async () => {
+  const player = await platform.createPlayer();
+  await platform.settle(player);
+  await platform.untilDelivered();
+  expect(await platform.readList(player)).toEqual([]);
+  expect(await platform.readList()).toEqual([]);
 });
 
 it("A guest gets the open ones without a value, and nobody else's news", async () => {
