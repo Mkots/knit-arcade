@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
+import { expect, registerPlayer, test } from "./player.ts";
 import { LARGE, open, PARTS } from "./shell.ts";
 
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
@@ -33,15 +34,8 @@ test("A visitor chooses the dark theme, and the open page changes at once", asyn
   expect(await page.evaluate(() => "isSameDocument" in window)).toBe(true);
 });
 
-// Without a tag: signing in and out belongs to the requirement, too, and does not exist yet.
-test("Preferences survive a reload for a year, and reach a game", async ({ page }) => {
-  await page.setViewportSize(LARGE);
-  await open(page, "/settings");
-  await page.getByRole("radio", { name: "Dark" }).check();
-  await page.getByRole("checkbox", { name: "Games may play sounds" }).uncheck();
-  await page.getByRole("radio", { name: "Reduced" }).check();
-  await page.getByRole("button", { name: "Collapse the sidebar" }).click();
-
+/** The settings page and the sidebar show what was chosen. */
+async function expectChoices(page: Page): Promise<void> {
   await open(page, "/settings");
   await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
   await expect(page.getByRole("checkbox")).not.toBeChecked();
@@ -50,6 +44,28 @@ test("Preferences survive a reload for a year, and reach a game", async ({ page 
     "aria-expanded",
     "false",
   );
+}
+
+// [test:app-shell/fr-020#1]
+test("Preferences survive a reload, signing in and signing out for a year, and reach a game", async ({
+  page,
+}) => {
+  await page.setViewportSize(LARGE);
+  await open(page, "/settings");
+  await page.getByRole("radio", { name: "Dark" }).check();
+  await page.getByRole("checkbox", { name: "Games may play sounds" }).uncheck();
+  await page.getByRole("radio", { name: "Reduced" }).check();
+  await page.getByRole("button", { name: "Collapse the sidebar" }).click();
+
+  await expectChoices(page);
+  await registerPlayer(page);
+  await expectChoices(page);
+  await open(page, "/account");
+  await page.getByRole("button", { name: "Sign out on this device" }).click();
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expectChoices(page);
+
+  // Nothing in it says who the player was.
   const cookie = await readCookie(page);
   expect(cookie).toMatchObject({ path: "/", sameSite: "Lax", httpOnly: false });
   const lifetime = (cookie?.expires ?? 0) - Date.now() / 1000;

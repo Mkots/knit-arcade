@@ -25,6 +25,96 @@ export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
+export interface PlatformAccount {
+  closed_at: Timestamp | null;
+  email: string | null;
+  email_confirmed_at: Timestamp | null;
+  email_key: string | null;
+  id: string;
+  nickname: string | null;
+  nickname_key: string | null;
+  password_hash: string | null;
+  registered_at: Timestamp | null;
+}
+
+export interface PlatformAccountBlock {
+  account_id: string;
+  blocked_by: string;
+  ends_at: Timestamp | null;
+  id: string;
+  lift_reason: string | null;
+  lifted_at: Timestamp | null;
+  lifted_by: string | null;
+  reason: string;
+  starts_at: Timestamp;
+}
+
+export interface PlatformAdminAuditEntry {
+  action: string;
+  administrator_id: string;
+  administrator_name: string;
+  at: Timestamp;
+  details: Json;
+  id: string;
+  reason: string | null;
+  reason_erased_at: Timestamp | null;
+  result: string;
+  target_id: string | null;
+  target_type: string;
+}
+
+export interface PlatformAdminCommand {
+  administrator_id: string;
+  created_at: Timestamp;
+  key: string;
+  request_hash: Buffer;
+  response: Json;
+  status: number;
+}
+
+export interface PlatformDefinition {
+  accepted_at: Timestamp;
+  administrator_id: string | null;
+  administrator_name: string | null;
+  content_hash: Buffer;
+  document: Json | null;
+  id: string;
+  kind: string;
+  version: number;
+}
+
+export interface PlatformEmailChange {
+  account_id: string;
+  email: string;
+  email_key: string;
+  id: string;
+  requested_at: Timestamp;
+}
+
+export interface PlatformEmailLink {
+  account_id: string;
+  change_id: string | null;
+  created_at: Timestamp;
+  email_key: string;
+  expires_at: Timestamp;
+  purpose: string;
+  token_hash: Buffer;
+  used_at: Timestamp | null;
+}
+
+export interface PlatformEmailMessage {
+  account_id: string | null;
+  attempts: number;
+  change_id: string | null;
+  created_at: Timestamp;
+  give_up_at: Timestamp;
+  id: string;
+  kind: string;
+  next_attempt_at: Timestamp;
+  recipient: string | null;
+  state: string;
+}
+
 export interface PlatformGameSession {
   account_id: string;
   cancel_key: string | null;
@@ -106,10 +196,42 @@ export interface PlatformOutboxEvent {
   version: number;
 }
 
+export interface PlatformPartSwitch {
+  administrator_id: string;
+  changed_at: Timestamp;
+  open: boolean;
+  part: string;
+  reason: string;
+}
+
+export interface PlatformRegistrationKey {
+  account_id: string | null;
+  created_at: Timestamp;
+  key: string;
+}
+
+export interface PlatformSignInSession {
+  account_id: string;
+  last_used_at: Timestamp;
+  started_at: Timestamp;
+  token_hash: Buffer;
+}
+
 export interface DB {
+  "platform.account": PlatformAccount;
+  "platform.account_block": PlatformAccountBlock;
+  "platform.admin_audit_entry": PlatformAdminAuditEntry;
+  "platform.admin_command": PlatformAdminCommand;
+  "platform.definition": PlatformDefinition;
+  "platform.email_change": PlatformEmailChange;
+  "platform.email_link": PlatformEmailLink;
+  "platform.email_message": PlatformEmailMessage;
   "platform.game_session": PlatformGameSession;
   "platform.game_session_continue": PlatformGameSessionContinue;
   "platform.game_session_report": PlatformGameSessionReport;
   "platform.outbox_delivery": PlatformOutboxDelivery;
   "platform.outbox_event": PlatformOutboxEvent;
+  "platform.part_switch": PlatformPartSwitch;
+  "platform.registration_key": PlatformRegistrationKey;
+  "platform.sign_in_session": PlatformSignInSession;
 }

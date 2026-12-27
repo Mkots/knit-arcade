@@ -7,6 +7,7 @@ import { z } from "zod";
 import { read, root } from "./repository.ts";
 
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
+const EXACT_PAYLOAD_VERSION = /^4\.\d+\.\d+(?:-beta\.\d+)?$/;
 const EXACT_RELEASE = /^gh-release:[\w.-]+\/[\w.-]+@\d+\.\d+\.\d+$/;
 
 const versionsSchema = z.record(z.string(), z.string());
@@ -67,7 +68,9 @@ describe("The toolchain", () => {
       .parse(parse(await read("pnpm-workspace.yaml")));
     expect(Object.keys(catalog)).not.toHaveLength(0);
     for (const [name, version] of Object.entries(catalog)) {
-      expect(version, name).toMatch(EXACT_VERSION);
+      // Payload 4 has no stable release yet. The research of feature 023 names the beta that passed its trial.
+      const isPayload = name === "payload" || name.startsWith("@payloadcms/");
+      expect(version, name).toMatch(isPayload ? EXACT_PAYLOAD_VERSION : EXACT_VERSION);
     }
   });
 
@@ -98,7 +101,7 @@ describe("The toolchain", () => {
       .object({ services: z.record(z.string(), z.object({ image: z.string() })) })
       .parse(parse(await read("compose.yaml")));
     for (const [name, { image }] of Object.entries(services)) {
-      expect(image, name).toMatch(/:\d+\.\d+(\.\d+)?-alpine$/);
+      expect(image, name).toMatch(/:(\d+\.\d+(\.\d+)?-alpine|v\d+\.\d+\.\d+)$/);
     }
   });
 });

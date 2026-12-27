@@ -53,7 +53,7 @@ The Platform API works in this order and stops at the first answer:
 4. The module of the kind checks the document: 422 `definition_refused` with all reasons.
 5. The document is in force: 200.
 
-Steps 3 to 5 and the audit entry are one transaction. A refusal in step 3 or 4 has an entry with its code, a repetition has none. Two requests for the same document wait for each other. A refused version leaves
+Steps 3 to 5 and the audit entry are one transaction. A missing permission and a refusal in step 3 or 4 have an entry with their code, a repetition has none. Two requests for the same document wait for each other. A refused version leaves
 nothing behind but an audit entry, and may be sent again: it is checked again, because something it refers to may have been accepted meanwhile.
 
 "Same content" means the same JSON value. The order of fields has no influence.
@@ -112,7 +112,7 @@ There is exactly one, with the fixed `id` `00000000-0000-7000-8000-000000000001`
 | Field | Rule |
 |---|---|
 | `contactEmail` | Email address of at most 254 characters, or `null` |
-| `sharePicture` | Picture of exactly 1200 × 630 pixels, not AVIF, because programs that show links do not all read it, or `null` |
+| `sharePicture` | Picture of exactly 1200 × 630 pixels, not AVIF, because programs that show links do not all read it, with an `alt` of at most 125 characters for each language, or `null` |
 | `notice` | Localized text of 1 to 200 characters, or `null` |
 
 Before the first publication all three are `null`. Without a picture the web application uses its own. 024 gives the values to browsers.
@@ -124,7 +124,7 @@ JSON Web Token with the algorithm `EdDSA` (Ed25519). The CMS has the private key
 
 | Claim | Rule |
 |---|---|
-| Header `alg`, `kid` | Exactly `EdDSA`. Identifier of a configured public key. Two keys can be valid during a rotation |
+| Header `alg`, `kid` | Exactly `EdDSA`. Identifier of a configured public key. Two keys can be valid during a rotation. The only other field may be `typ` with the value `JWT` |
 | `iss`, `aud` | `cms`, `platform-api` |
 | `sub`, `name` | UUID and name of the administrator, for the audit |
 | `permissions` | All permissions of the administrator at this moment, or only the one to edit the kind when the CMS asks for the result of an earlier publication, from the [closed list](../spec.md#permissions-and-start-roles). An unknown one makes the proof invalid |

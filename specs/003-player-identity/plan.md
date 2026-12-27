@@ -14,7 +14,7 @@ requests of the browser on to the Platform API. Emails leave through a queue in 
 
 **Language/Version**: TypeScript 7 on Node.js 26
 
-**Primary Dependencies**: Hono, Kysely, Zod, iovalkey, React with TanStack Start and Query, as today. `node:crypto` for Argon2id. New: `nodemailer` 11.4 in `apps/api`, and Mailpit 1.35 as
+**Primary Dependencies**: Hono, Kysely, Zod, iovalkey, React with TanStack Start and Query, as today. `node:crypto` for Argon2id. New: `nodemailer` 11.2 in `apps/api`, and Mailpit 1.35 as
 a container for development and tests
 
 **Storage**: PostgreSQL, schema `platform`, see [data-model.md](data-model.md). Valkey only for counters
