@@ -169,3 +169,14 @@ because it needs the form.
 ## Smallest useful delivery
 
 Stories 1 and 2: accounts with sign-in. Story 3 has to follow before real players are invited, because a forgotten password would otherwise be the end of an account.
+
+## Tags that are still to be set
+
+The code of FR-020 and two of its tests exist, and only the rows of the table for operations of the later stories are missing. The tags follow with T014:
+
+| Tag | Place |
+|---|---|
+| `impl:player-identity/fr-020` | `createLimits` in apps/api/src/modules/identity/limits.ts |
+| `test:player-identity/fr-020-store` | "goes on with the limits in the process …" in tests/integration/src/identity/limits.test.ts |
+| `test:player-identity/fr-020-repeat` | "The limit for registrations" in tests/integration/src/identity/registration.test.ts |
+| `test:player-identity/fr-020` | The test of all rows, which T014 still has to write |

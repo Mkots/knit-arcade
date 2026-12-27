@@ -289,7 +289,6 @@ it("creates nothing if all 10 generated nicknames are taken", async () => {
   expect((await register(email, { network })).status).toBe(201);
 });
 
-// [test:player-identity/fr-020-repeat#1]
 describe("The limit for registrations", () => {
   it("does not count the repetition of the tenth one, and refuses the eleventh", async () => {
     const network = createNetwork();

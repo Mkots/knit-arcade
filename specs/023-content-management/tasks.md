@@ -174,3 +174,8 @@ The other features need T003, T004, T007 and the module `administration` of user
 ## Smallest Useful Delivery
 
 Phases 1 to 4: one kind, the settings, can be published safely, by administrators with limited rights. User stories 3 to 6 follow in any order, and production comes with phase 9.
+
+## Tags that are still to be set
+
+The check of permissions for FR-004 exists. `impl:content-management/fr-004` belongs above `requires` in apps/cms/src/administrators/permissions.ts as soon as
+T030 has added `test:content-management/fr-004`.
