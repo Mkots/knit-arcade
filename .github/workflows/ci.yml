@@ -123,7 +123,7 @@ jobs:
         if: ${{ !cancelled() && startsWith(matrix.name, 'infrastructure') && steps.pier.outputs.cache-hit != 'true' }}
       # Also after failed tests, because the gate needs to see them.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() && matrix.shard != '6/6' }}
+        if: ${{ !cancelled() }}
         with:
           name: results-${{ matrix.name }}
           path: .specknit/results/
@@ -190,6 +190,7 @@ jobs:
           path: reports/
       - run: |
           chmod +x reports/specknit
+          echo '// Changed after the tests.' >> packages/game-protocol/src/messages.ts
           reports/specknit --profile ci gate --html-report reports/gate.html
       - run: rm reports/specknit
         if: ${{ !cancelled() }}
