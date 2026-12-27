@@ -118,13 +118,14 @@ describe("The check of production", () => {
   // [test:production-infrastructure/fr-037#1]
   it("passes if everything works, and names each thing that does not", async () => {
     await expect(check()).resolves.toEqual([]);
-    expect(lines).toHaveLength(17);
+    expect(lines).toHaveLength(19);
 
     changed = {
       "www.knit-arcade.win": (_, response) => response.end(),
       "knit-arcade.win": (_, response) => response.end("Default page"),
       "api.knit-arcade.win": (_, response) =>
         response.writeHead(503, { "access-control-allow-origin": "*" }).end(),
+      "play.knit-arcade.win": (_, response) => response.end('{"status":"unavailable"}'),
       "s3.knit-arcade.win": (_, response) => response.end("everything"),
       "errors.knit-arcade.win": (_, response) => response.writeHead(502).end(),
       // Without the header, any page could embed them.
@@ -137,6 +138,7 @@ describe("The check of production", () => {
       "start page",
       "backend with its database and its ephemeral store",
       "backend refuses another origin",
+      "server of the games",
       "backups are private",
       "error tracking",
       "game sandbox",
@@ -172,7 +174,7 @@ describe("The check of production", () => {
       "errors.knit-arcade.win",
       "ui.knit-arcade.win",
     ]);
-    expect(lines).toHaveLength(17);
+    expect(lines).toHaveLength(19);
     expect(lines).toContain("ok      start page");
   });
 });
