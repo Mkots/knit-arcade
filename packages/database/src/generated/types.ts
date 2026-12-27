@@ -3,4 +3,85 @@
  * Please do not edit it manually.
  */
 
-export interface DB {}
+import type { ColumnType } from "kysely";
+
+export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface PlatformAccount {
+  closed_at: Timestamp | null;
+  email: string | null;
+  email_confirmed_at: Timestamp | null;
+  email_key: string | null;
+  id: string;
+  nickname: string | null;
+  nickname_key: string | null;
+  password_hash: string | null;
+  registered_at: Timestamp | null;
+}
+
+export interface PlatformAccountBlock {
+  account_id: string;
+  blocked_by: string;
+  ends_at: Timestamp | null;
+  id: string;
+  lift_reason: string | null;
+  lifted_at: Timestamp | null;
+  lifted_by: string | null;
+  reason: string;
+  starts_at: Timestamp;
+}
+
+export interface PlatformEmailChange {
+  account_id: string;
+  email: string;
+  email_key: string;
+  id: string;
+  requested_at: Timestamp;
+}
+
+export interface PlatformEmailLink {
+  account_id: string;
+  change_id: string | null;
+  created_at: Timestamp;
+  email_key: string;
+  expires_at: Timestamp;
+  purpose: string;
+  token_hash: Buffer;
+  used_at: Timestamp | null;
+}
+
+export interface PlatformEmailMessage {
+  account_id: string | null;
+  attempts: number;
+  change_id: string | null;
+  created_at: Timestamp;
+  give_up_at: Timestamp;
+  id: string;
+  kind: string;
+  next_attempt_at: Timestamp;
+  recipient: string | null;
+  state: string;
+}
+
+export interface PlatformRegistrationKey {
+  account_id: string | null;
+  created_at: Timestamp;
+  key: string;
+}
+
+export interface PlatformSignInSession {
+  account_id: string;
+  last_used_at: Timestamp;
+  started_at: Timestamp;
+  token_hash: Buffer;
+}
+
+export interface DB {
+  "platform.account": PlatformAccount;
+  "platform.account_block": PlatformAccountBlock;
+  "platform.email_change": PlatformEmailChange;
+  "platform.email_link": PlatformEmailLink;
+  "platform.email_message": PlatformEmailMessage;
+  "platform.registration_key": PlatformRegistrationKey;
+  "platform.sign_in_session": PlatformSignInSession;
+}

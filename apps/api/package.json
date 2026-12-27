@@ -3,6 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./app": "./src/app.ts",
+    "./identity": "./src/modules/identity/index.ts",
+    "./identity/email-queue": "./src/modules/identity/email-queue.ts",
+    "./logger": "./src/logger.ts",
+    "./mailer": "./src/mailer.ts",
+    "./refusal": "./src/refusal.ts"
+  },
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
     "build": "tsdown",
@@ -19,6 +27,7 @@
     "hono": "catalog:",
     "iovalkey": "catalog:",
     "kysely": "catalog:",
+    "nodemailer": "catalog:",
     "pg": "catalog:",
     "pino": "catalog:",
     "zod": "catalog:"

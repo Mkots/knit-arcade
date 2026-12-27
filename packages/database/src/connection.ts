@@ -1,9 +1,10 @@
-import { Kysely, PostgresDialect } from "kysely";
+import { Kysely, type Transaction as KyselyTransaction, PostgresDialect } from "kysely";
 import { Pool } from "pg";
 
 import type { DB } from "./generated/types.ts";
 
 export type Database = Kysely<DB>;
+export type Transaction = KyselyTransaction<DB>;
 
 export interface DatabaseOptions {
   readonly url: string;

@@ -3,6 +3,7 @@ import { type Migration, Migrator } from "kysely/migration";
 
 import type { Database } from "./connection.ts";
 import * as createPlatformSchema from "./migrations/0001-create-platform-schema.ts";
+import * as createIdentity from "./migrations/0002-create-identity.ts";
 
 /** A change of the schema. */
 export interface SchemaChange extends Migration {
@@ -13,6 +14,7 @@ export interface SchemaChange extends Migration {
 /** Every migration in its order. An entry never changes after it was merged. */
 const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
   "0001-create-platform-schema": createPlatformSchema,
+  "0002-create-identity": createIdentity,
 };
 
 /**

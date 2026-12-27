@@ -9,9 +9,11 @@ import { z } from "zod";
 
 const root = new URL("../../../", import.meta.url);
 const VALKEY_PORT = 6379;
+const SMTP_PORT = 1025;
+const MAILBOX_PORT = 8025;
 const imageSchema = z.object({ image: z.string() });
 const composeSchema = z.object({
-  services: z.object({ postgres: imageSchema, valkey: imageSchema }),
+  services: z.object({ postgres: imageSchema, valkey: imageSchema, mailpit: imageSchema }),
 });
 
 const productionSchema = z.object({
@@ -19,11 +21,15 @@ const productionSchema = z.object({
 });
 
 /** Tests use the same images as local development. */
-async function readImages(): Promise<{ postgres: string; valkey: string }> {
+async function readImages(): Promise<Record<"postgres" | "valkey" | "mailpit", string>> {
   const { services } = composeSchema.parse(
     parse(await readFile(new URL("compose.yaml", root), "utf8")),
   );
-  return { postgres: services.postgres.image, valkey: services.valkey.image };
+  return {
+    postgres: services.postgres.image,
+    valkey: services.valkey.image,
+    mailpit: services.mailpit.image,
+  };
 }
 
 /** An empty PostgreSQL that belongs to the caller. */
@@ -65,6 +71,23 @@ export async function startProductionValkey(password: string): Promise<StartedTe
 /** The current address of a Valkey. It can change when the container restarts. */
 export function getValkeyUrl(valkey: StartedTestContainer): string {
   return `redis://${valkey.getHost()}:${valkey.getMappedPort(VALKEY_PORT)}`;
+}
+
+/** A mail server that delivers nothing and shows every message, and that belongs to the caller. */
+export async function startMailpit(): Promise<StartedTestContainer> {
+  return new GenericContainer((await readImages()).mailpit)
+    .withExposedPorts(SMTP_PORT, MAILBOX_PORT)
+    .withWaitStrategy(Wait.forHttp("/readyz", MAILBOX_PORT))
+    .start();
+}
+
+/** The present addresses of a mail server: one takes messages, the other one shows them. */
+export function getMailpitUrls(mailpit: StartedTestContainer): { smtp: string; mailbox: string } {
+  const host = mailpit.getHost();
+  return {
+    smtp: `smtp://${host}:${mailpit.getMappedPort(SMTP_PORT)}`,
+    mailbox: `http://${host}:${mailpit.getMappedPort(MAILBOX_PORT)}`,
+  };
 }
 
 /** Applies all migrations to a database. */

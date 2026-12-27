@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export * from "./identity.ts";
+
 export const livenessSchema = z.object({ status: z.literal("alive") });
 
 export const dependencyStateSchema = z.enum(["up", "down"]);
@@ -14,6 +16,8 @@ export const errorEnvelopeSchema = z.object({
     code: z.string(),
     message: z.string(),
     requestId: z.string(),
+    /** Described by the owner of the code. */
+    details: z.record(z.string(), z.unknown()).optional(),
   }),
 });
 

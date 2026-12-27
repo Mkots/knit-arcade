@@ -15,6 +15,7 @@
     "@knit-arcade/typescript-config": "workspace:*",
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",
+    "iovalkey": "catalog:",
     "kysely": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
