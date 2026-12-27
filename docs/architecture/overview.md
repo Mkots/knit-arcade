@@ -22,12 +22,15 @@ flowchart LR
   rules[apps/game-server<br/>one process for each game]
 
   page -->|pages| web
-  page -->|HTTP| api
+  page -->|/api| web
+  web -->|identity of the player| api
+  page -->|state of the backend| api
   page <-->|play protocol<br/>WebSocket| rules
   rules -->|start, lease and result<br/>internal port| api
   game -->|loads| static
   api --> pg
   api --> vk
+  api -->|SMTP| mail[Mail server]
 ```
 
 Games have no connection to the API. Whatever a game needs from the platform goes through the protocol, where the platform checks
@@ -177,6 +180,22 @@ A kind with a preview has a button for it beside "Publish". The platform stores 
 
 Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists. In production it is a [command of the operator](../infrastructure/deployment.md#the-first-release-of-the-cms).
 All others are invited in the panel. There are two audits, one in each schema, because an entry is written in the transaction of what it describes. The CMS never writes a reason about a player.
+
+## Accounts
+
+The browser never talks to the API as a player. It calls `/api/v1/…` of the web application, which checks the origin, turns the cookie of the session into a
+header, proves itself with `GATEWAY_KEY`, and passes the request on. The [contract](../../specs/003-player-identity/contracts/gateway.md) has the details.
+
+`apps/api/src/modules/identity` owns everything about an account. Three things connect it with the other modules:
+
+- `requireActiveAccount` locks the account and refuses if it is blocked or deleted. Every operation that spends or grants something on request of a
+  player begins with it.
+- An `AccountParticipant` creates, exports and removes the data of its module in the transaction of the account, and can refuse a deletion. A module with data
+  about players adds its participant in `apps/api/src/account-participants.ts`. Without it, exports and deletions have a gap, and
+  `all-modules.test.ts` fails as soon as the module has a table with accounts.
+- `account.closed` tells the others after a deletion.
+
+Emails are rows in PostgreSQL, written together with their cause. A loop in the API sends them, so no request waits for the mail server.
 
 ## Games
 

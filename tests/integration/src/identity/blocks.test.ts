@@ -9,6 +9,7 @@ import {
   signIn,
   startIdentity,
   startStores,
+  startTogether,
   PASSWORD,
   WRONG_PASSWORD,
 } from "./start-identity.ts";
@@ -177,6 +178,17 @@ describe("A block", () => {
       block: null,
     });
   });
+});
+
+it("leaves no session to a sign-in at the same time", async () => {
+  const { id, email } = await createAccount();
+  await startTogether<unknown>(platform.database, email, [
+    () => signIn(platform, email),
+    () => signIn(platform, email),
+    () => block(id),
+  ]);
+  expect(await readSessions(id)).toEqual([]);
+  expect(await signIn(platform, email)).toEqual({ code: "account_blocked" });
 });
 
 const readSessions = (accountId: string) =>
