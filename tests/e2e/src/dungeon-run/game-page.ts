@@ -17,6 +17,7 @@ const GAME = {
   capabilities: ["play", "purchases", "storage", "progress", "preferences"],
   /** A run in the middle of floor 3. */
   firstView: VIEW,
+  hasStartScreen: true,
 } as const;
 
 const SAVED_AT = "2026-12-27T12:00:00.000Z";

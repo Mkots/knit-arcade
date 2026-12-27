@@ -39,6 +39,8 @@ interface GameOptions<View> {
   readonly title: string;
   readonly capabilities: readonly Capability[];
   readonly firstView: View;
+  /** The game has a start screen, and is only ready for an attempt when the player leaves it. */
+  readonly hasStartScreen?: boolean;
 }
 
 export interface StandInOptions<View> {
@@ -92,7 +94,7 @@ const writePage = ({
   </body>
 </html>`;
 
-/** Opens the game inside of a page that this test controls, and waits until it is ready. The rules are not played here, so every view is a written one. */
+/** Opens the game inside of a page that this test controls, and waits until it is ready, except behind a start screen. The rules are not played here, so every view is a written one. */
 export async function openGame<View extends object>(
   page: Page,
   game: GameOptions<View>,
@@ -174,6 +176,6 @@ export async function openGame<View extends object>(
     route.fulfill({ contentType: "text/html", body: writePage(game) }),
   );
   await page.goto(`${WEB}/around-the-game`);
-  await prepared.promise;
+  if (game.hasStartScreen !== true) await prepared.promise;
   return host;
 }
