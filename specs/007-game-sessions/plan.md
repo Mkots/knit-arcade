@@ -185,12 +185,12 @@ after the transaction, in its own one.
 
 ### Outbox
 
-`publish` checks the payload with its schema and inserts the event, and one delivery for each consumer that listens to its name, or for each account that the consumer names. The loop is woken after a commit in this process and
+`publish` checks the payload with its schema and inserts the event, and one delivery for each consumer that listens to its name, or for each account that the consumer names. The loop is woken by whoever commits in this process, and
 otherwise looks every second. For each consumer and account it finds the open delivery with the lowest position, if its time has come. A first short transaction raises `attempts` and sets `next_attempt_at`. A second one locks the
 delivery with `for update skip locked`, calls `handle` and sets `consumed_at`. "An event ends the process each time a consumer handles it": the attempt and the pause were stored before, so the next process waits, counts on, and
 raises the alarm when it takes a delivery that already had 10 attempts. At most 4 deliveries run at the same time. 2 of these places are kept for events with an account, so that a tournament with 1000
-participants does not hold up the results of others. "One of two consumers fails ten times": the second one has a row of its own and is not affected; the tenth failure is logged as an error, which
-is the alarm.
+participants does not hold up the results of others. "One of two consumers fails ten times": the second one has a row of its own and is not affected; the attempt after the
+tenth failure starts with a line of the level `error`, which is the alarm. It is raised in one place, also for attempts that ended the process.
 
 Positions of two transactions of one account cannot be out of order, because every producer with an account holds the lock of the account or of its wallet when it publishes. "A session is charged at
 23:59:59.999 on 31 January and settled on 1 February": the event takes `occurred_at` from `charged_at`, and `settledAt` from the clock.

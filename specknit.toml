@@ -24,6 +24,11 @@ root = "packages/properties"
 
 [[verify.reports]]
 runner = "specknit"
+source = "game-tickets"
+root = "packages/game-tickets"
+
+[[verify.reports]]
+runner = "specknit"
 source = "api"
 root = "apps/api"
 

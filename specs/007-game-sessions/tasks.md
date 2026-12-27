@@ -24,26 +24,26 @@ Numbers of migrations are given when a task starts, because features share the l
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the package packages/game-tickets with packages/game-tickets/package.json, packages/game-tickets/tsconfig.json, packages/game-tickets/vitest.config.ts and an empty packages/game-tickets/src/index.ts, and its source `game-tickets` in specknit.toml
-- [ ] T002 [P] Add `fast-check`, after the owner accepted ADR-0036, to pnpm-workspace.yaml and tests/integration/package.json
-- [ ] T003 [P] Add the zone of packages/game-tickets, which only the API, the Game Server and tests may import, to fallow.toml
+- [x] T001 Add the package packages/game-tickets with packages/game-tickets/package.json, packages/game-tickets/tsconfig.json, packages/game-tickets/vitest.config.ts and an empty packages/game-tickets/src/index.ts, and its source `game-tickets` in specknit.toml
+- [x] T002 [P] Add `fast-check`, after the owner accepted ADR-0036, to pnpm-workspace.yaml and tests/integration/package.json
+- [x] T003 [P] Add the zone of packages/game-tickets, which only the API, the Game Server and tests may import, to fallow.toml
 
 ## Phase 2: Foundational
 
 **Purpose**: Schemas, tables and events that every story uses. The outbox can be released alone, and other features wait for it. 022 needs the package of tickets, so its two tasks come early.
 
-- [ ] T004 Write the schemas of the four contracts, with their inferred types, in packages/contracts/src/game-sessions.ts, packages/contracts/src/session-reports.ts and packages/contracts/src/domain-events.ts, and export them in packages/contracts/src/index.ts
-- [ ] T005 [P] Test "A ticket is used 60 seconds after it was issued" as `test:game-sessions/fr-007-expired`, and forged, changed and wrongly addressed tickets, in packages/game-tickets/src/ticket.test.ts (`req:game-sessions/fr-007#1`)
-- [ ] T006 [P] Write `signTicket` and `verifyTicket` in packages/game-tickets/src/ticket.ts, export them in packages/game-tickets/src/index.ts, and add the command `tickets:keys` with packages/game-tickets/scripts/create-keys.ts to package.json (depends on T005) (`req:game-sessions/fr-007#1`)
-- [ ] T007 Create `outbox_event` and `outbox_delivery` as in data-model.md in packages/database/src/migrations/<next>-create-outbox.ts, and update packages/database/src/migrate.ts and packages/database/src/generated/types.ts
-- [ ] T008 Create `game_session`, `game_session_continue` and `game_session_report` with the constraints, indexes and the trigger of data-model.md in packages/database/src/migrations/<next>-create-game-sessions.ts, and update packages/database/src/migrate.ts and packages/database/src/generated/types.ts
-- [ ] T009 Test "A settlement is delivered to each consumer once" as `test:game-sessions/fr-019`, "One of two consumers fails ten times" as `test:game-sessions/fr-019-consumer`, "An event ends the process each time a consumer handles it" as `test:game-sessions/fr-019-crash`, "A session is charged at 23:59:59.999 on 31 January and settled on 1 February" as `test:game-sessions/fr-019-boundary` with two consumers of the test, repeated deliveries, `accountsOf` and `hasPendingEvents` in tests/integration/src/outbox/outbox.test.ts (`req:game-sessions/fr-019#1`) (tag)
-- [ ] T010 [P] Write `publish` and `hasPendingEvents` in apps/api/src/modules/outbox/publish.ts and apps/api/src/modules/outbox/pending.ts (`req:game-sessions/fr-019#1`)
-- [ ] T011 [P] Write the loop with order, repetition, attempts counted before `handle`, alarm, places kept for events with an account, and the removal after 90 days in apps/api/src/modules/outbox/deliver.ts (`req:game-sessions/fr-019#1`) (tag)
-- [ ] T012 Offer both in apps/api/src/modules/outbox/index.ts, and start and stop the loop in apps/api/src/app.ts and apps/api/src/main.ts
-- [ ] T013 Add `TICKET_PRIVATE_KEY`, `TICKET_KEY_ID`, `GAME_SERVER_CREDENTIAL`, `INTERNAL_HOST` and `INTERNAL_PORT` to apps/api/src/config.ts with a test in apps/api/src/config.test.ts, to .env.example, turbo.json, infrastructure/stacks/api.yaml and infrastructure/operations/src/inventory.ts
-- [ ] T014 Create the internal listener for `/internal/v1` in apps/api/src/internal-server.ts, start and stop it in apps/api/src/main.ts, add the network `knit-arcade-internal` to infrastructure/stacks/api.yaml, and test in tests/integration/src/internal-listener.test.ts that the public one answers these paths with 404. If 023 was built first, only check that it is there
-- [ ] T015 Write the fixture with accounts, a set clock, a game in the catalog, stand-ins for guard and participants, and a program that sends reports in tests/integration/src/game-sessions/fixture.ts
+- [x] T004 Write the schemas of the four contracts, with their inferred types, in packages/contracts/src/game-sessions.ts, packages/contracts/src/session-reports.ts and packages/contracts/src/domain-events.ts, and export them in packages/contracts/src/index.ts
+- [x] T005 [P] Test "A ticket is used 60 seconds after it was issued" as `test:game-sessions/fr-007-expired`, and forged, changed and wrongly addressed tickets, in packages/game-tickets/src/ticket.test.ts (`req:game-sessions/fr-007#1`)
+- [x] T006 [P] Write `signTicket` and `verifyTicket` in packages/game-tickets/src/ticket.ts, export them in packages/game-tickets/src/index.ts, and add the command `tickets:keys` with packages/game-tickets/scripts/create-keys.ts to package.json (depends on T005) (`req:game-sessions/fr-007#1`)
+- [x] T007 Create `outbox_event` and `outbox_delivery` as in data-model.md in packages/database/src/migrations/<next>-create-outbox.ts, and update packages/database/src/migrate.ts and packages/database/src/generated/types.ts
+- [x] T008 Create `game_session`, `game_session_continue` and `game_session_report` with the constraints, indexes and the trigger of data-model.md in packages/database/src/migrations/<next>-create-game-sessions.ts, and update packages/database/src/migrate.ts and packages/database/src/generated/types.ts
+- [x] T009 Test "A settlement is delivered to each consumer once", "One of two consumers fails ten times" as `test:game-sessions/fr-019-consumer`, "An event ends the process each time a consumer handles it" as `test:game-sessions/fr-019-crash`, "A session is charged at 23:59:59.999 on 31 January and settled on 1 February" with a stand-in for the settlement and two consumers of the test, repeated deliveries, `accountsOf` and `hasPendingEvents` in tests/integration/src/outbox/outbox.test.ts. The first and the last case get their tags with T021, when a real settlement publishes the event (`req:game-sessions/fr-019#1`) (tag)
+- [x] T010 [P] Write `publish` and `hasPendingEvents` in apps/api/src/modules/outbox/publish.ts and apps/api/src/modules/outbox/pending.ts (`req:game-sessions/fr-019#1`)
+- [x] T011 [P] Write one delivery with order, repetition, attempts counted before `handle` and alarm in apps/api/src/modules/outbox/deliver.ts, the loop with places kept for events with an account in apps/api/src/modules/outbox/loop.ts, and the removal after 90 days in apps/api/src/modules/outbox/retention.ts (`req:game-sessions/fr-019#1`)
+- [x] T012 Offer both, `subscribe` and `wake` in apps/api/src/modules/outbox/index.ts, and start and stop the loop in apps/api/src/main.ts
+- [x] T013 Add `TICKET_PRIVATE_KEY`, `TICKET_KEY_ID`, `GAME_SERVER_CREDENTIAL`, `INTERNAL_HOST` and `INTERNAL_PORT` to apps/api/src/config.ts with a test in apps/api/src/config.test.ts, to .env.example, turbo.json, infrastructure/stacks/api.yaml and infrastructure/operations/src/inventory.ts
+- [x] T014 Create the internal listener for `/internal/v1` in apps/api/src/internal-server.ts, start and stop it in apps/api/src/main.ts, add the network `knit-arcade-internal` to infrastructure/stacks/api.yaml, and test in tests/integration/src/internal-listener.test.ts that the public one answers these paths with 404. If 023 was built first, only check that it is there
+- [ ] T015 Write the fixture with accounts, a set clock, a game in the catalog (these three exist), stand-ins for guard and participants, and a program that sends reports in tests/integration/src/game-sessions/fixture.ts
 
 ## Phase 3: User Story 1 - Play for a stake and get the payout (P1)
 
@@ -56,7 +56,7 @@ Numbers of migrations are given when a task starts, because features share the l
 - [ ] T018 [P] [US1] Test "A second instance of the Game Server reports the start of a running session" as `test:game-sessions/fr-008`, the end of a lease at 900 seconds, and a wrong credential, in tests/integration/src/game-sessions/lease.test.ts (`req:game-sessions/fr-008#1`) (tag)
 - [ ] T019 [P] [US1] Test "A performance of 720 with a stake of 50 pays 54 beads" as `test:game-sessions/fr-014` with all stakes and the performances 0, 666, 667 and 1000 in apps/api/src/modules/game-sessions/rules.test.ts (`req:game-sessions/fr-014#1`) (tag)
 - [ ] T020 [P] [US1] Test "A result with a performance of 1001 is refused" as `test:game-sessions/fr-013`, "A game without a shortest duration is completed after 1 second" as `test:game-sessions/fr-013-short`, and each other rule for results, in tests/integration/src/game-sessions/results.test.ts (`req:game-sessions/fr-013#1`) (tag)
-- [ ] T021 [P] [US1] Test "A settled session has its payout, stitches, XP and tournament score" as `test:game-sessions/fr-015`, "The account is blocked while its session is active" as `test:game-sessions/fr-015-blocked`, "Granting the XP fails during the settlement" as `test:game-sessions/fr-015-rollback` in tests/integration/src/game-sessions/settlement.test.ts (`req:game-sessions/fr-015#1`) (tag)
+- [ ] T021 [P] [US1] Test "A settled session has its payout, stitches, XP and tournament score" as `test:game-sessions/fr-015`, "The account is blocked while its session is active" as `test:game-sessions/fr-015-blocked`, "Granting the XP fails during the settlement" as `test:game-sessions/fr-015-rollback`, and with the real settlement and the outbox "A settlement is delivered to each consumer once" as `test:game-sessions/fr-019` and "A session is charged at 23:59:59.999 on 31 January and settled on 1 February" as `test:game-sessions/fr-019-boundary`, in tests/integration/src/game-sessions/settlement.test.ts (`req:game-sessions/fr-015#1`, `req:game-sessions/fr-019#1`) (tag)
 
 ### Implementation
 
@@ -85,7 +85,7 @@ Numbers of migrations are given when a task starts, because features share the l
 
 ### Implementation
 
-- [ ] T035 [US2] Write the refund for all reasons in apps/api/src/modules/game-sessions/refund.ts, and the report of a failure in apps/api/src/modules/game-sessions/reports.ts and apps/api/src/modules/game-sessions/report-routes.ts (`req:game-sessions/fr-017#1`)
+- [ ] T035 [US2] Write the refund for all reasons with its event in apps/api/src/modules/game-sessions/refund.ts, set the tag `impl:game-sessions/fr-019` now that both ends publish theirs, and the report of a failure in apps/api/src/modules/game-sessions/reports.ts and apps/api/src/modules/game-sessions/report-routes.ts (`req:game-sessions/fr-017#1`, `req:game-sessions/fr-019#1`) (tag)
 - [ ] T036 [US2] Let every report after the end be refused and recorded once in apps/api/src/modules/game-sessions/closed-reports.ts, use it in apps/api/src/modules/game-sessions/reports.ts and apps/api/src/modules/game-sessions/settle.ts, and remove its rows after 90 days (`req:game-sessions/fr-018#1`) (tag)
 - [ ] T037 [US2] Write the cancellation in apps/api/src/modules/game-sessions/cancel.ts with its route in apps/api/src/modules/game-sessions/routes.ts (`req:game-sessions/fr-009#1`) (tag)
 - [ ] T038 [US2] Tell the Game Server the times for leaving in the answer to a start, and settle left sessions, in apps/api/src/modules/game-sessions/reports.ts (`req:game-sessions/fr-016#1`) (tag)

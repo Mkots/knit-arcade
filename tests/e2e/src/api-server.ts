@@ -1,7 +1,9 @@
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 
+import { createTicketKeys } from "@knit-arcade/game-tickets";
 import { getValkeyUrl, migrate, startPostgres, startValkey } from "@knit-arcade/test-services";
 
 import { API_BEHIND_PROXY, WEB } from "./addresses.ts";
@@ -17,6 +19,10 @@ const api = spawn(process.execPath, [entry], {
     DATABASE_URL: postgres.getConnectionUri(),
     VALKEY_URL: getValkeyUrl(valkey),
     API_PORT: new URL(API_BEHIND_PROXY).port,
+    INTERNAL_PORT: "0",
+    TICKET_PRIVATE_KEY: createTicketKeys().privateKey,
+    TICKET_KEY_ID: "test",
+    GAME_SERVER_CREDENTIAL: randomUUID(),
     WEB_ORIGIN: WEB,
     LOG_LEVEL: "warn",
   },

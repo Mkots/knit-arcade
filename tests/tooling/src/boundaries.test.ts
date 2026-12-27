@@ -19,6 +19,7 @@ const PACKAGES = [
   "packages/game-protocol",
   "packages/game-sdk",
   "packages/game-host",
+  "packages/game-tickets",
   "packages/ui",
   "tests/services",
 ];
@@ -77,6 +78,7 @@ describe("The architecture", () => {
         "apps/web/src/index.ts": importing("@knit-arcade/game-host"),
         "apps/api/src/index.ts": importing("@knit-arcade/database"),
         "games/meteor-rush/src/index.ts": importing("@knit-arcade/game-sdk"),
+        "tests/services/src/index.ts": importing("@knit-arcade/game-tickets"),
         "packages/game-sdk/src/index.ts": importing("@knit-arcade/game-protocol"),
         "packages/game-host/src/index.ts": importing("@knit-arcade/game-protocol"),
       }),
@@ -105,6 +107,9 @@ describe("The architecture", () => {
     ["the SDK imports an application", "packages/game-sdk", "@knit-arcade/game-sandbox"],
     ["the host imports an application", "packages/game-host", "@knit-arcade/web"],
     ["code of the product imports a test", "packages/game-sdk", "@knit-arcade/services"],
+    ["the web application imports the tickets", "apps/web", "@knit-arcade/game-tickets"],
+    ["a game imports the tickets", "games/dungeon-run", "@knit-arcade/game-tickets"],
+    ["the tickets import the API", "packages/game-tickets", "@knit-arcade/api"],
     ["a file is reached by its path", "apps/web", "../../../games/meteor-rush/src/index.ts"],
   ])("refuses it when %s", async (_, importer, specifier) => {
     const path = `${importer}/src/index.ts`;

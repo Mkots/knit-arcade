@@ -3,4 +3,113 @@
  * Please do not edit it manually.
  */
 
-export interface DB {}
+import type { ColumnType } from "kysely";
+
+export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
+  ? ColumnType<S, I | undefined, U>
+  : ColumnType<T, T | undefined, T>;
+
+export type Int8 = ColumnType<string, bigint | number | string, bigint | number | string>;
+
+export type Json = JsonValue;
+
+export type JsonArray = JsonValue[];
+
+export type JsonObject = {
+  [x: string]: JsonValue | undefined;
+};
+
+export type JsonPrimitive = boolean | number | string | null;
+
+export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
+
+export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface PlatformGameSession {
+  account_id: string;
+  cancel_key: string | null;
+  charged_at: Timestamp;
+  continues_applied: number | null;
+  definition_version: number;
+  duration_ms: number | null;
+  effects: Json | null;
+  ended_at: Timestamp | null;
+  extra_attempt_of: string | null;
+  game_id: string;
+  id: string;
+  instance_id: string | null;
+  lease_sequence: Generated<number>;
+  lease_until: Timestamp | null;
+  max_score: number;
+  metrics: Json | null;
+  min_duration_seconds: number;
+  module_id: string;
+  module_major: number;
+  module_version: string | null;
+  offer_number: number | null;
+  offer_until: Timestamp | null;
+  outcome: string | null;
+  payout: number | null;
+  performance: number | null;
+  refund_amount: number | null;
+  refund_reason: string | null;
+  requested: Json;
+  result_digest: Buffer | null;
+  result_id: string | null;
+  score: number | null;
+  spend: number | null;
+  stake: number;
+  start_key: string;
+  started_at: Timestamp | null;
+  state: string;
+  tournament_id: string | null;
+}
+
+export interface PlatformGameSessionContinue {
+  bought_at: Timestamp;
+  number: number;
+  price: number;
+  purchase_key: string;
+  session_id: string;
+  state: string;
+}
+
+export interface PlatformGameSessionReport {
+  body: Json;
+  code: string;
+  id: string;
+  instance_id: string | null;
+  kind: string;
+  received_at: Timestamp;
+  session_id: string;
+}
+
+export interface PlatformOutboxDelivery {
+  account_id: string | null;
+  attempts: Generated<number>;
+  consumed_at: Timestamp | null;
+  consumer: string;
+  event_id: string;
+  next_attempt_at: Timestamp;
+  occurred_at: Timestamp;
+  position: Int8;
+}
+
+export interface PlatformOutboxEvent {
+  account_id: string | null;
+  id: string;
+  name: string;
+  occurred_at: Timestamp;
+  payload: Json;
+  position: Generated<Int8>;
+  stored_at: Timestamp;
+  version: number;
+}
+
+export interface DB {
+  "platform.game_session": PlatformGameSession;
+  "platform.game_session_continue": PlatformGameSessionContinue;
+  "platform.game_session_report": PlatformGameSessionReport;
+  "platform.outbox_delivery": PlatformOutboxDelivery;
+  "platform.outbox_event": PlatformOutboxEvent;
+}

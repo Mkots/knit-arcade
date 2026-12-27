@@ -25,6 +25,8 @@ panel.
 | `POSTGRES_API_PASSWORD` | data | Reads and writes rows | api | command |
 | `POSTGRES_BACKUP_PASSWORD` | data | Reads everything | jobs | command |
 | `VALKEY_PASSWORD` | data | Ephemeral store | api | command |
+| `TICKET_PRIVATE_KEY` | data | Signs the tickets for the Game Server | api | not yet |
+| `GAME_SERVER_CREDENTIAL` | data | Proves the Game Server to the API | api | command |
 | `STORAGE_ADMIN_USER`, `STORAGE_ADMIN_PASSWORD` | storage | Creates buckets and users | nobody | by hand |
 | `STORAGE_BACKUP_USER` | storage | Name of the user for backups | jobs | not needed |
 | `STORAGE_BACKUP_PASSWORD` | storage | Writes backups, reads assets | jobs | command |

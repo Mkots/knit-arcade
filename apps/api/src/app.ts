@@ -25,6 +25,20 @@ export function createApp({
   probes,
   reportError,
 }: AppOptions): Hono<AppEnvironment> {
+  const app = createBaseApp({ logger, reportError });
+  app.use(secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
+  app.use(cors({ origin: webOrigin, exposeHeaders: ["x-request-id"] }));
+
+  app.route("/health", createHealthRoutes(probes));
+
+  return app;
+}
+
+/** What the public and the internal listener have in common: identifiers, the log, and one form of errors. */
+export function createBaseApp({
+  logger,
+  reportError,
+}: Pick<AppOptions, "logger" | "reportError">): Hono<AppEnvironment> {
   const app = new Hono<AppEnvironment>();
 
   app.use(async (context, next) => {
@@ -44,10 +58,6 @@ export function createApp({
       "request",
     );
   });
-  app.use(secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
-  app.use(cors({ origin: webOrigin, exposeHeaders: ["x-request-id"] }));
-
-  app.route("/health", createHealthRoutes(probes));
 
   // [impl:engineering-foundation/fr-009#1]
   app.notFound((context) =>

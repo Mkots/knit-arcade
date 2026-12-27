@@ -112,6 +112,23 @@ describe("The definitions of the stacks", () => {
     expect(new Set(addresses).size).toBe(others.length);
   });
 
+  it("bind the port of the API for other processes to the network without a way out", async () => {
+    const definition = z
+      .object({
+        services: z.object({
+          api: serviceSchema.extend({
+            networks: z.object({ internal: z.object({ ipv4_address: z.string() }) }),
+          }),
+        }),
+        networks: z.object({ internal: z.object({ name: z.string(), internal: z.boolean() }) }),
+      })
+      .parse(parse(await readFile(new URL("api.yaml", stacks), "utf8")));
+    const { environment, networks, ports } = definition.services.api;
+    expect(environment["INTERNAL_HOST"]).toBe(networks.internal.ipv4_address);
+    expect(definition.networks.internal).toEqual({ name: "knit-arcade-internal", internal: true });
+    expect(ports.join()).not.toContain(String(environment["INTERNAL_PORT"]));
+  });
+
   it("replace a container when its config changes, which Compose does not notice", () => {
     const configured = services.filter(({ service }) => service.configs.length > 0);
     expect(configured).toHaveLength(4);
