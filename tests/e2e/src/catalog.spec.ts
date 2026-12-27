@@ -90,10 +90,13 @@ const cover = (page: Page): Locator => card(page, "Yarn Chase").locator("img");
 const readCover = (page: Page) =>
   cover(page).evaluate((element) => {
     const picture = element.getBoundingClientRect();
-    const frame = element.parentElement?.getBoundingClientRect() ?? picture;
+    // The element that chooses the file has no box of its own.
+    const frame = (element.closest("picture") ?? element).parentElement;
+    if (frame === null) throw new Error("The cover has no frame");
+    const { top, bottom } = frame.getBoundingClientRect();
     return {
       way: new DOMMatrix(getComputedStyle(element).transform).f,
-      fillsFrame: picture.top <= frame.top && picture.bottom >= frame.bottom,
+      fillsFrame: picture.top <= top && picture.bottom >= bottom,
     };
   });
 
