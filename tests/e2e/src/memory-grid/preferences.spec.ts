@@ -51,7 +51,7 @@ test("Theme, sound and motion follow the platform during an attempt", async ({ p
   await expect(cardOf(game, 2)).toHaveAccessibleName("Row 1, column 2: Ball of yarn, found");
   expect(await tones()).toBe(before);
   // Nothing of this was a message about the attempt.
-  expect(host.selections()).toHaveLength(1);
+  expect(host.commands()).toHaveLength(1);
 });
 
 // [test:memory-grid/fr-015-language#1]

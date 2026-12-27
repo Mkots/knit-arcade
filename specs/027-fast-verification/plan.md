@@ -5,7 +5,7 @@
 ## Summary
 
 The infrastructure tests took 9.5 of the 10 minutes, because one runner started one server after the other. They are now divided between
-six runners and the end-to-end tests between three, every suite starts at once, and one small job judges all reports. The browser and the operating system of the test server are
+six runners and the end-to-end tests between eight (three until Meteor Rush and Dungeon Run came with whole games), every suite starts at once, and one small job judges all reports. The browser and the operating system of the test server are
 no longer installed in each run.
 
 ## Technical Context
@@ -53,7 +53,7 @@ Decided with this feature: [ADR-0038](../../.specify/memory/adr/0038-verify-each
 | Static checks | Types, lint, format, architecture, secrets, definitions, `specknit lint` and `trace`, affected scope | nothing |
 | Tests (unit), (contract), (integration) | One layer each. Contract includes the tooling tests | nothing |
 | Tests (infrastructure 1 to 6 of 6) | A part of the infrastructure tests each | nothing |
-| Build and end-to-end tests (1 to 3 of 3) | Production builds, and a part of the tests in Google Chrome each | nothing |
+| Build and end-to-end tests (1 to 8 of 8) | Production builds, and a part of the tests in Google Chrome each | nothing |
 | Specification and gate | The gate over all reports, the durations, and the result of every job | all of them |
 
 `Specification and gate` fails if any other job did not succeed. It is the only check that a rule for the branch has to require, so

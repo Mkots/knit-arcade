@@ -12,6 +12,8 @@ ignoreDependencies = [
   "@knit-arcade/web",
   "@knit-arcade/game-sandbox",
   "@knit-arcade/memory-grid",
+  "@knit-arcade/meteor-rush",
+  "@knit-arcade/dungeon-run",
 ]
 rulePacks = ["tools/fallow-rules.jsonc"]
 
@@ -152,6 +154,9 @@ allow = [
   "game-demo",
   "game-module",
   "games/memory-grid/messages",
+  "games/meteor-rush/messages",
+  "games/dungeon-run/messages",
+  "games/dungeon-run/server",
   "play-protocol",
   "jobs",
   "operations",
@@ -217,6 +222,7 @@ allow = []
 from = "games/memory-grid/server"
 allow = ["game-module", "games/memory-grid/messages", "properties"]
 
+# Only the messages of its module. That is an export of its own.
 [[boundaries.rules]]
 from = "games/dungeon-run"
 allow = ["game-sdk", "games/dungeon-run/messages"]
