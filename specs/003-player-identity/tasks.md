@@ -39,7 +39,7 @@ because it needs the form.
 - [x] T011 [P] Define `AccountParticipant` in apps/api/src/modules/identity/participants.ts, and implement `requireActiveAccount`, `lockAccount` and `publicAccounts` in apps/api/src/modules/identity/accounts.ts (depends on T004)
 - [x] T012 [P] Hash and check passwords, at most 2 at once, in apps/api/src/modules/identity/password-hash.ts, with apps/api/src/modules/identity/password-hash.test.ts
 - [x] T013 [P] Create, read, renew and end sessions in apps/api/src/modules/identity/sign-in-sessions.ts, and give each request its identity in apps/api/src/modules/identity/authenticate.ts (depends on T004) (`req:player-identity/fr-007#1`) (tag)
-- [x] T014 [P] Test "Each limit refuses the next attempt and names the time to wait" as `test:player-identity/fr-020`; "The store of the counters stops between two wrong passwords" as `test:player-identity/fr-020-store` in tests/integration/src/identity/limits.test.ts (depends on T006) (`req:player-identity/fr-020#1`) (tag).
+- [x] T014 [P] Test "Each limit refuses the next attempt and names the time to wait" as `test:player-identity/fr-020`; "The store of the counters stops between two wrong passwords" as `test:player-identity/fr-020-store` in tests/integration/src/identity/limits.test.ts (depends on T006) (`req:player-identity/fr-020#1`) (tag). Open: only the rows for sign-in and registration have an operation so far, so the main test has no tag. The tests for the store and the repetition are done
 - [x] T015 [P] Count attempts in Valkey, and in the process without it, in apps/api/src/modules/identity/limits.ts with the table of FR-020 (depends on T014) (`req:player-identity/fr-020#1`) (tag)
 - [x] T016 Assemble the module in apps/api/src/modules/identity/index.ts and apps/api/src/modules/identity/routes.ts, and start and stop it in apps/api/src/app.ts and apps/api/src/main.ts
 
@@ -91,10 +91,10 @@ because it needs the form.
 
 **Independent test**: request a link, use it, and try the old password and the link again.
 
-- [ ] T039 [P] [US3] Test "A reset with a link ends all sessions, and a request for an unknown address looks the same" as `test:player-identity/fr-010`; "One reset link is used by two requests at the same instant" as `test:player-identity/fr-010-race` in tests/integration/src/identity/password-reset.test.ts, also with a password that breaks FR-004 (`req:player-identity/fr-010#1`) (tag)
-- [ ] T040 [P] [US3] Test "The page for a used or expired link offers a new one" as `test:player-identity/fr-010-page` in tests/e2e/src/account-links.spec.ts (`req:player-identity/fr-010#1`)
-- [ ] T041 [US3] Request a reset and set the new password in apps/api/src/modules/identity/reset-password.ts, and add the routes in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-010#1`) (tag)
-- [ ] T042 [US3] Build both forms, with `changePlayer` after a reset, in apps/web/src/routes/reset-password.tsx and apps/web/src/features/account/reset-password-forms.tsx, and take the token out of the address in apps/web/src/features/account/link-token.ts (`req:player-identity/fr-010#1`). Link to it from apps/web/src/features/account/sign-in-form.tsx
+- [x] T039 [P] [US3] Test "A reset with a link ends all sessions, and a request for an unknown address looks the same" as `test:player-identity/fr-010`; "One reset link is used by two requests at the same instant" as `test:player-identity/fr-010-race` in tests/integration/src/identity/password-reset.test.ts, also with a password that breaks FR-004 (`req:player-identity/fr-010#1`) (tag)
+- [x] T040 [P] [US3] Test "The page for a used or expired link offers a new one" as `test:player-identity/fr-010-page` in tests/e2e/src/account-links.spec.ts (`req:player-identity/fr-010#1`)
+- [x] T041 [US3] Request a reset and set the new password in apps/api/src/modules/identity/reset-password.ts, and add the routes in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-010#1`) (tag)
+- [x] T042 [US3] Build both forms, with `changePlayer` after a reset, in apps/web/src/routes/reset-password.tsx and apps/web/src/features/account/reset-password-forms.tsx, and take the token out of the address in apps/web/src/features/account/link-token.ts (`req:player-identity/fr-010#1`). Link to it from apps/web/src/features/account/sign-in-form.tsx
 
 ## Phase 6: User Story 4 - Confirm the address (P2)
 
@@ -102,10 +102,10 @@ because it needs the form.
 
 **Independent test**: use the link twice, change the address, and count the bonus.
 
-- [ ] T043 [P] [US4] Test "The address is confirmed on another device without a sign-in, and a repeated link says so" as `test:player-identity/fr-012`; "Two simultaneous confirmations grant one bonus" as `test:player-identity/fr-013` in tests/integration/src/identity/email-confirmation.test.ts (`req:player-identity/fr-012#1`, `req:player-identity/fr-013#1`) (tag)
-- [ ] T044 [P] [US4] Test "A mail scanner opens a confirmation link and never presses the button" as `test:player-identity/fr-012-page` in tests/e2e/src/account-links.spec.ts (`req:player-identity/fr-012#1`)
-- [ ] T045 [US4] Confirm and call `grantEmailBonus` in one transaction in apps/api/src/modules/identity/confirm-email.ts, and add the routes for confirming and for a new message in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-012#1`, `req:player-identity/fr-013#1`) (tag)
-- [ ] T046 [US4] Build apps/web/src/routes/confirm-email.tsx and the state of the address in apps/web/src/features/account/email-section.tsx (`req:player-identity/fr-012#1`)
+- [x] T043 [P] [US4] Test "The address is confirmed on another device without a sign-in, and a repeated link says so" as `test:player-identity/fr-012`; "Two simultaneous confirmations grant one bonus" as `test:player-identity/fr-013` in tests/integration/src/identity/email-confirmation.test.ts (`req:player-identity/fr-012#1`, `req:player-identity/fr-013#1`) (tag)
+- [x] T044 [P] [US4] Test "A mail scanner opens a confirmation link and never presses the button" as `test:player-identity/fr-012-page` in tests/e2e/src/account-links.spec.ts (`req:player-identity/fr-012#1`)
+- [x] T045 [US4] Confirm and call `grantEmailBonus` in one transaction in apps/api/src/modules/identity/confirm-email.ts, and add the routes for confirming and for a new message in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-012#1`, `req:player-identity/fr-013#1`) (tag)
+- [x] T046 [US4] Build apps/web/src/routes/confirm-email.tsx and the state of the address in apps/web/src/features/account/email-section.tsx (`req:player-identity/fr-012#1`)
 
 ## Phase 7: User Story 5 - Change password and address (P2)
 
@@ -113,11 +113,11 @@ because it needs the form.
 
 **Independent test**: compare which address, password and sessions work before and after.
 
-- [ ] T047 [P] [US5] Test "A change of the password signs out all other browsers" as `test:player-identity/fr-011` in tests/integration/src/identity/change-password.test.ts, also with a password that breaks FR-004 (`req:player-identity/fr-011#1`) (tag)
-- [ ] T048 [P] [US5] Test "A new address takes effect after its confirmation, and the old one gets a notice" as `test:player-identity/fr-014`; "Two accounts request new@example.com and both confirm it" as `test:player-identity/fr-014-taken`; "An address is confirmed, changed to a second one, and that one is confirmed too" as `test:player-identity/fr-013-change` in tests/integration/src/identity/change-email.test.ts (`req:player-identity/fr-014#1`) (tag)
-- [ ] T049 [US5] Change the password in apps/api/src/modules/identity/change-password.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-011#1`) (tag)
-- [ ] T050 [US5] Request a change in apps/api/src/modules/identity/change-email.ts, complete it in apps/api/src/modules/identity/confirm-email.ts, and add the route in apps/api/src/modules/identity/routes.ts (depends on T045) (`req:player-identity/fr-014#1`) (tag)
-- [ ] T051 [US5] Add both forms to apps/web/src/features/account/password-section.tsx, apps/web/src/features/account/email-section.tsx and apps/web/src/features/account/sections.ts (`req:player-identity/fr-011#1`, `req:player-identity/fr-014#1`)
+- [x] T047 [P] [US5] Test "A change of the password signs out all other browsers" as `test:player-identity/fr-011` in tests/integration/src/identity/change-password.test.ts, also with a password that breaks FR-004 (`req:player-identity/fr-011#1`) (tag)
+- [x] T048 [P] [US5] Test "A new address takes effect after its confirmation, and the old one gets a notice" as `test:player-identity/fr-014`; "Two accounts request new@example.com and both confirm it" as `test:player-identity/fr-014-taken`; "An address is confirmed, changed to a second one, and that one is confirmed too" as `test:player-identity/fr-013-change` in tests/integration/src/identity/change-email.test.ts (`req:player-identity/fr-014#1`) (tag)
+- [x] T049 [US5] Change the password in apps/api/src/modules/identity/change-password.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-011#1`) (tag)
+- [x] T050 [US5] Request a change in apps/api/src/modules/identity/change-email.ts, complete it in apps/api/src/modules/identity/confirm-email.ts, and add the route in apps/api/src/modules/identity/routes.ts (depends on T045) (`req:player-identity/fr-014#1`) (tag)
+- [x] T051 [US5] Add both forms to apps/web/src/features/account/password-section.tsx, apps/web/src/features/account/email-section.tsx and apps/web/src/features/account/sections.ts (`req:player-identity/fr-011#1`, `req:player-identity/fr-014#1`)
 
 ## Phase 8: User Story 6 - Take the data or leave (P2)
 
@@ -125,12 +125,12 @@ because it needs the form.
 
 **Independent test**: export an account with data, delete it, and search for it.
 
-- [ ] T052 [P] [US6] Test "The export has the data of all modules and no secret" as `test:player-identity/fr-016`; "One module cannot deliver its data for an export" as `test:player-identity/fr-016-incomplete` in tests/integration/src/identity/export-account.test.ts (`req:player-identity/fr-016#1`) (tag)
-- [ ] T053 [P] [US6] Test "A deletion with the password takes effect at once in all browsers" as `test:player-identity/fr-017`; "A paid session starts while the account is being deleted" as `test:player-identity/fr-017-race`; "After a deletion only records of value remain, and the address is free" as `test:player-identity/fr-018`; "No address and no nickname is left after a deletion" as `test:player-identity/sc-002` in tests/integration/src/identity/close-account.test.ts (`req:player-identity/fr-017#1`, `req:player-identity/fr-018#1`, `req:player-identity/sc-002#1`) (tag)
-- [ ] T054 [P] [US6] Test "The page of the deletion says what is lost, asks for the password, and can be cancelled" as `test:player-identity/fr-017-page` in tests/e2e/src/account-page.spec.ts (`req:player-identity/fr-017#1`)
-- [ ] T055 [US6] Collect the data of all participants in one read-only transaction in apps/api/src/modules/identity/export-account.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-016#1`) (tag)
-- [ ] T056 [US6] Ask, close and erase in apps/api/src/modules/identity/close-account.ts, write `account.closed`, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-017#1`, `req:player-identity/fr-018#1`) (tag)
-- [ ] T057 [US6] Add export and deletion, with what is lost, the sentence about backups and `changePlayer` after the deletion, to apps/web/src/features/account/leave-section.tsx, as the last entry of apps/web/src/features/account/sections.ts (`req:player-identity/fr-016#1`, `req:player-identity/fr-017#1`, `req:player-identity/fr-018#1`)
+- [x] T052 [P] [US6] Test "The export has the data of all modules and no secret" as `test:player-identity/fr-016`; "One module cannot deliver its data for an export" as `test:player-identity/fr-016-incomplete` in tests/integration/src/identity/export-account.test.ts (`req:player-identity/fr-016#1`) (tag)
+- [x] T053 [P] [US6] Test "A deletion with the password takes effect at once in all browsers" as `test:player-identity/fr-017`; "A paid session starts while the account is being deleted" as `test:player-identity/fr-017-race`; "After a deletion only records of value remain, and the address is free" as `test:player-identity/fr-018`; "No address and no nickname is left after a deletion" as `test:player-identity/sc-002` in tests/integration/src/identity/all-modules.test.ts, and the others in tests/integration/src/identity/close-account.test.ts (`req:player-identity/fr-017#1`, `req:player-identity/fr-018#1`, `req:player-identity/sc-002#1`) (tag)
+- [x] T054 [P] [US6] Test "The page of the deletion says what is lost, asks for the password, and can be cancelled" as `test:player-identity/fr-017-page` in tests/e2e/src/account-page.spec.ts (`req:player-identity/fr-017#1`)
+- [x] T055 [US6] Collect the data of all participants in one read-only transaction in apps/api/src/modules/identity/export-account.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-016#1`) (tag)
+- [x] T056 [US6] Ask, close and erase in apps/api/src/modules/identity/close-account.ts, write `account.closed`, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-017#1`, `req:player-identity/fr-018#1`) (tag)
+- [x] T057 [US6] Add export and deletion, with what is lost, the sentence about backups and `changePlayer` after the deletion, to apps/web/src/features/account/leave-section.tsx, as the last entry of apps/web/src/features/account/sections.ts (`req:player-identity/fr-016#1`, `req:player-identity/fr-017#1`, `req:player-identity/fr-018#1`)
 
 ## Phase 9: User Story 7 - Block an account (P3)
 
@@ -138,20 +138,20 @@ because it needs the form.
 
 **Independent test**: block with an end, and sign in before and after it.
 
-- [ ] T058 [P] [US7] Test "A block ends all sessions, refuses the right password, and hides the player" as `test:player-identity/fr-019`; "A block until 12:00 and sign-ins one millisecond before and exactly at 12:00" as `test:player-identity/fr-019-end`; "A block whose end is the present instant" as `test:player-identity/fr-019-past`, and `blockedAccounts` and `publicAccounts`, in tests/integration/src/identity/blocks.test.ts (`req:player-identity/fr-019#1`) (tag)
-- [ ] T059 [US7] Implement `blockAccount`, `unblockAccount`, `blockedAccounts` and `findAccount` in apps/api/src/modules/identity/blocks.ts and apps/api/src/modules/identity/accounts.ts, and export them in apps/api/src/modules/identity/index.ts (`req:player-identity/fr-019#1`) (tag)
-- [ ] T060 [US7] Show the end of a block at the sign-in in apps/web/src/features/account/sign-in-form.tsx (`req:player-identity/fr-019#1`)
+- [x] T058 [P] [US7] Test "A block ends all sessions, refuses the right password, and hides the player" as `test:player-identity/fr-019`; "A block until 12:00 and sign-ins one millisecond before and exactly at 12:00" as `test:player-identity/fr-019-end`; "A block whose end is the present instant" as `test:player-identity/fr-019-past`, and `blockedAccounts` and `publicAccounts`, in tests/integration/src/identity/blocks.test.ts (`req:player-identity/fr-019#1`) (tag)
+- [x] T059 [US7] Implement `blockAccount`, `unblockAccount`, `blockedAccounts` and `findAccount` in apps/api/src/modules/identity/blocks.ts and apps/api/src/modules/identity/accounts.ts, and export them in apps/api/src/modules/identity/index.ts (`req:player-identity/fr-019#1`) (tag)
+- [x] T060 [US7] Show the end of a block at the sign-in in apps/web/src/features/account/sign-in-form.tsx (`req:player-identity/fr-019#1`)
 
 ## Phase 10: Polish
 
-- [ ] T061 [P] Remove expired rows every hour in apps/api/src/modules/identity/clean-up.ts, by the table of [data-model.md](data-model.md#deletion-and-retention), with a test in tests/integration/src/identity/clean-up.test.ts
-- [ ] T062 [P] Add the settings to infrastructure/stacks/api.yaml and infrastructure/stacks/web.yaml, and the credentials to infrastructure/operations/src/inventory.ts and infrastructure/operations/src/credentials.ts, with the tests in tests/infrastructure/src/definitions.test.ts. Open: `SMTP_URL` and `MAIL_FROM`, which wait for the mail provider. The key of the gateway and the addresses are done
-- [ ] T063 [P] Check all five pages with axe in both themes in tests/e2e/src/account-page.spec.ts
-- [ ] T064 [P] Update docs/architecture/overview.md, docs/architecture/data.md, docs/infrastructure/security.md, SECURITY.md and .specify/memory/stack.md
-- [ ] T065 Replace the stand-ins for wallet, outbox, switches and shell in apps/api/src/main.ts and tests/integration/src/identity/start-identity.ts by the real modules
+- [x] T061 [P] Remove expired rows every hour in apps/api/src/modules/identity/clean-up.ts, by the table of [data-model.md](data-model.md#deletion-and-retention), with a test in tests/integration/src/identity/clean-up.test.ts
+- [ ] T062 [P] Add the settings to infrastructure/stacks/api.yaml and infrastructure/stacks/web.yaml, and the credentials to infrastructure/operations/src/inventory.ts and infrastructure/operations/src/credentials.ts, with the tests in tests/infrastructure/src/definitions.test.ts. The stack of the API takes `SMTP_URL` and `MAIL_FROM` from its environment in Pier, see docs/infrastructure/security.md. Open: the owner chooses the mail provider and sets both
+- [x] T063 [P] Check all five pages with axe in both themes in tests/e2e/src/account-page.spec.ts
+- [x] T064 [P] Update docs/architecture/overview.md, docs/architecture/data.md, docs/infrastructure/security.md, SECURITY.md and .specify/memory/stack.md
+- [x] T065 Replace the stand-ins for wallet, outbox, switches and shell in apps/api/src/main.ts and tests/integration/src/identity/start-identity.ts by the real modules. The participants of all modules are in apps/api/src/account-participants.ts, and tests/integration/src/identity/all-modules.test.ts compares them with the tables of the platform
 - [ ] T066 Let a person read both word lists in apps/api/src/modules/identity/nickname-words.ts, and review the assertions of the tests
-- [ ] T067 Follow quickstart.md from an empty checkout
-- [ ] T068 Run `pnpm verify`, `specknit lint` and `specknit trace` until each exits 0
+- [x] T067 Follow quickstart.md from an empty checkout
+- [x] T068 Run `pnpm verify`, `specknit lint` and `specknit trace` until each exits 0
 
 ## Dependencies
 
@@ -169,33 +169,3 @@ because it needs the form.
 ## Smallest useful delivery
 
 Stories 1 and 2: accounts with sign-in. Story 3 has to follow before real players are invited, because a forgotten password would otherwise be the end of an account.
-
-## Tags that are still to be set
-
-The API can do everything of FR-010 to FR-014 and FR-016 to FR-018, and the tests of it exist. But a player cannot reach it yet: the pages of T040, T042, T044, T046,
-T051, T054 and T057 are missing. The tags follow in the pull request with these pages, together with the tags `fr-010-page`, `fr-012-page` and `fr-017-page` for the
-tests in the browser:
-
-| Tag | Place |
-|---|---|
-| `impl:player-identity/fr-010` | `resetPassword` in apps/api/src/modules/identity/reset-password.ts |
-| `test:player-identity/fr-010` | "A reset of the password" in tests/integration/src/identity/password-reset.test.ts |
-| `test:player-identity/fr-010-race` | "sets one password when two requests use one link at the same instant" in tests/integration/src/identity/password-reset.test.ts |
-| `impl:player-identity/fr-011` | `changePassword` in apps/api/src/modules/identity/change-password.ts |
-| `test:player-identity/fr-011` | "A change of the password" in tests/integration/src/identity/change-password.test.ts |
-| `impl:player-identity/fr-012` | `confirmEmail` in apps/api/src/modules/identity/confirm-email.ts |
-| `test:player-identity/fr-012` | "The link for confirmation" in tests/integration/src/identity/email-confirmation.test.ts |
-| `impl:player-identity/fr-013` | The call of `grantEmailBonus` in apps/api/src/modules/identity/confirm-email.ts |
-| `test:player-identity/fr-013` | "The bonus for a confirmed address" in tests/integration/src/identity/email-confirmation.test.ts |
-| `test:player-identity/fr-013-change` | "The bonus after a change of the address" in tests/integration/src/identity/change-email.test.ts |
-| `impl:player-identity/fr-014` | `requestEmailChange` in apps/api/src/modules/identity/change-email.ts |
-| `test:player-identity/fr-014` | "A change of the address" in tests/integration/src/identity/change-email.test.ts |
-| `test:player-identity/fr-014-taken` | "gives an address to the first of two accounts that confirm it" in tests/integration/src/identity/change-email.test.ts |
-| `impl:player-identity/fr-016` | `exportAccount` in apps/api/src/modules/identity/export-account.ts |
-| `test:player-identity/fr-016` | "An export" in tests/integration/src/identity/export-account.test.ts |
-| `test:player-identity/fr-016-incomplete` | "fails as a whole if one module cannot deliver its data" in tests/integration/src/identity/export-account.test.ts |
-| `impl:player-identity/fr-017` | `closeAccount` in apps/api/src/modules/identity/close-account.ts |
-| `test:player-identity/fr-017` | "A deletion" in tests/integration/src/identity/close-account.test.ts |
-| `test:player-identity/fr-017-race` | "never lets a deletion and the start of a paid session both succeed" in tests/integration/src/identity/close-account.test.ts |
-| `impl:player-identity/fr-018` | `erase` in apps/api/src/modules/identity/close-account.ts |
-| `test:player-identity/fr-018` | "After a deletion" in tests/integration/src/identity/close-account.test.ts |

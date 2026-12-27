@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { findAccessibilityViolations } from "./accessibility.ts";
 import { calm, disturb } from "./api-proxy.ts";
 import { changeWallet, describeStitches, leaveBeads } from "./ledger.ts";
-import { expect, PASSWORD, registerPlayer, test } from "./player.ts";
+import { expect, loseSession, PASSWORD, registerPlayer, test } from "./player.ts";
 import { comeBack, open, readOverflow } from "./shell.ts";
 
 const balance = (page: Page) => page.getByRole("region", { name: "Your balance" });
@@ -57,14 +57,9 @@ test.describe("The wallet", () => {
     await expect(entries(page).first()).toContainText("Free refill");
   });
 
-  test("asks a guest to sign in, shows no balance, and is there afterwards", async ({
-    page,
-    context,
-  }) => {
+  test("asks a guest to sign in, shows no balance, and is there afterwards", async ({ page }) => {
     const email = await registerPlayer(page);
-    // The page of the account would notice the lost session, and load itself again instead of the wallet.
-    await page.goto("about:blank");
-    await context.clearCookies();
+    await loseSession(page);
     await page.goto("/wallet");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");
     await expect(page.getByText(/\d (beads|stitches)/)).toHaveCount(0);

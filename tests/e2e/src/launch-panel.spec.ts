@@ -2,7 +2,15 @@ import type { Locator, Page } from "@playwright/test";
 import { z } from "zod";
 
 import { answerPlayer } from "./game-stand-ins.ts";
-import { createEmail, expect, PASSWORD, registerPlayer, sendCredentials, test } from "./player.ts";
+import {
+  createEmail,
+  expect,
+  loseSession,
+  PASSWORD,
+  registerPlayer,
+  sendCredentials,
+  test,
+} from "./player.ts";
 import { open } from "./shell.ts";
 
 const GAME = "/games/yarn-chase";
@@ -31,7 +39,7 @@ test.describe("A guest is told what a demo lacks, signs in and is back at the ga
     await expect(page.getByText(/^Hello, /)).toBeVisible();
     await expect(panel(page).getByRole("link", { name: "Sign in" })).toHaveCount(0);
 
-    await page.context().clearCookies();
+    await loseSession(page);
     await open(page, GAME);
     await panel(page).getByRole("link", { name: "Sign in" }).click();
     await sendCredentials(page, { email, password: PASSWORD });

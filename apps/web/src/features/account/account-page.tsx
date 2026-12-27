@@ -42,13 +42,6 @@ function AccountDetails({ initial }: { readonly initial: Account | null }): Reac
       <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
         <dt className="font-bold">{texts.nickname}</dt>
         <dd className="mb-2 break-words sm:mb-0">{account.nickname}</dd>
-        <dt className="font-bold">{texts.address}</dt>
-        <dd className="mb-2 min-w-0 break-words sm:mb-0">
-          {account.email}
-          <span className="text-bark block text-sm">
-            {account.emailConfirmed ? texts.confirmed : texts.unconfirmed}
-          </span>
-        </dd>
         <dt className="font-bold">{texts.registered}</dt>
         <dd>
           <time dateTime={account.registeredAt}>{account.registeredAt.slice(0, 10)}</time>
