@@ -10,6 +10,7 @@ export {
 } from "./definitions.ts";
 export type { AdminOperations } from "./operations.ts";
 export { checkProof, isProofOf, type ProofKeys, proofKeysSchema } from "./proof.ts";
+export { parseDocument } from "./reasons.ts";
 export { type AdministrationOptions, createAdministrationRoutes } from "./routes.ts";
 export { settingsKind, siteSettings } from "./settings.ts";
 export { removeOldRecords, startRetention } from "./retention.ts";

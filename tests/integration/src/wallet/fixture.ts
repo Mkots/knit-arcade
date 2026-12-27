@@ -3,7 +3,7 @@ import { Writable } from "node:stream";
 
 import { createApp } from "@knit-arcade/api/app";
 import { hasOpenSessions } from "@knit-arcade/api/game-sessions";
-import { createIdentity } from "@knit-arcade/api/identity";
+import { createIdentity, type Identity } from "@knit-arcade/api/identity";
 import { createLogger } from "@knit-arcade/api/logger";
 import { createOutbox } from "@knit-arcade/api/outbox";
 import {
@@ -35,10 +35,28 @@ type Work<Result> = (tx: Transaction) => Promise<Result>;
 interface RequestSettings {
   readonly player?: string;
   readonly key?: string;
+  readonly body?: object;
+}
+
+/** What a module that uses the wallet gets, as from the composition root. */
+export interface Neighbours {
+  readonly database: Database;
+  readonly clock: () => Date;
+  readonly logger: ReturnType<typeof createLogger>;
+  readonly wallet: ReturnType<typeof createWallet>;
+  readonly accounts: Identity["accounts"];
+}
+
+type Routes = ReturnType<typeof createWalletRoutes>;
+
+interface WalletSettings {
+  readonly names?: SubjectNames;
+  /** The routes of another module that uses the wallet. */
+  readonly addRoutes?: (neighbours: Neighbours) => Routes;
 }
 
 /** A platform with its own PostgreSQL and a clock that only the test moves. */
-export async function startWallet({ names = {} }: { readonly names?: SubjectNames } = {}) {
+export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}) {
   await using stack = new AsyncDisposableStack();
   const postgres = await startPostgres("wallet");
   stack.defer(async () => {
@@ -60,6 +78,8 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
     return pool;
   };
   const database = connect();
+  /** Sees the others wait, also when they have taken every connection of their pool. */
+  const observer = connect();
   const clock = createClock(START);
   const lines: string[] = [];
   const reports: { readonly error: unknown; readonly id: string }[] = [];
@@ -117,6 +137,9 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
             identity.accounts.requireActiveAccount(tx, accountId),
           hasOpenSessions,
         }),
+        ...(addRoutes === undefined
+          ? []
+          : [addRoutes({ database, clock, logger, wallet, accounts: identity.accounts })]),
       ],
     },
   });
@@ -211,15 +234,21 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
       expect
         .poll(async () => {
           const { rows } = await sql`
-            select from pg_stat_activity where wait_event_type = 'Lock'`.execute(database);
+            select from pg_stat_activity where wait_event_type = 'Lock'`.execute(observer);
           return rows.length;
         })
         .toBeGreaterThanOrEqual(count),
-    request: async (method: string, path: string, { player, key }: RequestSettings = {}) => {
+    request: async (method: string, path: string, settings: RequestSettings = {}) => {
+      const { player, key, body: content } = settings;
       const headers = new Headers({ "x-gateway-key": GATEWAY_KEY });
       if (player !== undefined) headers.set(PLAYER_HEADER, player);
       if (key !== undefined) headers.set("idempotency-key", key);
-      const response = await app.request(path, { method, headers });
+      if (content !== undefined) headers.set("content-type", "application/json");
+      const response = await app.request(path, {
+        method,
+        headers,
+        ...(content !== undefined && { body: JSON.stringify(content) }),
+      });
       const body: unknown = await response.json();
       return { status: response.status, headers: response.headers, body };
     },

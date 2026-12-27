@@ -23,6 +23,7 @@ import {
 import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
+import { createShop, itemsById, shopParticipant } from "./modules/shop/index.ts";
 import {
   createBooksCheck,
   createWallet,
@@ -60,11 +61,15 @@ const outbox = createOutbox({
 
 const { gameCatalog, kinds } = createDefinitionModules({ database, logger, clock, config });
 
-/** What the history of a wallet calls its games. Tournaments (021) and items (015) add their lines. */
+/** What the history of a wallet calls its games. Tournaments (021) add their line. */
 const names: SubjectNames = {
   game: async (tx, ids) => {
     const games = await gameCatalog.gameTitles(tx, ids);
     return new Map(Array.from(games, ([id, { title }]) => [id, title]));
+  },
+  item: async (tx, ids) => {
+    const items = await itemsById(tx, ids);
+    return new Map(Array.from(items, ([id, { name }]) => [id, name]));
   },
 };
 const wallet = createWallet({ clock, names });
@@ -80,7 +85,7 @@ const identity = createIdentity({
   webOrigin: config.webOrigin,
   mailer: config.mail && createMailer(config.mail),
   // The modules with data of players, in the order of their locks. Others follow the wallet.
-  participants: [wallet.walletParticipant, createAuditParticipant(clock)],
+  participants: [wallet.walletParticipant, shopParticipant, createAuditParticipant(clock)],
   requirePartOpen,
   grantEmailBonus: wallet.grantEmailBonus,
   publish: outbox.publish,
@@ -106,6 +111,18 @@ const walletRoutes = createWalletRoutes({
   requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
   hasOpenSessions,
 });
+const shop = createShop({
+  database,
+  clock,
+  logger,
+  mediaUrl: config.mediaUrl,
+  webOrigin: config.webOrigin,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  requirePartOpen,
+  lockWallets: wallet.lockWallets,
+  balances: wallet.balances,
+  post: wallet.post,
+});
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -124,7 +141,7 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
-    routes: [identity.routes, walletRoutes, gameCatalog.routes],
+    routes: [identity.routes, walletRoutes, gameCatalog.routes, shop.routes],
   },
 });
 

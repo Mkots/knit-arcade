@@ -4,6 +4,7 @@ import type { Logger } from "pino";
 import type { readDefinitionsConfig } from "./config.ts";
 import { type DefinitionKind, settingsKind } from "./modules/administration/index.ts";
 import { createGameCatalog } from "./modules/game-catalog/index.ts";
+import { createItemKind } from "./modules/shop/index.ts";
 
 interface DefinitionModulesOptions {
   readonly database: Database;
@@ -29,6 +30,10 @@ export function createDefinitionModules({
     origins: { trusted: config.trustedGameOrigins, platform: config.webOrigin },
     mediaUrl: config.mediaUrl,
   });
-  const kinds: readonly DefinitionKind[] = [settingsKind, ...gameCatalog.kinds];
+  const kinds: readonly DefinitionKind[] = [
+    settingsKind,
+    createItemKind({ clock, logger }),
+    ...gameCatalog.kinds,
+  ];
   return { gameCatalog, kinds };
 }
