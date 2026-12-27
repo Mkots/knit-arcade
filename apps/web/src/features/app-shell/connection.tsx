@@ -5,6 +5,7 @@ import { type ReactElement, useSyncExternalStore } from "react";
 import { shellTexts } from "../../texts/shell.ts";
 import { useTexts } from "../language/texts.ts";
 
+/** The message that says why an action has to wait. It only exists without a connection. */
 export const CONNECTION_ID = "connection";
 
 /** Whether the browser has a connection. The queries follow the same source, and load again when it is back. */
@@ -22,11 +23,13 @@ export function Connection(): ReactElement {
   const texts = useTexts(shellTexts);
   const isOnline = useIsOnline();
   return (
-    <output id={CONNECTION_ID} className="sticky top-0 z-20 block">
+    <output className="sticky top-0 z-20 block">
       {isOnline ? null : (
         <span className="bg-linen border-seam flex items-center gap-4 border-b px-4 py-1">
           <Mascot mood="sad" />
-          <span className="min-w-0 flex-1 wrap-anywhere">{texts.offline}</span>
+          <span id={CONNECTION_ID} className="min-w-0 flex-1 wrap-anywhere">
+            {texts.offline}
+          </span>
         </span>
       )}
     </output>
