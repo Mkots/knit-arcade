@@ -73,6 +73,8 @@ describe("The readiness", () => {
     for (const { body } of answers) {
       expect(body.dependencies).toEqual({ database: "down", valkey: "down" });
     }
+    databaseProxy.restore();
+    valkeyProxy.restore();
     await vi.waitFor(async () => expect((await readReadiness(api.url)).status).toBe(200), {
       timeout: 45_000,
     });
