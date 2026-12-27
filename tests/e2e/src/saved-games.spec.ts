@@ -5,7 +5,7 @@ import type { Locator, Page } from "@playwright/test";
 import { findAccessibilityViolations } from "./accessibility.ts";
 import { createGame, publish } from "./games.ts";
 import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow } from "./shell.ts";
+import { open, readOverflow, showEverything } from "./shell.ts";
 
 // Each project publishes games of its own.
 const suffix = randomUUID().slice(0, 8);
@@ -101,6 +101,8 @@ test("A saved game is deleted with the keyboard alone", async ({ page }) => {
 
 // [test:game-storage/fr-009-browser#1]
 test("The list is used on a phone", async ({ page }) => {
+  // The check for barriers needs the final colors, and not those of a dialog that appears.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await openSavedGames(page);
   const entries = part(page).getByRole("article");
   await expect(entries.first()).toContainText("Saving Scarf");
@@ -111,6 +113,7 @@ test("The list is used on a phone", async ({ page }) => {
     if (size !== null) await page.setViewportSize(size);
     expect(await readOverflow(page)).toBe(0);
   }
+  await showEverything(page);
   expect(await findAccessibilityViolations(page)).toEqual([]);
 
   await entries.last().getByRole("button").click();

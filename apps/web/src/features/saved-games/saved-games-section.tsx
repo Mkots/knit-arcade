@@ -9,6 +9,7 @@ import { savedGamesTexts } from "../../texts/saved-games.ts";
 import { describeFailure } from "../app-shell/failure.ts";
 import { useNotices } from "../app-shell/notices.tsx";
 import { LoadedSection, loadInTime } from "../app-shell/section.tsx";
+import { untilShown } from "../app-shell/until-shown.ts";
 import { askPlatform } from "../gateway/ask-platform.ts";
 import { Instant } from "../language/instant.tsx";
 import type { Language } from "../language/languages.ts";
@@ -119,6 +120,7 @@ function Question({
     onSuccess: async () => {
       // Before the dialog closes, so that the focus does not return to a button that is about to disappear.
       await client.invalidateQueries({ queryKey: ["saved-games"] });
+      await untilShown();
       show(texts.deleted(title));
       onClose();
     },
