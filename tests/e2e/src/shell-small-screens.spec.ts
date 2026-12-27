@@ -9,6 +9,14 @@ const SIZES = [
 
 /** Visible controls with a target below 44 by 44 pixels, except for links in a running text. */
 async function findSmallTargets(page: Page): Promise<string[]> {
+  // While something moves, the browser rounds its size to a little less, such as 43.99999 pixels.
+  await page.evaluate(async () => {
+    const appearing = document
+      .getAnimations()
+      .filter(({ timeline }) => timeline instanceof DocumentTimeline)
+      .filter(({ effect }) => effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.allSettled(appearing.map(({ finished }) => finished));
+  });
   return page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("a, button, input, select, textarea")]
       .filter((control) => control.checkVisibility() && control.closest("p") === null)
