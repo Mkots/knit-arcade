@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
@@ -28,6 +28,11 @@ export async function rememberDatabase(url: string): Promise<void> {
   await writeFile(databaseFile, url);
 }
 
+/** The address has a password, so it does not stay in the directory of the repository. */
+export async function forgetDatabase(): Promise<void> {
+  await rm(databaseFile, { force: true });
+}
+
 interface Definition {
   readonly kind: "game" | "game-category";
   readonly id: string;
@@ -43,6 +48,7 @@ export async function publish(...definitions: Definition[]): Promise<void> {
   await promisify(execFile)(process.execPath, [command, fileURLToPath(file)], {
     env: { DATABASE_URL, ...CATALOG_SETTINGS },
   });
+  await rm(file);
 }
 
 const picture = {
