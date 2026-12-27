@@ -20,8 +20,10 @@ import {
   GATEWAY_KEY,
   INTERNAL_API,
   MAILBOX,
+  PROOF_KEY_FILE,
   TICKET_KEYS_FILE,
 } from "./addresses.ts";
+import { createProofKey } from "./cms/built-cms.ts";
 import { CATALOG_SETTINGS, forgetDatabase, rememberDatabase } from "./games.ts";
 
 // Runs the built API with a database, an ephemeral store and a mail server of its own, until Playwright stops it.
@@ -36,6 +38,9 @@ await migrate(postgres.getConnectionUri());
 await rememberDatabase(postgres.getConnectionUri());
 const ticketKeys = createTicketKeys();
 await writeFile(TICKET_KEYS_FILE, JSON.stringify({ test: ticketKeys.publicKey }));
+
+const proofKey = createProofKey();
+await writeFile(PROOF_KEY_FILE, proofKey.privateKey);
 
 const { smtp, mailbox } = getMailpitUrls(mailpit);
 // The port of the container changes with each start, and the tests need one that they know.
@@ -53,6 +58,7 @@ const api = spawn(process.execPath, [entry], {
     TICKET_PRIVATE_KEY: ticketKeys.privateKey,
     TICKET_KEY_ID: "test",
     GAME_SERVER_CREDENTIAL,
+    ADMIN_PROOF_PUBLIC_KEYS: proofKey.publicKeys,
     ...CATALOG_SETTINGS,
     SMTP_URL: smtp,
     MAIL_FROM: "Knit Arcade <arcade@knit-arcade.example>",
@@ -64,7 +70,12 @@ const api = spawn(process.execPath, [entry], {
 const exited = once(api, "exit");
 
 /** The files with secrets do not stay in the directory of the repository. */
-const forget = () => Promise.all([forgetDatabase(), rm(TICKET_KEYS_FILE, { force: true })]);
+const forget = () =>
+  Promise.all([
+    forgetDatabase(),
+    rm(TICKET_KEYS_FILE, { force: true }),
+    rm(PROOF_KEY_FILE, { force: true }),
+  ]);
 let forgotten: Promise<unknown> | undefined;
 process.once("SIGTERM", () => {
   // At once, because Playwright does not wait for the end of a slow stop.

@@ -15,6 +15,7 @@ interface Definition {
 }
 
 /** Creates a draft for each document that is in force and missing here. An existing one is never touched. */
+// [impl:content-management/fr-012#1]
 export function createTakeOverEndpoint(kind: DocumentKind, delivery: Delivery): Endpoint {
   return {
     path: "/take-over",

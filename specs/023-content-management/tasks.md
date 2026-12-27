@@ -153,7 +153,7 @@ The other features need T003, T004, T007 and the module `administration` of user
 
 - [x] T056 Test the role of the database, the networks, the limit of 640 MB, the missing public route of the listener, the restored schema `cms`, and that a release leaves the CMS out while its Payload is a beta without acceptance in tests/infrastructure/src/cms.test.ts, bootstrap.test.ts, restore.test.ts and tests/tooling/src/payload-version.test.ts
 - [x] T057 Define the stacks in infrastructure/stacks/cms.yaml and infrastructure/stacks/cms-migrations.yaml, the network `knit-arcade-internal` in infrastructure/stacks/api.yaml, the credential for `public/cms/` in infrastructure/stacks/storage.yaml, and the application, its name, its keys and its project for errors in infrastructure/operations/src/inventory.ts, infrastructure/docker/application.Dockerfile and .github/workflows/release.yml
-- [ ] T058 Test "The arcade works while the CMS is stopped" (`test:content-management/sc-002`) in tests/e2e/src/cms-outage.spec.ts with a CMS of its own that is stopped after a publication (`req:content-management/sc-002#1`) (tag)
+- [x] T058 Test "The arcade works while the CMS is stopped" (`test:content-management/sc-002`) in tests/e2e/src/cms-outage.spec.ts with a CMS of its own that is stopped after a publication (`req:content-management/sc-002#1`) (tag)
 - [x] T059 Describe the CMS for administrators and operators, with the rotation of keys and the takeover of definitions, in docs/infrastructure/architecture.md, docs/architecture/overview.md, specs/002-production-infrastructure/contracts/domains.md and .specify/memory/stack.md
 - [ ] T060 Go through specs/023-content-management/quickstart.md
 - [ ] T061 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace`, and expect all three to pass
@@ -174,21 +174,3 @@ The other features need T003, T004, T007 and the module `administration` of user
 ## Smallest Useful Delivery
 
 Phases 1 to 4: one kind, the settings, can be published safely, by administrators with limited rights. User stories 3 to 6 follow in any order, and production comes with phase 9.
-
-## Tags that are still to be set
-
-The mechanism of these requirements exists, and so do their tests, with stand-ins for what belongs to other features. They stay in the list of [spec.md](spec.md) and have no
-tags until the last part of them is connected in apps/api/src/main.ts. The pull request that connects it sets the tags and removes the requirement from the list.
-
-| Requirement | Missing |
-|---|---|
-| FR-012 | The kinds of 012, 013 and 021, each added by its feature. Items, banners, promo tiles, pages, reward calendars, seasons and level tracks have their forms |
-| SC-002 | T058 |
-
-| Tag | Place |
-|---|---|
-| `impl:content-management/fr-012` | `createTakeOverEndpoint` in apps/cms/src/documents/take-over.ts |
-| `test:content-management/fr-012` | "of $slug can be taken over, edited and published" in tests/integration/src/cms-kinds.test.ts |
-| `test:content-management/fr-012-shipped` | "keep the picture of a shipped document until another one is chosen" in tests/integration/src/cms-kinds.test.ts |
-
-The page for tournaments asks for the identifier. It can show the name with the form for tournaments, which is a part of FR-012.
