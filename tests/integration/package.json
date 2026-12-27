@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
-    "test:integration": "vitest run"
+    "test:integration": "vitest run ${SHARD:+--shard=$SHARD}"
   },
   "devDependencies": {
     "@hono/node-server": "catalog:",

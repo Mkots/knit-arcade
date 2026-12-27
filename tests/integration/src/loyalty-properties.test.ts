@@ -179,7 +179,7 @@ it(`equals the formula after ${PLAYERS * DAYS * EVENTS_PER_DAY} random events of
       .toBe(0);
     for (const { id, stitches } of players) expect(await sumOf(id)).toBe(stitches);
     const ids = players.map(({ id }) => id);
-    expect(await findBreaches(platform.database, ids)).toEqual([]);
+    expect(await findBreaches(platform.database, ids, { sessions: "stand-ins" })).toEqual([]);
   });
   // Otherwise the events would say less than they seem to.
   for (const name of ["settle", "refund", "repeat", "enter"]) {
@@ -265,6 +265,6 @@ it(`gives the same for ${SESSIONS} sessions settled before and after the finaliz
       expect([await sumOf(early), await sumOf(late)]).toEqual([total, total]);
     }
     const ids = twins.flatMap(({ early, late }) => [early, late]);
-    expect(await findBreaches(platform.database, ids)).toEqual([]);
+    expect(await findBreaches(platform.database, ids, { sessions: "stand-ins" })).toEqual([]);
   });
 }, 180_000);

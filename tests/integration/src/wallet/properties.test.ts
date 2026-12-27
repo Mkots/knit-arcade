@@ -77,7 +77,8 @@ it(
       OPERATIONS,
     );
     expect(Math.min(...Object.values(counts))).toBeGreaterThan(OPERATIONS / 100);
-    expect(await findBreaches(platform.database, players)).toEqual([]);
+    const breaches = await findBreaches(platform.database, players, { sessions: "stand-ins" });
+    expect(breaches).toEqual([]);
     const found = await Promise.all(players.map((player) => platform.balances(player)));
     expect(found).toEqual(players.map((player) => model.balances.get(player)));
   },

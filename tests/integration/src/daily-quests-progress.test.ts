@@ -72,7 +72,8 @@ it("A repeated report changes nothing", async () => {
   await Promise.all([platform.read(player), platform.read(player)]);
   await platform.untilDelivered();
   expect([await platform.read(player), await platform.readPaid(player)]).toEqual(before);
-  expect(await findBreaches(platform.database, [player])).toEqual([]);
+  const breaches = await findBreaches(platform.database, [player], { sessions: "stand-ins" });
+  expect(breaches).toEqual([]);
 });
 
 // [test:daily-quests/fr-013-rollback#1]

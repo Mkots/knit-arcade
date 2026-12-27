@@ -132,12 +132,21 @@ describe("The checks of a pull request", () => {
     const entries = ["test", "e2e"].flatMap((id) => jobs[id]?.strategy?.matrix.include ?? []);
     const divided = entries.filter(({ shard }) => shard !== undefined);
     const parts = Map.groupBy(divided, ({ tasks }) => tasks);
-    expect([...parts.keys()]).toEqual(["test:infrastructure", "test:e2e"]);
+    expect([...parts.keys()]).toEqual(["test:infrastructure", "test:integration", "test:e2e"]);
     for (const part of parts.values()) {
       expect(part.map(({ shard }) => shard)).toEqual(
         part.map((_, index) => `${index + 1}/${part.length}`),
       );
     }
+    // A condition for a part that does not exist would skip its step for good.
+    const named = Object.values(jobs).flatMap(({ steps, strategy }) =>
+      steps.flatMap(({ if: condition = "" }) => {
+        const shards = strategy?.matrix.include?.map(({ shard }) => shard) ?? [];
+        const [, shard] = /matrix\.shard == '([^']*)'/.exec(condition) ?? [];
+        return shard === undefined ? [] : [{ shard, exists: shards.includes(shard) }];
+      }),
+    );
+    expect(named).toEqual([{ shard: "1/8", exists: true }]);
     const suites = new Set(
       (await findPackages())
         .flatMap(({ scripts }) => Object.keys(scripts))

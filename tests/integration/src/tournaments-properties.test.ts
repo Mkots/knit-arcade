@@ -128,7 +128,8 @@ async function runTournament(operations: readonly Operation[]): Promise<void> {
   expect(await platform.readPool(id)).toBe(0);
   const paidOut = (await platform.readPayouts(id)).reduce((sum, { amount }) => sum + amount, 0);
   expect(paidOut).toBe(participants * 100);
-  expect(await findBreaches(platform.database, players)).toEqual([]);
+  const breaches = await findBreaches(platform.database, players, { sessions: "stand-ins" });
+  expect(breaches).toEqual([]);
 }
 
 // [test:tournaments/sc-002#1]
