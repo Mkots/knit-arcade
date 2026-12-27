@@ -24,7 +24,9 @@ test("A guest plays the demo in the platform with the real Game Server", async (
   await page.keyboard.down("ArrowRight");
   await expect.poll(run.shipX).toBe(344);
   await page.keyboard.up("ArrowRight");
-  await expect(game.getByText("This was a demo. The result does not count.")).toBeVisible({
+  await expect(
+    game.getByText("This was a demo. The result does not count.", { exact: true }),
+  ).toBeVisible({
     timeout: 125_000,
   });
   await expect(page.getByText("This was a demo, so nothing of it is kept.")).toBeVisible();
