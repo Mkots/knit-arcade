@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import type { Page, Route } from "@playwright/test";
 
 type Respond = (route: Route) => Promise<void>;
@@ -7,7 +9,7 @@ const json =
   (route) =>
     route.fulfill({ json: body });
 
-/** The features behind these paths do not exist yet, so a test answers in their place, by their contracts. */
+/** A test answers in the place of the features behind these paths, by their contracts. Some of them do not exist yet. */
 async function answer(page: Page, path: string, respond: Respond): Promise<void> {
   const pattern = `**/api/v1${path}?**`;
   await page.unroute(pattern);
@@ -34,7 +36,7 @@ const TIERS = [
   { tier: "bronze", threshold: 10, unlockedAt: "2027-01-06T18:22:10.000Z" },
   { tier: "silver", threshold: 100, unlockedAt: null },
   { tier: "gold", threshold: 500, unlockedAt: null },
-];
+].map((tier) => Object.assign(tier, { reward: { stitches: 100, loyaltyBoosters: 0, xp: 100 } }));
 
 /** `value` is null for a guest. */
 export const answerAchievements = (page: Page, titles: readonly string[], value: number | null) =>
@@ -43,11 +45,16 @@ export const answerAchievements = (page: Page, titles: readonly string[], value:
     "/achievements",
     json({
       achievements: titles.map((title) => ({
-        id: title,
+        id: randomUUID(),
         state: "open",
         title,
         description: `The description of ${title}.`,
+        picture: null,
+        metric: "settled_sessions",
+        gameId: "yarn-chase",
+        minimumPerformance: null,
         period: { kind: "permanent" },
+        countsFrom: "2027-01-01T00:00:00.000Z",
         value,
         tiers: value === null ? TIERS.map((tier) => ({ ...tier, unlockedAt: null })) : TIERS,
       })),

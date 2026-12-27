@@ -160,6 +160,8 @@ language that exists. The endpoint that answers the browser picks one.
 | `hasOpenSessions(tx, { chargedBefore?, tournamentId?, accountId? })` | 007 | Yes while a paid session that matches is neither settled nor refunded. With `chargedBefore` it waits for starts that are being committed, and has to be the first lock of its transaction |
 | `publish(tx, { name, version, occurredAt, accountId, payload })` | 007 | Stores an event and its deliveries in the transaction of its cause |
 | `hasPendingEvents(tx, { occurredBefore })` | 007 | Yes while a delivery of an event with an earlier cause is open. For 012, 013 and 026 |
+| `storedAt(tx, eventId)` | 007 | When the module that caused an event committed it. For a consumer that has to know the instant of a settlement and not only of its cause |
+| `settledSessionAt(tx, accountId, chargedAt)` | 007 | Identifier of the settled session of an account with this charge, which every event that follows from it has as `occurredAt`. For news after a session |
 | `post(tx, { key, kind, reference, postings })` | 008 | One balanced ledger transaction for at most one player, never with an amount of 0. Repeating the key returns the first result |
 | `balances(tx, accountId)` | 008 | Beads and stitches |
 | `lockWallets(tx, accountIds)` | 008 | Locks the wallets in ascending order. For every operation that decides before it posts |
@@ -185,6 +187,7 @@ language that exists. The endpoint that answers the browser picks one.
 | `seasonXp(tx, { seasonId, accountIds?, after?, limit?, exclude? })`, `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 011 | XP with the instant it was reached, in the order of the season ranking, and one place. For 016, which adds them |
 | `highestTiers(tx, accountId)` | 012 | Unlocked achievements with title and highest tier |
 | `ownedItems(tx, accountId)`, `itemsById(tx, itemIds)` | 015 | Owned items with the starter set. Type, name, picture and origin of accepted items, also withdrawn ones |
+| `hasGame(tx, gameId)` | 005 | Whether the catalog ever accepted this game |
 | `gameTitles(tx, gameIds)` | 005 | Title, state, capabilities, and whether the game is offered |
 | `requirePlayableGame(tx, gameId)` | 005 | The accepted definition with its version and the limits `maxScore` and `minDurationSeconds`. Answers `not_playable` if the game is not published or its origin is not trusted. Holds that state until the transaction ends |
 | `publishedGames(tx)` | 005 | Identifiers, titles and categories of all published games |

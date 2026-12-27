@@ -214,6 +214,15 @@ export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}
         })
         .execute();
     },
+    /** Removes from the row of an account what its deletion removes. */
+    eraseAccount: async (tx: Transaction, accountId: string): Promise<void> => {
+      const erased = { email: null, email_key: null, nickname: null, nickname_key: null };
+      await tx
+        .updateTable("platform.account")
+        .set({ ...erased, password_hash: null, registered_at: null, closed_at: clock() })
+        .where("id", "=", accountId)
+        .execute();
+    },
     /** Holds the wallet of a player in a transaction of somebody else, until the test lets it go. */
     holdWallet: async (accountId: string) => {
       const isHeld = Promise.withResolvers<void>();

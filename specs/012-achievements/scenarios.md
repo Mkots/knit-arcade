@@ -47,6 +47,6 @@ What can be observed, and which tests show it. `specknit scenarios` puts the res
 | The settlement is processed 12 seconds after it was stored | timeout | yes | FR-016 |  | test:achievements/fr-016-late | | no |
 | The account is deleted before its place in a tournament is processed | sequence | yes | FR-018 |  | test:achievements/fr-018-late | | no |
 
-- **Tests**: IDs without a revision. None of these tests exists yet.
+- **Tests**: IDs without a revision.
 - **Projects**: the Playwright projects that have to pass. Empty means every project in which the tests run.
 - **Reviewed**: `yes` only after a person has read the tests.

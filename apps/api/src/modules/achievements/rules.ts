@@ -83,35 +83,36 @@ export function periodOf(
   return instant >= period.startsAt && instant < period.endsAt ? "window" : undefined;
 }
 
-/** What a cause is worth for an achievement, whatever its period. */
+/** What each metric makes of a cause. A session that is limited to another game never gets here. */
 // [impl:achievements/fr-002#1]
+const METRICS: Readonly<
+  Record<
+    AchievementMetric,
+    (cause: Cause, minimumPerformance: number | null) => Contribution | undefined
+  >
+> = {
+  settled_sessions: (cause) => (cause.kind === "session" ? { add: 1 } : undefined),
+  best_performance: (cause) =>
+    cause.kind === "session" ? { atLeast: cause.performance } : undefined,
+  distinct_games: (cause, minimum) =>
+    cause.kind === "session" && cause.performance >= (minimum ?? 0)
+      ? { mark: cause.gameId }
+      : undefined,
+  active_days: (cause) =>
+    cause.kind === "session" ? { mark: toDay(cause.occurredAt) } : undefined,
+  tournaments_entered: (cause) => (cause.kind === "tournament" ? { add: 1 } : undefined),
+  tournaments_won: (cause) =>
+    cause.kind === "tournament" && cause.place === 1 ? { add: 1 } : undefined,
+  level_reached: (cause) => (cause.kind === "level" ? { atLeast: cause.level } : undefined),
+};
+
+/** What a cause is worth for an achievement, whatever its period. */
 function contribution(
   { metric, gameId, minimumPerformance }: AchievementRule,
   cause: Cause,
 ): Contribution | undefined {
-  if (cause.kind === "level") {
-    return metric === "level_reached" ? { atLeast: cause.level } : undefined;
-  }
-  if (cause.kind === "tournament") {
-    const counts =
-      metric === "tournaments_entered" || (metric === "tournaments_won" && cause.place === 1);
-    return counts ? { add: 1 } : undefined;
-  }
-  if (gameId !== null && gameId !== cause.gameId) return undefined;
-  switch (metric) {
-    case "settled_sessions":
-      return { add: 1 };
-    case "best_performance":
-      return { atLeast: cause.performance };
-    case "distinct_games":
-      return cause.performance >= (minimumPerformance ?? 0) ? { mark: cause.gameId } : undefined;
-    case "active_days":
-      return { mark: toDay(cause.occurredAt) };
-    case "level_reached":
-    case "tournaments_entered":
-    case "tournaments_won":
-      return undefined;
-  }
+  if (cause.kind === "session" && gameId !== null && gameId !== cause.gameId) return undefined;
+  return METRICS[metric](cause, minimumPerformance);
 }
 
 /** Whether an achievement was in force for a cause. */

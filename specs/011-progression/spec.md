@@ -6,7 +6,7 @@
 
 **Status**: In implementation. Review by a person is open
 
-**Not implemented yet**: FR-003, FR-004
+**Not implemented yet**: FR-003
 
 **Input**: The brief of the owner: players get XP for sessions in proportion to their spend, for tournaments, achievements, quests and
 activity, and the levels of a season grant items, currency and bonuses.

@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID, randomUUIDv7 } from "node:crypto";
+import { randomUUID, randomUUIDv7 } from "node:crypto";
 
 import { publishDefinition } from "@knit-arcade/api/administration";
 import { createGameCatalog } from "@knit-arcade/api/game-catalog";
@@ -26,7 +26,7 @@ import type { Transaction } from "@knit-arcade/database";
 import { sql } from "kysely";
 
 import { describeGame, GAME_ORIGIN } from "./game-catalog-support.ts";
-import { describeCharge } from "./game-sessions/charge.ts";
+import { describeSettledRow } from "./game-sessions/charge.ts";
 import { describeSettlement } from "./game-sessions/test-database.ts";
 import { MEDIA_URL, startShop, WEB_ORIGIN } from "./shop-support.ts";
 import type { Neighbours } from "./wallet/fixture.ts";
@@ -243,19 +243,7 @@ export async function startProfiles() {
     close: (accountId: string): Promise<void> =>
       run(async (tx) => {
         await participant.closeAccount(tx, accountId);
-        await tx
-          .updateTable("platform.account")
-          .set({
-            email: null,
-            email_key: null,
-            nickname: null,
-            nickname_key: null,
-            password_hash: null,
-            registered_at: null,
-            closed_at: clock(),
-          })
-          .where("id", "=", accountId)
-          .execute();
+        await platform.eraseAccount(tx, accountId);
       }),
     ask: (nickname: string, { player, query = "" }: { player?: string; query?: string } = {}) =>
       request("GET", `/v1/players/${encodeURIComponent(nickname)}${query}`, {
@@ -295,33 +283,6 @@ export async function startProfiles() {
 }
 
 export type TestProfiles = Awaited<ReturnType<typeof startProfiles>>;
-
-/** A session with its result, as the table demands it. */
-function describeSettledRow(accountId: string, session: GameSessionSettled) {
-  const at = new Date(session.chargedAt);
-  return {
-    ...describeCharge(accountId, at),
-    id: session.gameSessionId,
-    game_id: session.gameId,
-    state: "settled",
-    started_at: at,
-    instance_id: randomUUID(),
-    module_version: "1.0.0",
-    lease_until: at,
-    ended_at: new Date(session.settledAt),
-    result_id: randomUUID(),
-    result_digest: randomBytes(32),
-    outcome: session.outcome,
-    score: session.score,
-    performance: session.performance,
-    continues_applied: session.continuesApplied,
-    duration_ms: session.durationMs,
-    metrics: "{}",
-    spend: session.spend,
-    payout: session.payout,
-    effects: "{}",
-  };
-}
 
 /** The data of a part that has to be there. */
 export function dataOf<Data>(

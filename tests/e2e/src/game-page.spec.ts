@@ -98,7 +98,7 @@ test("A player sees ranking, own progress in achievements and running tournament
     "Fast Fingers",
     "Long Thread",
   ]);
-  await expect(achievements).toContainText("Bronze 10 (unlocked)");
+  await expect(achievements).toContainText("Bronze 10, unlocked");
   await expect(achievements.getByText("37 of 100")).toHaveCount(2);
 
   await expect(region(page, TOURNAMENTS).getByRole("listitem")).toHaveText([/first/, /later/]);

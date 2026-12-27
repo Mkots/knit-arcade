@@ -133,6 +133,7 @@ async function createPlayerWithEverything() {
   const recorded = sql`(select id from platform.ledger_transaction
     where account_id = ${accountId} order by sequence limit 1)`;
   const [grantId, tournamentId, eventId] = [randomUUID(), randomUUID(), randomUUID()];
+  const achievementId = randomUUID();
   await run([
     sql`insert into platform.email_message
       values (${randomUUID()}, ${accountId}, 'confirm', ${email}, null, ${now}, ${later}, ${later}, 1, 'waiting')`,
@@ -157,6 +158,15 @@ async function createPlayerWithEverything() {
       values (${accountId}, 'session', ${session.id}, '2027-01', 200, 1000, 200, 200, ${now}, ${now})`,
     sql`insert into platform.level_reward
       values (${accountId}, '2027-01', 2, 'session', ${session.id}, null, false, ${now})`,
+    sql`insert into platform.achievement_definition (id, version, metric, period, bronze, silver, gold,
+        title, description, counts_from, updated_at)
+      values (${achievementId}, 1, 'active_days', 'season', 1, 2, 3, '{"en": "Regular"}', '{"en": "Play"}', ${now}, ${now})`,
+    sql`insert into platform.achievement_progress
+      values (${accountId}, ${achievementId}, '2027-01', 1)`,
+    sql`insert into platform.achievement_mark
+      values (${accountId}, ${achievementId}, '2027-01', '2027-01-04')`,
+    sql`insert into platform.achievement_tier
+      values (${accountId}, ${achievementId}, '2027-01', 'bronze', ${now}, ${session.id})`,
     sql`insert into platform.player_game_statistics
       values (${accountId}, 'meteor-rush', 3, 1728, 720)`,
     sql`insert into platform.player_counted_session values (${session.id}, ${accountId})`,
@@ -201,6 +211,10 @@ it("An export has a part for every module with data of the player", async () => 
       seasons: [{ season: "2027-01", level: 2, xp: 200 }],
       awards: [{ source: "session", xp: 200 }],
       levelRewards: [{ level: 2 }],
+    },
+    achievements: {
+      progress: [{ achievement: "Regular", period: "2027-01", value: 1 }],
+      tiers: [{ achievement: "Regular", period: "2027-01", tier: "bronze" }],
     },
   });
   expect(JSON.stringify(body)).not.toContain(accountId);

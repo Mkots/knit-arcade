@@ -1,14 +1,14 @@
+import { achievementListSchema } from "@knit-arcade/contracts";
 import { useRouter } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { gameSectionTexts } from "../../texts/games.ts";
+import { AchievementCards } from "../achievements/achievement-card.tsx";
 import { formatsFor } from "../language/formats.ts";
 import { Instant } from "../language/instant.tsx";
 import { useLanguage, useTexts } from "../language/texts.ts";
 import { GameSection } from "./game-section.tsx";
 import {
-  type Achievement,
-  achievementsSchema,
   type Ranking,
   rankingSchema,
   type Tournament,
@@ -19,7 +19,9 @@ const PLACES = 10;
 const TOURNAMENTS = 3;
 
 /** The feature behind a section adds its name here, and the section appears. Until then, only pages for tests have it. */
-const OPEN_SECTIONS: ReadonlySet<string> = new Set<"ranking" | "achievements" | "tournaments">();
+const OPEN_SECTIONS: ReadonlySet<string> = new Set<"ranking" | "achievements" | "tournaments">([
+  "achievements",
+]);
 
 interface GameSectionsProps {
   readonly gameId: string;
@@ -82,53 +84,13 @@ function AchievementsSection({ gameId }: GameSectionsProps): ReactElement {
       title={texts.achievements}
       path="/achievements"
       question={{ gameId }}
-      schema={achievementsSchema}
+      schema={achievementListSchema}
       lines={6}
       isEmpty={({ achievements }) => achievements.length === 0}
       empty={{ text: texts.noAchievements }}
     >
-      {({ achievements }) => (
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {achievements.map((achievement) => (
-            // One that belongs to a season appears once for each season.
-            <li
-              key={`${achievement.id} ${achievement.period.seasonId ?? ""}`}
-              className="rounded-patch bg-linen flex flex-col gap-2 p-4"
-            >
-              <AchievementDetails achievement={achievement} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {({ achievements }) => <AchievementCards achievements={achievements} />}
     </GameSection>
-  );
-}
-
-function AchievementDetails({ achievement }: { readonly achievement: Achievement }): ReactElement {
-  const texts = useTexts(gameSectionTexts);
-  const { number } = formatsFor(useLanguage());
-  const { title, description, value, tiers } = achievement;
-  const next = tiers.find(({ unlockedAt }) => unlockedAt === null);
-  return (
-    <>
-      <h3 className="font-bold">{title}</h3>
-      <p>{description}</p>
-      <ul className="flex flex-wrap gap-x-4 text-sm">
-        {tiers.map(({ tier, threshold, unlockedAt }) => (
-          <li key={tier}>
-            {texts[tier]} {number(threshold)}
-            {unlockedAt !== null && ` (${texts.unlocked})`}
-          </li>
-        ))}
-      </ul>
-      {value !== null && (
-        <p className="font-bold">
-          {next === undefined
-            ? texts.complete
-            : texts.progress(number(value), number(next.threshold))}
-        </p>
-      )}
-    </>
   );
 }
 

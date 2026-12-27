@@ -20,13 +20,14 @@ export function checkLimits(
       ? []
       : refuse(`There are ${MAX_PERMANENT} permanent achievements already`);
   }
+  const limited = known.filter((each) => each.period.kind !== "permanent");
   // One of every season is in the present one as well, and only windows make a later one fuller.
-  const windows = [period, ...known.map((each) => each.period)].filter(isWindow);
+  const windows = [period, ...limited.map((each) => each.period)].filter(isWindow);
   const seasons = new Set([seasonOf(now), ...windows.flatMap(seasonsOf)]);
   const full = [...seasons]
     .filter((id) => id >= seasonOf(now) && touches(period, id))
     .toSorted()
-    .find((id) => known.filter((each) => takesPlace(each, id)).length >= MAX_IN_SEASON);
+    .find((id) => limited.filter((each) => takesPlace(each, id)).length >= MAX_IN_SEASON);
   return full === undefined
     ? []
     : refuse(`The season ${full} has ${MAX_IN_SEASON} achievements already`);

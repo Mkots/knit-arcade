@@ -83,6 +83,12 @@ A [paid session](../../specs/007-game-sessions/spec.md) is one row of `game_sess
   Game Server repeats its report.
 - A session without a sign of life is refunded by the sweeper, which looks every 10 seconds. After an interruption of the platform it waits for 90 seconds, so that the Game Server can repeat its reports.
 
+## Achievements
+
+`achievement_definition` has every accepted achievement, also withdrawn ones. `achievement_progress` has the value of a player for each period, `achievement_mark` the games and days that were
+counted already, and `achievement_tier` what was unlocked, with the instant of its cause. Whoever writes them holds the lock of the account, and the primary key of a tier is the last guard against a second
+reward. Values and marks leave 62 days after their period, tiers stay as long as the account. The [data model](../../specs/012-achievements/data-model.md) has the details.
+
 ## Events between modules
 
 A module that tells others what happened stores an event in `outbox_event` with its change. `outbox_delivery` has a row for each consumer, and one for each account if the

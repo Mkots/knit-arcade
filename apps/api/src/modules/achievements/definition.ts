@@ -125,30 +125,37 @@ const HIGHEST: Partial<Record<AchievementDocument["metric"], number>> = {
 };
 
 // [impl:achievements/fr-010#1]
-function checkThresholds({ metric: measured, period: during, thresholds: tiers }: RuledFields) {
+const checkThresholds = (ruled: RuledFields): Reason[] => [
+  ...checkOrder(ruled.thresholds),
+  ...checkHighest(ruled),
+  ...checkDays(ruled),
+];
+
+const refuseTier = (tier: string, message: string): Reason =>
+  reason(`thresholds.${tier}`, "out_of_range", message);
+
+function checkOrder({ bronze: low, silver: middle, gold: high }: RuledFields["thresholds"]) {
   const reasons: Reason[] = [];
-  const refuseTier = (tier: string, message: string): void => {
-    reasons.push(reason(`thresholds.${tier}`, "out_of_range", message));
-  };
-  const { bronze: low, silver: middle, gold: high } = tiers;
   if (low !== undefined && middle !== undefined && middle <= low) {
-    refuseTier("silver", "Must be above the threshold of bronze");
+    reasons.push(refuseTier("silver", "Must be above the threshold of bronze"));
   }
   if (middle !== undefined && high !== undefined && high <= middle) {
-    refuseTier("gold", "Must be above the threshold of silver");
-  }
-  const highest = measured && HIGHEST[measured];
-  if (highest !== undefined) {
-    for (const [tier, threshold] of Object.entries(tiers)) {
-      if (threshold !== undefined && threshold > highest)
-        refuseTier(tier, `Must not be above ${highest}`);
-    }
-  }
-  const days = measured === "active_days" ? daysIn(during) : undefined;
-  if (days !== undefined && high !== undefined && high > days) {
-    refuseTier("gold", `The period has only ${days} days for certain`);
+    reasons.push(refuseTier("gold", "Must be above the threshold of silver"));
   }
   return reasons;
+}
+
+function checkHighest({ metric: measured, thresholds: tiers }: RuledFields): Reason[] {
+  const highest = (measured && HIGHEST[measured]) ?? Infinity;
+  return Object.entries(tiers)
+    .filter(([, threshold]) => threshold !== undefined && threshold > highest)
+    .map(([tier]) => refuseTier(tier, `Must not be above ${highest}`));
+}
+
+function checkDays({ metric: measured, period: during, thresholds: tiers }: RuledFields): Reason[] {
+  const days = measured === "active_days" ? daysIn(during) : undefined;
+  if (days === undefined || tiers.gold === undefined || tiers.gold <= days) return [];
+  return [refuseTier("gold", `The period has only ${days} days for certain`)];
 }
 
 /** How many days a player surely has, or nothing for a period without an end. */

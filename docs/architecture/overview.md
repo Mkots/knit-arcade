@@ -97,7 +97,7 @@ functions it exports, not through its tables. `identity` has the accounts, `wall
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `player-profile` the
 looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
-levels of a season, and `game-sessions` the paid sessions from their charge to their settlement or refund.
+levels of a season, `achievements` goals in three tiers, and `game-sessions` the paid sessions from their charge to their settlement or refund.
 
 `game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
 list of `SettlementParticipant`, whose grants belong to the settlement. The Game Server reports to it over the internal listener, which no other network can reach. The tickets with which a
@@ -115,6 +115,10 @@ rules in the code. The definition of kind `calendar` only has texts and pictures
 Only `progression` gives XP. Another module calls `awardXp` in its own transaction with the instant and the key of the cause, after it has locked at most the account. The
 same key counts once, the season follows from the instant, and every level that is reached is rewarded at once through `grantBundle`. A level is never stored,
 because it follows from the XP. The items of the levels come from the definition of kind `level-track` that the season names, or from the default track in the code.
+
+`achievements` counts settled sessions, levels and tournaments from their events, once for each event and account, and grants a new tier through `grantBundle` and `awardXp` in the same
+transaction. `rules.ts` decides what counts, without the database. The definitions of kind `achievement` come from the CMS and from `first-set.ts`, and their rules never change once they are
+accepted. The profile reads `highestTiers`.
 
 `exchange` posts both currencies in one transaction of the ledger, with a daily limit that only counts its own table. Its rate and limit are constants
 in `rules.ts`, which has no other dependency, and there is no function for the other direction.
