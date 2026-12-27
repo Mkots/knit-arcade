@@ -1,7 +1,7 @@
 import { chromium } from "@playwright/test";
 
 import { BROWSER_PORT, WEB } from "./addresses.ts";
-import { startApplications } from "./applications.ts";
+import { startLaboratoryApplications } from "./applications.ts";
 import type { Device } from "./budgets.ts";
 import { prepareContent } from "./content.ts";
 import { visitPage } from "./measure.ts";
@@ -20,6 +20,7 @@ const FOR_GUESTS = new Set([
   "/reset-password",
   "/sign-in",
   "/tournaments/",
+  "/tournaments/$tournamentId",
 ]);
 
 interface Laboratory extends AsyncDisposable {
@@ -38,8 +39,11 @@ export async function openLaboratory(): Promise<Laboratory> {
     }),
   );
   stack.use(await startMedia(browser));
-  const { databaseUrl } = stack.use(await startApplications());
+  const { databaseUrl, api } = stack.use(await startLaboratoryApplications());
   const { paths, cookie } = await prepareContent(databaseUrl);
+  // A new process builds the ranking of the season again, with the players that no event told it about.
+  await api.kill();
+  await api.start();
   const opened = stack.move();
   return {
     visit: (route, device) => {

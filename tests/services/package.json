@@ -4,13 +4,17 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./applications": "./src/applications.ts",
+    "./definitions": "./src/definitions.ts",
+    "./players": "./src/players.ts"
   },
   "scripts": {
     "typecheck": "tsc"
   },
   "dependencies": {
     "@knit-arcade/database": "workspace:*",
+    "@knit-arcade/game-tickets": "workspace:*",
     "@knit-arcade/operations": "workspace:*",
     "@testcontainers/postgresql": "catalog:",
     "testcontainers": "catalog:",

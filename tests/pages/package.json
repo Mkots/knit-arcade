@@ -18,6 +18,7 @@
     "@knit-arcade/test-services": "workspace:*",
     "@knit-arcade/web": "workspace:*",
     "@playwright/test": "catalog:",
+    "kysely": "catalog:",
     "lighthouse": "catalog:",
     "zod": "catalog:"
   },

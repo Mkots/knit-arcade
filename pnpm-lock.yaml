@@ -1663,6 +1663,9 @@ importers:
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.10
       lighthouse:
         specifier: 'catalog:'
         version: 13.9.1(supports-color@7.2.0)
@@ -1709,6 +1712,9 @@ importers:
       '@knit-arcade/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
       '@knit-arcade/operations':
         specifier: workspace:*
         version: link:../../infrastructure/operations

@@ -1,24 +1,16 @@
-import { execFile } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdtempDisposable, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 
-import { createDatabase } from "@knit-arcade/database";
-import { z } from "zod";
+import { createDatabase, type Database } from "@knit-arcade/database";
+import { define, publishDefinitions } from "@knit-arcade/test-services/definitions";
+import { registerPlayer } from "@knit-arcade/test-services/players";
 
 import { MEDIA, WEB } from "./addresses.ts";
 import { CATALOG_SETTINGS, LISTED_GAME } from "./applications.ts";
+import { describeTournaments, fillCompetition } from "./competition.ts";
 import { describePicture, PICTURES } from "./media.ts";
 
 const DAY_MS = 86_400_000;
 const PAST_SESSIONS = 30;
-const PROGRAM = fileURLToPath(
-  new URL("../../../apps/api/src/apply-definitions.ts", import.meta.url),
-);
-
 const GAMES = [
   { gameId: "meteor-rush", title: "Meteor Rush", categoryId: "arcade" },
   { gameId: "memory-grid", title: "Memory Grid", categoryId: "puzzles" },
@@ -100,8 +92,6 @@ const CATEGORIES = [
   { categoryId: "adventure", name: english("Adventure"), position: 30 },
 ];
 
-const define = (kind: string, documents: readonly object[]) =>
-  documents.map((document) => ({ kind, id: randomUUID(), version: 1, document }));
 const repeat = (length: number, describe: (index: number) => object) =>
   Array.from({ length }, (_, index) => describe(index));
 
@@ -113,16 +103,24 @@ interface Visitor {
 
 /** Publishes what a busy arcade shows, and leaves one signed-in player with a past. */
 export async function prepareContent(databaseUrl: string): Promise<Visitor> {
-  await publish(databaseUrl, [
+  await publishDefinitions(databaseUrl, CATALOG_SETTINGS, [
     ...define("game-category", CATEGORIES),
     ...define("game", GAMES.map(describeGame)),
     ...define("banner", repeat(5, describeBanner)),
     ...define("promotion", repeat(6, describeTile)),
     ...define("item", repeat(12, describeItem)),
     ...define("page", [PAGE]),
+    ...define("tournament", describeTournaments([GAME], describePicture(PICTURES.landscape))),
   ]);
-  const { email, nickname, cookie } = await registerPlayer();
-  const sessionId = await storePastSessions(databaseUrl, email);
+  const { email, nickname, cookie } = await registerPlayer(WEB);
+  await using database = createDatabase({ url: databaseUrl, onError: () => {} });
+  const { id: accountId } = await database
+    .selectFrom("platform.account")
+    .select("id")
+    .where("email_key", "=", email)
+    .executeTakeFirstOrThrow();
+  const sessionId = await storePastSessions(database, accountId);
+  const tournamentId = await fillCompetition(database, { accountId, gameId: GAME });
   return {
     cookie,
     paths: {
@@ -131,48 +129,13 @@ export async function prepareContent(databaseUrl: string): Promise<Visitor> {
       "/play/$gameId": `/play/${LISTED_GAME.id}`,
       "/players/$nickname": `/players/${nickname}`,
       "/sessions/$sessionId": `/sessions/${sessionId}`,
+      "/tournaments/$tournamentId": `/tournaments/${tournamentId}`,
     },
   };
 }
 
-/** Publishes with the command for development. It fails if one of the definitions is refused. */
-async function publish(databaseUrl: string, definitions: readonly object[]): Promise<void> {
-  await using directory = await mkdtempDisposable(join(tmpdir(), "knit-arcade-definitions-"));
-  const file = join(directory.path, "definitions.json");
-  await writeFile(file, JSON.stringify(definitions));
-  await promisify(execFile)(process.execPath, [PROGRAM, file], {
-    env: { DATABASE_URL: databaseUrl, ...CATALOG_SETTINGS },
-  });
-}
-
-async function registerPlayer() {
-  const email = `purl-${randomUUID()}@example.com`;
-  const answer = await fetch(new URL("/api/v1/auth/register", WEB), {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "idempotency-key": randomUUID(),
-      origin: WEB,
-    },
-    body: JSON.stringify({ email, password: `sheep ${randomUUID()}` }),
-  });
-  if (answer.status !== 201) throw new Error(`The registration was answered with ${answer.status}`);
-  const { nickname } = z.object({ nickname: z.string() }).parse(await answer.json());
-  const cookie = answer.headers
-    .getSetCookie()
-    .map((line) => line.split(";")[0] ?? "")
-    .join("; ");
-  return { email, nickname, cookie };
-}
-
 /** Sessions of the last weeks, so that the lists of the player are as long as they get on one page. */
-async function storePastSessions(databaseUrl: string, email: string): Promise<string> {
-  await using database = createDatabase({ url: databaseUrl, onError: () => {} });
-  const { id: accountId } = await database
-    .selectFrom("platform.account")
-    .select("id")
-    .where("email_key", "=", email)
-    .executeTakeFirstOrThrow();
+async function storePastSessions(database: Database, accountId: string): Promise<string> {
   const sessions = Array.from({ length: PAST_SESSIONS }, (_, index) => {
     const chargedAt = Date.now() - (index + 1) * 0.5 * DAY_MS;
     const after = (seconds: number): Date => new Date(chargedAt + seconds * 1000);
