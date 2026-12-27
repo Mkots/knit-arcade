@@ -147,6 +147,13 @@ const ANSWERS: readonly Answer[] = [
     headers: { "content-security-policy": `frame-ancestors ${PLATFORM}` },
   },
   {
+    name: "Meteor Rush",
+    address: "https://meteor.knit-arcade.win/",
+    status: 200,
+    body: /<title>Meteor Rush</,
+    headers: { "content-security-policy": `frame-ancestors ${PLATFORM}` },
+  },
+  {
     name: "component catalog",
     address: "https://ui.knit-arcade.win/",
     status: 200,

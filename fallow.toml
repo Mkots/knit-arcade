@@ -12,6 +12,7 @@ ignoreDependencies = [
   "@knit-arcade/web",
   "@knit-arcade/game-sandbox",
   "@knit-arcade/memory-grid",
+  "@knit-arcade/meteor-rush",
 ]
 rulePacks = ["tools/fallow-rules.jsonc"]
 
@@ -152,6 +153,7 @@ allow = [
   "game-demo",
   "game-module",
   "games/memory-grid/messages",
+  "games/meteor-rush/messages",
   "play-protocol",
   "jobs",
   "operations",

@@ -23,6 +23,7 @@ const NAMES = [
   "web",
   "sandbox",
   "memory-grid",
+  "meteor-rush",
   "ui",
   "jobs",
 ] as const satisfies ApplicationName[];
@@ -278,6 +279,7 @@ describe("A release", () => {
         "game-server",
         "jobs",
         "memory-grid",
+        "meteor-rush",
         "migrations",
         "sandbox",
         "ui",

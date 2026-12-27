@@ -53,6 +53,7 @@ catalog:
   oxlint-tsgolint: 7.1.2000
   payload: 4.0.0-beta.15
   pg: 8.23.1
+  phaser: 4.3.0
   pino: 10.4.0
   react: 19.3.1
   react-dom: 19.3.1
@@ -95,6 +96,8 @@ permissions:
   fallow:
     skills: false
   payload:
+    skills: false
+  phaser:
     skills: false
   tsdown:
     skills: false

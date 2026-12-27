@@ -64,6 +64,16 @@ root = "tests/counter-game"
 
 [[verify.reports]]
 runner = "specknit"
+source = "meteor-rush-server"
+root = "games/meteor-rush/server"
+
+[[verify.reports]]
+runner = "specknit"
+source = "meteor-rush"
+root = "games/meteor-rush"
+
+[[verify.reports]]
+runner = "specknit"
 source = "api"
 root = "apps/api"
 

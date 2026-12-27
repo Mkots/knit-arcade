@@ -1,34 +1,20 @@
-import { type ChildProcess, spawn } from "node:child_process";
-import { once } from "node:events";
-import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
-
 import { viewSchema } from "@knit-arcade/memory-grid-server/messages";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
+import { startDemoServer } from "../demo-command.ts";
 import { cardOf } from "./host-stand-in.ts";
 import { findAllPairs } from "./player.ts";
 
-const SERVER = fileURLToPath(new URL("./game-server.ts", import.meta.url));
 const messageSchema = z.looseObject({ view: z.unknown().optional() });
 
-let server: ChildProcess;
+let stop: () => Promise<void>;
 
 test.beforeEach(async () => {
-  const child = spawn(process.execPath, [SERVER], {
-    env: { PATH: process.env["PATH"] ?? "" },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  server = child;
-  await once(createInterface(child.stdout), "line", { signal: AbortSignal.timeout(15_000) });
+  stop = await startDemoServer("memory-grid");
 });
 
-test.afterEach(async () => {
-  const exited = once(server, "exit");
-  server.kill();
-  await exited;
-});
+test.afterEach(() => stop());
 
 test("A guest plays the demo in the platform with the real Game Server", async ({ page }) => {
   const requests: string[] = [];

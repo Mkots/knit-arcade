@@ -92,8 +92,8 @@ way to the next shared lane is at most 2 lanes long and inside of the next passa
 
 ### Score and what is left (FR-006, FR-008)
 
-`score = 10 × floor(step / 20) + 50 × stars`. `reachable = score + 10 × (120 − floor(step / 20)) + 50 × (stars on the field + stars that did not appear yet)`. The number of future stars follows from `step`, so this
-tells nothing about the random numbers.
+`score = 10 × floor(step / 20) + 50 × stars`. `reachable = score + 10 × (120 − floor(step / 20)) + 50 × (stars on the field that the ship can still reach + stars that did not appear yet)`. A star on the field counts if the
+ship would touch it when it moves there at once, because nobody should pay for a score that is gone. The number of future stars follows from `step`, so this tells nothing about the random numbers.
 
 ### Continue (FR-009)
 
@@ -138,7 +138,7 @@ stop. The field has `touch-action: none`.
 | `not_available`, `sign_in_required` | Explained, the purchase is gone | The same |
 | `purchase_in_progress`, `unavailable`, unknown, no answer | "It did not work". Can be asked again | The same |
 
-**Preferences (FR-015, FR-016)**: they set theme, language and motion at the root and in the scene. Sound uses the Web Audio of Phaser, which waits for the first input. An error of the audio system is ignored. With reduced motion a protected ship has an outline
+**Preferences (FR-015, FR-016)**: they set theme, language and motion at the root and in the scene. Sound uses Web Audio directly, which waits for the first input. An error of the audio system is ignored. With reduced motion a protected ship has an outline
 instead of blinking. Otherwise it blinks twice a second.
 
 **Announcements (FR-017)**: start, a rise of `hits` with the lives that are left, a pause, an offer and the result. After a reload the numbers of the first view are taken as known. The visible seconds are not announced.
@@ -196,7 +196,7 @@ shows whether the difficulty is right. The client sends no error reports, becaus
 
 ### Assets
 
-All are original and made during the implementation: the three shapes, the background and the icons as code or SVG, four short sounds, and one picture for the catalog. No font is loaded.
+All are original and made during the implementation: the three shapes, the background and the icons as code or SVG, four short sounds that Web Audio calculates, and one picture for the catalog. No font is loaded.
 
 ## Test Strategy
 
@@ -206,7 +206,7 @@ All are original and made during the implementation: the three shapes, the backg
 | Property, the same suite | 1000 runs with random commands and continues, 1000 seeds with the player that knows the passages | `fast-check` prints seed and shortest failing sequence | No shared state |
 | Shared tests of modules from game-server | Repeatability, size of the view, range of the result, continue | Seeds of the kit | Own file `module.test.ts` |
 | Unit, `games/meteor-rush` | Commands after written events of keys and pointer, state after events of the SDK, texts | Clock as an argument | Pure functions, no browser |
-| End to end with a stand-in page | Size, pictures, focus, announcements, offers, sound, and each message that the game sends | `tests/e2e/meteor-rush-page` uses `packages/game-host` and sends written views. The clock of Playwright moves time | One page for each test |
+| End to end with a stand-in page | Size, pictures, focus, announcements, offers, sound, and each message that the game sends | `tests/e2e/src/host-stand-in.ts` speaks the game protocol and sends written views. The clock of Playwright moves time | One page for each test |
 | End to end alone | Demo with the real module: messages of the WebSocket show that the ship moves, until the result | A random seed. The test only relies on a result within 120 seconds. Without steering a run lasts about 20 seconds | Own process and ports, without web, API and stores |
 | End to end on the platform | Demo through the real page. A paid session with a continue once game-sessions and wallet exist | Entry in the file of games, own account for each test | As in the existing suite |
 
@@ -240,7 +240,6 @@ games/meteor-rush/
 ├── index.html
 ├── vite.config.ts           # port 4101
 ├── vitest.config.ts         # source meteor-rush
-├── public/sounds/
 ├── src/
 │   ├── main.ts              # connects and joins the parts
 │   ├── client-state.ts
@@ -257,11 +256,12 @@ games/meteor-rush/
     └── src/
         ├── index.ts         # the module for the registry of the Game Server
         ├── messages.ts      # command and view, version of the module
-        ├── run.ts           # state and order of a step
+        ├── state.ts         # state of a run and constants that several parts share
+        ├── run.ts           # start, order of a step, and end
         ├── ship.ts, waves.ts, passage.ts, stars.ts, hits.ts
         ├── score.ts, continue.ts, view.ts
         └── reference-players.ts
-tests/e2e/meteor-rush-page/  # stand-in page
+tests/e2e/src/host-stand-in.ts # stand-in page, shared with the other games
 tests/e2e/src/meteor-rush/   # browser tests
 infrastructure/stacks/meteor-rush.yaml
 ```

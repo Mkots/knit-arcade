@@ -23,6 +23,8 @@
     "@knit-arcade/game-tickets": "workspace:*",
     "@knit-arcade/memory-grid": "workspace:*",
     "@knit-arcade/memory-grid-server": "workspace:*",
+    "@knit-arcade/meteor-rush": "workspace:*",
+    "@knit-arcade/meteor-rush-server": "workspace:*",
     "@knit-arcade/operations": "workspace:*",
     "@knit-arcade/play-protocol": "workspace:*",
     "@knit-arcade/test-services": "workspace:*",

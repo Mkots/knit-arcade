@@ -12,5 +12,12 @@
     "entryUrl": "https://memory.knit-arcade.win/",
     "protocolVersions": [1],
     "capabilities": ["play", "purchases", "progress", "preferences"]
+  },
+  {
+    "id": "meteor-rush",
+    "title": "Meteor Rush",
+    "entryUrl": "https://meteor.knit-arcade.win/",
+    "protocolVersions": [1],
+    "capabilities": ["play", "purchases", "preferences"]
   }
 ]

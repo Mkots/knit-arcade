@@ -146,7 +146,7 @@ describe("The definitions of the stacks", () => {
     const addresses = Object.values(others)
       .flatMap((value) => String(value).split(","))
       .filter((value) => value.includes("://"));
-    expect(addresses).toHaveLength(6);
+    expect(addresses).toHaveLength(7);
     for (const address of addresses) {
       expect(address).toMatch(/^(https|wss):\/\/([^/]+@)?([a-z]+\.)?knit-arcade\.win(\/\d+)?$/);
     }
