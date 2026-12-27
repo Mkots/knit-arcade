@@ -24,13 +24,15 @@ interface EmptyState<T> {
   readonly empty: { readonly text: string; readonly step?: ReactNode } | "left_out";
 }
 
-interface SectionProps<T> extends SectionFrame<T>, EmptyState<T> {
+/** Content that is never empty leaves out both parts of `EmptyState`. */
+interface SectionProps<T> extends SectionFrame<T>, Partial<EmptyState<T>> {
   readonly queryKey: QueryKey;
   /** Has to pass the signal on to its request, and throws what `describeFailure` understands. */
   readonly load: (signal: AbortSignal) => Promise<T>;
+  /** Milliseconds after which it loads again by itself, while somebody looks at the page. */
+  readonly refreshEvery?: number;
 }
 
-/** Content that is never empty leaves out both parts of `EmptyState`. */
 type LoadedSectionProps<T> = Omit<SectionFrame<T>, "title"> &
   Partial<EmptyState<T>> & {
     /** Without it, only the content is shown, for a place that has its heading already. */
@@ -46,12 +48,18 @@ type LoadedSectionProps<T> = Omit<SectionFrame<T>, "title"> &
 
 /** A part of a page that loads its own content. Whatever happens to it, the other parts keep working. */
 // [impl:app-shell/fr-012#1]
-export function Section<T>({ queryKey, load, ...props }: SectionProps<T>): ReactElement | null {
+export function Section<T>({
+  queryKey,
+  load,
+  refreshEvery,
+  ...props
+}: SectionProps<T>): ReactElement | null {
   const query = useQuery({
     queryKey,
     queryFn: ({ signal }) => loadInTime(load, signal),
     // The limit counts for both attempts together.
     retry: false,
+    refetchInterval: refreshEvery ?? false,
   });
   return <LoadedSection query={query} {...props} />;
 }

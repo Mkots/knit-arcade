@@ -20,6 +20,13 @@ export const headTexts = {
     lobbyDescription:
       "A cozy arcade of small games, knitted by hand. Play demos right away, or collect beads with an account.",
     gamesDescription: "All games of Knit Arcade. Each one has a demo that you can play right away.",
+    tournamentsDescription:
+      "Tournaments of Knit Arcade: which ones are running, what an entry costs, and what the first three places win.",
+    tournament: "Tournament",
+    tournamentDescription: (games: string, entry: string, starts: string, ends: string) =>
+      `A tournament with ${games}. The entry costs ${entry}. From ${starts} to ${ends} UTC.`,
+    rankingsDescription:
+      "The first 100 players of the running season of Knit Arcade. Their places follow from XP, and every season starts again for everybody.",
     about: "About the arcade",
     preview: "Preview",
     testParts: "Every shared part",

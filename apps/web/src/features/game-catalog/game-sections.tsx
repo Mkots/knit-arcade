@@ -1,38 +1,30 @@
-import { useRouter } from "@tanstack/react-router";
+import { achievementListSchema, gameRankingSchema } from "@knit-arcade/contracts";
+import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { gameSectionTexts } from "../../texts/games.ts";
-import { formatsFor } from "../language/formats.ts";
+import { AchievementCards } from "../achievements/achievement-card.tsx";
 import { Instant } from "../language/instant.tsx";
-import { useLanguage, useTexts } from "../language/texts.ts";
+import { useTexts } from "../language/texts.ts";
+import { GamePlaces } from "../leaderboards/game-ranking.tsx";
+import { REFRESH_MS } from "../leaderboards/ranking-queries.ts";
 import { GameSection } from "./game-section.tsx";
-import {
-  type Achievement,
-  achievementsSchema,
-  type Ranking,
-  rankingSchema,
-  type Tournament,
-  tournamentsSchema,
-} from "./section-answers.ts";
+import { type Tournament, tournamentsSchema } from "./section-answers.ts";
 
 const PLACES = 10;
 const TOURNAMENTS = 3;
-
-/** The feature behind a section adds its name here, and the section appears. Until then, only pages for tests have it. */
-const OPEN_SECTIONS: ReadonlySet<string> = new Set<"ranking" | "achievements" | "tournaments">();
 
 interface GameSectionsProps {
   readonly gameId: string;
 }
 
+// [impl:game-catalog/fr-015#1]
 export function GameSections({ gameId }: GameSectionsProps): ReactElement {
-  const { testPages } = useRouter().options.context;
-  const isOpen = (name: string) => testPages || OPEN_SECTIONS.has(name);
   return (
     <>
-      {isOpen("ranking") && <RankingSection gameId={gameId} />}
-      {isOpen("achievements") && <AchievementsSection gameId={gameId} />}
-      {isOpen("tournaments") && <TournamentsSection gameId={gameId} />}
+      <RankingSection gameId={gameId} />
+      <AchievementsSection gameId={gameId} />
+      <TournamentsSection gameId={gameId} />
     </>
   );
 }
@@ -44,34 +36,23 @@ function RankingSection({ gameId }: GameSectionsProps): ReactElement {
       title={texts.ranking}
       path={`/leaderboards/games/${gameId}`}
       question={{ limit: String(PLACES) }}
-      schema={rankingSchema}
-      lines={PLACES}
-      isEmpty={({ entries }) => entries.length === 0}
-      empty={{ text: texts.noScores }}
+      schema={gameRankingSchema}
+      lines={PLACES * 2}
+      refreshEvery={REFRESH_MS}
     >
-      {({ entries }) => <RankingList entries={entries.slice(0, PLACES)} />}
+      {(ranking) => (
+        <>
+          <GamePlaces ranking={ranking} />
+          <Link
+            to="/rankings"
+            search={{ game: gameId }}
+            className="inline-flex min-h-11 items-center self-start underline"
+          >
+            {texts.wholeRanking}
+          </Link>
+        </>
+      )}
     </GameSection>
-  );
-}
-
-function RankingList({ entries }: Ranking): ReactElement {
-  const texts = useTexts(gameSectionTexts);
-  const { number } = formatsFor(useLanguage());
-  return (
-    <ol className="flex max-w-lg flex-col gap-1">
-      {entries.map(({ place, player, score, isOwn }) => (
-        <li
-          key={place}
-          className={`flex flex-wrap justify-between gap-x-4 ${isOwn ? "font-bold" : ""}`}
-        >
-          <span>
-            {`${number(place)}. ${player?.nickname ?? texts.formerPlayer}`}
-            {isOwn && ` (${texts.you})`}
-          </span>
-          <span>{number(score)}</span>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -82,53 +63,13 @@ function AchievementsSection({ gameId }: GameSectionsProps): ReactElement {
       title={texts.achievements}
       path="/achievements"
       question={{ gameId }}
-      schema={achievementsSchema}
+      schema={achievementListSchema}
       lines={6}
       isEmpty={({ achievements }) => achievements.length === 0}
       empty={{ text: texts.noAchievements }}
     >
-      {({ achievements }) => (
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {achievements.map((achievement) => (
-            // One that belongs to a season appears once for each season.
-            <li
-              key={`${achievement.id} ${achievement.period.seasonId ?? ""}`}
-              className="rounded-patch bg-linen flex flex-col gap-2 p-4"
-            >
-              <AchievementDetails achievement={achievement} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {({ achievements }) => <AchievementCards achievements={achievements} />}
     </GameSection>
-  );
-}
-
-function AchievementDetails({ achievement }: { readonly achievement: Achievement }): ReactElement {
-  const texts = useTexts(gameSectionTexts);
-  const { number } = formatsFor(useLanguage());
-  const { title, description, value, tiers } = achievement;
-  const next = tiers.find(({ unlockedAt }) => unlockedAt === null);
-  return (
-    <>
-      <h3 className="font-bold">{title}</h3>
-      <p>{description}</p>
-      <ul className="flex flex-wrap gap-x-4 text-sm">
-        {tiers.map(({ tier, threshold, unlockedAt }) => (
-          <li key={tier}>
-            {texts[tier]} {number(threshold)}
-            {unlockedAt !== null && ` (${texts.unlocked})`}
-          </li>
-        ))}
-      </ul>
-      {value !== null && (
-        <p className="font-bold">
-          {next === undefined
-            ? texts.complete
-            : texts.progress(number(value), number(next.threshold))}
-        </p>
-      )}
-    </>
   );
 }
 
@@ -166,7 +107,14 @@ function TournamentList({
     <ul className="flex flex-col gap-2">
       {tournaments.map(({ id, name, endsAt }) => (
         <li key={id}>
-          <span className="font-bold">{name}</span> {texts.ends} <Instant value={endsAt} isEnd />
+          <Link
+            to="/tournaments/$tournamentId"
+            params={{ tournamentId: id }}
+            className="inline-flex min-h-11 items-center font-bold underline"
+          >
+            {name}
+          </Link>{" "}
+          {texts.ends} <Instant value={endsAt} isEnd />
         </li>
       ))}
     </ul>

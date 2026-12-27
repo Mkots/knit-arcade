@@ -4,9 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation. Review by a person is open
-
-**Not implemented yet**: FR-012
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: a public profile with avatars, frames and backgrounds from a collection, with statistics for each game and
 the history of tournaments.

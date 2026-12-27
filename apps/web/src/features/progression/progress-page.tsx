@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { progressTexts, sourceHintTexts, sourceTexts } from "../../texts/progression.ts";
+import { ProgressBar } from "../app-shell/progress-bar.tsx";
 import { LoadedSection } from "../app-shell/section.tsx";
 import { useReloadAt } from "../calendar/use-reload-at.ts";
 import { formatsFor } from "../language/formats.ts";
@@ -74,13 +75,7 @@ function WayToNext({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <progress
-          aria-label={texts.wayTo(name)}
-          aria-valuetext={way}
-          value={gained}
-          max={needed}
-          className="border-seam bg-linen [&::-webkit-progress-bar]:bg-linen [&::-webkit-progress-value]:bg-season [&::-moz-progress-bar]:bg-season h-4 w-full appearance-none overflow-hidden rounded-mark border"
-        />
+        <ProgressBar label={texts.wayTo(name)} text={way} value={gained} max={needed} />
         <p className="font-bold">{way}</p>
         <p>{texts.missing(number(nextLevelXp - xp))}</p>
       </div>

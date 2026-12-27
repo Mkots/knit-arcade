@@ -15,6 +15,7 @@ afterAll(() => platform[Symbol.asyncDispose]());
 const readXp = async (player: string): Promise<number | undefined> =>
   (await platform.readPlayer(player)).seasons["2027-01"]?.xp;
 
+// [test:progression/fr-003#1]
 it("An easy and a hard quest give 50 XP each", async () => {
   const player = await platform.createPlayer();
   for (const sourceId of ["easy", "hard"]) {
@@ -24,6 +25,7 @@ it("An easy and a hard quest give 50 XP each", async () => {
   await expect(platform.award(player, "quest", { baseXp: 100 })).rejects.toThrow("invalid_award");
 });
 
+// [test:progression/fr-004#1]
 it("Bronze, silver and gold unlocked together give 850 XP", async () => {
   const player = await platform.createPlayer();
   await platform.run(async (tx) => {

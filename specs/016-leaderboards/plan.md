@@ -99,24 +99,27 @@ after 40 days, so that nothing of a stopped process stays.
    [outbox](../007-game-sessions/contracts/domain-events.md#consuming) demands. It never waits for Valkey, so a failure of Valkey cannot stop events, and with them the closing of a season.
 2. Every 2 seconds the loop reads `blockedAccounts(tx, now)` and adds each account that joined or left this list since the last time. A block that ends by itself is
    found like this.
-3. The loop takes the accounts of the set, reads their present XP with `seasonXp(tx, { seasonId, accountIds })` in one query, treats blocked ones as absent, and passes all to `apply.lua`.
+3. In the same run, the loop leaves out seasons that `openSeasons` of seasons no longer lists, and checks that the store still has every current ranking.
+4. The loop takes the accounts of the set, reads their present XP with `seasonXp(tx, { seasonId, accountIds })` in one query, treats blocked ones as absent, and passes all to `apply.lua`.
 
 Because it always reads the present value, repeated, late and reordered events lead to the same entry. If the process stops after an event was consumed and before
-Valkey was written, the next process builds everything again. If writing fails or is answered with `incomplete`, the accounts stay in the set and the ranking counts as incomplete.
+Valkey was written, the next process builds everything again. If writing fails or is answered with `incomplete`, the loop forgets the ranking, so that PostgreSQL answers until it was built again.
+Each script gets 3 seconds. After that it counts as failed, because the client would repeat it on new connections for as long as these are silent.
 An award after a full loss therefore never creates a ranking with this one player.
 
 Time until a change is visible: the outbox delivers normally within 1 second, the block list is at most 2 seconds old, the loop adds 0.5 seconds. That leaves at least 2.5 of the 5 seconds.
 
 ### Rebuild
 
-The loop starts a rebuild for each season that is not final when it has no generation, when `read.lua` or `apply.lua` answered `incomplete`, or when the hourly comparison of `count` with PostgreSQL differs.
+The loop starts a rebuild for each season that is not final when it has no generation, when a script answered `incomplete`, or when the present one is an hour old.
 
-1. Forget the current generation, so that PostgreSQL answers from now on. Take a new one, and create its `meta` with `begin.lua`.
-2. Read `seasonXp` in pages of 1000 after the last row, leave out blocked accounts, and send each page to `apply.lua`.
-3. Apply the accounts that were added to the set meanwhile, with their present XP. A change before a page was read is in the page, and one after it is in the set or will be.
+1. Take a new generation, and create its `meta` with `begin.lua`. A complete one from before stays the current one meanwhile.
+2. Read the XP of the whole season with one `seasonXp`, without blocked accounts, and send them to `apply.lua` in parts of 1000. One query has one state, so nobody can move between two parts.
+3. Apply the accounts that were added to the set meanwhile, with their present XP. A change before the query is in its answer, and one after it is in the set or will be.
 4. Run `check.lua`. If it agrees, make the generation the current one, and delete the keys of the one before.
 
-If a script answers `incomplete` in step 2, 3 or 4, the store was lost meanwhile. The loop drops this generation and begins again with step 1.
+If a script answers `incomplete` in step 2, 3 or 4, the store was lost meanwhile. The loop drops this generation, and begins again with step 1 within 2 seconds.
+The hourly rebuild replaces a comparison of both stores: it needs the same reading, and repairs a difference instead of only finding it.
 
 If Valkey cannot be reached, the loop tries again every 2 seconds. There is one log line for the start of the failure and one for its end.
 
@@ -124,13 +127,13 @@ If Valkey cannot be reached, the loop tries again every 2 seconds. There is one 
 
 `GET /v1/leaderboards/season` in [http-api.md](contracts/http-api.md):
 
-1. Ask `seasonState(tx, seasonId, now)` of seasons for the state: `running`, `closing`, `finalized`, or nothing for a season that has not begun or has no row, which is answered with 404. A malformed
+1. Ask `seasonState(tx, seasonId, now)` of seasons for the state: `running`, `closing`, `finalized`, or nothing for a season that has not begun or has no row, which is answered with 404. The running season is answered also before it has its row. A malformed
    identifier gets the same answer without a question.
 2. For a `finalized` season read the results of seasons, see below.
 3. Otherwise run `read.lua` with a time limit of 200 ms. Without a current generation, on `incomplete`, on an error or after this time, read PostgreSQL: `seasonXp` with a limit of 100
    and the blocked accounts excluded, `seasonXpPlace` for the own place, and the neighbours by `seasonXp` around it. These queries run in one read-only transaction with
    `REPEATABLE READ`, because places and neighbours have to come from the same state.
-4. Get nicknames and appearance with `publicPlayers`, in groups of 100. `avatar` and `frame` of the answer are the pictures of these items, with `alt` in the language of `locale`. If one is missing, the account was blocked or deleted in the last seconds: read PostgreSQL once as in step 3 with
+4. Get nicknames and appearance with `publicPlayers`, in groups of 100. `avatar` and `frame` of the answer have the name and the picture of these items, with `alt` in the language of `locale`, so that a page can show them with `PlayerBadge` of 004. If one is missing, the account was blocked or deleted in the last seconds: read PostgreSQL once as in step 3 with
    the present list of blocks, instead of showing a gap.
 5. Compute the level with `levelForXp` of progression, mark the own entry, and leave out every identifier.
 
@@ -155,10 +158,11 @@ harm for the same reason. Accounts are locked one at a time, and a deletion eith
 
 ### Finished and closing seasons
 
-This module reads `seasonState` and `seasonResults(tx, …)` of seasons, the latter for the places up to 100 and for one account. Seasons does not import this module: the composition root passes `seasonOrder` to it.
+This module reads `seasonState` and `seasonResults(tx, …)` of seasons, the latter for the places up to 100 and for one account. Seasons does not import this module: the composition root will pass `seasonOrder` to its closing (026, stage B).
 
 - From 00:00 on the first, the clock leads to the new season, whose ranking is empty. The one before is `closing`: its ranking is still kept current and carries the mark `provisional`.
-- The consumer `leaderboards.final` of `season.finalized` makes the loop drop the keys of that season and removes the rows of `game_best_score` and `game_ranking_fill` for this season and earlier ones.
+- The consumer `leaderboards.final` of `season.finalized` removes the rows of `game_best_score` and `game_ranking_fill` for this season and earlier ones. The loop drops the keys
+  with its next look, because the season is not open any more.
 - For a final season a place without a result belongs to a deleted account, and a result without an entry in `publicPlayers` to a blocked one. Both become an entry with the place alone, which the
   page shows as "Former player".
 
@@ -166,7 +170,7 @@ This module reads `seasonState` and `seasonResults(tx, …)` of seasons, the lat
 
 `/rankings` is rendered on the server. Its parameters `game` and `season` select the view, so each view has an address. It has a native `<table>` with a caption, and the own row has the text "You".
 Below 640 pixels the appearance shrinks and the level moves below the nickname, inside of the same cell, so nothing scrolls sideways. If the own place is behind the first 100, a second table "Your place" follows.
-`GameRanking` is the section for the page of a game: the first 10 places and a link to the whole ranking. Both read again when the window gets the focus and after 30 seconds.
+The section on the page of a game has the first 10 places, the own place and a link to the whole ranking. `GamePlaces` shows both. An open page leads to the season before the running one, and the past seasons of a player lead to their rankings. Both read again when the window gets the focus and after 30 seconds.
 The section waits at most 10 seconds, as FR-016 of game-catalog demands. The web application passes the language of the address as `locale`.
 
 **Search engines and cache.** The route uses `describe-page.ts` of 024 for title, description, canonical address and shared links. The canonical address is `/rankings` without parameters. `listing.ts` of 024 lists
@@ -193,8 +197,8 @@ takes over the best scores of the running season. Until it is complete, the rank
 
 ### Observability
 
-Log lines: `season ranking rebuilt` (info, with season, players and duration), `season ranking incomplete` (warn, with the reason), `best scores filled` (info, with season, sessions and duration), `best scores not filled` (error), `ranking store lost` (warn) and `ranking store returned` (info),
-`ranking differs from data` (error, from the hourly comparison). None names a player.
+Log lines: `season ranking rebuilt` (info, with season, players and duration), `season ranking incomplete` (warn, with the reason), `best scores filled` (info, with season, sessions and duration), `best scores not filled` (error), `season rankings cannot be kept` (warn) and
+`season rankings are kept again` (info). None names a player.
 
 ### Edge cases and where they are produced
 
@@ -205,7 +209,7 @@ Log lines: `season ranking rebuilt` (info, with season, players and duration), `
 | The own place is the last of 130 | `read.lua` returns the neighbours that exist |
 | All stored rankings are lost while XP is awarded | `incomplete`, reading from PostgreSQL, and step 3 of the rebuild |
 | All rankings are lost and an award is applied before the next reading | `apply.lua` finds no `meta`, writes nothing and answers `incomplete` |
-| The rankings are lost between two pages of a rebuild | The same check for the next page, and `check.lua` before the end |
+| The rankings are lost between two pages of a rebuild | The same check for the next part, and `check.lua` before the end |
 | The first fill stops after half of the sessions | No row in `game_ranking_fill`, so the next start fills again |
 | An account is deleted before its old scores are taken over | `lockAccount` answers `closed` |
 | Only the sorted entries of a season are lost | `count` differs from the size of the set |
@@ -229,7 +233,7 @@ Log lines: `season ranking rebuilt` (info, with season, players and duration), `
 | Properties, in the integration suite | SC-002: generated sequences of awards, repetitions, blocks and rebuilds against sorting in the test | `fast-check` with a printed seed. Keys have a prefix for each run |
 | End to end, `tests/e2e` | Page and section in the browser, with axe, keyboard and 320 pixels | Players prepared through the modules, failure by a proxy in front of the API |
 
-`publicPlayers`, `blockedAccounts` and the functions of seasons have stand-ins in the integration tests until 004, 003 and 026 exist. How the platform behaves with 100 people at the same time is measured by 028.
+The integration tests use the real modules. Only the closing of a season has a stand-in, which writes the results and `season.finalized`, until stage B of 026 exists. How the platform behaves with 100 people at the same time is measured by 028.
 
 ## Project Structure
 
@@ -254,22 +258,29 @@ specs/016-leaderboards/
 
 ```text
 apps/api/src/modules/leaderboards/
-├── dependencies.ts       # types of the functions that other modules offer
-├── season-order.ts       # with season-order.test.ts
-├── ranking-store.ts      # keys and scripts in Valkey
-├── projector.ts          # loop, consumers, rebuild
+├── dependencies.ts         # types of the functions that other modules offer
+├── season-order.ts         # with season-order.test.ts
+├── ranking-store.ts        # keys and scripts in Valkey
+├── projector.ts            # loop, consumer, rebuild
+├── shown-players.ts        # places with their public players
 ├── read-season.ts
-├── final-season.ts       # with final-season.test.ts
-├── game-scores.ts        # consumer, first fill, reading
-├── account-data.ts       # export and deletion
-└── routes.ts
+├── final-season.ts         # with final-season.test.ts
+├── game-scores.ts          # consumers, reading
+├── fill-scores.ts          # first fill
+├── account-participant.ts  # export and deletion
+├── routes.ts
+└── index.ts
 packages/contracts/src/leaderboards.ts
-packages/database/src/migrations/<next>-leaderboards.ts
+packages/database/src/migrations/0018-create-leaderboards.ts
 apps/web/src/features/leaderboards/
+├── ranking-view.ts           # what an address asks for
+├── ranking-queries.ts
+├── read-rankings.server.ts
 ├── rankings-page.tsx
 ├── ranking-table.tsx
+├── ranking-rule.tsx
 └── game-ranking.tsx
-apps/web/src/texts/en/leaderboards.ts
+apps/web/src/texts/leaderboards.ts
 apps/web/src/routes/rankings.tsx
 tests/integration/src/leaderboards-*.test.ts
 tests/e2e/src/rankings.spec.ts

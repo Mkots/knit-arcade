@@ -4,7 +4,7 @@ export type PageType = "lobby" | "game" | "tournament" | "editorial" | "play" | 
 export const PAGES: readonly { readonly type: PageType; readonly routes: readonly string[] }[] = [
   { type: "lobby", routes: ["/"] },
   { type: "game", routes: ["/games/", "/games/$gameId"] },
-  { type: "tournament", routes: ["/tournaments/"] },
+  { type: "tournament", routes: ["/tournaments/", "/tournaments/$tournamentId"] },
   { type: "editorial", routes: ["/pages/$slug"] },
   { type: "play", routes: ["/play/$gameId"] },
   {

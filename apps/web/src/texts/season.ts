@@ -34,6 +34,7 @@ export const pastSeasonsTexts = {
     noPlace: "No place",
     multiplier: "Stitches in the season after it",
     factor: (value: string) => `× ${value}`,
+    ranking: "Ranking of this season",
     pages: "Pages of past seasons",
     newer: "Newer seasons",
     older: "Older seasons",

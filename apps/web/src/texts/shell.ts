@@ -44,7 +44,6 @@ export const pageTexts = {
     statusPending: "Checking the workshop…",
     statusReady: "The workshop is open",
     statusUnavailable: "The workshop is closed right now",
-    notOpenYet: "This part of the arcade is not open yet. Purl is still knitting it.",
     notFound: "A dropped stitch",
     notFoundReason: "There is nothing at this address.",
     unexpected: "A tangled thread",

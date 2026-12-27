@@ -95,6 +95,7 @@ describe("The lobby has what is announced to its visitor", () => {
   });
 });
 
+// [test:lobby-content/fr-006#1]
 describe("A banner with an address of another site as its target is refused", () => {
   it("accepts only places inside of the platform", async () => {
     const targets = [
@@ -161,6 +162,7 @@ it("shows the first five of six banners by priority, range, start and identifier
   expect(await readBanners(arcade.asPlayer(5))).toEqual(expected);
 });
 
+// [test:lobby-content/fr-006-replacement#1]
 it("replaces the first of six banners when it leads to a cancelled tournament", async () => {
   const tournament = newId();
   arcade.openTournaments.add(tournament);

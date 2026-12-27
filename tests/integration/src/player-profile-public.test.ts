@@ -160,6 +160,7 @@ describe("The level on the profile", () => {
   });
 });
 
+// [test:player-profile/fr-012#1]
 it("shows the highest tier of each achievement, and nothing about the others", async () => {
   const player = await platform.createPlayer();
   platform.setAchievements(player, [

@@ -25,6 +25,7 @@ interface Destination {
 export type FindDestination = (target: Target) => Destination | undefined;
 
 /** Looks up all targets with one question for each kind. An unknown page has no destination, because nobody knows its address. */
+// [impl:lobby-content/fr-006#1]
 export async function findDestinations(
   tx: Database,
   { gameTitles, openTournaments }: TargetSources,

@@ -86,19 +86,7 @@ it("grants nothing to an account that was deleted meanwhile, and lets the caller
   await platform.run(async (tx) => {
     await rewardsParticipant.closeAccount(tx, player);
     await platform.wallet.walletParticipant.closeAccount(tx, player);
-    await tx
-      .updateTable("platform.account")
-      .set({
-        closed_at: platform.clock(),
-        email: null,
-        email_key: null,
-        nickname: null,
-        nickname_key: null,
-        password_hash: null,
-        registered_at: null,
-      })
-      .where("id", "=", player)
-      .execute();
+    await platform.eraseAccount(tx, player);
   });
   const ledger = await platform.readLedger(player);
   const settings = { sourceKey: "quest:late" };

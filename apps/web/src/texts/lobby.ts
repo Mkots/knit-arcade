@@ -18,9 +18,24 @@ export const lobbyTexts = {
     noTournaments: "No tournament is running or planned at the moment.",
     allTournaments: "All tournaments",
     entry: (beads: string) => `Entry: ${beads}`,
-    freeEntry: "Free entry",
     starts: "Starts",
     ends: "Ends",
     promotions: "More from the arcade",
+  },
+};
+
+/** What a player can do today. */
+export const dailyTexts = {
+  en: {
+    today: "Your day",
+    toQuests: "All about your quests",
+    calendar: "Reward of today",
+    rewardWaits: "The calendar has a reward for you.",
+    rewardReceived: "You have the reward of today. The next one comes tomorrow.",
+    claim: "Claim it in the calendar",
+    toCalendar: "Look at the calendar",
+    refill: "Free refill",
+    takeRefill: "Take the refill",
+    toWallet: "Look at your wallet",
   },
 };

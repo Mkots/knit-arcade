@@ -160,6 +160,8 @@ language that exists. The endpoint that answers the browser picks one.
 | `hasOpenSessions(tx, { chargedBefore?, tournamentId?, accountId? })` | 007 | Yes while a paid session that matches is neither settled nor refunded. With `chargedBefore` it waits for starts that are being committed, and has to be the first lock of its transaction |
 | `publish(tx, { name, version, occurredAt, accountId, payload })` | 007 | Stores an event and its deliveries in the transaction of its cause |
 | `hasPendingEvents(tx, { occurredBefore })` | 007 | Yes while a delivery of an event with an earlier cause is open. For 012, 013 and 026 |
+| `storedAt(tx, eventId)` | 007 | When the module that caused an event committed it. For a consumer that has to know the instant of a settlement and not only of its cause |
+| `settledSessionAt(tx, accountId, chargedAt)` | 007 | Identifier of the settled session of an account with this charge, which every event that follows from it has as `occurredAt`. For news after a session |
 | `post(tx, { key, kind, reference, postings })` | 008 | One balanced ledger transaction for at most one player, never with an amount of 0. Repeating the key returns the first result |
 | `balances(tx, accountId)` | 008 | Beads and stitches |
 | `lockWallets(tx, accountIds)` | 008 | Locks the wallets in ascending order. For every operation that decides before it posts |
@@ -171,6 +173,7 @@ language that exists. The endpoint that answers the browser picks one.
 | `levelTrackInUse(tx, trackId, now)`, `multiplierOfLevel(level)` | 026 | Whether a track is fixed. The multiplier that a level gives, a pure function |
 | `definitionOf(tx, seasonId)` | 026 | Name, texts and theme of a season, with defaults |
 | `runningSeason(tx, instant)` | 026 | Identifier, name, theme and end of the running season |
+| `openSeasons(tx, now)`, `lastPlace(tx, seasonId)` | 026 | Identifiers of all seasons that have begun and are not final. The last place with a result, for the gaps of a final ranking |
 | `seasonOrder` | 016 | A pure function: the order of the season ranking. 026 uses it for the final places |
 | `effectiveBooster(tx, accountId, kind, instant)` | 014 | Permille, `1000` without a booster |
 | `hasOpenTournaments(tx, { endedUntil })` | 021 | Yes while a tournament that ended up to this instant is neither finalized nor cancelled |
@@ -182,9 +185,10 @@ language that exists. The endpoint that answers the browser picks one.
 | `settledSessions(tx, { accountId?, seasonId?, chargedFrom?, chargedBefore?, after })` | 007 | Settled paid sessions in pages, ordered by the charge and the identifier, to rebuild projections and to measure habits. Row: `SettledSession` in the data model of 007 |
 | `publicPlayers(tx, accountIds, locale)` | 004 | Nickname, avatar and frame of up to 100 players that may be shown |
 | `levelOf(tx, accountId, seasonId)` | 011 | Level in this season, 1 without XP |
-| `seasonXp(tx, { seasonId, accountIds?, after?, limit?, exclude? })`, `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 011 | XP with the instant it was reached, in the order of the season ranking, and one place. For 016, which adds them |
+| `seasonXp(tx, { seasonId, accountIds?, offset?, limit?, exclude? })`, `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 011 | XP with the instant it was reached, in the order of the season ranking, and one place. For 016 and the closing of 026 |
 | `highestTiers(tx, accountId)` | 012 | Unlocked achievements with title and highest tier |
 | `ownedItems(tx, accountId)`, `itemsById(tx, itemIds)` | 015 | Owned items with the starter set. Type, name, picture and origin of accepted items, also withdrawn ones |
+| `hasGame(tx, gameId)` | 005 | Whether the catalog ever accepted this game |
 | `gameTitles(tx, gameIds)` | 005 | Title, state, capabilities, and whether the game is offered |
 | `requirePlayableGame(tx, gameId)` | 005 | The accepted definition with its version and the limits `maxScore` and `minDurationSeconds`. Answers `not_playable` if the game is not published or its origin is not trusted. Holds that state until the transaction ends |
 | `publishedGames(tx)` | 005 | Identifiers, titles and categories of all published games |

@@ -114,8 +114,11 @@ test.describe("The calendar", () => {
   });
 });
 
-const navigateAway = (page: Parameters<typeof goToRewards>[0]): Promise<void> =>
-  page.getByRole("link", { name: "Knit Arcade" }).first().click();
+/** To the lobby. Its data load first, and the old page stays until then. */
+async function navigateAway(page: Parameters<typeof goToRewards>[0]): Promise<void> {
+  await page.getByRole("link", { name: "Knit Arcade" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Knit Arcade");
+}
 
 function describeToday() {
   const now = new Date();

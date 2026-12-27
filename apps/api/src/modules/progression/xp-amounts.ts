@@ -1,6 +1,8 @@
 import type { XpSource } from "@knit-arcade/contracts";
 
 /** Every fixed amount of XP. A feature that awards one of them takes it from here. */
+// [impl:progression/fr-004#1]
+// [impl:progression/fr-003#1]
 export const XP_AMOUNTS = {
   activeDay: 50,
   quest: 50,
