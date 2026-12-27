@@ -49,8 +49,10 @@ export function Dialog({
       ref={element}
       aria-labelledby={titleId}
       onClose={onClose}
+      // The browser would say a moment after Escape that it has closed the dialog. Whoever opens the next one in between would lose it.
       onCancel={(event) => {
-        if (!canClose) event.preventDefault();
+        event.preventDefault();
+        if (canClose) onClose();
       }}
       // A browser closes a dialog at the second Escape in any case, unless it is told not to.
       closedby={canClose ? "closerequest" : "none"}
