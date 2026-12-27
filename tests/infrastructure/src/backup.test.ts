@@ -40,7 +40,7 @@ describe("Backups", () => {
     await expect
       .poll(read, { timeout: 60_000, interval: 1000 })
       .toEqual(
-        ["game-server", "web", "sandbox", "memory-grid", "ui"].map(
+        ["game-server", "cms-migrations", "cms", "web", "sandbox", "memory-grid", "ui"].map(
           (name) => `knit-arcade-${name}: not deployed`,
         ),
       );

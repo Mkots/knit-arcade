@@ -72,7 +72,7 @@ Nothing below is decided by this design. A feature that needs one of these names
   - [ADR-0037](../../.specify/memory/adr/0037-localize-with-typed-catalogs-and-the-functions-of-the.md): Localize with typed catalogs and the functions of the platform
 - **The checks of CI**: `pnpm check`, CI and the gate of a release demand code and tests for every requirement in `specs/`. With this design on `main` they stay red until all of it is built. The
   design changes no check. The owner decides before the merge how requirements that are only designed are treated.
-- **Payload CMS 4** is a beta. The owner accepts it for production or waits for a stable release. The trial comes first.
+- **Payload CMS 4** is a beta. The trial passed, and the owner accepted `4.0.0-beta.15` for production on 2026-12-27. Another beta needs a new decision.
 - **A provider for email** that speaks SMTP, and the records SPF, DKIM and DMARC of the domain.
 - **Memory of the server**: the limits of all processes add up to 4.8 GB of 5.4 GB. The load test shows whether this is enough.
 - **An environment for the full load test** with 4 processors and 5.4 GB.

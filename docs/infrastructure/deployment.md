@@ -65,8 +65,10 @@ keeps running.
 
 ### The first release of the CMS
 
-`apps/cms` uses a beta of Payload. As long as [`inventory.ts`](../../infrastructure/operations/src/inventory.ts) does not name it in `ACCEPTED_BETAS`, a release leaves the CMS out, and
-deploys everything else. Only the owner accepts a beta. A stable version needs no entry. Then, once and in this order:
+`apps/cms` uses a beta of Payload. The owner accepted `4.0.0-beta.15` for production on 2026-12-27, so releases have the CMS. Another beta is not accepted with it: as long as
+[`inventory.ts`](../../infrastructure/operations/src/inventory.ts) does not name it in `ACCEPTED_BETAS`, a release leaves the CMS out, and deploys everything else. A stable version needs no entry.
+
+Once, and in this order:
 
 1. Point `cms.knit-arcade.win` to the server.
 2. `pnpm infra:bootstrap`. It creates the credentials of the CMS, its user of the storage and its project of the error tracking.

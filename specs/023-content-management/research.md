@@ -17,8 +17,8 @@ Checked on 2026-12-27 in the npm registry, in the documentation of Payload and i
 ## Result of the trial
 
 **Passed, all 6 criteria.** Pinned: `4.0.0-beta.15` for every package of Payload, with `@vitejs/plugin-rsc` 0.5.41 and `graphql` 16.15.0. It ran on 2026-12-27 outside of the repository with the
-adapter for TanStack Start, Node.js 26.15.1, the versions of the catalog and `strictPeerDependencies`. The stores were `postgres:18.7-alpine` and `rustfs/rustfs:1.1.0`. Production still needs a stable
-4.x or the acceptance of this beta by the owner.
+adapter for TanStack Start, Node.js 26.15.1, the versions of the catalog and `strictPeerDependencies`. The stores were `postgres:18.7-alpine` and `rustfs/rustfs:1.1.0`. The owner accepted this
+beta for production on 2026-12-27. Another one needs a new decision.
 
 | Criterion | Result |
 |---|---|
@@ -44,7 +44,7 @@ What the trial showed for the implementation:
 
 ### Payload 4 with the adapter for TanStack Start
 
-- **Decision**: pin `4.0.0-beta.15` exactly, for development only. See [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md).
+- **Decision**: pin `4.0.0-beta.15` exactly. See [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md).
 - **Rationale**: the owner chose version 4, and the repository keeps one web framework.
 - **Alternatives**: the adapter for Next.js is the fallback if the trial fails because of the adapter. Payload 3 contradicts the choice of the owner.
 
