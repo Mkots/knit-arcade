@@ -1,9 +1,4 @@
-import {
-  QUEST_DIFFICULTIES,
-  type QuestDifficulty,
-  type QuestKind,
-  type QuestReason,
-} from "@knit-arcade/contracts";
+import { type QuestDifficulty, type QuestKind, type QuestReason } from "@knit-arcade/contracts";
 
 import type { SettledSession } from "../game-sessions/index.ts";
 
@@ -41,13 +36,6 @@ export const FIXED_TRIO: Readonly<Record<QuestDifficulty, Goal>> = {
 function describeFirstSteps(difficulty: QuestDifficulty, kind: QuestKind, target: number): Goal {
   return { difficulty, kind, gameId: null, target, reason: "first_steps" };
 }
-
-/** Sorts easy before medium and hard. */
-export const byDifficulty = (
-  one: Pick<Goal, "difficulty">,
-  other: Pick<Goal, "difficulty">,
-): number =>
-  QUEST_DIFFICULTIES.indexOf(one.difficulty) - QUEST_DIFFICULTIES.indexOf(other.difficulty);
 
 interface Progress {
   /** Never more than the target. */

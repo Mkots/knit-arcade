@@ -8,7 +8,6 @@ import { XP_AMOUNTS } from "../progression/index.ts";
 import { type ChoiceInput, chooseOne, chooseTrio } from "./choice.ts";
 import type { DailyQuestsOptions } from "./dependencies.ts";
 import {
-  byDifficulty,
   FIXED_TRIO,
   type Goal,
   measureProgress,
@@ -69,11 +68,8 @@ export async function ensureDay(
   return readCurrent(tx, player);
 }
 
-async function readCurrent(
-  tx: Transaction,
-  { accountId, day }: DayOfPlayer,
-): Promise<StoredQuest[]> {
-  return (await findQuests(tx, { accountId, currentOn: day })).toSorted(byDifficulty);
+function readCurrent(tx: Transaction, { accountId, day }: DayOfPlayer): Promise<StoredQuest[]> {
+  return findQuests(tx, { accountId, currentOn: day });
 }
 
 export const describeForLog = ({ kind, difficulty, target }: Goal) => ({

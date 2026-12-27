@@ -13,7 +13,7 @@ import { defaultText, FIRST_STEPS_TEXTS } from "./default-templates.ts";
 import type { DailyQuestsOptions } from "./dependencies.ts";
 import { advanceDay, ensureDay, exchangeWithdrawn } from "./quest-day.ts";
 import { replaceQuest } from "./replace-quest.ts";
-import { byDifficulty, QUEST_STITCHES } from "./rules.ts";
+import { QUEST_STITCHES } from "./rules.ts";
 import { findDay, findQuests, readTemplates, type StoredQuest } from "./store.ts";
 
 const sessionSchema = z.uuid().toLowerCase().optional();
@@ -58,7 +58,7 @@ export function createQuestRoutes(options: DailyQuestsOptions): Hono<ApiEnvironm
         endsAt: startOfNextDay(now),
         serverTime: now.toISOString(),
         replacementAvailable: day !== undefined && day.replacement === undefined,
-        quests: await presentQuests(tx, options, quests.toSorted(byDifficulty), locale),
+        quests: await presentQuests(tx, options, quests, locale),
       };
     });
     return context.json(answer);

@@ -1,4 +1,5 @@
 import {
+  QUEST_DIFFICULTIES,
   questDifficultySchema,
   questKindSchema,
   questReasonSchema,
@@ -48,6 +49,7 @@ interface QuestSearch {
   readonly completedBy?: string;
 }
 
+/** The earliest day comes first, and an easy quest before a medium and a hard one. */
 export async function findQuests(
   tx: Database,
   { accountId, id, currentOn, completedBy }: QuestSearch,
@@ -58,6 +60,7 @@ export async function findQuests(
     .select(dayAsText.as("dayText"))
     .where("account_id", "=", accountId)
     .orderBy("day")
+    .orderBy(sql`array_position(${sql.val(QUEST_DIFFICULTIES)}::text[], difficulty)`)
     .orderBy("id");
   if (id !== undefined) query = query.where("id", "=", id);
   if (completedBy !== undefined) query = query.where("completed_by", "=", completedBy);
@@ -80,7 +83,6 @@ export async function findQuests(
   }));
 }
 
-/** Stores new quests. They get their identifiers in the order of the list. */
 export async function insertQuests(
   tx: Transaction,
   accountId: string,
