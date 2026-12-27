@@ -2,7 +2,7 @@ import type { Transaction } from "@knit-arcade/database";
 
 import { postTransaction } from "./post.ts";
 
-const EMAIL_BONUS = 500;
+export const EMAIL_BONUS = 500;
 
 /** The bonus for a confirmed address. The key only has the account, so another address later gives nothing. */
 // [impl:wallet/fr-009#1]

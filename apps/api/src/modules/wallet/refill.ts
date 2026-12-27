@@ -7,8 +7,8 @@ import { startOfNextDay, toDay } from "../../utc-day.ts";
 import { postTransaction } from "./post.ts";
 import { type Balances, balances, lockWallets, toNumber } from "./wallets.ts";
 
-const BELOW_BEADS = 10;
-const FILLS_UP_TO = 100;
+export const BELOW_BEADS = 10;
+export const FILLS_UP_TO = 100;
 
 export interface RefillDependencies {
   readonly clock: () => Date;
