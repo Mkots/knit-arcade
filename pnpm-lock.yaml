@@ -240,6 +240,9 @@ catalogs:
     '@types/react-dom':
       specifier: 19.3.0
       version: 19.3.0
+    '@types/ws':
+      specifier: 8.18.2
+      version: 8.18.2
     '@vitejs/plugin-react':
       specifier: 6.4.0
       version: 6.4.0
@@ -249,6 +252,9 @@ catalogs:
     fallow:
       specifier: 4.0.0
       version: 4.0.0
+    fast-check:
+      specifier: 5.0.1
+      version: 5.0.1
     hono:
       specifier: 5.0.5
       version: 5.0.5
@@ -318,6 +324,9 @@ catalogs:
     vitest:
       specifier: 5.1.2
       version: 5.1.2
+    ws:
+      specifier: 8.23.4
+      version: 8.23.4
     yaml:
       specifier: 2.9.1
       version: 2.9.1
@@ -472,6 +481,64 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+
+  apps/game-server:
+    dependencies:
+      '@knit-arcade/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@knit-arcade/error-reports':
+        specifier: workspace:*
+        version: link:../../packages/error-reports
+      '@knit-arcade/game-module':
+        specifier: workspace:*
+        version: link:../../packages/game-module
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
+      '@knit-arcade/play-protocol':
+        specifier: workspace:*
+        version: link:../../packages/play-protocol
+      '@sentry/node':
+        specifier: 'catalog:'
+        version: 11.29.0(rollup@4.71.1)
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      ws:
+        specifier: 'catalog:'
+        version: 8.23.4
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      '@types/ws':
+        specifier: 'catalog:'
+        version: 8.18.2
+      fast-check:
+        specifier: 'catalog:'
+        version: 5.0.1
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.12(typescript@7.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
   apps/web:
     dependencies:
@@ -672,6 +739,34 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
+  packages/game-module:
+    dependencies:
+      fast-check:
+        specifier: 'catalog:'
+        version: 5.0.1
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+
   packages/game-protocol:
     dependencies:
       zod:
@@ -725,6 +820,28 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/play-protocol:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -794,6 +911,37 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+
+  tests/counter-game:
+    dependencies:
+      '@knit-arcade/game-module':
+        specifier: workspace:*
+        version: link:../../packages/game-module
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      fast-check:
+        specifier: 'catalog:'
+        version: 5.0.1
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -896,9 +1044,21 @@ importers:
       '@knit-arcade/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@knit-arcade/counter-game':
+        specifier: workspace:*
+        version: link:../counter-game
       '@knit-arcade/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@knit-arcade/game-server':
+        specifier: workspace:*
+        version: link:../../apps/game-server
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
+      '@knit-arcade/play-protocol':
+        specifier: workspace:*
+        version: link:../../packages/play-protocol
       '@knit-arcade/test-services':
         specifier: workspace:*
         version: link:../services
@@ -911,6 +1071,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      '@types/ws':
+        specifier: 'catalog:'
+        version: 8.18.2
       kysely:
         specifier: 'catalog:'
         version: 0.29.10
@@ -923,6 +1086,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      ws:
+        specifier: 'catalog:'
+        version: 8.23.4
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -2724,6 +2890,9 @@ packages:
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
 
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
+
   '@typescript/typescript-aix-ppc64@7.1.2':
     resolution: {integrity: sha512-YsNgZa+GznqU44qLeZgixR7cwSCJO9WHuI0bf7CtPV8Z1knfzy5kIU/I+P5b4BLtNNLyz6OAbDHLzCFN+jJLpg==}
     engines: {node: '>=16.20.0'}
@@ -3472,6 +3641,10 @@ packages:
     resolution: {integrity: sha512-klLfOSe04tp+DrHmlwir2OH1zE4kSNj1Af3nY4/YWTStKs3tOjpnsvrc/yNLdXxr9zGz2XcnShyC6pcrqPpTew==}
     engines: {node: '>=22'}
     hasBin: true
+
+  fast-check@5.0.1:
+    resolution: {integrity: sha512-QhqzI5HwDBlYie0+RelgFvb/M8vadSaq23nAGsVU8KDYrVAog+2xMJ7OOLLhQEsCR4hjQ+UMSNMXaBBnKjZ7fA==}
+    engines: {node: '>=22.12.0'}
 
   fast-fifo@1.3.2:
     resolution: {integrity: sha512-/d9sfos4yxzpwkDkuN7k2SqFKtYNmCTzgfEpz82x34IM9/zc8KGxQoXg1liNC/izpRM/MBdt44Nmx41ZWqk+FQ==}
@@ -4673,6 +4846,9 @@ packages:
   pump@3.0.4:
     resolution: {integrity: sha512-VS7sjc6KR7e1ukRFhQSY5LM2uBWAUPiOPa/A3mkKmiMwSmRFUITt0xuj+/lesgnCv+dPIEYlkzrcyXgquIHMcA==}
 
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
+
   quansync@1.0.0:
     resolution: {integrity: sha512-5xZacEEufv3HSTPQuchrvV6soaiACMFnq1H8wkVioctoH3TRha9Sz66lOxRwPK/qZj7HPiSveih9yAyh98gvqA==}
 
@@ -5427,6 +5603,18 @@ packages:
 
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
+
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
 
   wsl-utils@0.1.0:
     resolution: {integrity: sha512-h3Fbisa2nKGPxCpm89Hk33lBLsnaGBvctQopaBSOW/uIs6FTe1ATyAnKFJrzVs9vpGdsTe73WF3V4lIsk4Gacw==}
@@ -6905,6 +7093,10 @@ snapshots:
 
   '@types/unist@3.0.3': {}
 
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 26.6.12
+
   '@typescript/typescript-aix-ppc64@7.1.2':
     optional: true
 
@@ -7541,6 +7733,10 @@ snapshots:
       '@fallow-cli/linux-x64-musl': 4.0.0
       '@fallow-cli/win32-arm64-msvc': 4.0.0
       '@fallow-cli/win32-x64-msvc': 4.0.0
+
+  fast-check@5.0.1:
+    dependencies:
+      pure-rand: 8.4.2
 
   fast-fifo@1.3.2: {}
 
@@ -8898,6 +9094,8 @@ snapshots:
       end-of-stream: 1.4.5
       once: 1.4.0
 
+  pure-rand@8.4.2: {}
+
   quansync@1.0.0: {}
 
   query-string@9.5.1:
@@ -9637,6 +9835,8 @@ snapshots:
       strip-ansi: 7.2.0
 
   wrappy@1.0.2: {}
+
+  ws@8.23.4: {}
 
   wsl-utils@0.1.0:
     dependencies:
