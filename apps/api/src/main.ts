@@ -14,10 +14,11 @@ import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
 import { applyShippedDefinitions } from "./modules/administration/index.ts";
+import { createExchange, exchangeParticipant } from "./modules/exchange/index.ts";
 import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
-import { createShop, itemsById, shopParticipant } from "./modules/shop/index.ts";
+import { createShop, ITEM_PRICES, itemsById, shopParticipant } from "./modules/shop/index.ts";
 import {
   createBooksCheck,
   createWallet,
@@ -80,7 +81,7 @@ const identity = createIdentity({
   webOrigin: config.webOrigin,
   mailer: config.mail && createMailer(config.mail),
   // The modules with data of players, in the order of their locks. Others follow the wallet.
-  participants: [wallet.walletParticipant, shopParticipant],
+  participants: [wallet.walletParticipant, shopParticipant, exchangeParticipant],
   requirePartOpen,
   grantEmailBonus: wallet.grantEmailBonus,
   publish: outbox.publish,
@@ -106,6 +107,16 @@ const shop = createShop({
   balances: wallet.balances,
   post: wallet.post,
 });
+const exchange = createExchange({
+  database,
+  clock,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  requirePartOpen,
+  lockWallets: wallet.lockWallets,
+  balances: wallet.balances,
+  post: wallet.post,
+  prices: ITEM_PRICES,
+});
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -124,7 +135,7 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
-    routes: [identity.routes, walletRoutes, gameCatalog.routes, shop.routes],
+    routes: [identity.routes, walletRoutes, gameCatalog.routes, shop.routes, exchange.routes],
   },
 });
 

@@ -2,6 +2,7 @@ import type { Database, Transaction } from "@knit-arcade/database";
 import { sql } from "kysely";
 import type { Logger } from "pino";
 
+import { toDay } from "../../utc-day.ts";
 import { toNumber } from "./wallets.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -53,7 +54,7 @@ export function createBooksCheck(options: CheckOptions): BooksCheck {
 
   const runIfDue = async (): Promise<void> => {
     const now = clock();
-    const day = now.toISOString().slice(0, 10);
+    const day = toDay(now);
     const sinceMidnight = now.getTime() - Date.parse(day);
     if (sinceMidnight < DUE_AFTER_MS) return;
     try {
