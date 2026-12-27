@@ -1,8 +1,11 @@
+import { randomBytes } from "node:crypto";
+
 import type { Database } from "@knit-arcade/database";
 import type { Logger } from "pino";
 
 import type { readDefinitionsConfig } from "./config.ts";
 import { type DefinitionKind, settingsKind } from "./modules/administration/index.ts";
+import { createContent } from "./modules/content/index.ts";
 import { createGameCatalog } from "./modules/game-catalog/index.ts";
 import { createItemKind } from "./modules/shop/index.ts";
 
@@ -30,10 +33,36 @@ export function createDefinitionModules({
     origins: { trusted: config.trustedGameOrigins, platform: config.webOrigin },
     mediaUrl: config.mediaUrl,
   });
+  const content = createContent({
+    database,
+    logger,
+    clock,
+    random: randomBytes,
+    webOrigin: config.webOrigin,
+    mediaUrl: config.mediaUrl,
+    gameTitles: gameCatalog.gameTitles,
+    // Tournaments (021) bring `openTournaments`. Until then, there is none that a banner could lead to.
+    openTournaments: () => Promise.resolve(new Set()),
+    // Progression (011) brings `levelOf`. Without XP, every player has the first level.
+    readLevel: () => Promise.resolve(1),
+    // Seasons (026) bring `runningSeason`, with the name and the theme of a definition.
+    runningSeason: (_tx, instant) => Promise.resolve(describeMonth(instant)),
+  });
   const kinds: readonly DefinitionKind[] = [
     settingsKind,
     createItemKind({ clock, logger }),
     ...gameCatalog.kinds,
+    ...content.kinds,
   ];
-  return { gameCatalog, kinds };
+  return { gameCatalog, content, kinds };
+}
+
+/** A season without a definition: the calendar month in UTC. */
+function describeMonth(instant: Date) {
+  return {
+    id: instant.toISOString().slice(0, "2027-01".length),
+    name: null,
+    theme: "classic",
+    endsAt: new Date(Date.UTC(instant.getUTCFullYear(), instant.getUTCMonth() + 1)),
+  };
 }

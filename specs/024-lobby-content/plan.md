@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-**State**: designed, not built.
+**State**: in implementation. [tasks.md](tasks.md) says what is open.
 
 ## Summary
 
@@ -124,7 +124,7 @@ A start or an end is therefore visible after at most 30 + 60 seconds.
 ### Going back in the browser
 
 A browser can show a page from its memory without a request, whatever the headers say. The feature player-identity owns a marker of the change of player: it changes with each start and end of a sign-in session, clears the data in the browser and loads
-open pages again. This feature only reads it, in `apps/web/src/features/caching/restored-page.ts`. Each page remembers the marker of its start. When the event `pageshow` says that the page came from memory and the marker differs, the page is hidden at once and loaded again.
+open pages again. This feature only reads it, in `apps/web/src/features/account/player-change.ts`. Each page remembers the marker of its start. When the event `pageshow` says that the page came from memory and the marker differs, the page is hidden at once and loaded again.
 
 ### Outage
 
@@ -252,7 +252,7 @@ apps/web/src/
 ├── routes/pages.$slug.tsx, routes/preview.$token.tsx
 ├── routes/sitemap[.]xml.ts, routes/robots[.]txt.ts, routes/live.ts
 └── features/
-    ├── caching/cache-policy.ts, caching/restored-page.ts
+    ├── caching/cache-policy.ts
     ├── public-content/load-lobby.server.ts, public-content/load-page.server.ts, public-content/load-site.server.ts
     ├── lobby/lobby.tsx, banners.tsx, built-in-banner.tsx, promotions.tsx, active-tournaments.tsx, daily-block.tsx
     ├── editorial-pages/page-text.tsx, footer-links.tsx, preview-bar.tsx

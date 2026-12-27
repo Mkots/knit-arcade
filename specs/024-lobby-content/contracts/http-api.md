@@ -1,6 +1,6 @@
 # Contract: HTTP API for the Lobby and Pages
 
-> **State**: designed, not built. The schemas will be in `packages/contracts/src/content.ts`.
+> **State**: built. The schemas are in `packages/contracts/src/content.ts`.
 
 | | |
 |---|---|

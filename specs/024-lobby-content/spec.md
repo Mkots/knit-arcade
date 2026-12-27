@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: In implementation. Review by a person is open
+
+**Not implemented yet**: FR-001, FR-002, FR-006, FR-009, FR-010, FR-021, SC-001, SC-003
 
 **Input**: The brief of the owner: the start page is a lobby with banners and the catalog of games. Its structure is fixed and its content is
 edited, with different content for guests and players, for phones and desktops, by level and time, together with editorial pages and

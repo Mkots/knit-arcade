@@ -26,11 +26,12 @@ declare module "@tanstack/react-router" {
 interface AppShellProps {
   readonly visitor: Visitor;
   readonly wallet: Wallet | undefined;
+  readonly footer: ReactNode;
   readonly children: ReactNode;
 }
 
 /** The frame that all pages share. The order of the elements is the order of the focus. */
-export function AppShell({ visitor, wallet, children }: AppShellProps): ReactElement {
+export function AppShell({ visitor, wallet, footer, children }: AppShellProps): ReactElement {
   const texts = useTexts(shellTexts);
   const isPlayPage = useMatches({
     select: (matches) => matches.some(({ staticData }) => staticData.playPage === true),
@@ -64,6 +65,7 @@ export function AppShell({ visitor, wallet, children }: AppShellProps): ReactEle
             {children}
           </main>
         </div>
+        {footer}
         <BottomEdge>
           <VisibleNotices />
           {!isPlayPage && <BottomBar />}
