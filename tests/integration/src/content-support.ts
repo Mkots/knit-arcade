@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { settingsKind } from "@knit-arcade/api/administration";
 import { createApp } from "@knit-arcade/api/app";
 import { createContent } from "@knit-arcade/api/content";
+import { createSeasonKind, runningSeason } from "@knit-arcade/api/seasons";
 import { errorEnvelopeSchema, reasonSchema, SETTINGS_ID } from "@knit-arcade/contracts";
 import { createDatabase } from "@knit-arcade/database";
 import { migrate, startPostgres } from "@knit-arcade/test-services";
@@ -97,13 +98,7 @@ export async function startContent() {
       Promise.resolve(new Set(ids.filter((id) => openTournaments.has(id)))),
     readLevel: (_tx, level) =>
       level === "unknown" ? Promise.reject(new Error("no level")) : Promise.resolve(Number(level)),
-    runningSeason: () =>
-      Promise.resolve({
-        id: "2027-01",
-        name: { en: "Frost" },
-        theme: "frost",
-        endsAt: new Date("2027-02-01T00:00:00.000Z"),
-      }),
+    runningSeason,
   });
 
   const app = createApp({
@@ -126,7 +121,8 @@ export async function startContent() {
   });
 
   const proofs = createProofs(clock);
-  const kinds = [settingsKind, ...content.kinds];
+  const levelTracks = { exists: () => Promise.resolve(false) };
+  const kinds = [settingsKind, createSeasonKind({ clock, levelTracks }), ...content.kinds];
   const platform = stack.use(await startPlatform({ databaseUrl, kinds, proofs, clock }));
   const { send } = createCaller(platform.url, proofs);
   const publish = async (kind: string, id: string, version: number, document: object | null) =>
@@ -146,6 +142,8 @@ export async function startContent() {
       send("PUT", `/internal/v1/definitions/settings/${SETTINGS_ID}/versions/${version}`, {
         document,
       }),
+    publishSeason: (document: object) =>
+      send("PUT", `/internal/v1/definitions/season/${newId()}/versions/1`, { document }),
     /** Publishes something new, and returns its identifier. */
     add: async (kind: string, document: object): Promise<string> => {
       const id = newId();
@@ -175,7 +173,7 @@ export async function startContent() {
       offeredGames.clear();
       openTournaments.clear();
       await sql`
-        truncate platform.definition, platform.content_entry, platform.content_preview
+        truncate platform.definition, platform.season_definition, platform.content_entry, platform.content_preview
       `.execute(database);
     },
     [Symbol.asyncDispose]: () => resources[Symbol.asyncDispose](),
