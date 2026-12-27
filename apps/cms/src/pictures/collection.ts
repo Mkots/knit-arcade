@@ -1,0 +1,132 @@
+import { randomBytes } from "node:crypto";
+
+import {
+  APIError,
+  type CollectionAfterChangeHook,
+  type CollectionBeforeDeleteHook,
+  type CollectionBeforeOperationHook,
+  type CollectionConfig,
+} from "payload";
+import { z } from "zod";
+
+import { actorOf, requires, signedIn } from "../administrators/permissions.ts";
+import { writeAuditEntry } from "../audit/collection.ts";
+import { inspectPicture } from "./inspect.ts";
+import { findUsage } from "./usage.ts";
+
+export const MAX_PICTURE_BYTES = 5_000_000;
+const MAX_SIDE = 4096;
+
+const storedSchema = z.object({ prefix: z.string(), _objectKey: z.string(), filename: z.string() });
+
+/** The place of a file in the bucket of published media. */
+export function storedPath({ prefix, _objectKey, filename }: z.infer<typeof storedSchema>): string {
+  return `${prefix}/${_objectKey}/${filename}`;
+}
+
+const editsContent = requires("content.edit");
+
+export function createPictures(clock: () => Date): CollectionConfig {
+  return {
+    slug: "pictures",
+    admin: {
+      group: "Content",
+      defaultColumns: ["filename", "alt", "width", "height"],
+      description:
+        "JPEG, PNG, WebP or AVIF of at most 5 MB and 4096 pixels on each side. A picture is not secret: whoever has its address can open it, also before a publication.",
+    },
+    versions: false,
+    upload: {
+      mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif"],
+      // The file never changes, and it only comes from the computer of the administrator.
+      crop: false,
+      focalPoint: false,
+      pasteURL: false,
+    },
+    access: {
+      read: signedIn,
+      create: editsContent,
+      update: editsContent,
+      delete: editsContent,
+    },
+    hooks: {
+      beforeOperation: [checkUpload],
+      afterChange: [auditUpload(clock)],
+      beforeDelete: [refuseUsedPicture(clock)],
+    },
+    fields: [
+      {
+        name: "alt",
+        type: "text",
+        localized: true,
+        label: "Text alternative",
+        admin: { description: "What the picture shows, for people who do not see it" },
+      },
+      {
+        name: "decorative",
+        type: "checkbox",
+        label: "Only decoration, without a meaning",
+        defaultValue: false,
+      },
+    ],
+  };
+}
+
+/** Looks at the file before anything is stored, and gives it a name that nobody can guess. */
+// [impl:content-management/fr-019#1]
+const checkUpload: CollectionBeforeOperationHook = ({ operation, req }) => {
+  const { file } = req;
+  if (file === undefined || (operation !== "create" && operation !== "update")) return;
+  if (operation === "update")
+    throw new APIError("Upload another picture instead of changing this one", 400, null, true);
+  const facts = inspectPicture(file.data);
+  if (facts === undefined)
+    throw new APIError("The file is no JPEG, PNG, WebP or AVIF picture", 400, null, true);
+  if (facts.width > MAX_SIDE || facts.height > MAX_SIDE)
+    throw new APIError("A picture has at most 4096 pixels on each side", 400, null, true);
+  file.name = `${randomBytes(16).toString("hex")}.${facts.ending}`;
+  file.mimetype = facts.type;
+};
+
+function auditUpload(clock: () => Date): CollectionAfterChangeHook {
+  return async ({ doc, operation, req }) => {
+    if (operation !== "create") return;
+    await writeAuditEntry(
+      { payload: req.payload, req },
+      {
+        at: clock(),
+        administrator: actorOf(req),
+        action: "picture.upload",
+        targetType: "picture",
+        targetId: z.object({ id: z.uuid() }).parse(doc).id,
+        result: "done",
+      },
+    );
+  };
+}
+
+function refuseUsedPicture(clock: () => Date): CollectionBeforeDeleteHook {
+  return async ({ id, req }) => {
+    const stored = await req.payload.findByID({
+      overrideAccess: true,
+      collection: "pictures",
+      id,
+      depth: 0,
+      req,
+    });
+    const usage = await findUsage(req, storedPath(storedSchema.parse(stored)));
+    if (usage.length > 0)
+      throw new APIError(`Players see this picture in: ${usage.join(", ")}`, 409, { usage }, true);
+    await writeAuditEntry(
+      { payload: req.payload, req },
+      {
+        at: clock(),
+        administrator: actorOf(req),
+        action: "picture.delete",
+        targetType: "picture",
+        targetId: String(id),
+        result: "done",
+      },
+    );
+  };
+}

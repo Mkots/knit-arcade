@@ -1,0 +1,45 @@
+import { createServerFunctionClient } from "@payloadcms/tanstack-start/client";
+import { createServerFn } from "@tanstack/react-start";
+import type { ServerFunctionClientArgs } from "payload";
+
+type LoadInput = {
+  _splat?: string;
+  search?: Record<string, string | string[]>;
+};
+
+const getConfig = async () => (await import("@payload-config")).default;
+const getImportMap = async () => (await import("./importMap.js")).importMap;
+
+export const loadAdminPageRSC = createServerFn({ method: "GET" })
+  .validator((data: LoadInput): LoadInput => data ?? {})
+  .handler(async ({ data: { _splat: splat, search } }) => {
+    const { loadAdminPage } = await import("@payloadcms/tanstack-start/server");
+    return loadAdminPage({
+      config: await getConfig(),
+      importMap: await getImportMap(),
+      ...(search === undefined ? {} : { search }),
+      ...(splat === undefined ? {} : { splat }),
+    });
+  });
+
+export const getLayoutDataFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { loadLayoutData } = await import("@payloadcms/tanstack-start/layouts");
+  return loadLayoutData({ config: await getConfig(), importMap: await getImportMap() });
+});
+
+const runPayloadServerFn = createServerFn({ method: "POST" })
+  .validator((args: ServerFunctionClientArgs): ServerFunctionClientArgs => args)
+  .handler(async ({ data }) => {
+    const { handleServerFunctions } = await import("@payloadcms/tanstack-start/server");
+    return handleServerFunctions({
+      args: data.args,
+      config: await getConfig(),
+      importMap: await getImportMap(),
+      ...(data.locale === undefined ? {} : { locale: data.locale }),
+      name: data.name,
+    });
+  });
+
+export const serverFunctionHandler = createServerFunctionClient({
+  runServerFn: runPayloadServerFn,
+});

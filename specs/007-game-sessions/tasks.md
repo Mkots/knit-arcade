@@ -167,3 +167,13 @@ Numbers of migrations are given when a task starts, because features share the l
 ## Smallest useful delivery
 
 Phases 1 to 4. A player can play for a stake, gets the payout, and loses nothing through a failure. Continues, extra attempts and the history follow alone.
+
+## Tags that are still to be set
+
+Only the foundation exists, so no requirement of this feature has a tag yet. These tests are written, and their tags follow with the rest of the requirement:
+
+| Tag | Place | With |
+|---|---|---|
+| `test:game-sessions/fr-007-expired` | "refuses a ticket 60 seconds after it was issued" in packages/game-tickets/src/ticket.test.ts | T049, T050 |
+| `test:game-sessions/fr-019-consumer` | "repeats an event for the one of two consumers …" in tests/integration/src/outbox/outbox.test.ts | T021, T035 |
+| `test:game-sessions/fr-019-crash` | "is counted each time a consumer causes it …" in tests/integration/src/outbox/outbox.test.ts | T021, T035 |

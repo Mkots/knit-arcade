@@ -51,12 +51,24 @@ test.describe("A visitor jumps to the content and reaches every function of the 
     for (const { size, names } of [
       {
         size: SMALL,
-        names: ["Knit Arcade", "Menu", "Lobby", "Games", "Tournaments", "Rewards", "Profile"],
+        names: [
+          "Knit Arcade",
+          "Menu",
+          "Sign in",
+          "Create an account",
+          "Lobby",
+          "Games",
+          "Tournaments",
+          "Rewards",
+          "Profile",
+        ],
       },
       {
         size: LARGE,
         names: [
           "Knit Arcade",
+          "Sign in",
+          "Create an account",
           "Collapse the sidebar",
           "Lobby",
           "Games",

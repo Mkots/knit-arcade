@@ -1,6 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { API, API_BEHIND_PROXY, CATALOG, SANDBOX, TRACKER, WEB } from "./src/addresses.ts";
+import {
+  API,
+  API_BEHIND_PROXY,
+  CATALOG,
+  CMS,
+  GATEWAY_KEY,
+  SANDBOX,
+  TRACKER,
+  WEB,
+} from "./src/addresses.ts";
 import { REGISTRY_FILE } from "./src/registry.ts";
 
 const CONTAINERS_START_MS = 180_000;
@@ -26,10 +35,10 @@ export default defineConfig({
     // For machines that have a browser already.
     ...(chromium === undefined ? {} : { launchOptions: { executablePath: chromium } }),
   },
-  // Each test runs in both, and has to pass in both.
+  // Each test runs in both, and has to pass in both. Only administrators use the CMS, and they work on a desktop.
   projects: [
     { name: "desktop", use: devices["Desktop Chrome"] },
-    { name: "phone", use: devices["Pixel 7"] },
+    { name: "phone", use: devices["Pixel 7"], testIgnore: "cms/**" },
   ],
   webServer: [
     {
@@ -46,12 +55,22 @@ export default defineConfig({
       gracefulShutdown,
     },
     {
+      name: "cms",
+      command: "node src/cms-server.ts",
+      url: `${CMS}/admin/login`,
+      timeout: CONTAINERS_START_MS,
+      gracefulShutdown,
+    },
+    {
       name: "web",
       command: "pnpm --filter @knit-arcade/web start",
       url: WEB,
       env: {
         PORT: new URL(WEB).port,
         API_URL: API,
+        API_INTERNAL_URL: API,
+        GATEWAY_KEY,
+        WEB_ORIGIN: WEB,
         GAME_MANIFESTS_FILE: REGISTRY_FILE,
         TRUSTED_GAME_ORIGINS: `${SANDBOX},${WEB}`,
         WEB_TEST_PAGES: "true",

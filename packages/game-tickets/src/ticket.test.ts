@@ -47,7 +47,6 @@ function issue(changedClaims: object, changedHeader: object = {}): string {
   return `${text}.${sign(null, Buffer.from(text), privateKey).toString("base64url")}`;
 }
 
-// [test:game-sessions/fr-007-expired#1]
 it("refuses a ticket 60 seconds after it was issued", () => {
   expect(check(ticket, later(59_999)).status).toBe("valid");
   expect(check(ticket, later(60_000))).toEqual({ status: "expired" });

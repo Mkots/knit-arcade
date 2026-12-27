@@ -1,0 +1,113 @@
+import { fileURLToPath } from "node:url";
+
+import { LOCALES } from "@knit-arcade/contracts";
+import { postgresAdapter, sql } from "@payloadcms/db-postgres";
+import { uniqueIndex } from "@payloadcms/db-postgres/drizzle/pg-core";
+import { s3Storage } from "@payloadcms/storage-s3";
+import { buildConfig, type SanitizedConfig } from "payload";
+
+import { administrators, PASSWORD_ITERATIONS } from "./administrators/administrators.ts";
+import { roles } from "./administrators/roles.ts";
+import { auditEntries } from "./audit/collection.ts";
+import { createDocumentCollection } from "./documents/collection.ts";
+import type { DocumentKind } from "./documents/kind.ts";
+import { settings } from "./documents/kinds/settings.ts";
+import { createPictures, MAX_PICTURE_BYTES } from "./pictures/collection.ts";
+import { createPlatformClient } from "./platform/client.ts";
+import { publications } from "./publications/collection.ts";
+import type { Delivery } from "./publications/deliver.ts";
+import type { CmsSettings } from "./settings.ts";
+
+/** Every kind whose document exists. A feature adds its own here. */
+export const documentKinds: readonly DocumentKind[] = [settings];
+
+export interface CmsOptions {
+  readonly settings: CmsSettings;
+  readonly delivery: Delivery;
+  readonly kinds: readonly DocumentKind[];
+  /** Creates the tables of these kinds without a migration. Only for tests with kinds of their own. */
+  readonly push?: boolean;
+}
+
+const directory = fileURLToPath(new URL(".", import.meta.url));
+
+export function createDelivery({ platform }: CmsSettings, clock: () => Date): Delivery {
+  return { clock, platform: createPlatformClient({ ...platform, clock }) };
+}
+
+export async function createConfig(options: CmsOptions): Promise<SanitizedConfig> {
+  const { settings: values, delivery, kinds, push = false } = options;
+  return buildConfig({
+    admin: {
+      user: administrators.slug,
+      avatar: "default",
+      importMap: { baseDir: directory, importMapFile: `${directory}routes/_payload/importMap.js` },
+      meta: { titleSuffix: " - Knit Arcade" },
+    },
+    collections: [
+      ...kinds.map((kind) => createDocumentCollection(kind, delivery)),
+      createPictures(delivery.clock),
+      publications,
+      administrators,
+      roles,
+      auditEntries,
+    ],
+    auth: { passwordHashIterations: PASSWORD_ITERATIONS },
+    cors: [],
+    // A request with the cookie of the sign-in has to come from a page of the CMS.
+    csrf: [values.origin],
+    graphQL: { disable: true },
+    llmInstructions: false,
+    telemetry: false,
+    secret: values.secret,
+    logger: { options: { level: values.logLevel } },
+    localization: { locales: [...LOCALES], defaultLocale: LOCALES[0] },
+    typescript: { autoGenerate: false },
+    upload: {
+      abortOnLimit: true,
+      // The parser counts a file as too large when it reaches the limit, and not when it exceeds it.
+      limits: { fileSize: MAX_PICTURE_BYTES + 1 },
+      responseOnLimit: "A picture has at most 5 MB",
+    },
+    db: postgresAdapter({
+      pool: { connectionString: values.databaseUrl },
+      schemaName: "cms",
+      idType: "uuid",
+      allowIDOnCreate: true,
+      push,
+      disableCreateDatabase: true,
+      migrationDir: `${directory}migrations`,
+      afterSchemaInit: [
+        ({ schema, extendTable }) => {
+          const table = schema.tables["publications"];
+          if (table === undefined) throw new Error("The table of publications is missing");
+          extendTable({
+            table,
+            // The platform decides about one version of a document after the other.
+            extraConfig: (columns) => ({
+              publications_sending_idx: uniqueIndex("publications_sending_idx")
+                .on(columns["kind"], columns["documentId"])
+                .where(sql`${columns["state"]} = 'sending'`),
+            }),
+          });
+          return schema;
+        },
+      ],
+    }),
+    storage: [
+      s3Storage({
+        bucket: values.storage.bucket,
+        collections: { pictures: { prefix: "public/cms" } },
+        config: {
+          endpoint: values.storage.endpoint,
+          region: "us-east-1",
+          forcePathStyle: true,
+          credentials: {
+            accessKeyId: values.storage.accessKey,
+            secretAccessKey: values.storage.secretKey,
+          },
+        },
+      }),
+    ],
+  });
+}
