@@ -41,6 +41,7 @@ export * from "./domain-events.ts";
 export * from "./exchange.ts";
 export * from "./game-catalog.ts";
 export * from "./game-sessions.ts";
+export * from "./game-storage.ts";
 export * from "./permissions.ts";
 export * from "./player-profile.ts";
 export * from "./progression.ts";

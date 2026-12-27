@@ -246,7 +246,7 @@ async function tabTo(page: Page, control: Locator): Promise<void> {
   await expect(async () => {
     await page.keyboard.press("Tab");
     await expect(control).toBeFocused({ timeout: 100 });
-  }).toPass();
+  }).toPass({ intervals: [0] });
 }
 
 // [test:seasons/fr-018-keyboard#1]

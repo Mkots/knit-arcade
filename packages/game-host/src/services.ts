@@ -41,6 +41,15 @@ export interface Tickets {
   readonly continueTicket: string | null;
 }
 
+/** The saved games of the signed-in player. `gameId` is always the game of the frame, whatever its messages contain. */
+export interface SavedGames {
+  readonly load: (gameId: string) => Promise<Answer<MethodResults["storage.load"]>>;
+  readonly save: (
+    gameId: string,
+    save: MethodPayloads["storage.save"],
+  ) => Promise<Answer<MethodResults["storage.save"]>>;
+}
+
 /** The paid session of one frame, as the platform sees it. The page knows its identifier, and the game never does. */
 export interface PaidSession {
   /** Charges the stake, or finds the session that this choice has charged before. Repeating it charges nothing. */
