@@ -29,7 +29,7 @@ description: "Tasks of seasons"
 
 ## Stages
 
-**Stage A** is phases 1 and 2 and the user stories 1, 3, 4 and 5: T001 to T009 and T025 to T047. It needs neither 011-progression nor 021-tournaments, and both can start with it. Only T041 and T042 wait for 024-lobby-content, which itself needs `runningSeason` of T006, so they can follow later.
+**Stage A** is phases 1 and 2 and the user stories 1, 3, 4 and 5: T001 to T009 and T025 to T047. It needs neither 011-progression nor 021-tournaments, and both can start with it. It is built.
 
 **Stage B** is user story 2: T010 to T024. T010 to T021 only use the interfaces of this feature. T022 puts it together and waits for 007, 011, 016 and 021. T023 also waits for 009, 012, 014 and 015.
 
@@ -106,16 +106,16 @@ The calendar. Everything that has a season needs it.
 - [x] T030 [US4] Test "Season without a definition has its month as name and the default theme" as `test:seasons/fr-017`, "Guest gets no list, and nobody reads that of another player" as `test:seasons/fr-019-guest` in tests/integration/src/season-api.test.ts (`req:seasons/fr-017#1` (tag), `req:seasons/fr-019#1`)
 - [x] T031 [US4] Test "Guest sees name, end, time left, and what starts again and what stays" as `test:seasons/fr-018`, "Page shows placeholders while it waits" as `test:seasons/fr-018-loading`, "Page works with the keyboard alone" as `test:seasons/fr-018-keyboard`, "Page fits a phone and a width of 320 pixels" as `test:seasons/fr-018-phone` in tests/e2e/src/season-page.spec.ts. With axe, and a width of 320 pixels (`req:seasons/fr-018#1` (tag))
 - [x] T032 [US4] Test "Player sees two past seasons with level, XP, place and multiplier" as `test:seasons/fr-019`, "Player without a past season, or while the last one is counted, is told so" as `test:seasons/fr-019-empty`, "Failed list offers a repeat, and the running season stays" as `test:seasons/fr-019-failure` in tests/e2e/src/season-page.spec.ts (`req:seasons/fr-019#1` (tag))
-- [ ] T033 [P] [US4] Test "Guest opens the page 10 seconds before the end of the season" as `test:seasons/fr-021-end` in apps/web/src/features/season/page-age.test.ts. Ends in 65, 64, 10, 5 and 0 seconds (`req:seasons/fr-021#1`). Follows with T041
-- [ ] T034 [US4] Test "Page has title, description and canonical address of the running season before any script" as `test:seasons/fr-021`, "Page from a copy that is 40 seconds old" as `test:seasons/fr-021-copy`, "Running season cannot be read" as `test:seasons/fr-021-failure` in tests/e2e/src/season-page.spec.ts. The first one reads the answer without a browser. The second one replaces the answer of `/api/v1/season` with a later clock (`req:seasons/fr-021#1` (tag)). Follows with T042
+- [x] T033 [P] [US4] Test "Guest opens the page 10 seconds before the end of the season" as `test:seasons/fr-021-end` in apps/web/src/features/season/page-age.test.ts. Ends in 65, 64, 10, 5 and 0 seconds (`req:seasons/fr-021#1`). Follows with T041
+- [x] T034 [US4] Test "Page has title, description and canonical address of the running season before any script" as `test:seasons/fr-021`, "Page from a copy that is 40 seconds old" as `test:seasons/fr-021-copy`, "Running season cannot be read" as `test:seasons/fr-021-failure` in tests/e2e/src/season-page.spec.ts. The first one reads the answer without a browser. The second one replaces the answer of `/api/v1/season` with a later clock (`req:seasons/fr-021#1` (tag)). Follows with T042
 - [x] T035 [US4] Serve the running season and the results of the signed-in player, with the texts for `locale`, in apps/api/src/modules/seasons/routes.ts, and add them in apps/api/src/main.ts (depends on T027, T028) (`req:seasons/fr-019#1` (tag), `req:seasons/fr-017#1`, `req:seasons/fr-018#1`)
 - [x] T036 [US4] Add the texts of the page to the catalog in apps/web/src/texts/season.ts (`req:seasons/fr-018#1`)
 - [x] T037 [P] [US4] Show name, theme, end, time left and both lists in apps/web/src/features/season/running-season.tsx (`req:seasons/fr-018#1` (tag))
 - [x] T038 [P] [US4] Show the past seasons with their states in apps/web/src/features/season/past-seasons.tsx (`req:seasons/fr-019#1`)
 - [x] T039 [US4] Put both together, and read the season again when the page has started, in apps/web/src/routes/season.tsx (`req:seasons/fr-018#1`, `req:seasons/fr-019#1`)
 - [x] T040 [US4] Link `/season` from the rankings in apps/web/src/routes/rankings.tsx (`req:seasons/fr-018#1`)
-- [ ] T041 [US4] Calculate how long a page may be stored in apps/web/src/features/season/page-age.ts, and mark the route as shareable with this number in apps/web/src/routes/season.tsx (`req:seasons/fr-021#1`)
-- [ ] T042 [US4] Build title, description and canonical address with apps/web/src/features/search-engines/describe-page.ts, list the route in apps/web/src/features/search-engines/listing.ts, and answer 503 without a season, in apps/web/src/routes/season.tsx (`req:seasons/fr-021#1` (tag))
+- [x] T041 [US4] Calculate how long a page may be stored in apps/web/src/features/season/page-age.ts, and mark the route as shareable with this number in apps/web/src/routes/season.tsx (`req:seasons/fr-021#1`)
+- [x] T042 [US4] Build title, description and canonical address with apps/web/src/features/search-engines/describe-page.ts, list the route in apps/web/src/features/search-engines/listing.ts, and answer 503 without a season, in apps/web/src/routes/season.tsx (`req:seasons/fr-021#1` (tag))
 
 ## Phase 7: User Story 5 - Give a season its character (Priority: P3)
 
@@ -131,7 +131,7 @@ The calendar. Everything that has a season needs it.
 
 ## Phase 8: Polish
 
-- [ ] T048 [P] Describe the module and its state in docs/architecture/overview.md and docs/roadmap.md
+- [x] T048 [P] Describe the module and its state in docs/architecture/overview.md and docs/roadmap.md
 - [ ] T049 [P] Follow quickstart.md and correct specs/026-seasons/quickstart.md where it differs
 - [ ] T050 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature seasons`, and expect all three to pass
 

@@ -93,7 +93,8 @@ apps/api/src/modules/<capability>/
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `player-profile` the
-looks and results that everybody sees, and `game-sessions` so far only the question whether a paid session is open.
+looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, and `game-sessions` so far only
+the question whether a paid session is open.
 
 Only `shop` decides who owns an item. Another module that gives one calls `grantItem` in its own transaction, after it has locked the account and then
 the wallet. Whoever has the item gets stitches instead. The starter set and the rewards of the first levels come with the platform, as definitions in

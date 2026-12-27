@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: stage A is built except for T041 and T042. Stage B is designed.
+> **State**: stage A is built. Stage B is designed.
 
 ## Summary
 
