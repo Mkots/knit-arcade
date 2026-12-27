@@ -9,6 +9,7 @@ const readAnswer = async (path: string): Promise<unknown> =>
 /** The time in which nobody asks for the copy, and some more for the page. */
 const FRESH_MS = 40_000;
 
+// [test:game-catalog/fr-018#1]
 test("The backend stops, and the catalog stays usable as a copy", async ({ page }) => {
   test.setTimeout(90_000);
   const answers = {
@@ -35,6 +36,7 @@ test("The backend stops, and the catalog stays usable as a copy", async ({ page 
   await panel.getByRole("link", { name: /demo/ }).click();
   await expect(page).toHaveURL(`${OWN_WEB}/play/yarn-chase`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Yarn Chase");
+  await expect(page.locator('iframe[title="Yarn Chase"]')).toBeVisible();
 });
 
 test("Without a copy, the pages are only unavailable for now", async ({ page }) => {

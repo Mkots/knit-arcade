@@ -120,15 +120,15 @@ Phases 1 to 5 are implemented, except for what [waits for other features](#what-
 
 **Goal**: The change has no interruption. **Independent test**: import a file twice, then open a game that exists only in the file.
 
-- [ ] T058 [P] [US5] Test "The sandbox opens from the file and is not in the catalog" in apps/web/src/features/game-frame/find-game.server.test.ts, `test:game-catalog/fr-019`, and "A game is in the file and was hidden in the catalog", `test:game-catalog/fr-019-hidden`, next to the cases that exist (`req:game-catalog/fr-019#1`) (tag)
+- [x] T058 [P] [US5] Test "The sandbox opens from the file and is not in the catalog" in apps/web/src/features/game-frame/find-game.server.test.ts, `test:game-catalog/fr-019`, and "A game is in the file and was hidden in the catalog", `test:game-catalog/fr-019-hidden`, next to the cases that exist (`req:game-catalog/fr-019#1`) (tag)
 - [ ] T059 [P] [US5] Test "A file is imported twice", with a game that the catalog has already, in tests/integration/src/import-games.test.ts, `test:game-catalog/fr-020` (`req:game-catalog/fr-020#1`) (tag)
-- [ ] T060 [US5] Ask the catalog before the file in apps/web/src/features/game-frame/find-game.server.ts, and say with `source` whether a game came from the catalog or the file, in apps/web/src/features/game-frame/get-game.ts as well (depends on T035, T036) (`req:game-catalog/fr-019#1`) (tag)
+- [x] T060 [US5] Ask the catalog before the file in apps/web/src/features/game-frame/find-game.server.ts, and say with `source` whether a game came from the catalog or the file, in apps/web/src/features/game-frame/get-game.ts as well (depends on T035, T036) (`req:game-catalog/fr-019#1`) (tag)
 - [ ] T061 [US5] Import named games in apps/api/src/modules/game-catalog/import-games.ts, with the command `games:import` in apps/api/src/import-games.ts and its script in apps/api/package.json (`req:game-catalog/fr-020#1`) (tag)
 
 ## Phase 8: Polish
 
 - [ ] T062 [P] Describe the catalog in docs/architecture/overview.md, the trusted origins of both applications in docs/infrastructure/deployment.md, and how a game gets into the catalog in games/README.md
-- [ ] T063 [P] Say in specs/001-engineering-foundation/contracts/game-manifest.md that the file only serves games that the catalog never published
+- [x] T063 [P] Say in specs/001-engineering-foundation/contracts/game-manifest.md that the file only serves games that the catalog never published
 - [ ] T064 Go through specs/005-game-catalog/quickstart.md and correct what differs
 - [ ] T065 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature game-catalog`, and expect all of them to pass
 
@@ -138,15 +138,11 @@ These requirements stay in the list `Not implemented yet` of the spec, although 
 
 | Requirement | Missing | Tags to set |
 |---|---|---|
-| FR-007 | T060: a demo of a hidden game that is also in the file still opens. T060 also adds a test for this | `impl` above `requirePlayableGame` in playable-game.ts. `fr-007`, `fr-007-race` and `fr-007-open` above the three groups of tests in game-withdrawal.test.ts |
+| FR-007 | 007 has to ask `requirePlayableGame` when it starts a paid session. The play page and the catalog refuse a hidden game already | `impl` above `requirePlayableGame` in playable-game.ts. `fr-007`, `fr-007-race` and `fr-007-open` above the three groups of tests in game-withdrawal.test.ts |
 | FR-012 | The play page of 006 resumes the open session | `impl` above `readGame` in read-game.ts. `fr-012` and `fr-012-unknown` above the last two tests in tests/integration/src/game-page.test.ts |
 | FR-014 | T032 and the link of T039 need the page `/sessions` of 007. The play page of 006 reads the choice, and 008 answers with the balance | `impl` above `LaunchPanel` in launch-panel.tsx. `fr-014`, `-stakes`, `-refill` and `-open` above the tests for players in launch-panel.spec.ts, `-tournament` in make-choice.test.ts, and `-history` with T032 |
 | FR-015 | 016, 012 and 021. Each one adds its section to `OPEN_SECTIONS` in game-sections.tsx | `impl` above `GameSections`. `fr-015`, `-empty` and `-closing` in game-page.spec.ts |
 | FR-016 | The first of these sections is open | `impl` above `GameSection` in game-section.tsx. `fr-016` in game-page.spec.ts, and `fr-016-loading`, whose steps are in the same test today and need one of their own |
-| FR-018 | T060: the play page opens a demo from the copy | `impl` above `createPublicCopy` in public-copy.server.ts. `fr-018` in catalog-outage.spec.ts, and `fr-018-expired` in public-copy.server.test.ts |
-| SC-003 | T060: a demo opens although the game is not in the file | `sc-003` in catalog-keyboard.spec.ts |
-
-Until T060, the play page only knows the games of the file. A demo of the catalog opens if the game is in both.
 
 ## Dependencies & Execution Order
 

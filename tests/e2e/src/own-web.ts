@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect } from "@playwright/test";
 
-import { GATEWAY_KEY, OWN_API, OWN_WEB, SANDBOX } from "./addresses.ts";
+import { GATEWAY_KEY, OWN_API, OWN_WEB, PLAY, SANDBOX } from "./addresses.ts";
 import { REGISTRY_FILE } from "./registry.ts";
 
 const application = fileURLToPath(new URL("../../../apps/web/", import.meta.url));
@@ -45,6 +45,7 @@ export async function startOwnWeb(initial: Answers) {
         WEB_ORIGIN: OWN_WEB,
         GAME_MANIFESTS_FILE: REGISTRY_FILE,
         TRUSTED_GAME_ORIGINS: SANDBOX,
+        GAME_SERVER_URL: PLAY,
         SENTRY_ENVIRONMENT: "test",
       },
       stdio: "ignore",

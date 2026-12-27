@@ -55,6 +55,7 @@ describe("The copy of a public answer", () => {
   });
 });
 
+// [test:game-catalog/fr-018-expired#1]
 describe("The backend is down and the last copy is 61 minutes old", () => {
   beforeEach(async () => {
     answer("first");

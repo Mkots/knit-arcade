@@ -9,6 +9,7 @@ import {
   ranking,
 } from "./game-stand-ins.ts";
 import { expect, registerPlayer, test } from "./player.ts";
+import { registerGame } from "./registry.ts";
 import { open } from "./shell.ts";
 
 const GAME = "/games/yarn-chase";
@@ -66,6 +67,14 @@ test("The page of a hidden game offers no start, except for the way back to an o
   await open(page, "/games/old-scarf");
   await main.getByRole("link", { name: "Return to the session" }).click();
   await expect(page).toHaveURL("/play/old-scarf");
+});
+
+test("A demo of a hidden game does not open, also if it is still in the file", async ({ page }) => {
+  await registerGame("old-scarf");
+  await page.goto("/play/old-scarf");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Old Scarf");
+  await expect(page.locator("main")).toContainText("This game is not available at the moment.");
+  await expect(page.locator("iframe")).toHaveCount(0);
 });
 
 test("A player sees ranking, own progress in achievements and running tournaments", async ({

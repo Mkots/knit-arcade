@@ -24,6 +24,7 @@ async function countActivations(page: Page): Promise<() => number> {
   return () => count;
 }
 
+// [test:game-catalog/sc-003#1]
 test.describe("A guest starts a demo from the catalog with two activations", () => {
   test("with the keyboard alone", async ({ page }) => {
     const activations = await countActivations(page);

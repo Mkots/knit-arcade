@@ -23,12 +23,8 @@ const sandbox = {
 /** The sandbox with every capability. */
 export const PLAYABLE = "playable";
 
-/** Also in the catalog. The play page only knows the file so far, so a demo needs both. */
-const PLAYED_GAME = "yarn-chase";
-
 const INITIAL_ENTRIES: readonly unknown[] = [
   sandbox,
-  { ...sandbox, id: PLAYED_GAME, title: "Yarn Chase" },
   {
     ...sandbox,
     id: PLAYABLE,

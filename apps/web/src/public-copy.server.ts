@@ -30,6 +30,7 @@ const REST_SECONDS = 5;
  * Keeps the answers that are the same for every visitor, by their address. It never holds anything about a player. An address
  * without content is not kept, so invented ones do not fill the memory.
  */
+// [impl:game-catalog/fr-018#1]
 export function createPublicCopy<Value>({
   read,
   now,

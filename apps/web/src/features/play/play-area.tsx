@@ -20,7 +20,7 @@ import { PlayMessage } from "./play-message.tsx";
 import { gameSessionQuery } from "./result-panel.tsx";
 
 interface PlayAreaProps {
-  readonly launch: Exclude<Launch, { kind: "game_page" }>;
+  readonly launch: Exclude<Launch, { kind: "game_page" | "withdrawn" }>;
   readonly manifest: GameManifest;
   readonly trustedOrigins: readonly string[];
   readonly gameServerUrl: string;
