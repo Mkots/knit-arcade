@@ -78,6 +78,8 @@ export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}
     return pool;
   };
   const database = connect();
+  /** Sees the others wait, also when they have taken every connection of their pool. */
+  const observer = connect();
   const clock = createClock(START);
   const lines: string[] = [];
   const reports: { readonly error: unknown; readonly id: string }[] = [];
@@ -232,7 +234,7 @@ export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}
       expect
         .poll(async () => {
           const { rows } = await sql`
-            select from pg_stat_activity where wait_event_type = 'Lock'`.execute(database);
+            select from pg_stat_activity where wait_event_type = 'Lock'`.execute(observer);
           return rows.length;
         })
         .toBeGreaterThanOrEqual(count),
