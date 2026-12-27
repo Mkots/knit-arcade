@@ -62,7 +62,6 @@ async function requestChange(token: string, email: string): Promise<string> {
   return link;
 }
 
-// [test:player-identity/fr-014#1]
 describe("A change of the address", () => {
   it("takes effect after its confirmation, and the old address gets a notice", async () => {
     const { email, token } = await registerPlayer(platform);
@@ -164,7 +163,6 @@ function waitForNotice(email: string): Promise<string> {
   );
 }
 
-// [test:player-identity/fr-014-taken#1]
 it("gives an address to the first of two accounts that confirm it", async () => {
   const [first, second] = [await registerPlayer(platform), await registerPlayer(platform)];
   const wanted = createEmail();
@@ -191,7 +189,6 @@ it("gives an address to the first of two accounts that confirm it", async () => 
   expect(await wallet.readPostings(kept.email)).toEqual([1000]);
 });
 
-// [test:player-identity/fr-013-change#1]
 describe("The bonus after a change of the address", () => {
   it("is not granted again when the second address is confirmed", async () => {
     const { email, token } = await registerPlayer(platform);

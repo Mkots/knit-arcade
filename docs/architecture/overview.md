@@ -19,9 +19,12 @@ flowchart LR
   pg[(PostgreSQL<br/>authoritative)]
   vk[(Valkey<br/>ephemeral)]
   static[Static files of a game]
+  rules[apps/game-server<br/>one process for each game]
 
   page -->|pages| web
   page -->|HTTP| api
+  page <-->|play protocol<br/>WebSocket| rules
+  rules -->|start, lease and result<br/>internal port| api
   game -->|loads| static
   api --> pg
   api --> vk
@@ -30,15 +33,24 @@ flowchart LR
 Games have no connection to the API. Whatever a game needs from the platform goes through the protocol, where the platform checks
 the sender, the shape and the capability of each message.
 
+The page passes the commands of a game on to the Game Server, and its states back to the game, without understanding them. The Game Server
+knows no player, price or balance. A ticket that the API has signed says which game a paid session may play, and only the API turns the result into
+beads. Without a ticket, the Game Server offers a demo that nobody else hears of.
+
 | Part | Responsibility | Not its responsibility |
 |---|---|---|
 | `apps/web` | Rendering, navigation, state of the interface, hosting frames, its own runtime configuration | Business rules, access to the stores |
 | `apps/api` | Business rules, authority over data, health | Rendering |
+| `apps/game-server` | The rules and the result of every game, one process for each | Players, prices, stores, the meaning of a result |
+| `apps/game-demo` | One game alone on the computer of a developer | Being part of a release |
 | `apps/game-sandbox` | Stand-in for a game in development and tests | Being a game |
 | `packages/contracts` | Schemas of the HTTP API that web and API share | Logic |
 | `packages/database` | Connection, migrations, generated types | Business queries, which belong to their module in the API |
 | `packages/error-reports` | What a report of an error may contain | Sending it, which the SDK of each application does |
 | `packages/game-protocol` | Messages, versions, capabilities, manifests | Windows, frames, frameworks |
+| `packages/play-protocol` | Messages between the page and the Game Server | The content of commands and states |
+| `packages/game-module` | The contract of the rules of a game, repeatable chance, and tests for every module | Any game |
+| `packages/game-tickets` | Signing and checking tickets | Who may play |
 | `packages/game-sdk` | The end of the game | Anything about the host |
 | `packages/game-host` | The end of the platform, frames and their lifecycle | Anything about the SDK, React |
 | `packages/ui` | Theme and shared components | Knowledge of features |
@@ -48,11 +60,15 @@ the sender, the shape and the capability of each message.
 ```mermaid
 flowchart TD
   web[apps/web] --> contracts & host[game-host] & protocol[game-protocol] & ui & reports[error-reports]
-  api[apps/api] --> contracts & database & reports
+  api[apps/api] --> contracts & database & protocol & reports & tickets[game-tickets]
+  rules[apps/game-server] --> contracts & reports & tickets & play[play-protocol] & module[game-module] & modules
+  demo[apps/game-demo] --> host & rules
   sandbox[apps/game-sandbox] --> sdk[game-sdk] & reports
   games[games/*] --> sdk
+  games -->|only its messages| modules[games/*/server]
+  modules --> module
   sdk --> protocol
-  host --> protocol
+  host --> protocol & play
 ```
 
 An import that is not in this picture fails `pnpm analyze`. The zones are in [`fallow.toml`](../../fallow.toml), forbidden packages in
@@ -98,6 +114,14 @@ platform refuses a game before it loads anything if its origin is not trusted or
 `session.ended`, stops listening at once, and removes the frame after a quarter of a second, so that the game can still receive that
 message.
 
+A game with the capability `play` has a session: a demo, or a paid one that begins when the game says that it is ready. The frame, the session and its
+result belong to `packages/game-host`, and the page around them to `apps/web/src/features/play`. A lost connection has 60 seconds to return. The
+[play protocol](../../specs/022-game-server/contracts/play-protocol.md) and the [methods for games](../../specs/006-game-integration/contracts/game-protocol-methods.md)
+have the details.
+
+Memory Grid is the first game. Its client in `games/memory-grid` draws the last view that it got and sends the numbers of selected cards. Its rules in
+`games/memory-grid/server` never send the motif of a closed card. `pnpm --filter @knit-arcade/memory-grid demo` plays it without the platform.
+
 [games/README.md](../../games/README.md) says how to add one.
 
 ## Designed and not built
@@ -107,8 +131,8 @@ and its contact address. They change this picture as follows:
 
 | Today | Designed | Record, proposed |
 |---|---|---|
-| A game only answers a diagnostic request | It plays, saves and asks for purchases through the same protocol. The page passes its commands on | [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md) |
-| No rules of games exist | A Game Server runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
+| A game plays through the page | It also saves and asks for purchases | [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md) |
+| The Game Server runs Memory Grid | It runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
 | Manifests are in a file | The catalog is in PostgreSQL, and the CMS publishes into it | [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) |
 | No administration | Payload CMS runs in its own process, with its own schema, and changes the platform only through commands of the API | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
 | The browser may call the API | It calls the web application, which passes requests on | [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |

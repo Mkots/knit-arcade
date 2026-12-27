@@ -1,6 +1,6 @@
 # Games
 
-There are no games yet. Each one gets a directory here when its feature is implemented.
+Memory Grid can be played. The other two get their directories when their features are implemented.
 
 | Game | Directory | Technology | Feature |
 |---|---|---|---|
@@ -10,14 +10,16 @@ There are no games yet. Each one gets a directory here when its feature is imple
 
 Their assets will be original.
 
-All three are [designed](../docs/design/README.md) and not built. The design adds a server part to each game, `games/<id>/server`, with its rules, and a demo mode without the
-platform. The rules below describe what works today, and change with [ADR-0026](../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md)
-if the owner accepts it.
+Meteor Rush and Dungeon Run are [designed](../docs/design/README.md) and not built. Every game has a server part, `games/<id>/server`, with its rules, and a demo mode
+without the platform.
+
+`pnpm --filter @knit-arcade/memory-grid demo` plays Memory Grid alone. In the platform it is at `/play/memory-grid`, and needs the Game Server.
 
 ## Rules
 
-A game is a static application on its own origin. It depends on `@knit-arcade/game-sdk` and its own engine, and on nothing else of this
-repository. The platform never imports it. [ADR-0014](../.specify/memory/adr/0014-build-and-deploy-each-game-independently.md) has the
+A game has two parts. Its client is a static application on its own origin. It depends on `@knit-arcade/game-sdk`, its own engine and the messages of
+its rules, and on nothing else of this repository. Its rules are a module in `games/<id>/server` that runs on the Game Server and decides the result.
+Only the Game Server imports it, and the platform imports neither part. [ADR-0014](../.specify/memory/adr/0014-build-and-deploy-each-game-independently.md) has the
 reasons, and `pnpm analyze` enforces it.
 
 ## Add a game
@@ -37,11 +39,16 @@ reasons, and `pnpm analyze` enforces it.
    connection.onSessionEnded(() => stopTheGame());
    ```
 
-4. Add its zone to [`fallow.toml`](../fallow.toml), and to the rules in [`tools/fallow-rules.jsonc`](../tools/fallow-rules.jsonc). The three
+4. Write its rules as a [module](../specs/022-game-server/contracts/game-module.md) in `games/<id>/server`, with `./messages` as an export of its own for the
+   client. `describeGameModule` of `@knit-arcade/game-module/testing` tests what every module has to keep. The [counter game](../tests/counter-game) is
+   the smallest example. Add one line to the [registry](../apps/game-server/src/registry.ts).
+5. Give the package of the client the script `"demo": "node ../../apps/game-demo/src/main.ts <id>"`. Then `pnpm --filter @knit-arcade/<id> demo` starts
+   the game alone at `http://127.0.0.1:4110`, without the platform and without a container.
+6. Add its zone to [`fallow.toml`](../fallow.toml), and to the rules in [`tools/fallow-rules.jsonc`](../tools/fallow-rules.jsonc). The three
    planned games are there already.
-5. If it has tests, give their configuration a `sourceId` and add that to [`specknit.toml`](../specknit.toml).
-6. Register it: add its [manifest](../specs/001-engineering-foundation/contracts/game-manifest.md) to
+7. If it has tests, give their configuration a `sourceId` and add that to [`specknit.toml`](../specknit.toml).
+8. Register it: add its [manifest](../specs/001-engineering-foundation/contracts/game-manifest.md) to
    [`infrastructure/games/local.json`](../infrastructure/games/local.json) and its origin to `TRUSTED_GAME_ORIGINS`. Only a changed
    `TRUSTED_GAME_ORIGINS` needs a restart of the web application.
-7. Open `/play/<id>`.
-8. Bring it to [production](../docs/infrastructure/deployment.md#add-a-game).
+9. Open `/play/<id>`.
+10. Bring it to [production](../docs/infrastructure/deployment.md#add-a-game).

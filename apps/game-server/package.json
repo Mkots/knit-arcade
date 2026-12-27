@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./demo": "./src/demo-server.ts",
+    "./registry": "./src/registry.ts",
     "./run": "./src/run.ts",
     "./worker": "./src/worker-process.ts"
   },
@@ -19,6 +21,7 @@
     "@knit-arcade/error-reports": "workspace:*",
     "@knit-arcade/game-module": "workspace:*",
     "@knit-arcade/game-tickets": "workspace:*",
+    "@knit-arcade/memory-grid-server": "workspace:*",
     "@knit-arcade/play-protocol": "workspace:*",
     "@sentry/node": "catalog:",
     "pino": "catalog:",
@@ -26,6 +29,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@knit-arcade/properties": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",

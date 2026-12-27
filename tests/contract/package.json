@@ -14,11 +14,13 @@
     "@knit-arcade/game-host": "workspace:*",
     "@knit-arcade/game-protocol": "workspace:*",
     "@knit-arcade/game-sdk": "workspace:*",
+    "@knit-arcade/play-protocol": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "zod": "catalog:"
   }
 }

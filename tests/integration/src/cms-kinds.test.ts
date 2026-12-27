@@ -1,4 +1,5 @@
 import { settingsKind } from "@knit-arcade/api/administration";
+import { createCatalogKinds } from "@knit-arcade/api/game-catalog";
 import { documentKinds } from "@knit-arcade/cms";
 import { SETTINGS_ID } from "@knit-arcade/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -16,6 +17,7 @@ import {
   startEnvironment,
   upload,
 } from "./cms-support.ts";
+import { describeGame, GAME_ORIGIN, PLATFORM_ORIGIN } from "./game-catalog-support.ts";
 import {
   createCaller,
   createThingKind,
@@ -39,11 +41,46 @@ const shippedPicture = {
 };
 const shippedId = newId();
 
-/** For each kind that the CMS offers: values that can be published, and other ones. */
-const examples: Readonly<Record<string, { readonly first: object; readonly second: object }>> = {
-  settings: { first: { contactEmail: "help@knit-arcade.test" }, second: { notice: "Hello" } },
-  items: { first: { name: "Hat", rarity: "common" }, second: { name: "Tall hat" } },
+interface Example {
+  /** A complete document, which is in force before the CMS knows it. */
+  readonly inForce: object;
+  /** Values of the form that can be published, and other ones. */
+  readonly first: object;
+  readonly second: object;
+}
+
+/** One for each kind that the CMS offers. A category goes before the game that refers to it. */
+const examples: Readonly<Record<string, Example>> = {
+  settings: {
+    inForce: { contactEmail: null, sharePicture: null, notice: { en: "From before" } },
+    first: { contactEmail: "help@knit-arcade.test" },
+    second: { notice: "Hello" },
+  },
+  items: {
+    inForce: { name: "From before", rarity: "rare" },
+    first: { name: "Hat", rarity: "common" },
+    second: { name: "Tall hat" },
+  },
+  "game-categories": {
+    inForce: { categoryId: "arcade", name: { en: "From before" }, position: 10 },
+    first: { name: "Quick games" },
+    second: { position: 20 },
+  },
+  games: {
+    inForce: describeGame("from-before", { screenshots: [describeGame("any").cover.landscape] }),
+    first: { title: "Meteor Rush", maxScore: 9000, inputs: ["touch"] },
+    second: { state: "hidden", capabilities: [], module: { identifier: "meteor-rush", major: 2 } },
+  },
 };
+
+const readExample = (slug: string): Example => {
+  const example = examples[slug];
+  if (example === undefined) throw new Error(`Add an example for ${slug}`);
+  return example;
+};
+const kinds = [...documentKinds, itemKind].toSorted(
+  (one, other) => Number(one.kind === "game") - Number(other.kind === "game"),
+);
 
 let environment: Environment;
 let mara: Person;
@@ -51,7 +88,14 @@ let caller: ReturnType<typeof createCaller>;
 
 beforeAll(async () => {
   environment = await startEnvironment({
-    platformKinds: [settingsKind, createThingKind()],
+    platformKinds: [
+      settingsKind,
+      createThingKind(),
+      ...createCatalogKinds({
+        clock: () => new Date(),
+        origins: { trusted: [GAME_ORIGIN], platform: PLATFORM_ORIGIN },
+      }),
+    ],
     cmsKinds: [itemKind],
   });
   await createThings(environment.platform.database);
@@ -68,15 +112,10 @@ const takeOver = async (collection: string) =>
   takenOverSchema.parse((await mara.write("POST", `/${collection}/take-over`)).body).takenOver;
 
 describe("the kinds of documents", () => {
-  it.each([...documentKinds, itemKind])(
+  it.each(kinds)(
     "of $slug can be taken over, edited and published",
     async ({ kind, slug, onlyId }) => {
-      const { first, second } = examples[slug] ?? { first: {}, second: {} };
-      expect(first).not.toEqual({});
-      const inForce =
-        kind === "settings"
-          ? { contactEmail: null, sharePicture: null, notice: { en: "From before" } }
-          : { name: "From before", rarity: "rare" };
+      const { inForce, first, second } = readExample(slug);
       const id = onlyId ?? newId();
       expect((await caller.publish(kind, id, 4, inForce)).status).toBe(200);
       expect(await takeOver(slug)).toBe(1);
@@ -86,10 +125,18 @@ describe("the kinds of documents", () => {
 
       const saved = readSaved(await mara.save(slug, id, { version: 4, ...first }));
       expect(saved.version).toBe(5);
-      expect(readPublication(await mara.publish(slug, id, 5)).state).toBe("accepted");
+      expect(readPublication(await mara.publish(slug, id, 5))).toMatchObject({
+        state: "accepted",
+        reasons: [],
+      });
       readSaved(await mara.save(slug, id, { version: 5, ...second }));
       expect(readPublication(await mara.publish(slug, id, 6)).state).toBe("accepted");
       expect(await readInForce(kind, id)).toMatchObject({ version: 6 });
+
+      // What was not changed is still exactly the same.
+      const changed = new Set([...Object.keys(first), ...Object.keys(second)]);
+      const kept = Object.entries(inForce).filter(([name]) => !changed.has(name));
+      expect((await readInForce(kind, id))?.document).toMatchObject(Object.fromEntries(kept));
     },
   );
 
@@ -163,11 +210,11 @@ describe("the kinds of documents", () => {
   });
 
   // [test:content-management/fr-013#1]
-  it.each([...documentKinds, itemKind])(
+  it.each(kinds)(
     "of $slug are refused by the platform with an amount of the economy",
-    async ({ kind, onlyId }) => {
+    async ({ kind, slug, onlyId }) => {
       const id = onlyId ?? newId();
-      const valid = kind === "settings" ? {} : { name: "Hat", rarity: "common" };
+      const { inForce: valid } = readExample(slug);
       const before = await readInForce(kind, id);
       for (const amount of ["price", "beads", "multiplier", "limit"]) {
         const refused = await caller.publish(kind, id, 50, { ...valid, [amount]: 500 });
@@ -205,6 +252,65 @@ describe("the kinds of documents", () => {
       contactEmail: null,
       notice: null,
       sharePicture: null,
+    });
+  });
+
+  it("bring a game with its pictures from an empty form into force, or name what is missing", async () => {
+    const category = readSaved(
+      await mara.create("game-categories", { categoryId: "puzzles", name: "Puzzles", position: 5 }),
+    );
+    await mara.publish("game-categories", category.id, 1);
+    const landscape = readUploaded(await upload(mara, createPng(16, 9), { alt: "Cards of felt" }));
+    const square = readUploaded(await upload(mara, createPng(9, 9), { decorative: true }));
+    const unnamed = readUploaded(await upload(mara, createPng(16, 9)));
+
+    const { id } = readSaved(await mara.create("games", { title: "Memory Grid" }));
+    const empty = readPublication(await mara.publish("games", id, 1));
+    expect(empty.state).toBe("refused");
+    const missing = empty.reasons?.map(({ field, code }) => `${field} ${code}`) ?? [];
+    expect(missing).toContain("gameId required");
+    expect(missing).toContain("state required");
+    expect(missing).toContain("cover.square required");
+    expect(missing).toContain("module.id required");
+    expect(missing.some((reason) => reason.startsWith("title"))).toBe(false);
+
+    const values = {
+      gameId: " memory-grid ",
+      state: "published",
+      categoryId: "puzzles",
+      position: 20,
+      shortDescription: "Find the pairs.",
+      description: "One.\n\nTwo.",
+      controls: "Turn two cards.",
+      inputs: ["keyboard", "touch"],
+      cover: { landscape: landscape.id, square: square.id },
+      screenshots: [{ entry: landscape.id }, { entry: unnamed.id }],
+      entryUrl: `${GAME_ORIGIN}/memory-grid/`,
+      protocolVersions: [1],
+      capabilities: ["diagnostics"],
+      module: { identifier: "memory-grid", major: 1 },
+      maxScore: 500,
+      minDurationSeconds: 0,
+    };
+    readSaved(await mara.save("games", id, { version: 1, ...values }));
+    const undescribed = readPublication(await mara.publish("games", id, 2));
+    expect(undescribed.reasons).toMatchObject([{ field: "screenshots.1.alt", code: "required" }]);
+
+    const screenshots = [{ entry: landscape.id }];
+    readSaved(await mara.save("games", id, { version: 2, screenshots }));
+    expect(readPublication(await mara.publish("games", id, 3))).toMatchObject({
+      state: "accepted",
+      version: 3,
+    });
+    const cover = { path: landscape.path, width: 16, height: 9, alt: { en: "Cards of felt" } };
+    expect((await readInForce("game", id))?.document).toMatchObject({
+      gameId: "memory-grid",
+      title: { en: "Memory Grid" },
+      description: { en: "One.\n\nTwo." },
+      cover: { landscape: cover, square: { path: square.path, alt: null } },
+      screenshots: [cover],
+      inputs: ["keyboard", "touch"],
+      module: { id: "memory-grid", major: 1 },
     });
   });
 });

@@ -58,7 +58,6 @@ export interface Blocks {
 
 const REASON = { min: 10, max: 500 };
 
-// [impl:player-identity/fr-019#1]
 export function createBlocks({
   clock,
   logger,

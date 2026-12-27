@@ -7,12 +7,21 @@ const applicationSchema = z.object({
   commit: commitSchema,
   image: z
     .string()
-    .regex(/^ghcr\.io\/mkots\/knit-arcade-[a-z]+@sha256:[\da-f]{64}$/, "Must name a digest"),
+    .regex(/^ghcr\.io\/mkots\/knit-arcade-[a-z-]+@sha256:[\da-f]{64}$/, "Must name a digest"),
 });
 const releaseSchema = z.object({
   version: z.string().regex(/^v\d+\.\d+\.\d+$/, "Must be a version such as v1.2.0"),
   commit: commitSchema,
-  applications: z.record(z.enum(APPLICATION_NAMES), applicationSchema),
+  applications: z.object({
+    api: applicationSchema,
+    // Releases from before an optional application do not have it, and can still be deployed.
+    "game-server": applicationSchema.optional(),
+    web: applicationSchema,
+    sandbox: applicationSchema,
+    "memory-grid": applicationSchema.optional(),
+    ui: applicationSchema,
+    jobs: applicationSchema,
+  } satisfies Record<ApplicationName, z.ZodType>),
 });
 
 /** The content of `release.json`, see the contract of the operations. */
@@ -24,6 +33,11 @@ export function parseRelease(content: string): Release {
     throw new Error(`The manifest is not valid\n${z.prettifyError(parsed.error)}`);
   }
   return parsed.data;
+}
+
+/** The applications that a release has, in the order of their deployment. */
+export function findApplications({ applications }: Pick<Release, "applications">) {
+  return APPLICATION_NAMES.filter((name) => applications[name] !== undefined);
 }
 
 interface AffectedOptions {
@@ -44,7 +58,10 @@ export async function findAffected({
   if (before === undefined) return [...APPLICATION_NAMES];
   const { applications } = before;
   const answers = await Promise.all(
-    APPLICATION_NAMES.map(async (name) => hasChanged(name, applications[name].commit)),
+    APPLICATION_NAMES.map(async (name) => {
+      const entry = applications[name];
+      return entry === undefined || hasChanged(name, entry.commit);
+    }),
   );
   if (answers.includes(undefined)) return [...APPLICATION_NAMES];
   return APPLICATION_NAMES.filter((_, index) => answers[index]);

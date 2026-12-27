@@ -2,7 +2,6 @@ import { deployStack } from "./deploy-stack.ts";
 import { nameTag, REPOSITORY } from "./deployment-tag.ts";
 import { ensureDomains } from "./domains.ts";
 import {
-  APPLICATION_NAMES,
   APPLICATIONS,
   type ApplicationName,
   type ApplicationStack,
@@ -11,7 +10,7 @@ import {
 import type { Pier } from "./pier.ts";
 import { requireDisk } from "./preflight.ts";
 import { Refusal } from "./refusal.ts";
-import type { Release } from "./release.ts";
+import { findApplications, type Release } from "./release.ts";
 import { attempt, createStack } from "./update-stack.ts";
 
 /** What happened to one application. */
@@ -28,7 +27,7 @@ interface Deployment {
 interface DeployOptions {
   readonly pier: Pier;
   readonly release: Release;
-  /** All applications of the release, or those to deploy or roll back alone. */
+  /** Those to deploy or roll back alone. Without it, all applications of the release. */
   readonly applications?: readonly ApplicationName[];
   readonly mask: (value: string) => void;
   /** Where Pier finds the tag of the release. */
@@ -43,11 +42,11 @@ interface DeployOptions {
 export async function deploy({
   pier,
   release,
-  applications = APPLICATION_NAMES,
+  applications,
   mask,
   repository = REPOSITORY,
 }: DeployOptions): Promise<Deployment[]> {
-  const selected = APPLICATION_NAMES.filter((name) => applications.includes(name));
+  const selected = selectApplications(release, applications);
   await requireDisk(pier);
   const environments = await readBorrowed(
     pier,
@@ -58,7 +57,7 @@ export async function deploy({
   const tag = nameTag(release.version);
   const deployments: Deployment[] = [];
   for (const application of selected) {
-    const { commit, image } = release.applications[application];
+    const { commit = "", image = "" } = release.applications[application] ?? {};
     // oxlint-disable-next-line eslint/no-await-in-loop -- a failure has to stop the ones after it
     const outcome = await replace(pier, application, { tag, repository, environments });
     deployments.push({
@@ -72,6 +71,16 @@ export async function deploy({
     if (outcome.reason !== undefined) break;
   }
   return deployments;
+}
+
+function selectApplications(
+  release: Release,
+  applications: readonly ApplicationName[] | undefined,
+): ApplicationName[] {
+  const known = findApplications(release);
+  const missing = applications?.filter((name) => !known.includes(name)) ?? [];
+  if (missing.length > 0) throw new Refusal(`${release.version} has no ${missing.join(", ")}`);
+  return known.filter((name) => applications?.includes(name) ?? true);
 }
 
 type Environments = ReadonlyMap<string, Readonly<Record<string, string>>>;
@@ -137,23 +146,33 @@ async function readBorrowed(
   stacks: readonly ApplicationStack[],
   mask: (value: string) => void,
 ): Promise<Environments> {
-  const owners = new Set(stacks.flatMap(({ borrowed = {} }) => Object.keys(borrowed)));
+  const owners = new Set(
+    stacks.flatMap(({ borrowed = {}, derived = {} }) => [
+      ...Object.keys(borrowed),
+      ...Object.values(derived).map(({ owner }) => owner),
+    ]),
+  );
   const available = new Map(
     await Promise.all(
       [...owners].map(async (name) => [name, await readOwner(pier, name)] as const),
     ),
   );
   const missing = new Set<string>();
-  const environments = stacks.map(({ name, borrowed = {} }) => {
-    const entries = Object.entries(borrowed).flatMap(([owner, credentials]) =>
-      credentials.map((credential): [string, string] => {
-        const value = available.get(owner)?.[credential] ?? "";
-        if (value === "") missing.add(`${credential} of ${owner}`);
-        else mask(value);
-        return [credential, value];
-      }),
+  const read = (owner: string, credential: string): string => {
+    const value = available.get(owner)?.[credential] ?? "";
+    if (value === "") missing.add(`${credential} of ${owner}`);
+    else mask(value);
+    return value;
+  };
+  const environments = stacks.map(({ name, borrowed = {}, derived = {} }) => {
+    const copies = Object.entries(borrowed).flatMap(([owner, credentials]) =>
+      credentials.map((credential) => [credential, read(owner, credential)] as const),
     );
-    return [name, Object.fromEntries(entries)] as const;
+    const others = Object.entries(derived).map(([key, { owner, credential, derive }]) => {
+      const value = read(owner, credential);
+      return [key, value === "" ? "" : derive(value)] as const;
+    });
+    return [name, Object.fromEntries([...copies, ...others])] as const;
   });
   if (missing.size > 0) throw new Refusal(`Missing or empty: ${[...missing].join(", ")}`);
   return new Map(environments);

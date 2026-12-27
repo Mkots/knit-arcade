@@ -68,8 +68,11 @@ export function openPage(socket: PlaySocket, address: string, context: PlayConte
       hasGreeted = true;
       stopWaiting();
       const admitted = admit(message, address, context, connection);
-      if (typeof admitted === "string") close(admitted);
-      else session = admitted;
+      if (typeof admitted !== "string") session = admitted;
+      else {
+        context.numbers.of(message.gameId)?.countRefusal(admitted);
+        close(admitted);
+      }
       return;
     }
     // Another page may have taken its place.

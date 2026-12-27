@@ -35,3 +35,27 @@
     animation-timeline: view();
   }
 }
+
+/*
+ * The picture of a card, larger than its frame on every side. Inside of a `group` it moves while a pointer is over the card, or while
+ * the keyboard has brought the focus there. The frame cuts it off, so no gap appears.
+ */
+@utility cover-drift {
+  position: absolute;
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  max-width: none;
+  object-fit: cover;
+  transition: transform 300ms ease-out;
+
+  .group:has(:focus-visible) & {
+    transform: translateY(-8px);
+  }
+
+  @media (hover: hover) {
+    .group:hover & {
+      transform: translateY(-8px);
+    }
+  }
+}

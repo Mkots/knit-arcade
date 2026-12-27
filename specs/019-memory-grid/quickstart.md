@@ -1,6 +1,6 @@
 # Quickstart: Check Memory Grid
 
-**After implementation.** Nothing of this exists yet. Paths and names are those of the [plan](./plan.md).
+The game and its demo exist. Section 4 waits for the purchases of game-integration and for the wallet.
 
 ## 1. The rules
 

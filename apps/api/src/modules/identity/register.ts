@@ -34,6 +34,7 @@ const NICKNAME_ATTEMPTS = 10;
 const CONFLICT = "idempotency_conflict";
 
 /** Creates an account with everything that belongs to it, or answers a repetition with the account of the first time. */
+// [impl:player-identity/fr-002#1]
 export async function register(
   dependencies: Dependencies,
   request: Registration,

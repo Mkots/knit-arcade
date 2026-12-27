@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo of one game</title>
+    <style>
+      body {
+        display: grid;
+        gap: 1rem;
+        margin: 1rem auto;
+        max-width: 60rem;
+        padding: 0 1rem;
+        font-family: system-ui, sans-serif;
+      }
+      iframe {
+        border: 1px solid;
+        height: 70vh;
+        min-height: 30rem;
+        width: 100%;
+      }
+      button {
+        min-height: 2.75rem;
+        padding: 0 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Demo of one game</h1>
+    <output id="state">Loading…</output>
+    <div id="game"></div>
+    <div>
+      <button id="again" type="button" disabled>Play again</button>
+      <button id="leave" type="button">Close the game</button>
+    </div>
+    <script type="module" src="/src/page.ts"></script>
+  </body>
+</html>

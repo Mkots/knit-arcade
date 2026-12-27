@@ -67,6 +67,7 @@ export function failSession(
   reason?: FailureReason,
 ): void {
   if (hasEnded(session)) return;
+  context.numbers.of(session.gameId)?.countFailure();
   closeState(session, context, "failed");
   stopTimer(session, "lease");
   session.connection?.close(bye);
@@ -104,6 +105,7 @@ async function report(
   stopTimer(session, "lease");
   if (answer === "invalid") {
     session.state = "failed";
+    context.numbers.of(session.gameId)?.countFailure();
     await reportFailure(session, context, "module_crash");
     return;
   }

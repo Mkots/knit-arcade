@@ -14,6 +14,11 @@ root = "packages/game-protocol"
 
 [[verify.reports]]
 runner = "specknit"
+source = "game-host"
+root = "packages/game-host"
+
+[[verify.reports]]
+runner = "specknit"
 source = "error-reports"
 root = "packages/error-reports"
 
@@ -41,6 +46,16 @@ root = "packages/game-module"
 runner = "specknit"
 source = "game-server"
 root = "apps/game-server"
+
+[[verify.reports]]
+runner = "specknit"
+source = "memory-grid"
+root = "games/memory-grid"
+
+[[verify.reports]]
+runner = "specknit"
+source = "memory-grid-server"
+root = "games/memory-grid/server"
 
 [[verify.reports]]
 runner = "specknit"

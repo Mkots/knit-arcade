@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+const GAMES = ["memory-grid", "meteor-rush", "dungeon-run"];
 const SANDBOX = "https://sandbox.knit-arcade.win";
 
 test("the start page tells that the platform is ready", async ({ page }) => {
@@ -21,6 +22,25 @@ test("an embedded game connects to the platform", async ({ page }) => {
   const game = page.frameLocator('iframe[title="Game Sandbox"]');
   await game.getByRole("button", { name: "Ping the platform" }).click();
   await expect(game.getByRole("status")).toHaveText("The platform answered");
+});
+
+test("a page can start a demo on the server of the games", async ({ page }) => {
+  await page.goto("/");
+  const askFor = (game: string): Promise<string> =>
+    page.evaluate(async (gameId) => {
+      const { promise, resolve } = Promise.withResolvers<string>();
+      const socket = new WebSocket("wss://play.knit-arcade.win/v1/play");
+      const hello = { type: "hello", mode: "demo", gameId, clientVersion: "1.0.0" };
+      socket.addEventListener("open", () => socket.send(JSON.stringify(hello)));
+      socket.addEventListener("message", ({ data }) => resolve(String(data)));
+      socket.addEventListener("close", ({ code }) => resolve(`closed with ${code}`));
+      const answer = await promise;
+      if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "exit" }));
+      return answer;
+    }, game);
+  // Not every game has to be released. One that the server knows is enough.
+  const answers = await Promise.all(GAMES.map(askFor));
+  expect(answers.join("\n")).toContain('"type":"welcome"');
 });
 
 for (const { name, address, ready, project } of [

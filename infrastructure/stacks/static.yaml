@@ -120,6 +120,10 @@ configs:
         import application sandbox https://knit-arcade.win
       }
 
+      http://memory.knit-arcade.win:8080 {
+        import application memory-grid https://knit-arcade.win
+      }
+
       http://ui.knit-arcade.win:8080 {
         import application ui 'none'
       }

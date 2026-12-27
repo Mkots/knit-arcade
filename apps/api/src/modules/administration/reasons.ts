@@ -51,14 +51,19 @@ function codeOf(issue: z.core.$ZodIssue): string {
   }
   if (issue.code === "invalid_value") return codeOfValue(issue);
   if (issue.code === "not_multiple_of") return "out_of_range";
-  if (issue.code === "invalid_type" && issue.input === undefined) return "required";
+  if (issue.code === "invalid_type" && isMissing(issue.input)) return "required";
   if (issue.code !== "custom") return "invalid";
   // A schema names its own code for a rule that Zod does not know.
   return z.object({ code: z.string() }).safeParse(issue.params).data?.code ?? "invalid";
 }
 
 function codeOfValue(issue: z.core.$ZodIssue): string {
-  return issue.input === undefined ? "required" : "not_in_list";
+  return isMissing(issue.input) ? "required" : "not_in_list";
+}
+
+/** A field that is left out and one with `null` mean the same. */
+function isMissing(input: unknown): boolean {
+  return input === undefined || input === null;
 }
 
 function isAmount(origin: string): boolean {

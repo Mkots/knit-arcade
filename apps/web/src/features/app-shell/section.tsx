@@ -19,8 +19,8 @@ interface SectionFrame<T> {
 
 interface EmptyState<T> {
   readonly isEmpty: (content: T) => boolean;
-  /** What is missing, and the next step if there is one. */
-  readonly empty: { readonly text: string; readonly step?: ReactNode };
+  /** What is missing, and the next step if there is one. A section that nobody misses is left out. */
+  readonly empty: { readonly text: string; readonly step?: ReactNode } | "left_out";
 }
 
 interface SectionProps<T> extends SectionFrame<T>, EmptyState<T> {
@@ -41,7 +41,7 @@ type LoadedSectionProps<T> = SectionFrame<T> &
 
 /** A part of a page that loads its own content. Whatever happens to it, the other parts keep working. */
 // [impl:app-shell/fr-012#1]
-export function Section<T>({ queryKey, load, ...props }: SectionProps<T>): ReactElement {
+export function Section<T>({ queryKey, load, ...props }: SectionProps<T>): ReactElement | null {
   const query = useQuery({
     queryKey,
     queryFn: ({ signal }) => loadInTime(load, signal),
@@ -61,7 +61,7 @@ export function LoadedSection<T>({
   controls,
   hidesOutdated = false,
   children,
-}: LoadedSectionProps<T>): ReactElement {
+}: LoadedSectionProps<T>): ReactElement | null {
   const headingId = useId();
   const { error, isFetching, refetch } = query;
   const data = hidesOutdated && error !== null ? undefined : query.data;
@@ -73,6 +73,7 @@ export function LoadedSection<T>({
   else if (data === undefined) {
     content = <Failed failure={describeFailure(error)} onRetry={() => void refetch()} />;
   } else if (empty !== undefined && isEmpty?.(data) === true) {
+    if (empty === "left_out") return null;
     content = (
       <SectionState mood="sleeping" text={empty.text}>
         {empty.step}
