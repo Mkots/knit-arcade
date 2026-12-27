@@ -183,5 +183,12 @@ it("logs a refusal with its code and kind, and without the balance", async () =>
   const { requestId, code, kind, ...others } = JSON.parse(line ?? "{}");
   expect({ code, kind }).toEqual({ code: "refill_balance_sufficient", kind: "daily_refill" });
   expect(requestId).toEqual(expect.any(String));
-  expect(JSON.stringify(others)).not.toMatch(/77|beads/);
+  // Exactly these fields, so nothing else can carry the balance.
+  expect(others).toEqual({
+    level: 30,
+    time: expect.any(Number),
+    pid: expect.any(Number),
+    hostname: expect.any(String),
+    msg: "operation refused",
+  });
 });
