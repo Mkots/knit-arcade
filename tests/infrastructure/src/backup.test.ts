@@ -246,7 +246,7 @@ describe("Backups", () => {
       ${readKeys}`);
     const [asset, players, keys = ""] = output.split("\n").slice(-3);
     expect([asset, players]).toEqual(["assets/public/level.txt", "50000"]);
-    expect(keys.split(",")).toHaveLength(3);
+    expect(keys.split(",")).toHaveLength(4);
     expect(keys.split(",").filter((key) => credentials.includes(key))).toEqual([]);
     // The same search finds the token in the database that is in use.
     const live = "/var/lib/docker/volumes/knit-arcade-errors/_data";
