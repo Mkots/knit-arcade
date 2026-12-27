@@ -49,7 +49,7 @@ export interface Neighbours {
 
 type Routes = ReturnType<typeof createWalletRoutes>;
 
-interface WalletSettings {
+export interface WalletSettings {
   readonly names?: SubjectNames;
   /** The routes of another module that uses the wallet. */
   readonly addRoutes?: (neighbours: Neighbours) => Routes;
@@ -238,6 +238,10 @@ export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}
           return rows.length;
         })
         .toBeGreaterThanOrEqual(count),
+    /** Every way into the modules, such as `POST /v1/wallet/refill`. */
+    paths: app.routes
+      .filter(({ method, path }) => method !== "ALL" && path.startsWith("/v1/"))
+      .map(({ method, path }) => `${method} ${path}`),
     request: async (method: string, path: string, settings: RequestSettings = {}) => {
       const { player, key, body: content } = settings;
       const headers = new Headers({ "x-gateway-key": GATEWAY_KEY });

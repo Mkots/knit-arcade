@@ -140,7 +140,7 @@ test.describe("Everybody can use the wallet", () => {
         ),
       ).toBeGreaterThanOrEqual(2);
     };
-    const announcement = page.getByRole("main").getByRole("status");
+    const announcement = balance(page).getByRole("status");
     await expect(announcement).toBeEmpty();
     await tabTo("Fill up to 100 beads");
     await page.keyboard.press("Enter");

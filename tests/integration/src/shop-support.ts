@@ -18,7 +18,12 @@ import {
   shopSchema,
 } from "@knit-arcade/contracts";
 
-import { describeStitches, type Neighbours, startWallet } from "./wallet/fixture.ts";
+import {
+  describeStitches,
+  type Neighbours,
+  startWallet,
+  type WalletSettings,
+} from "./wallet/fixture.ts";
 
 export const WEB_ORIGIN = "https://knit-arcade.example";
 export const MEDIA_URL = "https://assets.example/media";
@@ -68,7 +73,7 @@ export interface PurchaseAnswer {
 }
 
 /** The shop with the real wallet, a clock that only the test moves, and the items that come with the platform. */
-export async function startShop() {
+export async function startShop({ addRoutes }: Pick<WalletSettings, "addRoutes"> = {}) {
   let isOpen = true;
   const createOptions = ({ wallet, accounts, ...common }: Neighbours): ShopOptions => ({
     ...common,
@@ -89,7 +94,11 @@ export async function startShop() {
       item: async (tx, ids) =>
         new Map(Array.from(await itemsById(tx, ids), ([id, { name }]) => [id, name])),
     },
-    addRoutes: (neighbours) => createShop(createOptions(neighbours)).routes,
+    addRoutes: (neighbours) => {
+      const { routes } = createShop(createOptions(neighbours));
+      if (addRoutes !== undefined) routes.route("/", addRoutes(neighbours));
+      return routes;
+    },
   });
   const { database, clock, logger, run, request } = platform;
   const shop = createShop(createOptions(platform));
