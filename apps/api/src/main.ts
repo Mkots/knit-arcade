@@ -7,6 +7,12 @@ import { pino } from "pino";
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
 import { startErrorReports } from "./error-reports.ts";
+import { createInternalApp } from "./internal-server.ts";
+import {
+  applyShippedDefinitions,
+  type DefinitionKind,
+  settingsKind,
+} from "./modules/administration/index.ts";
 import { createShutdown } from "./shutdown.ts";
 
 const config = readConfig(process.env);
@@ -35,16 +41,36 @@ const app = createApp({
   },
 });
 
+const clock = () => new Date();
+/** Everything that the CMS can publish. Each module adds its kinds. */
+const kinds: readonly DefinitionKind[] = [settingsKind];
+const internalApp = createInternalApp({
+  logger,
+  database,
+  clock,
+  kinds,
+  proofKeys: config.proofKeys,
+  reportError: errorReports.report,
+});
+
+const internalServer = serve(
+  { fetch: internalApp.fetch, hostname: config.internal.host, port: config.internal.port },
+  ({ port }) => logger.info({ port }, "listening internally"),
+);
 const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
   logger.info({ port }, "listening");
 });
+void applyShippedDefinitions({ database, clock, logger }, kinds);
 
 const shutdown = createShutdown({
   logger,
   exit: (code) => process.exit(code),
   steps: [
     // Waits for the requests in progress.
-    () => new Promise((resolve) => server.close(resolve)),
+    () =>
+      Promise.all(
+        [server, internalServer].map((one) => new Promise((resolve) => one.close(resolve))),
+      ),
     () => database.destroy(),
     () => {
       valkey.disconnect();

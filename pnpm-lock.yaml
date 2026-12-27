@@ -748,6 +748,12 @@ importers:
 
   tests/contract:
     devDependencies:
+      '@knit-arcade/api':
+        specifier: workspace:*
+        version: link:../../apps/api
+      '@knit-arcade/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@knit-arcade/game-host':
         specifier: workspace:*
         version: link:../../packages/game-host
@@ -862,6 +868,9 @@ importers:
 
   tests/integration:
     devDependencies:
+      '@hono/node-server':
+        specifier: 'catalog:'
+        version: 2.2.0(hono@5.0.5)
       '@knit-arcade/api':
         specifier: workspace:*
         version: link:../../apps/api
@@ -886,6 +895,9 @@ importers:
       kysely:
         specifier: 'catalog:'
         version: 0.29.10
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

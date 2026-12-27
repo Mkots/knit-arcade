@@ -17,6 +17,7 @@ const api = spawn(process.execPath, [entry], {
     DATABASE_URL: postgres.getConnectionUri(),
     VALKEY_URL: getValkeyUrl(valkey),
     API_PORT: new URL(API).port,
+    INTERNAL_PORT: "0",
     WEB_ORIGIN: WEB,
     LOG_LEVEL: "warn",
   },

@@ -1,30 +1,38 @@
-import type { ErrorEnvelope } from "@knit-arcade/contracts";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import type { Logger } from "pino";
 
+import { failure } from "./failure.ts";
 import type { Probe } from "./modules/health/readiness.ts";
 import { createHealthRoutes } from "./modules/health/routes.ts";
 
-interface AppOptions {
+interface BaseOptions {
   readonly logger: Logger;
+  readonly reportError: (error: unknown, requestId: string) => void;
+}
+
+interface AppOptions extends BaseOptions {
   /** The only origin whose pages may read responses. */
   readonly webOrigin: string;
   readonly probes: Readonly<Record<string, Probe>>;
-  readonly reportError: (error: unknown, requestId: string) => void;
 }
 
 interface AppEnvironment {
   Variables: { requestId: string };
 }
 
-export function createApp({
-  logger,
-  webOrigin,
-  probes,
-  reportError,
-}: AppOptions): Hono<AppEnvironment> {
+export function createApp({ webOrigin, probes, ...base }: AppOptions): Hono<AppEnvironment> {
+  const app = createBaseApp(base);
+  app.use(secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
+  app.use(cors({ origin: webOrigin, exposeHeaders: ["x-request-id"] }));
+
+  app.route("/health", createHealthRoutes(probes));
+  return app;
+}
+
+/** What both listeners share: an identifier and a line in the log for each request, and the envelope of failures. */
+export function createBaseApp({ logger, reportError }: BaseOptions): Hono<AppEnvironment> {
   const app = new Hono<AppEnvironment>();
 
   app.use(async (context, next) => {
@@ -44,10 +52,6 @@ export function createApp({
       "request",
     );
   });
-  app.use(secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
-  app.use(cors({ origin: webOrigin, exposeHeaders: ["x-request-id"] }));
-
-  app.route("/health", createHealthRoutes(probes));
 
   // [impl:engineering-foundation/fr-009#1]
   app.notFound((context) =>
@@ -64,8 +68,4 @@ export function createApp({
   });
 
   return app;
-}
-
-function failure(code: string, message: string, requestId: string): ErrorEnvelope {
-  return { error: { code, message, requestId } };
 }

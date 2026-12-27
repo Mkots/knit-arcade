@@ -16,6 +16,8 @@ describe("readConfig", () => {
       databaseUrl: valid.DATABASE_URL,
       valkeyUrl: valid.VALKEY_URL,
       port: 3001,
+      internal: { host: "127.0.0.1", port: 4001 },
+      proofKeys: new Map(),
       webOrigin: valid.WEB_ORIGIN,
       logLevel: "info",
       reports: undefined,
@@ -28,6 +30,8 @@ describe("readConfig", () => {
       API_PORT: "70000",
       WEB_ORIGIN: "http://localhost:3000/path",
       LOG_LEVEL: "loud",
+      INTERNAL_PORT: "internal",
+      ADMIN_PROOF_PUBLIC_KEYS: '{"cms-1":"no key"}',
       SENTRY_DSN: "secret-address",
     };
     const read = (): unknown => readConfig(invalid);
@@ -37,6 +41,8 @@ describe("readConfig", () => {
       "API_PORT",
       "WEB_ORIGIN",
       "LOG_LEVEL",
+      "INTERNAL_PORT",
+      "ADMIN_PROOF_PUBLIC_KEYS",
       "SENTRY_DSN",
     ]) {
       expect(read).toThrow(name);

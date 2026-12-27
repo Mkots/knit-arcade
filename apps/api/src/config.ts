@@ -5,14 +5,23 @@ import {
 } from "@knit-arcade/error-reports";
 import { z } from "zod";
 
+import { type ProofKeys, proofKeysSchema } from "./modules/administration/index.ts";
+
+const portSchema = z
+  .string()
+  .regex(/^\d+$/, "Must be a number")
+  .transform(Number)
+  .pipe(z.int().max(65_535));
+
 const environmentSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   VALKEY_URL: z.url({ protocol: /^rediss?$/ }),
-  API_PORT: z
-    .string()
-    .regex(/^\d+$/, "Must be a number")
-    .transform(Number)
-    .pipe(z.int().max(65_535)),
+  API_PORT: portSchema,
+  // Only this machine reaches the internal listener, unless somebody chooses another address.
+  INTERNAL_HOST: z.string().min(1).default("127.0.0.1"),
+  INTERNAL_PORT: z.string().default("4001").pipe(portSchema),
+  // Without a key, no request of the CMS is accepted.
+  ADMIN_PROOF_PUBLIC_KEYS: z.string().default("{}").pipe(proofKeysSchema),
   WEB_ORIGIN: z
     .url({ protocol: /^https?$/ })
     .refine((value) => URL.parse(value)?.origin === value, "Must be an origin without a path"),
@@ -24,6 +33,8 @@ interface ApiConfig {
   readonly databaseUrl: string;
   readonly valkeyUrl: string;
   readonly port: number;
+  readonly internal: { readonly host: string; readonly port: number };
+  readonly proofKeys: ProofKeys;
   readonly webOrigin: string;
   readonly logLevel: string;
   readonly reports: ReportSettings | undefined;
@@ -39,6 +50,8 @@ export function readConfig(environment: Environment): ApiConfig {
     databaseUrl: data.DATABASE_URL,
     valkeyUrl: data.VALKEY_URL,
     port: data.API_PORT,
+    internal: { host: data.INTERNAL_HOST, port: data.INTERNAL_PORT },
+    proofKeys: data.ADMIN_PROOF_PUBLIC_KEYS,
     webOrigin: data.WEB_ORIGIN,
     logLevel: data.LOG_LEVEL,
     reports: readReportSettings(data),

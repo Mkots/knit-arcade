@@ -8,6 +8,7 @@
     "test:integration": "vitest run"
   },
   "devDependencies": {
+    "@hono/node-server": "catalog:",
     "@knit-arcade/api": "workspace:*",
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/database": "workspace:*",
@@ -16,6 +17,7 @@
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",
     "kysely": "catalog:",
+    "pino": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
