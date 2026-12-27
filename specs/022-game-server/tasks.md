@@ -102,14 +102,14 @@ Nothing starts before the owner has accepted the amendment 2.0.0 of the constitu
 
 **Goal**: One command plays one game without the platform. **Independent test**: start the counter game alone and play it in a browser without a network.
 
-- [ ] T047 [US6] Write the client of the counter game with the SDK in tests/counter-game/index.html, tests/counter-game/src/client.ts and tests/counter-game/vite.config.ts (`req:game-server/fr-019#1`)
+- [x] T047 [US6] Write the client of the counter game with the SDK in tests/counter-game/index.html, tests/counter-game/src/client.ts and tests/counter-game/vite.config.ts (`req:game-server/fr-019#1`)
 - [ ] T048 [US6] Test "A developer starts one game alone and plays it in the browser without a network" (test:game-server/fr-019), and that no list of released applications contains the demo, in tests/e2e/src/standalone-demo.spec.ts (`req:game-server/fr-019#1`) (tag)
-- [ ] T049 [US6] Write the page and the command in apps/game-demo/package.json, apps/game-demo/index.html, apps/game-demo/vite.config.ts, apps/game-demo/src/page.ts and apps/game-demo/src/main.ts, and its zone in fallow.toml (depends on T031) (`req:game-server/fr-019#1`) (tag)
+- [x] T049 [US6] Write the page and the command in apps/game-demo/package.json, apps/game-demo/index.html, apps/game-demo/vite.config.ts, apps/game-demo/src/page.ts and apps/game-demo/src/main.ts, and its zone in fallow.toml (depends on T031) (`req:game-server/fr-019#1`) (tag)
 
 ## Phase 9: Production and Polish
 
-- [ ] T050 Test "The server is ready while the Platform API is down, and logs its numbers without a ticket" (test:game-server/fr-020) in tests/integration/src/game-server/health.test.ts (`req:game-server/fr-020#1`) (tag)
-- [ ] T051 Implement health and numbers in apps/game-server/src/numbers.ts, and use them in apps/game-server/src/server.ts, apps/game-server/src/supervisor.ts and apps/game-server/src/reports.ts (`req:game-server/fr-020#1`) (tag)
+- [x] T050 Test "The server is ready while the Platform API is down, and logs its numbers without a ticket" (test:game-server/fr-020) in tests/integration/src/game-server/health.test.ts (`req:game-server/fr-020#1`) (tag)
+- [x] T051 Implement health and numbers in apps/game-server/src/numbers.ts, and use them in apps/game-server/src/server.ts, apps/game-server/src/supervisor.ts and apps/game-server/src/reports.ts (`req:game-server/fr-020#1`) (tag)
 - [ ] T052 Test "A game is added to the server without access to a store or a player" (test:game-server/fr-001) in tests/infrastructure/src/game-server.test.ts: the networks and settings of the stack, that only its container is replaced by a release, that the start fails with an incomplete setting, and that fields about a player in a ticket or an answer are not passed on (`req:game-server/fr-001#1`) (tag)
 - [ ] T053 Test in tests/tooling/src/boundaries.test.ts that only the Game Server may import modules of games, and that a client may only import ./messages (`req:game-server/fr-001#1`)
 - [ ] T054 Define the stack in infrastructure/stacks/game-server.yaml, and add the application, its name, its credentials and its error project to infrastructure/operations/src/inventory.ts, infrastructure/operations/src/domains.ts and infrastructure/operations/src/credentials.ts (`req:game-server/fr-001#1`)
