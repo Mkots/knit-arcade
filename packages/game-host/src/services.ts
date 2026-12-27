@@ -5,6 +5,8 @@ import type {
   ProtocolErrorCode,
 } from "@knit-arcade/game-protocol";
 
+import type { DeclineReason, PurchaseKind } from "./purchases.ts";
+
 export interface Refusal {
   readonly ok: false;
   readonly code: ProtocolErrorCode;
@@ -56,4 +58,26 @@ export interface PaidSession {
   >;
   /** Gives the stake of a session back that has not started. */
   readonly cancel: () => Promise<"cancelled" | "not_cancellable" | "unavailable">;
+  /** What the player would pay right now, and the way to do it. It charges nothing itself. */
+  readonly quote: (kind: PurchaseKind) => Promise<
+    | {
+        readonly status: "offered";
+        readonly price: number;
+        readonly balance: number;
+        /** Pays once for each key, however often it is called. */
+        readonly buy: (
+          key: string,
+          signal: AbortSignal,
+        ) => Promise<
+          /** For the continue, or the start of the new session. Null if a repeated answer finds it used. */
+          | { readonly status: "bought"; readonly ticket: string | null }
+          | { readonly status: "declined"; readonly reason: DeclineReason }
+          /** Nobody knows whether it was paid. */
+          | { readonly status: "unanswered" }
+        >;
+      }
+    /** The platform does not know yet that the game was lost or has ended. */
+    | { readonly status: "pending" }
+    | { readonly status: "declined"; readonly reason: DeclineReason }
+  >;
 }

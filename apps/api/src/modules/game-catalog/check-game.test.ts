@@ -49,7 +49,7 @@ const text = (length: number) => ({ en: "x".repeat(length) });
 const pictures = (length: number) => Array.from({ length }, () => picture);
 const cover = (change: object) => ({ cover: { landscape: { ...picture, ...change }, square } });
 
-// [test:game-catalog/fr-001#1]
+// [test:game-catalog/fr-001#2]
 describe("A complete definition of a game is accepted, and one with a value outside of its limits is not", () => {
   it("accepts a complete definition, and names each part that is missing", () => {
     expect(check({})).toEqual([]);
@@ -62,7 +62,7 @@ describe("A complete definition of a game is accepted, and one with a value outs
   it.each<[string, object[], [object, string][]]>([
     [
       "identifier",
-      ["go", "a".repeat(40), "a-1"].map((gameId) => ({ gameId })),
+      ["go", "a".repeat(40), "a-1"].map((gameId) => ({ gameId, module: { id: gameId, major: 1 } })),
       [
         [{ gameId: "a" }, "gameId too_short"],
         [{ gameId: "a".repeat(41) }, "gameId too_long"],
@@ -144,12 +144,13 @@ describe("A complete definition of a game is accepted, and one with a value outs
     [
       "rules and limits of results",
       [
-        { module: { id: "go", major: 1 }, maxScore: 1, minDurationSeconds: 0 },
+        { module: { id: "meteor-rush", major: 2 }, maxScore: 1, minDurationSeconds: 0 },
         { maxScore: 1_000_000, minDurationSeconds: 900 },
       ],
       [
         [{ module: { id: "Go", major: 1 } }, "module.id invalid"],
-        [{ module: { id: "go", major: 0 } }, "module.major out_of_range"],
+        [{ module: { id: "memory-grid", major: 1 } }, "module.id other_game"],
+        [{ module: { id: "meteor-rush", major: 0 } }, "module.major out_of_range"],
         [{ maxScore: 0 }, "maxScore out_of_range"],
         [{ maxScore: 1_000_001 }, "maxScore out_of_range"],
         [{ minDurationSeconds: -1 }, "minDurationSeconds out_of_range"],

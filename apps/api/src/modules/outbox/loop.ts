@@ -1,8 +1,10 @@
 import { describeFailure } from "../../migration-failure.ts";
 import { deliverNext, type DeliveryOptions } from "./deliver.ts";
+import { readBacklog } from "./pending.ts";
 import { removeOldEvents } from "./retention.ts";
 
 const LOOK_EVERY_MS = 1000;
+const COUNT_EVERY_MS = 60_000;
 const REMOVE_EVERY_MS = 60 * 60 * 1000;
 
 /** How many deliveries run at the same time. Those of events about many accounts can only have the first places. */
@@ -27,7 +29,8 @@ export function createLoop(options: DeliveryOptions): DeliveryLoop {
   let isDatabaseLost = false;
   let deliveries: Promise<unknown> = Promise.resolve();
   let removal: Promise<unknown> = Promise.resolve();
-  let timer: NodeJS.Timeout | undefined;
+  let count: Promise<unknown> = Promise.resolve();
+  let timers: NodeJS.Timeout[] = [];
   let nextWake = Promise.withResolvers<void>();
 
   const wake = (): void => {
@@ -71,6 +74,14 @@ export function createLoop(options: DeliveryOptions): DeliveryLoop {
     });
   };
 
+  const writeNumbers = (): void => {
+    count = readBacklog(database, now()).then(
+      (backlog) => logger.info(backlog, "open deliveries"),
+      // A lost database is reported by the deliveries.
+      () => {},
+    );
+  };
+
   return {
     wake,
     start: () => {
@@ -78,15 +89,16 @@ export function createLoop(options: DeliveryOptions): DeliveryLoop {
       const run = new AbortController();
       running = run;
       deliveries = Promise.all(PLACES.map((place) => fill(place, run)));
-      timer = setInterval(remove, REMOVE_EVERY_MS);
+      timers = [setInterval(remove, REMOVE_EVERY_MS), setInterval(writeNumbers, COUNT_EVERY_MS)];
       remove();
+      writeNumbers();
     },
     stop: async () => {
       running?.abort();
       running = undefined;
-      clearInterval(timer);
+      for (const timer of timers) clearInterval(timer);
       wake();
-      await Promise.all([deliveries, removal]);
+      await Promise.all([deliveries, removal, count]);
     },
   };
 }

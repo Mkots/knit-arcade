@@ -1,7 +1,7 @@
 import type { GameSession } from "@knit-arcade/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createPaidSession } from "./platform-services.ts";
+import { createPaidSession, declineReason } from "./platform-services.ts";
 
 const session: GameSession = {
   id: "0199d2b0-7c1e-7a30-8a51-3f0c2b9e4d10",
@@ -150,5 +150,90 @@ describe("An open session", () => {
 
     ask.mockResolvedValueOnce(refusal(409, "not_cancellable"));
     await expect(paid.cancel()).resolves.toBe("not_cancellable");
+  });
+});
+
+const wallet = (beads: number) => ({
+  beads,
+  stitches: 0,
+  refill: { state: "balance_sufficient", belowBeads: 10, fillsUpTo: 100, nextAt: null },
+});
+
+/** Answers the two questions that come before the player is asked. */
+const answerQuote = (known: GameSession, beads = 950): void => {
+  ask.mockResolvedValueOnce(answer(200, known)).mockResolvedValueOnce(answer(200, wallet(beads)));
+};
+
+describe("A purchase in a session", () => {
+  const path = `/api/v1/game-sessions/${session.id}`;
+  const offer = { number: 1, price: 25, expiresAt: "2026-12-27T12:01:00.000Z" } as const;
+  const lost: GameSession = { ...session, state: "awaiting_continue", offer };
+  const refunded: GameSession = {
+    ...session,
+    state: "refunded",
+    refund: { reason: "module_crash", amount: 50 },
+  };
+  const { signal } = new AbortController();
+
+  it("has the price of the platform, and sends the offered number with its key", async () => {
+    answerQuote(lost);
+    const quote = await resume().quote("continue");
+    if (quote.status !== "offered") throw new Error("Nothing is offered");
+    expect(quote).toMatchObject({ price: 25, balance: 950 });
+    ask
+      .mockResolvedValueOnce(refusal(503, "unavailable"))
+      .mockResolvedValueOnce(answer(200, { session: lost, continueTicket: "continue-1" }));
+    await expect(quote.buy("key-1", signal)).resolves.toEqual({ status: "unanswered" });
+    await expect(quote.buy("key-1", signal)).resolves.toEqual({
+      status: "bought",
+      ticket: "continue-1",
+    });
+    const paid = { path: `${path}/continues`, method: "POST", key: "key-1", body: { number: 1 } };
+    expect(requests().slice(2)).toEqual([paid, paid]);
+  });
+
+  it("begins an extra attempt with the stake of the session that has ended", async () => {
+    answerQuote(refunded, 30);
+    const services = resume();
+    const quote = await services.quote("extra_attempt");
+    if (quote.status !== "offered") throw new Error("Nothing is offered");
+    expect(quote).toMatchObject({ price: 50, balance: 30 });
+    const next = { ...session, id: "0199d2b0-7c1e-7a30-8a51-3f0c2b9e4d11" };
+    ask.mockResolvedValueOnce(answer(201, { session: next, ticket: "ticket-2" }));
+    await expect(quote.buy("key-2", signal)).resolves.toEqual({
+      status: "bought",
+      ticket: "ticket-2",
+    });
+    expect(requests().at(-1)).toMatchObject({ body: { extraAttemptOf: session.id } });
+    expect(onSession).toHaveBeenLastCalledWith(next);
+
+    // From now on, everything is about the new session.
+    ask.mockResolvedValueOnce(answer(200, { ticket: "ticket-3", continueTicket: null }));
+    await services.renew();
+    expect(requests().at(-1)?.path).toBe(`/api/v1/game-sessions/${next.id}/ticket`);
+  });
+
+  it("waits for a platform that is behind the Game Server", async () => {
+    answerQuote({ ...session, state: "active" });
+    await expect(resume().quote("continue")).resolves.toEqual({ status: "pending" });
+    answerQuote(lost);
+    await expect(resume().quote("extra_attempt")).resolves.toEqual({ status: "pending" });
+    answerQuote(refunded);
+    await expect(resume().quote("continue")).resolves.toEqual({
+      status: "declined",
+      reason: "not_available",
+    });
+  });
+
+  it.each([
+    ["insufficient_balance", "insufficient_balance"],
+    ["sign_in_required", "sign_in_required"],
+    ["tournament_not_available", "not_available"],
+    ["part_closed", "not_available"],
+    ["account_blocked", "not_available"],
+    ["unavailable", "unavailable"],
+    ["something_new", "unavailable"],
+  ])("tells the game about %s with the reason %s", (code, reason) => {
+    expect(declineReason(code)).toBe(reason);
   });
 });

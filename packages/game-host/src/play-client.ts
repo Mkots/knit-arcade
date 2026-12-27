@@ -65,6 +65,8 @@ export interface PlayClient {
   readonly command: (command: MethodPayloads["play.command"]) => void;
   /** Ends the session, at once or after the next return. */
   readonly exit: () => void;
+  /** Lets the game go on with a continue that was paid. Without a connection, the next one brings its own ticket. */
+  readonly goOn: (ticket: string) => void;
   /** The game was loaded again and counts its commands from the beginning. */
   readonly restartNumbers: () => void;
   readonly lastSeq: () => number;
@@ -253,6 +255,9 @@ export function startPlayClient(options: PlayClientOptions): PlayClient {
     exit: () => {
       isLeaving = true;
       if (state === "playing") connection?.send({ type: "exit" });
+    },
+    goOn: (ticket) => {
+      if (state === "playing") connection?.send({ type: "continue", ticket });
     },
     restartNumbers: numbers.restart,
     lastSeq: numbers.lastSeq,

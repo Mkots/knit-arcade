@@ -70,7 +70,7 @@ The tables are in [data-model.md](./data-model.md), the interfaces in [contracts
 
 `apps/api/src/modules/game-sessions` has the rules as pure functions, one file for each operation, the two sets of routes, and an `index.ts` with `settledSessionCount`,
 `hasOpenSessions`, `settledSessions`, `sessionsForAdmin` and the interfaces `SessionStartGuard` and `SettlementParticipant`. `apps/api/src/modules/outbox` has `publish`, the delivery and
-`hasPendingEvents`, and knows no event by name. The composition root in `apps/api/src/app.ts` passes in the wallet, accounts, catalog, switches, guard and participants.
+`hasPendingEvents`, and knows no event by name. The composition root in `apps/api/src/main.ts` passes in the wallet, accounts, catalog, switches, guard and participants.
 
 ```ts
 interface SessionStartGuard {

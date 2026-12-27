@@ -49,6 +49,7 @@ it("answers everything that the page of an offered game shows", async () => {
   });
 });
 
+// [test:game-catalog/fr-012#1]
 it("only names a game that was published before", async () => {
   const id = await arcade.addGame("meteor-rush", { title: { en: "Meteor Rush" } });
   const withdrawn = { status: "withdrawn", game: { id: "meteor-rush", title: "Meteor Rush" } };
@@ -62,6 +63,7 @@ it("only names a game that was published before", async () => {
   }
 });
 
+// [test:game-catalog/fr-012-unknown#1]
 it("answers for a game that was only ever hidden exactly like for an unknown one", async () => {
   await arcade.addGame("planned", { state: "hidden" });
   const readFailure = async (gameId: string) => {

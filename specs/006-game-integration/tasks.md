@@ -43,7 +43,7 @@ Messages, rights and limits. Every story needs them.
 
 - [x] T012 [P] [US1] Test start and refusals in tests/contract/src/play.test.ts: "A paid session starts after the game is ready, with one charge" (`test:game-integration/fr-003`), "The game reports a second time that it is ready" (`test:game-integration/fr-003-repeat`), "The game is connected for 60 seconds without being ready" (`test:game-integration/fr-004`), "The start of a charged session is not confirmed at first" (`test:game-integration/fr-003-unconfirmed`) (`req:game-integration/fr-003#1`, `req:game-integration/fr-004#1`) (tag)
 - [x] T013 [P] [US1] Test the relay and the lifecycle in tests/contract/src/relay.test.ts, also that a demo with a lost connection ends with `failed`: "A command reaches the Game Server and its state reaches the game, both unchanged" (`test:game-integration/fr-005`), "A command during a pause" (`test:game-integration/fr-005-refused`), "The game follows a session from the start through a pause to the end" (`test:game-integration/fr-007`), "The game reloads in its frame during a session" (`test:game-integration/fr-008`) (`req:game-integration/fr-005#1`, `req:game-integration/fr-007#1`, `req:game-integration/fr-008#1`) (tag)
-- [ ] T014 [P] [US1] Test the page in a browser in tests/e2e/src/play.spec.ts: "A visitor plays a game in a frame that cannot leave its place" (`test:game-integration/fr-001`), "A link to the play page is opened without a choice" (`test:game-integration/fr-003-link`), "A game from the file is opened without a choice" (`test:game-integration/fr-003-file`), "The visitor sees that the game is loading and that nothing is charged yet" (`test:game-integration/fr-003-loading`), "The player sees the result and what it is worth, outside of the frame" (`test:game-integration/fr-007-result`), "The Game Server is lost and the refund arrives after 75 seconds" (`test:game-integration/fr-007-refund`), "The player leaves a paid session and is asked first" (`test:game-integration/fr-009`), "The same session is opened in another tab" (`test:game-integration/fr-008-takeover`) (`req:game-integration/fr-001#1`, `req:game-integration/fr-009#1`) (tag)
+- [x] T014 [P] [US1] Test the page in a browser in tests/e2e/src/play.spec.ts: "A visitor plays a game in a frame that cannot leave its place" (`test:game-integration/fr-001`), "A link to the play page is opened without a choice" (`test:game-integration/fr-003-link`), "A game from the file is opened without a choice" (`test:game-integration/fr-003-file`), "The visitor sees that the game is loading and that nothing is charged yet" (`test:game-integration/fr-003-loading`), "The player sees the result and what it is worth, outside of the frame" (`test:game-integration/fr-007-result`), "The Game Server is lost and the refund arrives after 75 seconds" (`test:game-integration/fr-007-refund`), "The player leaves a paid session and is asked first" (`test:game-integration/fr-009`), "The same session is opened in another tab" (`test:game-integration/fr-008-takeover`) (`req:game-integration/fr-001#1`, `req:game-integration/fr-009#1`) (tag)
 - [x] T015 [P] [US1] Test the speed of the relay with 10 commands and 20 states in a second in tests/e2e/src/play-speed.spec.ts: "Messages are passed on within 50 milliseconds" (`test:game-integration/sc-001`) (`req:game-integration/sc-001#1`) (tag)
 - [x] T016 [P] [US1] Test the focus in a browser in tests/e2e/src/play-focus.spec.ts: "A game opens and the focus stays on the page" (`test:game-integration/fr-021`), "The frame disappears while the focus is inside of it" (`test:game-integration/fr-021-closed`) (`req:game-integration/fr-021#1`) (tag)
 - [x] T017 [P] [US1] Test in tests/contract/src/leaving.test.ts, also that `play.exit` works in an active and a paused session and fails without one: "The player leaves while a continue is offered" (`test:game-integration/fr-009-offer`) (`req:game-integration/fr-009#1`)
@@ -61,11 +61,11 @@ Messages, rights and limits. Every story needs them.
 
 **Goal**: A player buys without leaving the game, and only knowingly. **Independent test**: the sandbox asks for both kinds, and the stand-in counts the charges.
 
-- [ ] T027 [P] [US2] Test the rules in tests/contract/src/purchases.test.ts: "The player buys a continue and the same session goes on" (`test:game-integration/fr-012`), "The offer of a continue ends while the confirmation is open" (`test:game-integration/fr-012-expired`), "The page is loaded again after a continue was paid and before it was applied" (`test:game-integration/fr-012-reload`), "The player buys an extra attempt and a new session starts in the same frame" (`test:game-integration/fr-013`), "The tournament has ended when the extra attempt is confirmed" (`test:game-integration/fr-013-refused`), "A second purchase request while a confirmation is open" (`test:game-integration/fr-011-second`), "Every declined purchase has one reason, within 90 seconds" (`test:game-integration/fr-014`), "The answer to a confirmed purchase is lost" (`test:game-integration/fr-014-lost`) (depends on T005) (`req:game-integration/fr-012#1`, `req:game-integration/fr-013#1`, `req:game-integration/fr-014#1`) (tag)
-- [ ] T028 [P] [US2] Test the confirmation in a browser in tests/e2e/src/purchases.spec.ts, with axe in both themes, and that a request alone charges nothing in tests/contract/src/purchase-request.test.ts: "A purchase is only made after the confirmation of the player" (`test:game-integration/fr-010`, `test:game-integration/fr-010-browser`), "Two quick taps at the moment when the confirmation opens" (`test:game-integration/fr-011`), "A purchase is confirmed and refused with the keyboard alone" (`test:game-integration/sc-002`), "A purchase is confirmed on a screen that is 320 pixels wide" (`test:game-integration/sc-002`) (depends on T011, T005) (`req:game-integration/fr-010#1`, `req:game-integration/fr-011#1`, `req:game-integration/sc-002#1`) (tag)
-- [ ] T029 [US2] Write the rules of purchases, with occasions, reasons, time limits and a continue that was paid before a reload, in packages/game-host/src/purchases.ts and packages/game-host/src/play-session.ts (depends on T019, T018) (`req:game-integration/fr-012#1`, `req:game-integration/fr-013#1`, `req:game-integration/fr-014#1`) (tag)
-- [ ] T030 [US2] Send continue and extra attempt with one key for each purchase in apps/web/src/features/play/platform-services.ts (depends on T021) (`req:game-integration/fr-014#1`)
-- [ ] T031 [US2] Build the confirmation with price and balance, the delay of 500 milliseconds and the inert frame in apps/web/src/features/play/purchase-dialog.tsx and apps/web/src/features/play/play-page.tsx (depends on T023) (`req:game-integration/fr-010#1`, `req:game-integration/fr-011#1`) (tag)
+- [x] T027 [P] [US2] Test the rules in tests/contract/src/purchases.test.ts: "The player buys a continue and the same session goes on" (`test:game-integration/fr-012`), "The offer of a continue ends while the confirmation is open" (`test:game-integration/fr-012-expired`), "The page is loaded again after a continue was paid and before it was applied" (`test:game-integration/fr-012-reload`), "The player buys an extra attempt and a new session starts in the same frame" (`test:game-integration/fr-013`), "The tournament has ended when the extra attempt is confirmed" (`test:game-integration/fr-013-refused`), "A second purchase request while a confirmation is open" (`test:game-integration/fr-011-second`), "Every declined purchase has one reason, within 90 seconds" (`test:game-integration/fr-014`), "The answer to a confirmed purchase is lost" (`test:game-integration/fr-014-lost`) (depends on T005) (`req:game-integration/fr-012#1`, `req:game-integration/fr-013#1`, `req:game-integration/fr-014#1`) (tag)
+- [x] T028 [P] [US2] Test the confirmation in a browser in tests/e2e/src/purchases.spec.ts, with axe in both themes, and that a request alone charges nothing in tests/contract/src/purchase-request.test.ts: "A purchase is only made after the confirmation of the player" (`test:game-integration/fr-010`, `test:game-integration/fr-010-browser`), "Two quick taps at the moment when the confirmation opens" (`test:game-integration/fr-011`), "A purchase is confirmed and refused with the keyboard alone" (`test:game-integration/sc-002`), "A purchase is confirmed on a screen that is 320 pixels wide" (`test:game-integration/sc-002`) (depends on T011, T005) (`req:game-integration/fr-010#1`, `req:game-integration/fr-011#1`, `req:game-integration/sc-002#1`) (tag)
+- [x] T029 [US2] Write the rules of purchases, with occasions, reasons, time limits and a continue that was paid before a reload, in packages/game-host/src/purchases.ts and packages/game-host/src/play-session.ts (depends on T019, T018) (`req:game-integration/fr-012#1`, `req:game-integration/fr-013#1`, `req:game-integration/fr-014#1`) (tag)
+- [x] T030 [US2] Send continue and extra attempt with one key for each purchase in apps/web/src/features/play/platform-services.ts (depends on T021) (`req:game-integration/fr-014#1`)
+- [x] T031 [US2] Build the confirmation with price and balance, the delay of 500 milliseconds and the hidden frame in apps/web/src/features/play/purchase-dialog.tsx and apps/web/src/features/play/play-page.tsx (depends on T023) (`req:game-integration/fr-010#1`, `req:game-integration/fr-011#1`) (tag)
 
 ## Phase 5: User Story 3 - Try a game without an account (P1)
 
@@ -87,16 +87,16 @@ Messages, rights and limits. Every story needs them.
 
 **Goal**: The game knows preferences and progress. **Independent test**: change a setting and settle a session while the sandbox is open.
 
-- [ ] T038 [P] [US5] Test in tests/contract/src/player-data.test.ts: "A game shows quests and achievements that belong to it" (`test:game-integration/fr-016`), "A change of language, theme, sound or motion reaches the game within 1 second" (`test:game-integration/fr-017`), "An answer of the platform contains a balance" (`test:game-integration/fr-019`) (depends on T005) (`req:game-integration/fr-016#1`, `req:game-integration/fr-017#1`, `req:game-integration/fr-019#1`) (tag)
-- [ ] T039 [US5] Build every outgoing payload by parsing it with its schema in packages/game-host/src/connection.ts (depends on T007) (`req:game-integration/fr-019#1`) (tag)
-- [ ] T040 [P] [US5] Resolve and watch the preferences in apps/web/src/features/play/preferences.ts, with tests in apps/web/src/features/play/preferences.test.ts (`req:game-integration/fr-017#1`) (tag)
+- [ ] T038 [P] [US5] Test in tests/contract/src/player-data.test.ts: "A game shows quests and achievements that belong to it" (`test:game-integration/fr-016`), "An answer of the platform contains a balance" (`test:game-integration/fr-019`) (depends on T005) (`req:game-integration/fr-016#1`, `req:game-integration/fr-017#1`, `req:game-integration/fr-019#1`) (tag)
+- [x] T039 [US5] Build every outgoing payload by parsing it with its schema in packages/game-host/src/connection.ts (depends on T007) (`req:game-integration/fr-019#1`) (tag)
+- [x] T040 [P] [US5] Resolve and watch the preferences in apps/web/src/features/play/preferences.ts, with a test in tests/e2e/src/game-preferences.spec.ts, because device, page and game take part (`req:game-integration/fr-017#1`) (tag)
 - [ ] T041 [P] [US5] Narrow the lists of quests and achievements to the game, fill in the texts and compare them in apps/web/src/features/play/progress.ts, with tests in apps/web/src/features/play/progress.test.ts (`req:game-integration/fr-016#1`) (tag)
 - [ ] T042 [US5] Connect both with the frame, and read the lists with the steps of apps/web/src/features/play/result-schedule.ts, in apps/web/src/features/play/play-page.tsx (depends on T023, T026) (`req:game-integration/fr-016#1`, `req:game-integration/fr-017#1`)
 
 ## Phase 8: Polish
 
-- [ ] T043 [P] Describe the functions for developers of games in games/README.md, and the relay in docs/architecture/overview.md
-- [ ] T044 [P] Add the dependency of `game-host` on `play-protocol` and the evidence to .specify/memory/stack.md
+- [x] T043 [P] Describe the functions for developers of games in games/README.md, and the relay in docs/architecture/overview.md
+- [x] T044 [P] Add the dependency of `game-host` on `play-protocol` and the evidence to .specify/memory/stack.md
 - [ ] T045 Go through specs/006-game-integration/quickstart.md with the real Game Server and platform, and correct what differs
 - [ ] T046 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace`, and expect exit code 0 from each
 
@@ -104,7 +104,7 @@ Messages, rights and limits. Every story needs them.
 
 - Phases 1 and 2 come first. They change what every story uses.
 - User story 1 is the base. T029, T033, T037 and T042 name what they need from it. Stories 2 and 3 can then be built at the same time by different people, with care for packages/game-host/src/play-session.ts.
-- T028 checks first whether an inert frame gets no input. If it still does, the backdrop of the dialog covers the frame instead, and research.md is corrected.
+- T028 checked first whether an inert frame gets no input. It still does, so the frame is hidden while the question is open, see research.md.
 
 ## Parallel Work
 
@@ -116,21 +116,7 @@ Messages, rights and limits. Every story needs them.
 
 Phases 1 to 3 and phase 5: a guest can play a demo of a game inside of the platform, also of one that is only in the file with manifests. It needs the Game Server, but neither the catalog, accounts nor paid sessions.
 
-## Tags that are still to be set
+## What waits for other features
 
-FR-003 is implemented, except that the page of the catalog, to which a link without a choice leads, comes with 005-game-catalog. As soon as
-`/games/<id>` exists, T014 adds the test of the scenario "A link to the play page is opened without a choice" to tests/e2e/src/play.spec.ts, takes FR-003 from the list in
-spec.md, and sets all tags of the requirement:
-
-| Tag | Place |
-|---|---|
-| `impl:game-integration/fr-003` | `createPlaySession` in packages/game-host/src/play-session.ts |
-| `test:game-integration/fr-003` | The first `describe` in tests/contract/src/play.test.ts, about one charge after the game is ready |
-| `test:game-integration/fr-003-repeat`, `-unconfirmed` | "is ready a second time" and "is not confirmed at first" in tests/contract/src/play.test.ts |
-| `test:game-integration/fr-003-loading` | "The visitor sees that the game is loading and that nothing is charged yet" in tests/e2e/src/play.spec.ts |
-| `test:game-integration/fr-003-file` | "A game from the file is opened as a demo without a choice" in tests/e2e/src/play.spec.ts |
-| `test:game-integration/fr-003-link` | The new test |
-
-The launch panel hands over the choice in the state of the history entry under the key `launch`, see apps/web/src/features/play/launch-choice.ts.
-
-T026 is open, because the news about quests and achievements, and the balance in the head of the page, wait for 008, 011, 012 and 013.
+T026 is open, because the news about quests and achievements wait for 012 and 013. T038, T041 and T042 are done except for the progress of a game (FR-016), which
+reads the lists of both.

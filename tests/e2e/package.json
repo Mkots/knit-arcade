@@ -32,6 +32,7 @@
     "@mkots/specknit-playwright": "catalog:",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
+    "kysely": "catalog:",
     "pino": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

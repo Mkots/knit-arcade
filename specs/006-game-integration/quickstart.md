@@ -1,6 +1,6 @@
 # Quickstart: Game integration
 
-How to check the feature end to end **after the implementation**. Nothing here works yet.
+How to check the feature end to end. The lists of quests and achievements follow with 012 and 013, and saved games with 017.
 
 ## Prepare
 
@@ -16,7 +16,7 @@ pnpm db:migrate
 |---|---|
 | `pnpm --filter @knit-arcade/game-protocol test:unit` | The schemas accept each example of the contract and refuse each broken one |
 | `pnpm test:contract` | Relay, limits, lifecycle, purchases, saved games, progress and preferences pass between the SDK and the host |
-| `pnpm test:e2e` | The sandbox game plays, buys and is closed in a real browser, on `desktop` and `phone` |
+| `pnpm test:e2e` | The counter game of the tests plays, buys and is closed in a real browser, on `desktop` and `phone` |
 | `pnpm check` | Exit code 0 |
 
 ## By hand

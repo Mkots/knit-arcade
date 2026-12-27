@@ -26,7 +26,8 @@ import type { Transaction } from "@knit-arcade/database";
 import { sql } from "kysely";
 
 import { describeGame, GAME_ORIGIN } from "./game-catalog-support.ts";
-import { describeCharge, describeSettlement } from "./game-sessions/fixture.ts";
+import { describeCharge } from "./game-sessions/charge.ts";
+import { describeSettlement } from "./game-sessions/test-database.ts";
 import { MEDIA_URL, startShop, WEB_ORIGIN } from "./shop-support.ts";
 import type { Neighbours } from "./wallet/fixture.ts";
 
