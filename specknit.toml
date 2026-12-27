@@ -72,6 +72,8 @@ runner = "specknit"
 source = "meteor-rush"
 root = "games/meteor-rush"
 
+[[verify.reports]]
+runner = "specknit"
 source = "dungeon-run"
 root = "games/dungeon-run"
 
