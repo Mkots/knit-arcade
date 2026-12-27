@@ -21,6 +21,7 @@ interface SiteSources {
 }
 
 /** What every page may show. It is the same for all visitors. */
+// [impl:lobby-content/fr-021#1]
 export async function readSite(
   tx: Transaction,
   { locale, instant }: { readonly locale: Locale; readonly instant: Date },
