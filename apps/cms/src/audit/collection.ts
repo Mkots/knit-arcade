@@ -8,16 +8,38 @@ const ACTIONS = [
   "picture.upload",
   "picture.delete",
   "publication.refuse",
+  "schedule.create",
+  "schedule.cancel",
+  "schedule.refuse",
+  "command.refused",
+  "sign-in",
+  "sign-out",
+  "administrator.create",
+  "administrator.link",
+  "administrator.password",
+  "administrator.change",
+  "administrator.deactivate",
+  "administrator.reactivate",
+  "administrator.delete",
+  "role.create",
+  "role.change",
+  "role.delete",
 ] as const;
 
-interface AuditEntry {
+export type CmsAuditAction = (typeof ACTIONS)[number];
+
+export interface CmsAuditEntry {
   readonly at: Date;
-  readonly administrator: { readonly id: string; readonly name: string };
-  readonly action: (typeof ACTIONS)[number];
+  /** `null` for the operator of the server, and for a sign-in with an address that nobody has. */
+  readonly administrator: { readonly id: string; readonly name: string } | null;
+  readonly action: CmsAuditAction;
   readonly targetType: string;
-  readonly targetId: string;
+  readonly targetId: string | null;
+  /** Never about a player, because an entry cannot be erased with the account. */
+  readonly reason?: string;
   /** `done`, or a code. */
   readonly result: string;
+  /** Never a password, a link, a proof, or anything that names a player. */
   readonly details?: Readonly<Record<string, JsonValue>>;
 }
 
@@ -26,6 +48,7 @@ export const auditEntries: CollectionConfig = {
   slug: "audit-entries",
   admin: { group: "Administration", defaultColumns: ["at", "name", "action", "targetId"] },
   versions: false,
+  lockDocuments: false,
   timestamps: false,
   access: {
     read: requires("audit.read"),
@@ -37,10 +60,11 @@ export const auditEntries: CollectionConfig = {
     { name: "at", type: "date", required: true, index: true },
     { name: "administrator", type: "relationship", relationTo: "administrators" },
     // The name at that time.
-    { name: "name", type: "text", required: true },
+    { name: "name", type: "text" },
     { name: "action", type: "select", options: [...ACTIONS], required: true },
     { name: "targetType", type: "text", required: true },
-    { name: "targetId", type: "text", required: true, index: true },
+    { name: "targetId", type: "text", index: true },
+    { name: "reason", type: "text" },
     { name: "result", type: "text", required: true },
     { name: "details", type: "json", required: true },
   ],
@@ -49,7 +73,7 @@ export const auditEntries: CollectionConfig = {
 /** Writes an entry, in the transaction of the request if there is one, so both are saved or none. */
 export async function writeAuditEntry(
   { payload, req }: { readonly payload: Payload; readonly req?: PayloadRequest },
-  { at, administrator, details = {}, ...entry }: AuditEntry,
+  { at, administrator, details = {}, ...entry }: CmsAuditEntry,
 ): Promise<void> {
   await payload.create({
     overrideAccess: true,
@@ -58,8 +82,8 @@ export async function writeAuditEntry(
       ...entry,
       details,
       at: at.toISOString(),
-      administrator: administrator.id,
-      name: administrator.name,
+      administrator: administrator?.id ?? null,
+      name: administrator?.name ?? null,
     },
     depth: 0,
     ...(req === undefined ? {} : { req }),
