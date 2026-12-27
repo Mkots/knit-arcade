@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import type { Page } from "@playwright/test";
 
 import { findAccessibilityViolations } from "./accessibility.ts";
@@ -383,9 +385,11 @@ test("The backend is down and nothing was kept", async ({ page }) => {
 
 // [test:lobby-content/fr-004-target#1]
 test("The only banner leads to a game that was hidden an hour ago", async ({ page }) => {
-  const change = createGame("lost-button", "Lost Button");
+  // Of its own for each run, since the identifier of a game is never given to another one.
+  const id = `lost-button-${randomUUID().slice(0, 8)}`;
+  const change = createGame(id, "Lost Button");
   await publish(change());
-  const target = { kind: "game", id: "lost-button" };
+  const target = { kind: "game", id };
   await using _ = await publishContent({
     kind: "banner",
     document: describeBanner("Find the button", { target }),
@@ -393,7 +397,7 @@ test("The only banner leads to a game that was hidden an hour ago", async ({ pag
   await registerPlayer(page);
   await page.goto("/");
   await expect(bannerTitles(page)).toHaveText(["Find the button"]);
-  await expect(announcements(page).getByRole("link")).toHaveAttribute("href", "/games/lost-button");
+  await expect(announcements(page).getByRole("link")).toHaveAttribute("href", `/games/${id}`);
 
   await publish(change({ state: "hidden" }));
   await page.goto("/");

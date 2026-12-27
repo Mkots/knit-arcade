@@ -85,6 +85,8 @@ test("A page with every element is readable, and the footer leads to it", async 
   const outside = text.getByRole("link", { name: "a pattern" });
   await expect(outside).toHaveAttribute("href", "https://example.com/pattern?size=1");
   await expect(outside).toHaveAttribute("rel", "noopener");
+  // To the end, where the bar at the bottom covers no link in part.
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   expect(await findAccessibilityViolations(page)).toEqual([]);
   await page.setViewportSize({ width: 320, height: 568 });
   expect(await readOverflow(page)).toBe(0);

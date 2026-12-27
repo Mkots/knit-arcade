@@ -62,6 +62,8 @@ test.describe("The wallet", () => {
     context,
   }) => {
     const email = await registerPlayer(page);
+    // The page of the account would notice the lost session, and load itself again instead of the wallet.
+    await page.goto("about:blank");
     await context.clearCookies();
     await page.goto("/wallet");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");
