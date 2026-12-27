@@ -3,6 +3,7 @@ import { getMailpitUrls, startMailpit } from "@knit-arcade/test-services";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { readMessages, waitForTokens } from "./mailbox.ts";
+import { createRecordedWallet } from "./recorded-wallet.ts";
 import {
   createEmail,
   PASSWORD,
@@ -15,7 +16,6 @@ import {
   startStores,
   WRONG_PASSWORD,
 } from "./start-identity.ts";
-import { createWalletStandIn } from "./wallet-stand-in.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -23,7 +23,7 @@ let stores: Awaited<ReturnType<typeof startStores>>;
 let mailpit: Awaited<ReturnType<typeof startMailpit>>;
 let mailbox: string;
 let ledger: Database;
-let wallet: Awaited<ReturnType<typeof createWalletStandIn>>;
+let wallet: ReturnType<typeof createRecordedWallet>;
 let platform: Awaited<ReturnType<typeof startIdentity>>;
 
 beforeAll(async () => {
@@ -31,7 +31,7 @@ beforeAll(async () => {
   const urls = getMailpitUrls(mailpit);
   mailbox = urls.mailbox;
   ledger = createDatabase({ url: stores.databaseUrl, onError: () => {} });
-  wallet = await createWalletStandIn(ledger);
+  wallet = createRecordedWallet(ledger);
   platform = await startIdentity({
     stores,
     smtpUrl: urls.smtp,
@@ -62,6 +62,7 @@ async function requestChange(token: string, email: string): Promise<string> {
   return link;
 }
 
+// [test:player-identity/fr-014#1]
 describe("A change of the address", () => {
   it("takes effect after its confirmation, and the old address gets a notice", async () => {
     const { email, token } = await registerPlayer(platform);
@@ -163,6 +164,7 @@ function waitForNotice(email: string): Promise<string> {
   );
 }
 
+// [test:player-identity/fr-014-taken#1]
 it("gives an address to the first of two accounts that confirm it", async () => {
   const [first, second] = [await registerPlayer(platform), await registerPlayer(platform)];
   const wanted = createEmail();
@@ -189,6 +191,7 @@ it("gives an address to the first of two accounts that confirm it", async () => 
   expect(await wallet.readPostings(kept.email)).toEqual([1000]);
 });
 
+// [test:player-identity/fr-013-change#1]
 describe("The bonus after a change of the address", () => {
   it("is not granted again when the second address is confirmed", async () => {
     const { email, token } = await registerPlayer(platform);

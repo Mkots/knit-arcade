@@ -293,7 +293,7 @@ apps/api/src/modules/tournaments/
 ├── export.ts
 └── *.test.ts
 packages/contracts/src/tournaments.ts
-packages/database/src/migrations/0014-create-tournaments.ts
+packages/database/src/migrations/0017-create-tournaments.ts
 apps/web/src/routes/tournaments.index.tsx
 apps/web/src/routes/tournaments.$tournamentId.tsx
 apps/web/src/features/tournaments/

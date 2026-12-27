@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./account-participants": "./src/account-participants.ts",
     "./administration": "./src/modules/administration/index.ts",
     "./app": "./src/app.ts",
     "./content": "./src/modules/content/index.ts",

@@ -13,11 +13,17 @@ import { checkReturnPath } from "./return-path.ts";
 const send = (credentials: Credentials) =>
   askPlatform("/auth/sign-in", { method: "POST", body: credentials, schema: accountSchema });
 
-export function SignInForm({ to }: { readonly to: string | undefined }): ReactElement {
+interface SignInFormProps {
+  readonly to: string | undefined;
+  /** The visitor has just set a new password. */
+  readonly isAfterReset: boolean;
+}
+
+export function SignInForm({ to, isAfterReset }: SignInFormProps): ReactElement {
   const texts = useTexts(signInTexts);
   return (
     <AccountLayout title={texts.title}>
-      <p>{texts.intro}</p>
+      {isAfterReset ? <output>{texts.afterReset}</output> : <p>{texts.intro}</p>}
       <CredentialsForm
         submit={texts.submit}
         busy={texts.busy}
@@ -25,6 +31,11 @@ export function SignInForm({ to }: { readonly to: string | undefined }): ReactEl
         send={send}
         onSuccess={() => changePlayer(checkReturnPath(to))}
       />
+      <p>
+        <Link to="/reset-password" className="underline">
+          {texts.forgotten}
+        </Link>
+      </p>
       <p>
         {texts.other}{" "}
         <Link to="/register" search={{ to }} className="underline">

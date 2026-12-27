@@ -31,7 +31,7 @@ The owner accepted the records that [plan.md](./plan.md#technical-context) names
 
 ## Phase 1: Setup
 
-- [x] T001 Create the tables, constraints, indexes and rights of data-model.md in packages/database/src/migrations/0014-create-tournaments.ts, list the migration in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts
+- [x] T001 Create the tables, constraints, indexes and rights of data-model.md in packages/database/src/migrations/0017-create-tournaments.ts, list the migration in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts
 - [x] T002 [P] Write the schemas of contracts/http-api.md in packages/contracts/src/tournaments.ts, and export them in packages/contracts/src/index.ts
 - [x] T003 [P] Write the preparation of accounts, balances, settled sessions and tournaments, and the held lock for races, in tests/integration/src/tournament-fixtures.ts
 
@@ -168,7 +168,7 @@ The owner accepted the records that [plan.md](./plan.md#technical-context) names
 ## Phase 7: Polish and evidence
 
 - [x] T071 Test the export and the final places after a deletion in tests/integration/src/tournaments-account.test.ts: "A player deletes the account after a finalized tournament" as `test:tournaments/fr-021` (`req:tournaments/fr-021#1`) (tag)
-- [x] T072 Implement `AccountParticipant` in apps/api/src/modules/tournaments/export.ts, and pass it in apps/api/src/main.ts (`req:tournaments/fr-021#1`) (tag)
+- [x] T072 Implement `AccountParticipant` in apps/api/src/modules/tournaments/export.ts, and pass it in apps/api/src/account-participants.ts (`req:tournaments/fr-021#1`) (tag)
 - [x] T073 Test random sequences of up to 50 operations with `fast-check` in tests/integration/src/tournaments-properties.test.ts: "Any order of operations leaves an empty pool" as `test:tournaments/sc-002` (`req:tournaments/sc-002#1`) (tag)
 - [x] T074 Describe the module and the report of an overdue closing in docs/architecture/overview.md and docs/infrastructure/recovery.md
 - [ ] T075 Check every step of specs/021-tournaments/quickstart.md

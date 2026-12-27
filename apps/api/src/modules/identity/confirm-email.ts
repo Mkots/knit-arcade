@@ -10,6 +10,7 @@ type Confirmation = "confirmed" | "already_confirmed";
 type Link = NonNullable<Awaited<ReturnType<typeof findLink>>>;
 
 /** Confirms the address to which a link was sent, on whatever device. The link of a change brings the new address into force. */
+// [impl:player-identity/fr-012#1]
 export async function confirmEmail(
   dependencies: Dependencies,
   token: string,
@@ -58,6 +59,7 @@ async function confirm(
     .set({ used_at: now })
     .where("token_hash", "=", hashToken(token))
     .execute();
+  // [impl:player-identity/fr-013#1]
   await grantEmailBonus(tx, accountId);
   return "confirmed";
 }
