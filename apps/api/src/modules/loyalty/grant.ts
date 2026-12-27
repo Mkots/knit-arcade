@@ -12,7 +12,7 @@ import { readFactors } from "./factors.ts";
 type Dependencies = Pick<LoyaltyOptions, "clock" | "logger" | "post">;
 
 /** A grant as it was paid, whatever was added to it later. */
-export interface Grant {
+interface Grant {
   readonly referenceId: string;
   readonly amount: number;
   readonly wasProvisional: boolean;
