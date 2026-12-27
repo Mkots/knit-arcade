@@ -19,6 +19,7 @@ const ALPINE =
 const NAMES = [
   "api",
   "game-server",
+  "cms",
   "web",
   "sandbox",
   "memory-grid",
@@ -270,9 +271,18 @@ describe("A release", () => {
       .object({ tree: z.array(z.object({ path: z.string(), content: z.string() })) })
       .parse(tree);
     expect(files.map(({ path }) => path).toSorted()).toEqual(
-      ["api", "game-server", "jobs", "memory-grid", "migrations", "sandbox", "ui", "web"].map(
-        (name) => `knit-arcade-${name}/docker-compose.yml`,
-      ),
+      [
+        "api",
+        "cms-migrations",
+        "cms",
+        "game-server",
+        "jobs",
+        "memory-grid",
+        "migrations",
+        "sandbox",
+        "ui",
+        "web",
+      ].map((name) => `knit-arcade-${name}/docker-compose.yml`),
     );
     for (const { path, content } of files) {
       expect(content, path).not.toContain("{{image}}");
