@@ -2,6 +2,7 @@ import { YarnLine } from "@knit-arcade/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
+import { Contact } from "../features/app-shell/contact.tsx";
 import { describePage } from "../features/app-shell/page-title.ts";
 import { LanguageChoice } from "../features/language/language-choice.tsx";
 import { textsIn, useTexts } from "../features/language/texts.ts";
@@ -30,6 +31,7 @@ function SettingsPage(): ReactElement {
       <YarnLine />
       <MotionChoice />
       <LanguageChoice />
+      <Contact />
     </div>
   );
 }

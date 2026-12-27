@@ -5,6 +5,7 @@ import { describePage } from "../features/app-shell/page-title.ts";
 import { Unavailable } from "../features/app-shell/unavailable.tsx";
 import { GamePage, WithdrawnGame } from "../features/game-catalog/game-page.tsx";
 import { getGameDetails } from "../features/game-catalog/get-catalog.ts";
+import { describeVideoGame } from "../features/game-catalog/video-game-data.ts";
 import { textsIn, useTexts } from "../features/language/texts.ts";
 import { describeListedPage } from "../features/search-engines/describe-page.ts";
 import { describeFreshness, hideFromSearch } from "../public-page.ts";
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/games/$gameId")({
       name: game.title,
       description: game.shortDescription,
       picture: game.cover.landscape,
+      structured: describeVideoGame(game),
     });
   },
   component: Page,

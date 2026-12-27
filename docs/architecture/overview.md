@@ -111,6 +111,16 @@ in `rules.ts`, which has no other dependency, and there is no function for the o
 `pnpm --filter @knit-arcade/api statistics:rebuild` calculates the statistics again, with `--account <id>` for one player. Every other list that shows
 players gets nickname, avatar and frame from `publicPlayers`, with one call for up to 100 of them, and shows them with `PlayerBadge`.
 
+## The catalog of games
+
+The module `game-catalog` holds what administrators publish about games and categories: the whole document of the version in force, and each version of a game that was
+accepted. A game is offered while it is published **and** its origin is in `TRUSTED_GAME_ORIGINS`, which only the operator can change. `offered.ts` has this rule once.
+Whoever starts a paid session asks `requirePlayableGame` in the same transaction, so that a withdrawal and a charge cannot cross.
+
+The web application asks for the list and for one game, and keeps both like [other public content](#public-content-and-who-may-keep-it). The launch panel on the page of a game
+hands one choice to the play page through the history of the browser, and charges nothing. The play page asks the catalog first. The file with manifests only serves games that
+the catalog never published, such as the sandbox. The design is in [the plan of the feature](../../specs/005-game-catalog/plan.md).
+
 ## The frame of the pages
 
 The root route of the web application renders `AppShell` once around every page: header, navigation, `<main>`, notices and the message about a lost
@@ -181,14 +191,12 @@ Memory Grid is the first game. Its client in `games/memory-grid` draws the last 
 
 ## Designed and not built
 
-The head of each specification says what is not implemented yet. Feature 025 is built except for active boosters in the header, the notice of the operator
-and its contact address. They change this picture as follows:
+The head of each specification says what is not implemented yet. What is left changes this picture as follows:
 
 | Today | Designed | Record, proposed |
 |---|---|---|
 | A game plays through the page | It also saves and asks for purchases | [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md) |
 | The Game Server runs Memory Grid | It runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
-| Manifests are in a file | The catalog is in PostgreSQL, and the CMS publishes into it | [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) |
 | The CMS only runs on the computers of developers and in tests | It is in production at `cms.knit-arcade.win`, in a network that only the API shares | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
 | The browser may call the API | It calls the web application, which passes requests on | [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |
 

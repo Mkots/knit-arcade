@@ -4,9 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation. Review by a person is open
-
-**Not implemented yet**: FR-006, FR-021
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: a mobile-first interface with bottom navigation on phones, a sidebar and a header on the desktop, a light
 and a dark theme, a mascot, small animations and parallax, in English and prepared for more languages.

@@ -1,7 +1,5 @@
 # Quickstart: App Shell
 
-> The account area and the notice of the operator do not exist yet.
-
 ## Prepare
 
 ```sh
@@ -26,6 +24,8 @@ WEB_TEST_PAGES=true pnpm dev
 | Press Tab, then Enter | The focus is at the content |
 | Choose the dark theme on `/settings` and reload | Dark from the first frame |
 | Stop the API and open `/` | The page appears. Sections say that a service is unavailable |
+| Sign in, claim a day with a booster on `/rewards`, and look at the header | Both balances, and the booster with its remaining time |
+| Publish the settings with a notice and an address in the CMS, and wait 30 seconds | The notice is above the content of every page, and the address on `/settings` |
 | Open `/test/parts` | Every shared part in every state |
 | Look at the header, a card and a divider in both themes | A knitted band, a stitched edge and a yarn line, with the same shape |
 | Open `/en-XA/settings` | Every text is between `⟦` and `⟧`, and one is plain English |
