@@ -8,19 +8,20 @@ import {
 } from "@knit-arcade/game-host";
 import type { GameManifest } from "@knit-arcade/game-protocol";
 import { Button } from "@knit-arcade/ui";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useBlocker } from "@tanstack/react-router";
 import { type ReactElement, type RefObject, useEffect, useRef, useState } from "react";
 
 import { sessionTexts } from "../../texts/play.ts";
 import { gameSessionQuery } from "../game-sessions/session-queries.ts";
-import { useTexts } from "../language/texts.ts";
+import { useLanguage, useTexts } from "../language/texts.ts";
 import { refreshWallet } from "../wallet/wallet-query.ts";
 import type { Launch } from "./launch-choice.ts";
 import { LeaveDialog, useLeaveQuestion } from "./leave-dialog.tsx";
 import { createPaidSession } from "./platform-services.ts";
 import { PlayMessage } from "./play-message.tsx";
 import { useGamePreferences } from "./preferences.ts";
+import { createGameProgress, type GameProgress } from "./progress.ts";
 import { PurchaseDialog, usePurchaseQuestion } from "./purchase-dialog.tsx";
 import { createSavedGames } from "./saved-games.ts";
 
@@ -118,6 +119,10 @@ function usePlay(
   confirmPurchase: ConfirmPurchase,
 ) {
   const queryClient = useQueryClient();
+  const language = useLanguage();
+  const [progress] = useState(() =>
+    createGameProgress({ gameId: manifest.id, language, queryClient }),
+  );
   /** The frame and its control, which disappear together. */
   const area = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -142,6 +147,7 @@ function usePlay(
         confirmPurchase,
         ...(launch.kind !== "demo" && {
           savedGames: createSavedGames(),
+          listProgress: progress.list,
           paid: createPaidSession({
             launch,
             gameId: manifest.id,
@@ -162,9 +168,10 @@ function usePlay(
     });
     session.current = opened;
     return () => void opened.close();
-  }, [launch, manifest, trustedOrigins, gameServerUrl, queryClient, confirmPurchase]);
+  }, [launch, manifest, trustedOrigins, gameServerUrl, queryClient, confirmPurchase, progress]);
 
   useGamePreferences(session, game);
+  useProgressUpdates({ session, game, sessionId, progress });
 
   // The frame would take the focus with it. The message in its place gets it, and any other focus stays.
   // [impl:game-integration/fr-021#1]
@@ -173,6 +180,27 @@ function usePlay(
   }, [isFocusLost]);
 
   return { area, container, message, session, game, play, sessionId };
+}
+
+interface ProgressUpdates {
+  readonly session: RefObject<GameSession | null>;
+  readonly game: GameSessionState;
+  /** The paid session, if there is one. */
+  readonly sessionId: string | undefined;
+  readonly progress: GameProgress;
+}
+
+/** Tells a game that may know the progress what a settled session changed. */
+function useProgressUpdates({ session, game, sessionId, progress }: ProgressUpdates): void {
+  // The result asks for the session until it is settled. This only listens to the answers.
+  const { data } = useQuery({ ...gameSessionQuery(sessionId ?? ""), enabled: false });
+  const settledId = data?.state === "settled" ? data.id : undefined;
+  const isListening = game.status === "connected" && game.capabilities.includes("progress");
+  useEffect(() => {
+    if (!isListening || settledId === undefined) return;
+    progress.follow((name, payload) => session.current?.send(name, payload));
+  }, [isListening, settledId, progress, session]);
+  useEffect(() => (isListening ? progress.stop : undefined), [isListening, progress]);
 }
 
 function describeStatus(isOpen: boolean, play: PlayState, isPaid: boolean) {
