@@ -172,19 +172,9 @@ Stories 1 and 2: accounts with sign-in. Story 3 has to follow before real player
 
 ## Tags that are still to be set
 
-The code of FR-001 and all its tests exist. The switch for the registration is missing in the platform itself, and the tests replace it. The tags follow in
-the pull request that connects `requirePartOpen` of 023 in apps/api/src/main.ts:
-
-| Tag | Place |
-|---|---|
-| `impl:player-identity/fr-001` | `RegisterForm` in apps/web/src/features/account/register-form.tsx |
-| `test:player-identity/fr-001` | "A guest registers with address and password and is a player with a nickname" in tests/e2e/src/registration.spec.ts |
-| `test:player-identity/fr-001-pending` | "The button is busy while a registration runs, …" in tests/e2e/src/registration.spec.ts |
-| `test:player-identity/fr-001-closed` | "refuses a registration while it is switched off, …" in tests/integration/src/identity/registration.test.ts |
-
-The API can do everything of FR-010 to FR-014 and FR-016 to FR-019, and the tests of it exist. But a player cannot reach it yet: the pages of T040, T042, T044, T046,
-T051, T054 and T057 are missing, and administrators cannot block anybody before the administrative routes of 023 exist. The tags for FR-010 to FR-018 follow in the pull request with
-these pages, together with the tags `fr-010-page`, `fr-012-page` and `fr-017-page` for the tests in the browser, and those for FR-019 with the routes:
+The API can do everything of FR-010 to FR-014 and FR-016 to FR-018, and the tests of it exist. But a player cannot reach it yet: the pages of T040, T042, T044, T046,
+T051, T054 and T057 are missing. The tags follow in the pull request with these pages, together with the tags `fr-010-page`, `fr-012-page` and `fr-017-page` for the
+tests in the browser:
 
 | Tag | Place |
 |---|---|
@@ -209,7 +199,3 @@ these pages, together with the tags `fr-010-page`, `fr-012-page` and `fr-017-pag
 | `test:player-identity/fr-017-race` | "never lets a deletion and the start of a paid session both succeed" in tests/integration/src/identity/close-account.test.ts |
 | `impl:player-identity/fr-018` | `erase` in apps/api/src/modules/identity/close-account.ts |
 | `test:player-identity/fr-018` | "After a deletion" in tests/integration/src/identity/close-account.test.ts |
-| `impl:player-identity/fr-019` | `createBlocks` in apps/api/src/modules/identity/blocks.ts |
-| `test:player-identity/fr-019` | "A block" in tests/integration/src/identity/blocks.test.ts |
-| `test:player-identity/fr-019-end` | "stops by itself exactly at its end" in tests/integration/src/identity/blocks.test.ts |
-| `test:player-identity/fr-019-past` | "refuses an end that is not in the future, without any effect" in tests/integration/src/identity/blocks.test.ts |

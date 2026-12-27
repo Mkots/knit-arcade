@@ -72,7 +72,7 @@ export function CommandDialog({ command, children, onDone, onClose }: CommandDia
         <fieldset disabled={isFixed}>
           {children}
           <label>
-            Reason, 10 to 500 characters
+            Reason, 10 to 500 characters, without personal data
             <textarea name="reason" required minLength={10} maxLength={500} rows={3} />
           </label>
         </fieldset>

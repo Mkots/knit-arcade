@@ -33,6 +33,7 @@ type AdjustmentResult =
 
 const refused = (code: string): AdjustmentResult => ({ status: "refused", code });
 
+// [impl:wallet/fr-015#1]
 /**
  * Corrects one balance on behalf of an administrator, whose right the administrative API has checked. A refusal is final and has
  * changed nothing, so the caller can record it in the same transaction.
@@ -129,6 +130,7 @@ type AdminPage =
     }
   | { readonly status: "refused"; readonly code: "not_found" };
 
+// [impl:wallet/fr-016#1]
 /** Up to 50 transactions with everything that is recorded, the newest first, also of a blocked or deleted account. */
 export async function transactionsForAdmin(
   tx: Transaction,
