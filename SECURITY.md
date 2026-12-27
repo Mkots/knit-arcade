@@ -13,6 +13,8 @@ This is a young project, and it promises no response time. Only the branch `main
 |---|---|---|
 | Games | Every game is treated as hostile. It runs in a sandboxed frame from another origin and gets no credentials | [ADR-0013](.specify/memory/adr/0013-treat-every-game-as-untrusted-by-the-platform.md) |
 | Messages | Sender window, origin and shape are checked, and each message goes to one exact origin | [ADR-0008](.specify/memory/adr/0008-connect-games-through-a-versioned-postmessage-protocol.md) |
+| Accounts | The proof of a sign-in stays in a cookie that no script can read. The web application passes requests on and refuses every foreign origin | [ADR-0031](.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |
+| Guessing | Sign-ins, registrations, emails and exports are limited, also while Valkey is down. Only a registration and a change of the address tell that an address is taken | [specification](specs/003-player-identity/spec.md) |
 | Value | Only the server decides about balances and rewards | [ADR-0009](.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md) |
 | Errors | The API reveals no internal detail. The identifier of the request leads to the log | [contract](specs/001-engineering-foundation/contracts/http-api.md) |
 | Dependencies | Exact versions, no install scripts, no releases younger than a day | [ADR-0001](.specify/memory/adr/0001-use-one-pnpm-and-turborepo-monorepo-with-narrow-source.md) |
@@ -20,8 +22,7 @@ This is a young project, and it promises no response time. Only the branch `main
 | Production | Private stores, one credential for each purpose, images without root rights | [runbook](docs/infrastructure/security.md) |
 | Reports of errors | Built from a list of what may leave, without data of players | [ADR-0022](.specify/memory/adr/0022-track-errors-with-rustrak.md) |
 
-Not there yet, because the features do not exist: authentication, rate limits, and a content security policy for the pages
-beyond the ban on embedding them.
+Not there yet: a content security policy for the pages beyond the ban on embedding them.
 
 ## Secrets
 

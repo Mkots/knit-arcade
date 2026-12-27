@@ -9,7 +9,7 @@ most of this binds future features. It follows from [ADR-0005](../../.specify/me
 
 | Data | Store | After its loss |
 |---|---|---|
-| Accounts, balances, transactions, rewards, progression, items, achievements | PostgreSQL | Restored from a backup |
+| Accounts, sign-in sessions, waiting emails, balances, transactions, rewards, progression, items, achievements | PostgreSQL | Restored from a backup |
 | Caches, projections such as leaderboards | Valkey | Rebuilt from PostgreSQL |
 | Rate limits, presence, launch tickets | Valkey | Starts again from nothing |
 | Published banners, promo tiles and pages | PostgreSQL | Restored from a backup, or sent again by the CMS |
@@ -45,6 +45,15 @@ A request can arrive twice because of a retry, a double click or a game that con
 - An operation that moves value takes a key from its caller, and stores it with a unique constraint in the same transaction.
 - A repeated key returns the first result. The same key with other content is an error.
 - A key in Valkey can only save work. It never decides whether a reward is paid.
+
+## Personal data
+
+- The address, the nickname and the password exist only in `account`, `email_change` and `email_message`, and nowhere under another name. Other modules
+  store the identifier of the account.
+- A deletion empties the row of the account and keeps its identifier, because the ledger refers to it. A module that stores free text about a player
+  removes it in its participant.
+- Nothing personal goes into events, logs or reports of errors.
+- What has expired is removed every hour. The [table](../../specs/003-player-identity/data-model.md#deletion-and-retention) has the times.
 
 ## Ledger
 

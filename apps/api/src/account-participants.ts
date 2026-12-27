@@ -1,0 +1,29 @@
+import { createAuditParticipant } from "./modules/administration/index.ts";
+import { rewardsParticipant } from "./modules/daily-rewards/index.ts";
+import { exchangeParticipant } from "./modules/exchange/index.ts";
+import type { AccountParticipant } from "./modules/identity/index.ts";
+import { createProfileParticipant } from "./modules/player-profile/index.ts";
+import { DEFAULT_ITEMS, itemsById, shopParticipant } from "./modules/shop/index.ts";
+
+interface ParticipantOptions {
+  readonly wallet: AccountParticipant;
+  readonly clock: () => Date;
+}
+
+/**
+ * The modules with data of players, in the order of their locks. What is not in this list is missing in exports and survives a
+ * deletion. A test compares it with all tables of the platform.
+ */
+export function createAccountParticipants({
+  wallet,
+  clock,
+}: ParticipantOptions): readonly AccountParticipant[] {
+  return [
+    wallet,
+    createProfileParticipant({ items: { defaults: DEFAULT_ITEMS, byId: itemsById } }),
+    shopParticipant,
+    exchangeParticipant,
+    rewardsParticipant,
+    createAuditParticipant(clock),
+  ];
+}

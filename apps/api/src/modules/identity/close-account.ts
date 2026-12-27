@@ -45,6 +45,7 @@ interface Erasure {
 }
 
 /** Removes everything personal. Only the identifier stays, because records of value refer to it. */
+// [impl:player-identity/fr-018#1]
 async function erase(tx: Transaction, { accountId, emailKey, now }: Erasure): Promise<void> {
   await tx.deleteFrom("platform.sign_in_session").where("account_id", "=", accountId).execute();
   await tx.deleteFrom("platform.email_change").where("account_id", "=", accountId).execute();

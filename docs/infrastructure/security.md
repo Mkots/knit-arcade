@@ -43,6 +43,7 @@ panel.
 | `ERRORS_API_TOKEN` | errors | Retention, upload of source maps | | command |
 | `ERRORS_WEB_KEY`, `ERRORS_API_KEY`, `ERRORS_SANDBOX_KEY`, `ERRORS_GAME_SERVER_KEY`, `ERRORS_CMS_KEY` | errors | Sending errors. Not secret: those of web and sandbox are in every browser | web, api, sandbox, game-server, cms, jobs | not possible |
 | `BACKUP_COPY_*` | jobs | Copy of the backups at another place. Created by the owner | | by hand |
+| `SMTP_URL` | api | Sends emails to players. Created by the owner | | by hand |
 | `PIER_TOKEN` | environment `production` of GitHub | All operations. Created by the owner | | by hand |
 
 ## Replace a credential
@@ -62,13 +63,33 @@ By hand:
   `pnpm infra:deploy <version> api cms` with the version that runs. The API gets the new public key first. Until the CMS follows, a few minutes later, the API refuses what the
   CMS sends. Publications are sent again by themselves, and commands to players have to be repeated.
 - **`BACKUP_COPY_*`**: as in [recovery](recovery.md#copy-at-another-place).
+- **`SMTP_URL`**: as in [emails to players](#emails-to-players).
 - **`POSTGRES_ADMIN_PASSWORD`** and **`STORAGE_ADMIN_*`**: no procedure has been tested. Nobody can use them from outside, because the
   database is private and the console of the storage is off, but the S3 interface accepts the administrator. If one of them leaks, make a
   backup, copy it to another place, and provision the stack again with an empty volume.
 
 A leaked credential is replaced first and investigated afterwards.
 
+## Emails to players
+
+Until the owner has chosen a provider, the API starts with a warning, emails wait, and each is given up when its link would be useless. A player
+cannot recover a password then, so nobody should be invited before. Nothing is ordered or configured without the owner.
+
+1. Get a credential for SMTP from the provider, and add its records SPF, DKIM and DMARC to the domain.
+2. In the panel of Pier, add both to the environment of the stack `knit-arcade-api`:
+   - `SMTP_URL`, such as `smtps://<user>:<password>@<server>:465`. Percent-encode special characters of the user and the password. `smtp://` works
+     too, and is refused if the server offers no encryption.
+   - `MAIL_FROM`, such as `Knit Arcade <arcade@knit-arcade.win>`.
+3. Deploy the running version again with `pnpm infra:deploy <version> api`, and register with an address of your own.
+
+The log has a line for each email that was sent, not accepted or given up, and each one that is given up is an error in the error tracking. They name
+the kind of the email and never the recipient.
+
 ## Data of players
+
+Passwords are stored as hashes of Argon2id, and proofs of sessions and links as SHA-256 of 256 random bits. A dump of the database therefore signs
+nobody in. It still has the addresses, so treat it and every backup like a credential. A deleted account is gone from the database at once, and
+from the backups when they expire. After a restoration, a later deletion has to be repeated.
 
 Reports of errors contain the message without what looks like a credential or an address, the stack, the release and the ID of the request.
 Cookies, headers, bodies, queries and addresses never leave the application. Source maps go only to the error tracking.

@@ -6,6 +6,7 @@ import { createDatabase } from "@knit-arcade/database";
 import { Valkey } from "iovalkey";
 import { sql } from "kysely";
 
+import { createAccountParticipants } from "./account-participants.ts";
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
 import { createDefinitionModules } from "./definition-modules.ts";
@@ -16,16 +17,15 @@ import { createMailer } from "./mailer.ts";
 import {
   type AdminOperations,
   applyShippedDefinitions,
-  createAuditParticipant,
   requirePartOpen,
   startRetention,
 } from "./modules/administration/index.ts";
-import { createDailyRewards, rewardsParticipant } from "./modules/daily-rewards/index.ts";
-import { createExchange, exchangeParticipant } from "./modules/exchange/index.ts";
+import { createDailyRewards } from "./modules/daily-rewards/index.ts";
+import { createExchange } from "./modules/exchange/index.ts";
 import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
-import { createPlayerProfile, createProfileParticipant } from "./modules/player-profile/index.ts";
+import { createPlayerProfile } from "./modules/player-profile/index.ts";
 import {
   createShop,
   DEFAULT_ITEMS,
@@ -34,7 +34,6 @@ import {
   ownedItems,
   ownsItem,
   presentItem,
-  shopParticipant,
 } from "./modules/shop/index.ts";
 import {
   createBooksCheck,
@@ -101,15 +100,7 @@ const identity = createIdentity({
   reportError: errorReports.report,
   webOrigin: config.webOrigin,
   mailer: config.mail && createMailer(config.mail),
-  // The modules with data of players, in the order of their locks. Others follow the wallet.
-  participants: [
-    wallet.walletParticipant,
-    createProfileParticipant({ items: { defaults: DEFAULT_ITEMS, byId: itemsById } }),
-    shopParticipant,
-    exchangeParticipant,
-    rewardsParticipant,
-    createAuditParticipant(clock),
-  ],
+  participants: createAccountParticipants({ wallet: wallet.walletParticipant, clock }),
   requirePartOpen,
   grantEmailBonus: wallet.grantEmailBonus,
   publish: outbox.publish,

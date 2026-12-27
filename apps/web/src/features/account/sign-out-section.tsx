@@ -5,13 +5,12 @@ import { z } from "zod";
 
 import { signOutTexts } from "../../texts/account.ts";
 import { askPlatform } from "../gateway/ask-platform.ts";
-import { useLanguage, useTexts } from "../language/texts.ts";
-import { describeFailure } from "./describe-failure.ts";
+import { useTexts } from "../language/texts.ts";
+import { ActionFailure } from "./action-failure.tsx";
 import { changePlayer } from "./player-change.ts";
 
 export function SignOutSection(): ReactElement {
   const texts = useTexts(signOutTexts);
-  const language = useLanguage();
   const { mutate, error, isPending, isSuccess } = useMutation({
     mutationFn: (everywhere: boolean) =>
       askPlatform("/auth/sign-out", {
@@ -24,11 +23,7 @@ export function SignOutSection(): ReactElement {
   const isBusy = isPending || isSuccess;
   return (
     <div className="flex flex-col items-start gap-4">
-      {error !== null && (
-        <p role="alert" className="text-berry-deep font-bold">
-          {describeFailure(error, language).form}
-        </p>
-      )}
+      <ActionFailure error={error} />
       <Button disabled={isBusy} onClick={() => mutate(false)}>
         {texts.here}
       </Button>
