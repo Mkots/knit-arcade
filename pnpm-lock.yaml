@@ -490,6 +490,9 @@ importers:
       '@knit-arcade/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@knit-arcade/dungeon-run-server':
+        specifier: workspace:*
+        version: link:../../games/dungeon-run/server
       '@knit-arcade/error-reports':
         specifier: workspace:*
         version: link:../../packages/error-reports
@@ -612,6 +615,37 @@ importers:
       sentry:
         specifier: 'catalog:'
         version: 0.50.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+
+  games/dungeon-run/server:
+    dependencies:
+      '@knit-arcade/game-module':
+        specifier: workspace:*
+        version: link:../../../packages/game-module
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../../packages/typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      fast-check:
+        specifier: 'catalog:'
+        version: 5.0.1
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

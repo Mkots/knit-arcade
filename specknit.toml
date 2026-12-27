@@ -49,6 +49,11 @@ root = "tests/counter-game"
 
 [[verify.reports]]
 runner = "specknit"
+source = "dungeon-run-server"
+root = "games/dungeon-run/server"
+
+[[verify.reports]]
+runner = "specknit"
 source = "api"
 root = "apps/api"
 

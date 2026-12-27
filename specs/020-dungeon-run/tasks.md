@@ -19,38 +19,38 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the package of the module with its settings in games/dungeon-run/server/package.json, games/dungeon-run/server/tsconfig.json and games/dungeon-run/server/vitest.config.ts, and `games/*/server` to pnpm-workspace.yaml if game-server has not done it
+- [x] T001 Add the package of the module with its settings in games/dungeon-run/server/package.json, games/dungeon-run/server/tsconfig.json and games/dungeon-run/server/vitest.config.ts, and `games/*/server` to pnpm-workspace.yaml if game-server has not done it
 - [ ] T002 Add the package of the client with PixiJS in games/dungeon-run/package.json, games/dungeon-run/tsconfig.json, games/dungeon-run/vite.config.ts, games/dungeon-run/vitest.config.ts and games/dungeon-run/index.html, and the version of PixiJS to the catalog of pnpm-workspace.yaml
 - [ ] T003 Add the sources `dungeon-run` and `dungeon-run-server` to specknit.toml, and the zones of both packages with what they may import to fallow.toml and tools/fallow-rules.jsonc
 
 ## Phase 2: Foundational
 
-- [ ] T004 [P] Write the schemas of the commands and of the view and the version of the module in games/dungeon-run/server/src/messages.ts, as the data model says for `Command`, `View` and `Event`
-- [ ] T005 [P] Write the types and constants of the data model for `Run`, `Floor` and `Monster` in games/dungeon-run/server/src/run.ts
-- [ ] T006 [P] Write the search for distances around blocked cells in games/dungeon-run/server/src/distances.ts
+- [x] T004 [P] Write the schemas of the commands and of the view and the version of the module in games/dungeon-run/server/src/messages.ts, as the data model says for `Command`, `View` and `Event`
+- [x] T005 [P] Write the types and constants of the data model for `Run`, `Floor` and `Monster` in games/dungeon-run/server/src/run.ts
+- [x] T006 [P] Write the search for distances around blocked cells in games/dungeon-run/server/src/distances.ts
 - [ ] T007 [P] Write the stand-in page that uses packages/game-host, sends written events or runs the real module with a fixed seed, and records every message of the game, in tests/e2e/dungeon-run-page/, and start it in tests/e2e/playwright.config.ts
 
 ## Phase 3: User Story 1 - Play a run (P1)
 
 **Goal**: The complete rules. **Independent test**: run them with a fixed seed and a written list of commands, without a platform.
 
-- [ ] T008 [P] [US1] Test "A run starts on floor 1 with 3 monsters, and floor 5 has 9" (test:dungeon-run/fr-001), "Every cell of a floor can be reached without crossing the staircase" (test:dungeon-run/fr-002), "The generator finds no valid floor in 200 tries" (test:dungeon-run/fr-002-fallback), "10 000 seeds give 50 000 valid floors" (test:dungeon-run/sc-001) in games/dungeon-run/server/src/floor.test.ts (`req:dungeon-run/fr-001#1`, `req:dungeon-run/fr-002#1`, `req:dungeon-run/sc-001#1`) (tag)
-- [ ] T009 [P] [US1] Test "The hero steps, attacks and waits, one action in each turn" (test:dungeon-run/fr-004), "The hero moves against a wall in the first turn" (test:dungeon-run/fr-004-blocked), "A chest opens once, and the staircase leads to the next floor" (test:dungeon-run/fr-007) in games/dungeon-run/server/src/turn.test.ts (`req:dungeon-run/fr-004#1`, `req:dungeon-run/fr-007#1`) (tag)
-- [ ] T010 [P] [US1] Test "A moth acts in every turn and a beetle in every second one" (test:dungeon-run/fr-005), "Two moths want the same free cell" (test:dungeon-run/fr-005-contention), "Health is kept from floor to floor" (test:dungeon-run/fr-006), "Two moths attack a hero with 1 health" (test:dungeon-run/fr-006-zero) in games/dungeon-run/server/src/monsters.test.ts (`req:dungeon-run/fr-005#1`, `req:dungeon-run/fr-006#1`) (tag)
-- [ ] T011 [P] [US1] Test "The end of a run on floor 1 without a chest gives 0, and the best run 1000" (test:dungeon-run/fr-008), "The player leaves on floor 4 with 3 chests and 7 health" (test:dungeon-run/fr-008-left) in games/dungeon-run/server/src/score.test.ts (`req:dungeon-run/fr-008#1`) (tag)
-- [ ] T012 [P] [US1] Test "A run ends after 300 turns or after 600 seconds" (test:dungeon-run/fr-009), "The hero takes the stairs of floor 5 in turn 300" (test:dungeon-run/fr-009-last-turn), "The hero loses the last health in turn 300" (test:dungeon-run/fr-009-defeat) in games/dungeon-run/server/src/run.test.ts (`req:dungeon-run/fr-009#1`) (tag)
-- [ ] T013 [P] [US1] Test "The client never gets the seed or a later floor" (test:dungeon-run/fr-011), by the names of all fields in games/dungeon-run/server/src/view.test.ts (`req:dungeon-run/fr-011#1`) (tag)
-- [ ] T014 [P] [US1] Test "The same seed and commands give the same run twice" (test:dungeon-run/fr-003), "A changed client sends a score or a position" (test:dungeon-run/fr-012), "A command arrives after the end of the run" (test:dungeon-run/fr-012-ended) in games/dungeon-run/server/src/index.test.ts (`req:dungeon-run/fr-003#1`, `req:dungeon-run/fr-012#1`) (tag)
-- [ ] T015 [P] [US1] Run the shared tests of game-server for modules in games/dungeon-run/server/src/module.test.ts (`req:dungeon-run/fr-003#1`)
-- [ ] T016 [P] [US1] Write the five fixed layouts in games/dungeon-run/server/src/fixed-floors.ts (`req:dungeon-run/fr-002#1`)
-- [ ] T017 [P] [US1] Make and check floors in games/dungeon-run/server/src/floor.ts (depends on T016) (`req:dungeon-run/fr-001#1`, `req:dungeon-run/fr-002#1`) (tag)
-- [ ] T018 [P] [US1] Let the monsters act and hurt the hero in games/dungeon-run/server/src/monsters.ts (`req:dungeon-run/fr-005#1`, `req:dungeon-run/fr-006#1`) (tag)
-- [ ] T019 [P] [US1] Calculate score, performance and metrics in games/dungeon-run/server/src/score.ts (`req:dungeon-run/fr-008#1`) (tag)
-- [ ] T020 [US1] Play one turn with step, attack, waiting, chest and staircase in games/dungeon-run/server/src/turn.ts (`req:dungeon-run/fr-004#1`, `req:dungeon-run/fr-007#1`) (tag)
-- [ ] T021 [US1] Start a run and end it at the limits of turns and time in games/dungeon-run/server/src/run.ts (`req:dungeon-run/fr-003#1`, `req:dungeon-run/fr-009#1`) (tag)
-- [ ] T022 [US1] Build the view field by field in games/dungeon-run/server/src/view.ts (`req:dungeon-run/fr-011#1`) (tag)
-- [ ] T023 [US1] Join the parts to the module, and accept only the two commands, in games/dungeon-run/server/src/index.ts (`req:dungeon-run/fr-012#1`) (tag)
-- [ ] T024 [US1] Add the module to the registry of the Game Server in apps/game-server/src/registry.ts (`req:dungeon-run/fr-012#1`)
+- [x] T008 [P] [US1] Test "A run starts on floor 1 with 3 monsters, and floor 5 has 9" (test:dungeon-run/fr-001), "Every cell of a floor can be reached without crossing the staircase" (test:dungeon-run/fr-002), "The generator finds no valid floor in 200 tries" (test:dungeon-run/fr-002-fallback), "10 000 seeds give 50 000 valid floors" (test:dungeon-run/sc-001) in games/dungeon-run/server/src/floor.test.ts (`req:dungeon-run/fr-001#1`, `req:dungeon-run/fr-002#1`, `req:dungeon-run/sc-001#1`) (tag)
+- [x] T009 [P] [US1] Test "The hero steps, attacks and waits, one action in each turn" (test:dungeon-run/fr-004), "The hero moves against a wall in the first turn" (test:dungeon-run/fr-004-blocked), "A chest opens once, and the staircase leads to the next floor" (test:dungeon-run/fr-007) in games/dungeon-run/server/src/turn.test.ts (`req:dungeon-run/fr-004#1`, `req:dungeon-run/fr-007#1`) (tag)
+- [x] T010 [P] [US1] Test "A moth acts in every turn and a beetle in every second one" (test:dungeon-run/fr-005), "Two moths want the same free cell" (test:dungeon-run/fr-005-contention), "Health is kept from floor to floor" (test:dungeon-run/fr-006), "Two moths attack a hero with 1 health" (test:dungeon-run/fr-006-zero) in games/dungeon-run/server/src/monsters.test.ts (`req:dungeon-run/fr-005#1`, `req:dungeon-run/fr-006#1`) (tag)
+- [x] T011 [P] [US1] Test "The end of a run on floor 1 without a chest gives 0, and the best run 1000" (test:dungeon-run/fr-008), "The player leaves on floor 4 with 3 chests and 7 health" (test:dungeon-run/fr-008-left) in games/dungeon-run/server/src/score.test.ts (`req:dungeon-run/fr-008#1`) (tag)
+- [x] T012 [P] [US1] Test "A run ends after 300 turns or after 600 seconds" (test:dungeon-run/fr-009), "The hero takes the stairs of floor 5 in turn 300" (test:dungeon-run/fr-009-last-turn), "The hero loses the last health in turn 300" (test:dungeon-run/fr-009-defeat) in games/dungeon-run/server/src/run.test.ts (`req:dungeon-run/fr-009#1`) (tag)
+- [x] T013 [P] [US1] Test "The client never gets the seed or a later floor" (test:dungeon-run/fr-011), by the names of all fields in games/dungeon-run/server/src/view.test.ts (`req:dungeon-run/fr-011#1`) (tag)
+- [x] T014 [P] [US1] Test "The same seed and commands give the same run twice" (test:dungeon-run/fr-003), "A changed client sends a score or a position" (test:dungeon-run/fr-012), "A command arrives after the end of the run" (test:dungeon-run/fr-012-ended) in games/dungeon-run/server/src/index.test.ts (`req:dungeon-run/fr-003#1`, `req:dungeon-run/fr-012#1`) (tag)
+- [x] T015 [P] [US1] Run the shared tests of game-server for modules in games/dungeon-run/server/src/module.test.ts (`req:dungeon-run/fr-003#1`)
+- [x] T016 [P] [US1] Write the five fixed layouts in games/dungeon-run/server/src/fixed-floors.ts (`req:dungeon-run/fr-002#1`)
+- [x] T017 [P] [US1] Make and check floors in games/dungeon-run/server/src/floor.ts (depends on T016) (`req:dungeon-run/fr-001#1`, `req:dungeon-run/fr-002#1`) (tag)
+- [x] T018 [P] [US1] Let the monsters act and hurt the hero in games/dungeon-run/server/src/monsters.ts (`req:dungeon-run/fr-005#1`, `req:dungeon-run/fr-006#1`) (tag)
+- [x] T019 [P] [US1] Calculate score, performance and metrics in games/dungeon-run/server/src/score.ts (`req:dungeon-run/fr-008#1`) (tag)
+- [x] T020 [US1] Play one turn with step, attack, waiting, chest and staircase in games/dungeon-run/server/src/turn.ts (`req:dungeon-run/fr-004#1`, `req:dungeon-run/fr-007#1`) (tag)
+- [x] T021 [US1] Start a run and end it at the limits of turns and time in games/dungeon-run/server/src/run.ts (`req:dungeon-run/fr-003#1`, `req:dungeon-run/fr-009#1`) (tag)
+- [x] T022 [US1] Build the view field by field in games/dungeon-run/server/src/view.ts (`req:dungeon-run/fr-011#1`) (tag)
+- [x] T023 [US1] Join the parts to the module, and accept only the two commands, in games/dungeon-run/server/src/index.ts (`req:dungeon-run/fr-012#1`) (tag)
+- [x] T024 [US1] Add the module to the registry of the Game Server in apps/game-server/src/registry.ts (`req:dungeon-run/fr-012#1`)
 
 ## Phase 4: User Story 2 - Play with any device and without seeing the picture (P1)
 
@@ -78,10 +78,10 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 
 **Goal**: Continue, end screen, extra attempt and leaving. **Independent test**: lose, continue, lose again, finish, and start another attempt on the stand-in page.
 
-- [ ] T042 [P] [US3] Test "A bought continue gives 5 health on the same cell" (test:dungeon-run/fr-010), "A defeat with monsters or walls on all eight cells around the hero" (test:dungeon-run/fr-010-surrounded) in games/dungeon-run/server/src/continue.test.ts (`req:dungeon-run/fr-010#1`) (tag)
-- [ ] T043 [P] [US3] Test "The player decides for 30 seconds after 599 seconds of play" (test:dungeon-run/fr-009-waiting) in games/dungeon-run/server/src/time.test.ts (`req:dungeon-run/fr-009#1`)
+- [x] T042 [P] [US3] Test "A bought continue gives 5 health on the same cell" (test:dungeon-run/fr-010), "A defeat with monsters or walls on all eight cells around the hero" (test:dungeon-run/fr-010-surrounded) in games/dungeon-run/server/src/continue.test.ts (`req:dungeon-run/fr-010#1`) (tag)
+- [x] T043 [P] [US3] Test "The player decides for 30 seconds after 599 seconds of play" (test:dungeon-run/fr-009-waiting) in games/dungeon-run/server/src/time.test.ts (`req:dungeon-run/fr-009#1`)
 - [ ] T044 [P] [US3] Test "The end screen explains the score, and another attempt starts in the same frame" (test:dungeon-run/fr-019), "The platform declines a continue because of the balance" (test:dungeon-run/fr-019-declined), "The run ends because of a technical failure" (test:dungeon-run/fr-019-failed), "A guest starts another attempt without a purchase" (test:dungeon-run/fr-019-demo), "The player ends the run while a continue is offered on floor 3 with 3 chests" (test:dungeon-run/fr-019-offer-ended), and the question before leaving, in tests/e2e/src/dungeon-run/end.spec.ts (`req:dungeon-run/fr-019#1`) (tag)
-- [ ] T045 [US3] Let a run go on in games/dungeon-run/server/src/continue.ts and games/dungeon-run/server/src/index.ts (`req:dungeon-run/fr-010#1`) (tag)
+- [x] T045 [US3] Let a run go on in games/dungeon-run/server/src/continue.ts and games/dungeon-run/server/src/index.ts (`req:dungeon-run/fr-010#1`) (tag)
 - [ ] T046 [P] [US3] Show the offer of a continue and the answers of the platform in games/dungeon-run/src/offer.ts (`req:dungeon-run/fr-019#1`)
 - [ ] T047 [P] [US3] Ask before leaving in games/dungeon-run/src/leaving.ts (`req:dungeon-run/fr-019#1`)
 - [ ] T048 [P] [US3] Show the end screen and ask for another attempt in games/dungeon-run/src/result.ts (`req:dungeon-run/fr-019#1`) (tag)
@@ -107,8 +107,8 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 
 ## Phase 8: Polish
 
-- [ ] T058 [P] Test "Three levels of skill reach three different results" (test:dungeon-run/fr-021) with 1000 seeds for each in games/dungeon-run/server/src/reference-players.test.ts (`req:dungeon-run/fr-021#1`) (tag)
-- [ ] T059 Write the reference players in games/dungeon-run/server/src/reference-players.ts, and export them in games/dungeon-run/server/package.json (`req:dungeon-run/fr-021#1`) (tag)
+- [x] T058 [P] Test "Three levels of skill reach three different results" (test:dungeon-run/fr-021) with 1000 seeds for each in games/dungeon-run/server/src/reference-players.test.ts (`req:dungeon-run/fr-021#1`) (tag)
+- [x] T059 Write the reference players in games/dungeon-run/server/src/reference-players.ts, and export them in games/dungeon-run/server/package.json (`req:dungeon-run/fr-021#1`) (tag)
 - [ ] T060 [P] Add the game with its capabilities to infrastructure/games/local.json, and its origin to `TRUSTED_GAME_ORIGINS` in .env.example
 - [ ] T061 [P] Define the static application with the name `dungeon` in infrastructure/stacks/dungeon-run.yaml, infrastructure/stacks/static.yaml, infrastructure/stacks/errors.yaml, infrastructure/operations/src/inventory.ts, infrastructure/operations/src/build.ts and infrastructure/operations/src/smoke.ts, as docs/infrastructure/deployment.md describes
 - [ ] T062 [P] Update games/README.md, docs/architecture/overview.md and .specify/memory/stack.md with the game, its module, its command and PixiJS
