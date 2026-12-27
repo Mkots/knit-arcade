@@ -1,6 +1,6 @@
 # Quickstart: Game Catalog
 
-> For the time **after the implementation**. Nothing here works today.
+> The import of a game from a file (FR-020) is not built yet. Everything else works.
 
 ## Prepare
 

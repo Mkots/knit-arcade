@@ -5,6 +5,7 @@ import { type ReactElement, type ReactNode, useEffect, useId, useState } from "r
 
 import { failureTexts, sectionTexts } from "../../texts/errors.ts";
 import { useTexts } from "../language/texts.ts";
+import { Contact } from "./contact.tsx";
 import { describeFailure, type Failure } from "./failure.ts";
 
 const PLACEHOLDER_AFTER_MS = 200;
@@ -152,6 +153,7 @@ function Failed({
       {failure.kind === "unknown" && failure.requestId !== undefined && (
         <p className="text-bark text-sm wrap-anywhere">{texts.requestId(failure.requestId)}</p>
       )}
+      {kind === "unknown" && <Contact />}
       <Button onClick={onRetry}>{texts.retry}</Button>
     </SectionState>
   );

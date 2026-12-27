@@ -7,17 +7,22 @@ import type { Language } from "../language/languages.ts";
 /** No page waits longer than this for one of its sources. */
 export const SOURCE_TIMEOUT_MS = 2000;
 
+interface PublicQuestion {
+  readonly headers?: Readonly<Record<string, string>>;
+  readonly timeoutMs?: number;
+}
+
 /** Asks the backend for something that is the same for everybody. `undefined` means that nothing is at this address. */
 export async function askPublic<Value>(
   address: string,
   schema: z.ZodType<Value>,
-  headers: Readonly<Record<string, string>> = {},
+  { headers = {}, timeoutMs = SOURCE_TIMEOUT_MS }: PublicQuestion = {},
 ): Promise<Value | undefined> {
   const { apiInternalUrl, gatewayKey } = readWebConfig();
   const response = await fetch(new URL(`/v1${address}`, apiInternalUrl), {
     // Nothing about the visitor, because the answer is for everybody.
     headers: { accept: "application/json", ...headers, "x-gateway-key": gatewayKey },
-    signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (response.status === 404) return undefined;
   if (!response.ok) throw new Error(`The platform answered ${response.status}`);
@@ -27,9 +32,10 @@ export async function askPublic<Value>(
 /** Keeps the answers of one kind for all visitors. */
 export function keepAnswers<Value>(
   schema: z.ZodType<Value>,
+  timeoutMs?: number,
 ): (address: string) => Promise<PublicAnswer<Value>> {
   return createPublicCopy({
-    read: (address) => askPublic(address, schema),
+    read: (address) => askPublic(address, schema, timeoutMs === undefined ? {} : { timeoutMs }),
     now: Date.now,
     onOutdated: (ageSeconds) => console.warn("public copy used", { ageSeconds }),
   });

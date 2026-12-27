@@ -12,6 +12,7 @@ import { BottomBar } from "./bottom-bar.tsx";
 import { Connection } from "./connection.tsx";
 import { Menu } from "./menu.tsx";
 import { NoticesProvider, VisibleNotices } from "./notices.tsx";
+import { OperatorNotice } from "./operator-notice.tsx";
 import { PageChange } from "./page-change.tsx";
 import { Sidebar } from "./sidebar.tsx";
 import { CONTENT_ID, SkipLink } from "./skip-link.tsx";
@@ -53,6 +54,7 @@ export function AppShell({ visitor, wallet, footer, children }: AppShellProps): 
           <AccountArea visitor={visitor} wallet={wallet} />
         </header>
         <KnittedBand />
+        <OperatorNotice />
         <OtherLanguage />
         <div className="flex flex-1">
           <Sidebar />

@@ -17,6 +17,13 @@ interface PageContext {
   readonly origin: string;
 }
 
+/** What a page is, in the words of https://schema.org. The parts that all pages have come from their other fields. */
+export interface StructuredData {
+  readonly type: "WebSite" | "WebPage" | "VideoGame";
+  readonly updatedAt?: string;
+  readonly details?: Readonly<Record<string, string | readonly string[]>>;
+}
+
 interface ListedPage {
   /** Without the language and without parameters. */
   readonly path: string;
@@ -25,8 +32,7 @@ interface ListedPage {
   readonly description: string;
   /** In place of the picture of all pages. */
   readonly picture?: Picture;
-  /** The page itself as structured data. The common parts come from the other fields. */
-  readonly structured?: { readonly type: "WebSite" | "WebPage"; readonly updatedAt?: string };
+  readonly structured?: StructuredData;
 }
 
 type Meta = Readonly<Partial<Record<"title" | "name" | "property" | "content", string>>>;
@@ -52,6 +58,7 @@ export function describeListedPage(
     url,
     inLanguage: language,
     ...(structured.updatedAt !== undefined && { dateModified: structured.updatedAt }),
+    ...structured.details,
   };
   return {
     meta: [
