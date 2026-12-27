@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import {
   type Environment,
-  itemKind,
+  achievementKind,
   type Person,
   readMessage,
   readPublication,
@@ -23,7 +23,7 @@ let now = new Date();
 beforeAll(async () => {
   environment = await startEnvironment({
     platformKinds: [settingsKind, createThingKind()],
-    cmsKinds: [itemKind],
+    cmsKinds: [achievementKind],
     clock: () => now,
   });
   await createThings(environment.platform.database);
@@ -39,13 +39,13 @@ const pass = (seconds: number) => {
   now = new Date(now.getTime() + seconds * 1000);
 };
 const createItem = async (name: string) =>
-  readSaved(await mara.create("items", { name, rarity: "common" })).id;
+  readSaved(await mara.create("achievements", { name, rarity: "common" })).id;
 const rename = async (id: string, version: number, name: string) =>
-  readSaved(await mara.save("items", id, { version, name })).version;
-/** What the platform has in force for an item. */
+  readSaved(await mara.save("achievements", id, { version, name })).version;
+/** What the platform has in force for an achievement. */
 const readInForce = async (id: string) => {
   const caller = createCaller(environment.platform.url, environment.proofs);
-  const { body } = await caller.send("GET", `/internal/v1/definitions/item?id=${id}`);
+  const { body } = await caller.send("GET", `/internal/v1/definitions/achievement?id=${id}`);
   const entry = z.object({ version: z.number(), document: z.unknown() });
   return z.object({ entries: z.array(entry) }).parse(body).entries[0];
 };
@@ -85,10 +85,10 @@ describe("a publication", () => {
   it("waits for an earlier one without an answer, which is then shown as accepted", async () => {
     const id = await createItem("Scarf");
     environment.line.set("loses answers");
-    expect(readPublication(await mara.publish("items", id, 1)).state).toBe("sending");
+    expect(readPublication(await mara.publish("achievements", id, 1)).state).toBe("sending");
     await rename(id, 1, "Taken");
     environment.line.set("open");
-    expect(readPublication(await mara.publish("items", id, 2)).state).toBe("waiting");
+    expect(readPublication(await mara.publish("achievements", id, 2)).state).toBe("waiting");
     expect(await readInForce(id)).toMatchObject({ version: 1 });
 
     pass(2);
@@ -103,7 +103,7 @@ describe("a publication", () => {
     const id = await createItem("Hat");
     environment.line.set("silent");
     const before = environment.line.countRequests();
-    expect(readPublication(await mara.publish("items", id, 1)).state).toBe("sending");
+    expect(readPublication(await mara.publish("achievements", id, 1)).state).toBe("sending");
     for (const pause of [0.9, 1.3, 1.9, 2.5, 3.9, 4.8]) {
       pass(pause);
       await environment.deliverDue();
@@ -122,7 +122,7 @@ describe("a publication", () => {
     const id = await createItem("Glove");
     environment.line.set("hangs");
     const start = performance.now();
-    await mara.publish("items", id, 1);
+    await mara.publish("achievements", id, 1);
     expect(performance.now() - start).toBeLessThan(6000);
     // As if the process ended before it stored that there was no answer.
     await sql`
@@ -143,11 +143,11 @@ describe("a publication", () => {
   it("replaces one that waits and was never sent", async () => {
     const id = await createItem("Sock");
     environment.line.set("silent");
-    await mara.publish("items", id, 1);
+    await mara.publish("achievements", id, 1);
     await rename(id, 1, "Socks");
-    await mara.publish("items", id, 2);
+    await mara.publish("achievements", id, 2);
     await rename(id, 2, "Pair of socks");
-    await mara.publish("items", id, 3);
+    await mara.publish("achievements", id, 3);
     expect(await readStates(id)).toEqual(["1 sending", "2 outdated", "3 waiting"]);
 
     environment.line.set("open");
@@ -161,13 +161,16 @@ describe("a publication", () => {
 
   it("withdraws with a version of its own, after which the document can return", async () => {
     const id = await createItem("Mitten");
-    await mara.publish("items", id, 1);
-    const withdrawn = readPublication(await mara.publish("items", id, 1, "withdraw"));
+    await mara.publish("achievements", id, 1);
+    const withdrawn = readPublication(await mara.publish("achievements", id, 1, "withdraw"));
     expect(withdrawn).toMatchObject({ state: "accepted", operation: "withdraw", version: 2 });
     expect(await readInForce(id)).toMatchObject({ version: 2, document: null });
-    expect((await mara.read(`/items/${id}`)).body).toMatchObject({ version: 2, name: "Mitten" });
+    expect((await mara.read(`/achievements/${id}`)).body).toMatchObject({
+      version: 2,
+      name: "Mitten",
+    });
 
-    const returned = readPublication(await mara.publish("items", id, 2));
+    const returned = readPublication(await mara.publish("achievements", id, 2));
     expect(returned).toMatchObject({ state: "accepted", operation: "publish", version: 3 });
     expect(await readInForce(id)).toMatchObject({ version: 3, document: { name: "Mitten" } });
     expect((await mara.publish("settings", SETTINGS_ID, 2, "withdraw")).status).toBe(404);
@@ -176,7 +179,7 @@ describe("a publication", () => {
   it("only sends the version that the administrator saw", async () => {
     const id = await createItem("Cape");
     await rename(id, 1, "Long cape");
-    const refused = await mara.publish("items", id, 1);
+    const refused = await mara.publish("achievements", id, 1);
     expect(refused.status).toBe(409);
     expect(readMessage(refused)).toBe("Version 2 is the latest one by now");
     expect(await readPublications(mara, id)).toEqual([]);
@@ -186,8 +189,10 @@ describe("a publication", () => {
     const id = await createItem("Belt");
     const editor = await environment.signIn("Editor");
     const before = environment.line.countRequests();
-    expect((await editor.publish("items", id, 1)).status).toBe(403);
-    expect((await environment.send(`/items/${id}/publish`, { method: "POST" })).status).toBe(403);
+    expect((await editor.publish("achievements", id, 1)).status).toBe(403);
+    expect((await environment.send(`/achievements/${id}/publish`, { method: "POST" })).status).toBe(
+      403,
+    );
     expect(environment.line.countRequests()).toBe(before);
     expect(await readPublications(mara, id)).toEqual([]);
     expect(await readRefusals(id)).toEqual([{ name: "Editor", result: "forbidden" }]);
@@ -197,11 +202,11 @@ describe("a publication", () => {
     const operator = await environment.signIn("Game operator");
     const [sent, waiting] = [await createItem("Vest"), await createItem("Shawl")];
     environment.line.set("loses answers");
-    await operator.publish("items", sent, 1);
+    await operator.publish("achievements", sent, 1);
     environment.line.set("silent");
-    await mara.publish("items", waiting, 1);
+    await mara.publish("achievements", waiting, 1);
     await rename(waiting, 1, "Large shawl");
-    await operator.publish("items", waiting, 2);
+    await operator.publish("achievements", waiting, 2);
     await sql`update cms.administrators set state = 'deactivated' where id = ${operator.id}`.execute(
       environment.platform.database,
     );
@@ -219,17 +224,17 @@ describe("a publication", () => {
     expect(await readStates(waiting)).toEqual(["1 accepted", "2 refused"]);
     expect(await readInForce(waiting)).toMatchObject({ version: 1 });
     expect(await readRefusals(waiting)).toEqual([{ name: "Game operator", result: "forbidden" }]);
-    expect((await operator.read("/items")).status).toBe(403);
+    expect((await operator.read("/achievements")).status).toBe(403);
   });
 
   it("leads to a higher number after the platform named one", async () => {
     const id = await createItem("Poncho");
     const caller = createCaller(environment.platform.url, environment.proofs);
-    await caller.publish("item", id, 7, { name: "Of a lost backup", rarity: "rare" });
-    const outdated = readPublication(await mara.publish("items", id, 1));
+    await caller.publish("achievement", id, 7, { name: "Of a lost backup", rarity: "rare" });
+    const outdated = readPublication(await mara.publish("achievements", id, 1));
     expect(outdated).toMatchObject({ state: "outdated", currentVersion: 7 });
     expect(await rename(id, 1, "New poncho")).toBe(8);
-    expect(readPublication(await mara.publish("items", id, 8)).state).toBe("accepted");
+    expect(readPublication(await mara.publish("achievements", id, 8)).state).toBe("accepted");
   });
 
   // [test:content-management/sc-001#1]
@@ -239,7 +244,7 @@ describe("a publication", () => {
     for (let index = 0; index < 100; index += 1) {
       const id = await createItem(`Item ${index}`);
       const start = performance.now();
-      const { state } = readPublication(await mara.publish("items", id, 1));
+      const { state } = readPublication(await mara.publish("achievements", id, 1));
       durations.push(state === "accepted" ? performance.now() - start : Number.POSITIVE_INFINITY);
     }
     expect(durations.toSorted((a, b) => a - b)[94]).toBeLessThan(5000);

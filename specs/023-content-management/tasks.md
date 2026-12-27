@@ -182,7 +182,7 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 
 | Requirement | Missing |
 |---|---|
-| FR-012 | The kinds of 011 to 015, 021, 024 and 026, each added by its feature. The kind `item` of 015 is accepted by the platform and has no form yet. Until then, `definitions:apply` publishes items |
+| FR-012 | The kinds of 011 to 014, 021, 024 and 026, each added by its feature. Items have their form |
 | FR-015 | `cancelTournament` of 021 |
 | FR-016 | `levelOf` of 011 |
 | FR-017 | `sessionsForAdmin` of 007 |

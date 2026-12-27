@@ -29,11 +29,11 @@ function readPrivateKey({ privateKey }: ReturnType<typeof createProofs>): string
   return Buffer.from(privateKey.export({ format: "jwk" }).d ?? "", "base64url").toString("hex");
 }
 
-/** An item as another feature could define it, with a text, a choice and a picture. */
-export const itemKind: DocumentKind = {
-  kind: "item",
-  slug: "items",
-  labels: { singular: "Item", plural: "Items" },
+/** An achievement as another feature could define it, with a text, a choice and a picture. */
+export const achievementKind: DocumentKind = {
+  kind: "achievement",
+  slug: "achievements",
+  labels: { singular: "Achievement", plural: "Achievements" },
   title: "name",
   fields: [
     { name: "name", type: "text" },
@@ -302,7 +302,7 @@ export function readPublication({ status, body }: { status: number; body: unknow
 
 /** The audit of the CMS, the oldest entry first, as somebody reads it who may. */
 export async function readCmsAudit(person: Person, query = "") {
-  const answer = await person.read(`/audit-entries?sort=at&depth=0&limit=500${query}`);
+  const answer = await person.read(`/audit-entries?sort=at&depth=0&pagination=false${query}`);
   if (answer.status !== 200) throw new Error(`Not read: ${answer.status}`);
   return z.object({ docs: z.array(auditSchema) }).parse(answer.body).docs;
 }
