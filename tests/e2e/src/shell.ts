@@ -59,9 +59,3 @@ export async function comeBack(page: Page): Promise<void> {
     document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
   );
 }
-
-/** Makes the window as high as the page. The check takes a control for too small while the bar at the bottom covers a part of it. */
-export async function showEverything(page: Page): Promise<void> {
-  const width = await page.evaluate(() => innerWidth);
-  await page.setViewportSize({ width, height: 3000 });
-}
