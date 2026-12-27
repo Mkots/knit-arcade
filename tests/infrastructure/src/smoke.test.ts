@@ -22,6 +22,7 @@ const answers: Readonly<Record<string, RequestListener>> = {
     if (headers.origin === PLATFORM) response.setHeader("access-control-allow-origin", PLATFORM);
     response.end('{"status":"ready"}');
   },
+  "play.knit-arcade.win": (_, response) => response.end('{"status":"ready"}'),
   "s3.knit-arcade.win": ({ url }, response) =>
     response.writeHead(url === "/health" ? 200 : 403).end(),
   "errors.knit-arcade.win": (_, response) => response.end(),
