@@ -18,6 +18,12 @@ import { useReloadAt } from "./use-reload-at.ts";
 
 const LINES = 24;
 
+/** A dialog that is open. Each has its own number, so that one never takes over the dialog before it. */
+interface Question {
+  readonly missed: MissedDay;
+  readonly number: number;
+}
+
 interface CalendarSectionProps {
   /** What the server read for the first view of the page. */
   readonly initial: Calendar | undefined;
@@ -34,7 +40,7 @@ export function CalendarSection({ initial }: CalendarSectionProps): ReactElement
     ...(initial !== undefined && { initialData: initial, refetchOnMount: false }),
   });
   useReloadAt(query, ({ dayEndsAt }) => [dayEndsAt]);
-  const [missed, setMissed] = useState<MissedDay>();
+  const [question, setQuestion] = useState<Question>();
   const [receivedDay, setReceivedDay] = useState<string>();
   const { data } = query;
 
@@ -46,7 +52,7 @@ export function CalendarSection({ initial }: CalendarSectionProps): ReactElement
         : texts.receivedWithBooster(parts.stitches, parts.booster),
     );
     setReceivedDay(day);
-    setMissed(undefined);
+    setQuestion(undefined);
   };
 
   return (
@@ -68,20 +74,22 @@ export function CalendarSection({ initial }: CalendarSectionProps): ReactElement
                   isToday={entry.day === calendar.today}
                   takesFocus={entry.day === receivedDay}
                   onReceived={showResult}
-                  onBuyBack={setMissed}
+                  onBuyBack={(missed) =>
+                    setQuestion((last) => ({ missed, number: (last?.number ?? 0) + 1 }))
+                  }
                 />
               ))}
             </ol>
           </>
         )}
       </LoadedSection>
-      {missed !== undefined && (
+      {question !== undefined && (
         <BuyBackDialog
-          key={missed.day}
-          missed={missed}
+          key={question.number}
+          missed={question.missed}
           stitches={data?.stitchBalance ?? 0}
-          // A dialog says a moment late that it was closed, and the next one may be open by then.
-          onClose={() => setMissed((current) => (current === missed ? undefined : current))}
+          // A dialog says a moment late that it was closed. The next one, also about the same day, may be open by then.
+          onClose={() => setQuestion((current) => (current === question ? undefined : current))}
           onReceived={showResult}
         />
       )}

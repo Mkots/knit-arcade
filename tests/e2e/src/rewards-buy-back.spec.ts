@@ -78,6 +78,25 @@ test.describe("Before a day is bought back", () => {
     expect(keys).toHaveLength(1);
   });
 
+  test("a player can open the question again before the browser says that it was closed", async ({
+    page,
+  }) => {
+    await registerPlayer(page);
+    await sellDay(page);
+    await goToRewards(page);
+    const open = page.getByRole("button", { name: OPEN });
+    await open.click();
+    await expect(dialog(page)).toBeVisible();
+    // Both in one task, so that the event about the first dialog comes after the second one was asked for.
+    await open.evaluate((button: HTMLElement) => {
+      document.querySelector<HTMLDialogElement>("dialog[open]")?.close();
+      button.click();
+    });
+    await expect(dialog(page)).toBeVisible();
+    await dialog(page).getByRole("button", { name: "Close" }).click();
+    await expect(dialog(page)).toBeHidden();
+  });
+
   test("a player with too few stitches sees how many are missing", async ({ page }) => {
     await registerPlayer(page);
     await answerCalendar(page, () => describeCalendar({ stitchBalance: 335 }));
