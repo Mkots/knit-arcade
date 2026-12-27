@@ -12,7 +12,7 @@ transaction. Players only ever read from the Platform API.
 
 **Language/Version**: TypeScript 7 on Node.js 26
 
-**Primary Dependencies**: new in `apps/cms` only: `payload`, `@payloadcms/tanstack-start`, `@payloadcms/db-postgres`, `@payloadcms/storage-s3`, `@payloadcms/ui`, `@payloadcms/richtext-lexical`, all
+**Primary Dependencies**: new in `apps/cms` only: `payload`, `@payloadcms/tanstack-start`, `@payloadcms/db-postgres`, `@payloadcms/storage-s3`, `@payloadcms/ui`, all
 pinned to the same version of 4.x, with `@vitejs/plugin-rsc` and `graphql` as their peers. In `apps/api`: none
 
 **Storage**: PostgreSQL, schemas `cms` and `platform`. RustFS, bucket for assets below `public/cms/`. Valkey is not used
@@ -59,7 +59,7 @@ Checked against version 1.0.0, which is in force, and the proposed amendment 2.0
 | III. Modular by Capability | **Not with 1.0.0**, which demands one deployable backend. Passes with 2.0.0, which allows the content management as a process of its own that reaches data only through the Platform API. No implementation before the owner accepted it |
 | IV. Server Authority | Pass. The Platform API checks every publication and command. An effect, its repetition key and its audit entry are one transaction |
 | V. Games Are Independent and Untrusted | Pass. A definition names an address and rules, and brings no code |
-| VI. Strict and Explicit TypeScript | Pass for our code. The types that Payload generates are checked like the generated types of the database |
+| VI. Strict and Explicit TypeScript | Pass for our code. The types that Payload can generate are not used. What comes from it is checked with schemas |
 | VII. Accessible, Server-Rendered Interfaces | Pass. Players are not affected by a failure of the CMS. Our own views in the panel work with a keyboard |
 
 After the design: unchanged.
@@ -117,10 +117,11 @@ result of the first.
 
 ### Drafts and versions
 
-- Payload runs with drafts, without its own publishing: `schedulePublish` is off, the button is replaced by ours, and a write with `_status: published` is refused.
+- Payload keeps the earlier versions, but its drafts are off, and with them its states, its button and its schedule. Every saved document is a draft of ours, and only `publications` knows what is in force.
 - A save sends the version it is based on. The hook locks the row with `for update`, compares, raises `version`, and writes the audit entry in the same transaction. A difference is answered with 409, the
   name and the time of the latest save. The form keeps its input and offers to open the latest version beside it.
-- The form for each kind has only the fields of its schema. Closed lists come from `packages/contracts`. The CMS checks a draft with this schema when it is published, for quick reasons. The Platform API checks again, because only this counts.
+- The form for each kind has only the fields of its schema. Closed lists come from `packages/contracts`. The CMS only checks that a picture has its text before
+  it is published. Everything else is checked by the Platform API alone, whose reasons appear at the fields, so there is no second set of rules to keep equal.
 
 ### Publications
 
@@ -276,11 +277,12 @@ specs/023-content-management/
 ```text
 apps/cms/
 ├── src/
-│   ├── payload.config.ts        # built from arguments: database, storage, platform, clock
+│   ├── config.ts                # built from arguments: database, storage, platform, clock
+│   ├── payload.config.ts        # the same from the environment, for the server and the commands of Payload
 │   ├── settings.ts
 │   ├── server.ts                # HTTP server and the loop of publications
 │   ├── administrators/          # collections, sign-in, roles, first administrator
-│   ├── documents/               # one collection for each kind, version, duplicate, take over
+│   ├── documents/               # one collection for each kind, version, take over
 │   ├── publications/            # queue, deliver, schedule
 │   ├── platform/                # proof, client of the internal listener
 │   ├── pictures/

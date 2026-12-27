@@ -8,7 +8,9 @@
     "test:integration": "vitest run"
   },
   "devDependencies": {
+    "@hono/node-server": "catalog:",
     "@knit-arcade/api": "workspace:*",
+    "@knit-arcade/cms": "workspace:*",
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/counter-game": "workspace:*",
     "@knit-arcade/database": "workspace:*",
@@ -21,6 +23,7 @@
     "@types/node": "catalog:",
     "@types/ws": "catalog:",
     "fast-check": "catalog:",
+    "iovalkey": "catalog:",
     "kysely": "catalog:",
     "pino": "catalog:",
     "typescript": "catalog:",

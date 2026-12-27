@@ -1,6 +1,7 @@
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
+import { loadVisitor } from "../features/account/account-query.ts";
 import { AppShell } from "../features/app-shell/app-shell.tsx";
 import { describeSettings } from "../features/error-reports/browser.ts";
 import { getReportSettings } from "../features/error-reports/get-report-settings.ts";
@@ -20,8 +21,11 @@ interface PageContext {
 }
 
 export const Route = createRootRouteWithContext<PageContext>()({
-  loader: () => getReportSettings(),
-  // The settings do not change while a page is open.
+  loader: async () => {
+    const [reports, visitor] = await Promise.all([getReportSettings(), loadVisitor()]);
+    return { reports, visitor };
+  },
+  // The settings do not change while a page is open, and a change of the player loads a new one.
   staleTime: Infinity,
   head: ({ loaderData, match: { context } }) => {
     const texts = textsIn(shellTexts, context.language);
@@ -31,7 +35,7 @@ export const Route = createRootRouteWithContext<PageContext>()({
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         { title: texts.brand },
         { name: "description", content: texts.description },
-        ...describeSettings(loaderData),
+        ...describeSettings(loaderData?.reports),
         ...(context.testPages ? [{ name: TEST_PAGES, content: "true" }] : []),
       ],
       links: [{ rel: "stylesheet", href: styles }],
@@ -49,7 +53,7 @@ function RootDocument(): ReactElement {
         <HeadContent />
       </head>
       <body>
-        <AppShell>
+        <AppShell visitor={Route.useLoaderData({ select: ({ visitor }) => visitor })}>
           <Outlet />
         </AppShell>
         <Scripts />

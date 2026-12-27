@@ -1,0 +1,87 @@
+import { randomUUID } from "node:crypto";
+
+import { findAccessibilityViolations } from "./accessibility.ts";
+import { SANDBOX, WEB } from "./addresses.ts";
+import { createEmail, expect, registerPlayer, sendCredentials, test } from "./player.ts";
+
+/** The sandbox under another host, as games have in production. Cookies do not tell ports of one host apart. */
+const GAME = SANDBOX.replace("localhost", "sandbox.localhost");
+const COOKIE = "__Host-knit_session";
+
+// [test:player-identity/fr-007#1]
+test("Scripts and games do not see the sign-in session", async ({ page, context }) => {
+  await registerPlayer(page);
+  const cookie = (await context.cookies(WEB)).find(({ name }) => name === COOKIE);
+  expect(cookie).toMatchObject({
+    value: expect.stringMatching(/^[\w-]{43}$/),
+    domain: "localhost",
+    path: "/",
+    httpOnly: true,
+    secure: true,
+    sameSite: "Lax",
+  });
+  const token = cookie?.value ?? "missing";
+  expect(await page.evaluate(() => document.cookie)).not.toContain(COOKIE);
+  expect(await page.content()).not.toContain(token);
+  const stored = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+  expect(stored).not.toContain(token);
+
+  // A game inside of a page of the platform.
+  const loaded = page.waitForRequest(`${GAME}/`);
+  await page.evaluate((address) => {
+    const frame = document.createElement("iframe");
+    frame.src = address;
+    document.body.append(frame);
+  }, `${GAME}/`);
+  const headers = await (await loaded).allHeaders();
+  expect(headers["host"]).toBe(new URL(GAME).host);
+  expect(headers["cookie"]).toBeUndefined();
+  await expect.poll(() => page.frame({ url: `${GAME}/` })?.url()).toBeDefined();
+  const frame = page.frame({ url: `${GAME}/` });
+  expect(await frame?.evaluate(() => document.cookie)).toBe("");
+
+  // The game may try, but its origin is not that of the platform.
+  const attempt = page.waitForResponse(`${WEB}/api/v1/auth/sign-out`);
+  await frame?.evaluate(async (address) => {
+    const init = { method: "POST", credentials: "include", mode: "no-cors" } as const;
+    await fetch(address, init).catch(() => undefined);
+  }, `${WEB}/api/v1/auth/sign-out`);
+  expect((await attempt).status()).toBe(403);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+});
+
+// [test:player-identity/fr-006-required#1]
+test("A guest who opens the account page signs in and returns to it", async ({ page, context }) => {
+  const email = await registerPlayer(page);
+  await context.clearCookies();
+  await page.goto("/account");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByText(email)).toHaveCount(0);
+
+  await sendCredentials(page, { email, password: `another ${randomUUID()}` });
+  await expect(page.getByRole("alert")).toHaveText("The address or the password is wrong.");
+  await expect(page.getByLabel("Email address")).toHaveValue(email);
+  await sendCredentials(page, { email });
+  await expect(page).toHaveURL("/account");
+  await expect(page.getByText(email)).toBeVisible();
+});
+
+test("A page of a player is never stored", async ({ page }) => {
+  await registerPlayer(page);
+  for (const path of ["/", "/account", "/sign-in", "/register"]) {
+    const response = await page.goto(path);
+    expect(response?.headers()["cache-control"], path).toBe("private, no-store");
+  }
+});
+
+test("The pages of accounts have no known barrier", async ({ page }) => {
+  await page.goto("/register");
+  expect(await findAccessibilityViolations(page)).toEqual([]);
+  await page.goto("/sign-in");
+  await sendCredentials(page, { email: createEmail() });
+  await expect(page.getByRole("alert")).toBeFocused();
+  expect(await findAccessibilityViolations(page)).toEqual([]);
+  await registerPlayer(page);
+  expect(await findAccessibilityViolations(page)).toEqual([]);
+});

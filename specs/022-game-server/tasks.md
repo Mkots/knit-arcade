@@ -136,3 +136,8 @@ Nothing starts before the owner has accepted the amendment 2.0.0 of the constitu
 ## Smallest Useful Delivery
 
 Phases 1 to 3 with user story 2: a guest can play a game by rules on the server, without the economy. For stakes, user stories 3 and 5 are needed as well, because without them a player loses beads through a failure.
+
+## Tags that are still to be set
+
+The registry of FR-001 exists. `impl:game-server/fr-001` belongs above `games` in apps/game-server/src/registry.ts as soon as T052 to T054 have added the
+stack and `test:game-server/fr-001`.

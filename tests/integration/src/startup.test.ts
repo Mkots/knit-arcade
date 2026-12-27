@@ -21,6 +21,7 @@ it("does not start the API with invalid settings, and names all of them without 
     "WEB_ORIGIN",
     "LOG_LEVEL",
     "TICKET_PRIVATE_KEY",
+    "GATEWAY_KEY",
   ]) {
     expect(output).toContain(name);
   }
