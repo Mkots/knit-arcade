@@ -14,6 +14,7 @@ async function offerContinue(host: Host): Promise<void> {
   ).toBeFocused();
 }
 
+// [test:dungeon-run/fr-019#1]
 test.describe("The end screen explains the score, and another attempt starts in the same frame", () => {
   test("after a completed run in a paid session", async ({ page }) => {
     const host = await openRun(page, {
@@ -85,6 +86,7 @@ test.describe("The end screen explains the score, and another attempt starts in 
   });
 });
 
+// [test:dungeon-run/fr-019-declined#1]
 test("The platform declines a continue because of the balance", async ({ page }) => {
   const host = await openRun(page, {
     mode: "paid",
@@ -108,6 +110,7 @@ test("The platform declines a continue because of the balance", async ({ page })
   await expect(game.getByRole("button", { name: "Another attempt" })).toBeEnabled();
 });
 
+// [test:dungeon-run/fr-019-failed#1]
 test("The run ends because of a technical failure", async ({ page }) => {
   const host = await openRun(page, { mode: "paid" });
   await host.end("failed", null);
@@ -121,6 +124,7 @@ test("The run ends because of a technical failure", async ({ page }) => {
   expect(host.requests.filter(({ method }) => method === "storage.save")).toEqual([]);
 });
 
+// [test:dungeon-run/fr-019-demo#1]
 test("A guest starts another attempt without a purchase", async ({ page }) => {
   const host = await openRun(page, { mode: "demo" });
   const { game } = host;
@@ -132,6 +136,7 @@ test("A guest starts another attempt without a purchase", async ({ page }) => {
   expect(methodsOf(host)).toEqual(["play.ready", "play.ready"]);
 });
 
+// [test:dungeon-run/fr-019-offer-ended#1]
 test("The player ends the run while a continue is offered on floor 3 with 3 chests", async ({
   page,
 }) => {

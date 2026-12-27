@@ -32,18 +32,33 @@ export async function startDemoCommand(game: string): Promise<() => Promise<void
 }
 
 /** Runs a real Game Server with this game for the page of the platform. */
-export async function startDemoServer(game: string): Promise<() => Promise<void>> {
-  const file = fileURLToPath(new URL("./demo-game-server.ts", import.meta.url));
-  const child = spawn(process.execPath, [file, game], {
+export function startDemoServer(game: string): Promise<() => Promise<void>> {
+  return startServer(new URL("./demo-game-server.ts", import.meta.url), game);
+}
+
+/** The same with paid sessions, for a game that `paid-games/games.ts` names. */
+export function startPaidServer(gameId: string): Promise<() => Promise<void>> {
+  return startServer(new URL("./paid-games/server.ts", import.meta.url), gameId);
+}
+
+async function startServer(program: URL, game: string): Promise<() => Promise<void>> {
+  const child = spawn(process.execPath, [fileURLToPath(program), game], {
     env: { PATH: process.env["PATH"] ?? "" },
     stdio: ["ignore", "pipe", "inherit"],
   });
   const exited = once(child, "exit");
-  await once(createInterface(child.stdout), "line", { signal: AbortSignal.timeout(15_000) });
-  return async () => {
+  const stop = async (): Promise<void> => {
     child.kill();
     await exited;
   };
+  try {
+    await once(createInterface(child.stdout), "line", { signal: AbortSignal.timeout(25_000) });
+  } catch (error) {
+    // Its port would be taken for every later test.
+    await stop();
+    throw error;
+  }
+  return stop;
 }
 
 /** Every view that the Game Server sends from now on, as a curious visitor finds it in the developer tools. */

@@ -16,6 +16,7 @@ interface Line {
 }
 
 /** The last screen: how the score came about, and another attempt. */
+// [impl:dungeon-run/fr-019#1]
 export function createResult(actions: { again: () => void; toStart: () => void }): Part {
   const title = heading("h1");
   const reason = element("p");

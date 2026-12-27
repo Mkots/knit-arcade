@@ -115,7 +115,7 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 - [x] T063 [P] Define the static application with the name `meteor` in infrastructure/stacks/meteor-rush.yaml, infrastructure/stacks/static.yaml, infrastructure/operations/src/inventory.ts, infrastructure/operations/src/build.ts and infrastructure/operations/src/smoke.ts, as docs/infrastructure/deployment.md describes
 - [x] T064 [P] Update games/README.md, docs/architecture/overview.md and .specify/memory/stack.md with the game, its module, its command and Phaser
 - [x] T065 Test the demo through the real page of the platform in tests/e2e/src/meteor-rush/platform.spec.ts (`req:meteor-rush/fr-019#1`)
-- [ ] T066 Test a paid run with one continue from the charge to the result in tests/e2e/src/meteor-rush/paid.spec.ts, once game-sessions and wallet exist (`req:meteor-rush/fr-009#1`, `req:meteor-rush/fr-014#1`)
+- [x] T066 Test a paid run with one continue from the charge to the result in tests/e2e/src/meteor-rush/paid.spec.ts (`req:meteor-rush/fr-009#1`, `req:meteor-rush/fr-014#1`)
 - [ ] T067 The origin of the game is in infrastructure/stacks/web.yaml and infrastructure/stacks/api.yaml. An administrator publishes the definition with the values of the plan in the content management. Ask the owner before anything is deployed
 - [ ] T068 Measure the frames per second of the client on a real phone. Its files have 1.6 MB, about 440 KB compressed. Then walk through specs/018-meteor-rush/quickstart.md, and report what was not checked
 - [ ] T069 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature meteor-rush`, and expect all to pass

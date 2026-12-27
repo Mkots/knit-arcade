@@ -112,15 +112,15 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 - [x] T060 [P] Add the game with its capabilities to infrastructure/games/local.json, and its origin to `TRUSTED_GAME_ORIGINS` in .env.example
 - [x] T061 [P] Define the static application with the name `dungeon` in infrastructure/stacks/dungeon-run.yaml, infrastructure/stacks/static.yaml, infrastructure/operations/src/inventory.ts, infrastructure/operations/src/build.ts and infrastructure/operations/src/smoke.ts, as docs/infrastructure/deployment.md describes
 - [x] T062 [P] Update games/README.md, docs/architecture/overview.md and .specify/memory/stack.md with the game, its module, its command and PixiJS
-- [ ] T063 Test a paid run with one continue, an extra attempt and the journal after a new start in tests/e2e/src/dungeon-run/paid.spec.ts, once game-sessions, wallet and game-storage exist (`req:dungeon-run/fr-010#1`, `req:dungeon-run/fr-016#1`, `req:dungeon-run/fr-019#1`)
-  Until it passes, FR-016, FR-017 and FR-019 are listed as not implemented, because nobody can save a journal or buy anything on the platform. Their code and tests are finished
+- [x] T063 Test a paid run with one continue, its result and an extra attempt in tests/e2e/src/dungeon-run/paid.spec.ts (`req:dungeon-run/fr-010#1`, `req:dungeon-run/fr-019#1`)
+- [ ] T067 Test in the same file that the journal is there again after a new start, once game-storage exists (`req:dungeon-run/fr-016#1`)
+  Until it passes, FR-016 and FR-017 are listed as not implemented, because nobody can save a journal on the platform. Their code and tests are finished
   against the stand-in and have no tags. Set them then:
 
   | Tags | Place |
   |---|---|
-  | `impl` of fr-016, of fr-017 and of fr-019 | `journalSchema` in games/dungeon-run/src/journal.ts, `createJournalKeeper` in games/dungeon-run/src/journal-saving.ts, `createResult` in games/dungeon-run/src/result.ts |
+  | `impl` of fr-016 and of fr-017 | `journalSchema` in games/dungeon-run/src/journal.ts, `createJournalKeeper` in games/dungeon-run/src/journal-saving.ts |
   | `test` of fr-016, fr-016-empty, fr-016-invalid, fr-017, fr-017-newer and fr-017-conflict | The tests in games/dungeon-run/src/journal.test.ts, in this order |
-  | `test` of fr-019, fr-019-declined, fr-019-failed, fr-019-demo and fr-019-offer-ended | The describe and the four tests after it in tests/e2e/src/dungeon-run/end.spec.ts, in this order |
 - [x] T064 Add the game to infrastructure/games/production.json and its origin to infrastructure/stacks/web.yaml. Ask the owner before anything is deployed
 - [x] T065 Measure the size of the client and the time of a turn, walk through specs/020-dungeon-run/quickstart.md, and report what was not checked
 - [ ] T066 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature dungeon-run`, and expect all to pass

@@ -454,6 +454,18 @@ tfoot > tr > * {
   background: rgb(0 0 0 / 0.55);
 }
 
+/* A low frame of a phone. Fonts differ in height, so there has to be room for more than one of them. */
+@media (max-width: 639px) and (max-height: 520px) {
+  .run {
+    gap: 2px;
+    padding-block: 2px;
+  }
+
+  .pad button {
+    min-height: 44px;
+  }
+}
+
 @media (min-width: 640px) {
   :root {
     --floor: clamp(308px, 100dvh - 24px, 520px);
