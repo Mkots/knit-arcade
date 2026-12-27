@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
+import { loyaltyTexts } from "../../texts/loyalty.ts";
 import { destinationTexts } from "../../texts/shell.ts";
 import { walletTexts } from "../../texts/wallet.ts";
 import { LoadedSection } from "../app-shell/section.tsx";
@@ -13,7 +14,6 @@ import { History } from "./history.tsx";
 import { Refill } from "./refill.tsx";
 import { walletQuery } from "./wallet-query.ts";
 
-/** The frame of the wallet. Loyalty adds its section before the exchange. */
 export function WalletPage({
   currency,
 }: {
@@ -21,6 +21,7 @@ export function WalletPage({
 }): ReactElement {
   const names = useTexts(destinationTexts);
   const texts = useTexts(walletTexts);
+  const { toLoyalty } = useTexts(loyaltyTexts);
   const wallet = useQuery(walletQuery);
   return (
     <div className="flex flex-col gap-8">
@@ -34,6 +35,9 @@ export function WalletPage({
           </>
         )}
       </LoadedSection>
+      <Link to="/loyalty" className="inline-flex min-h-11 items-center self-start underline">
+        {toLoyalty}
+      </Link>
       <ExchangeSection />
       <Link to="/sessions" className="inline-flex min-h-11 items-center self-start underline">
         {texts.sessions}
