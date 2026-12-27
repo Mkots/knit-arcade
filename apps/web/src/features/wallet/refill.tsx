@@ -56,7 +56,7 @@ export function Refill({ refill }: Pick<Wallet, "refill">): ReactElement {
         {texts.refill(beads(refill.fillsUpTo))}
       </ActionButton>
       <p id={reasonId} className="text-bark max-w-[70ch]">
-        <Reason refill={refill} />
+        <RefillReason refill={refill} />
       </p>
       <output className="font-bold">
         {data !== undefined && texts.refilled(beads(data.added), beads(data.beads))}
@@ -66,7 +66,8 @@ export function Refill({ refill }: Pick<Wallet, "refill">): ReactElement {
   );
 }
 
-function Reason({ refill }: Pick<Wallet, "refill">): ReactElement {
+/** Whether the refill is possible now, and otherwise why it is not. */
+export function RefillReason({ refill }: Pick<Wallet, "refill">): ReactElement {
   const texts = useTexts(walletTexts);
   const below = describeAmount(refill.belowBeads, "beads", useLanguage());
   switch (refill.state) {

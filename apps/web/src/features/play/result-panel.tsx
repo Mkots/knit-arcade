@@ -6,6 +6,7 @@ import { type ReactElement, useEffect, useState } from "react";
 
 import { resultTexts } from "../../texts/play.ts";
 import { refreshBoosters } from "../calendar/calendar-queries.ts";
+import { refreshQuests } from "../daily-quests/queries.ts";
 import { gameSessionQuery, isFinal } from "../game-sessions/session-queries.ts";
 import { GameNumbers, SessionWorth } from "../game-sessions/session-result.tsx";
 import { useTexts } from "../language/texts.ts";
@@ -46,6 +47,8 @@ export function PaidResult({
     void refreshWallet(queryClient);
     void refreshBoosters(queryClient);
     void refreshProgression(queryClient);
+    // Progress shows on the page of the rewards, also if nothing was completed.
+    void refreshQuests(queryClient);
   }, [isDecided, queryClient]);
 
   const waiting = isLate ? texts.late : texts.waiting;

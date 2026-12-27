@@ -7,6 +7,7 @@ import type { readDefinitionsConfig } from "./config.ts";
 import { createAchievementKind } from "./modules/achievements/index.ts";
 import { type DefinitionKind, settingsKind } from "./modules/administration/index.ts";
 import { createContent } from "./modules/content/index.ts";
+import { createQuestTemplateKind } from "./modules/daily-quests/index.ts";
 import { createCalendarKind } from "./modules/daily-rewards/index.ts";
 import { createGameCatalog } from "./modules/game-catalog/index.ts";
 import { createLevelTrackKind, levelOf, levelTracks } from "./modules/progression/index.ts";
@@ -56,6 +57,7 @@ export function createDefinitionModules({
     createCalendarKind({ clock }),
     createTournamentKind({ clock, publishedGames: (tx) => gameCatalog.publishedGames(tx) }),
     createLevelTrackKind({ clock }),
+    createQuestTemplateKind({ clock }),
     createSeasonKind({ clock, levelTracks }),
     ...gameCatalog.kinds,
     createAchievementKind({ clock, logger, games: gameCatalog }),

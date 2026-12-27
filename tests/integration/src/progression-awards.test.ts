@@ -15,6 +15,7 @@ afterAll(() => platform[Symbol.asyncDispose]());
 const readXp = async (player: string): Promise<number | undefined> =>
   (await platform.readPlayer(player)).seasons["2027-01"]?.xp;
 
+// [test:progression/fr-003#1]
 it("An easy and a hard quest give 50 XP each", async () => {
   const player = await platform.createPlayer();
   for (const sourceId of ["easy", "hard"]) {

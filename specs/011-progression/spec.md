@@ -4,9 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation. Review by a person is open
-
-**Not implemented yet**: FR-003
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: players get XP for sessions in proportion to their spend, for tournaments, achievements, quests and
 activity, and the levels of a season grant items, currency and bonuses.

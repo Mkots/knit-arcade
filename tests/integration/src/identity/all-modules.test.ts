@@ -175,6 +175,10 @@ async function createPlayerWithEverything() {
       values (${accountId}, ${achievementId}, '2027-01', '2027-01-04')`,
     sql`insert into platform.achievement_tier
       values (${accountId}, ${achievementId}, '2027-01', 'bronze', ${now}, ${session.id})`,
+    sql`insert into platform.quest_day (account_id, day, created_at)
+      values (${accountId}, '2027-01-04', ${now})`,
+    sql`insert into platform.quest (id, account_id, day, difficulty, kind, target, reason, counts_from)
+      values (${randomUUID()}, ${accountId}, '2027-01-04', 'easy', 'play_sessions', 2, 'first_steps', ${now})`,
     sql`insert into platform.player_game_statistics
       values (${accountId}, 'meteor-rush', 3, 1728, 720)`,
     sql`insert into platform.player_counted_session values (${session.id}, ${accountId})`,
@@ -239,6 +243,7 @@ it("An export has a part for every module with data of the player", async () => 
       progress: [{ achievement: "Regular", period: "2027-01", value: 1 }],
       tiers: [{ achievement: "Regular", period: "2027-01", tier: "bronze" }],
     },
+    quests: [{ day: "2027-01-04", kind: "play_sessions", progress: 0, state: "open" }],
   });
   expect(JSON.stringify(body)).not.toContain(accountId);
   expect(JSON.stringify(body)).not.toContain("wrote from");

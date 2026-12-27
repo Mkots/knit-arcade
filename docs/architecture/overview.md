@@ -98,7 +98,7 @@ functions it exports, not through its tables. `identity` has the accounts, `wall
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `loyalty` the
 stitches for play, `player-profile` the
 looks and results that everybody sees, `tournaments` entries, standings and prizes, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
-levels of a season, `achievements` goals in three tiers, `leaderboards` the rankings of seasons and games, `game-storage` one document for each player and game, with the rules that it shares with the demos through
+levels of a season, `daily-quests` three goals for each player and day, `achievements` goals in three tiers, `leaderboards` the rankings of seasons and games, `game-storage` one document for each player and game, with the rules that it shares with the demos through
 `packages/game-protocol`, and `game-sessions` the paid sessions from their charge to their settlement or refund.
 
 `game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
@@ -122,6 +122,10 @@ run, and a loop pays the differences afterwards, one account in each transaction
 Only `progression` gives XP. Another module calls `awardXp` in its own transaction with the instant and the key of the cause, after it has locked at most the account. The
 same key counts once, the season follows from the instant, and every level that is reached is rewarded at once through `grantBundle`. A level is never stored,
 because it follows from the XP. The items of the levels come from the definition of kind `level-track` that the season names, or from the default track in the code.
+
+`daily-quests` chooses the quests of a day in pure functions, from the settled sessions of the 14 days before. The first request or the first settled session of a day creates
+them. Progress is never added up. It is computed again from the sessions of the day, under the lock of the account, so a repeated or late event cannot change it. The bundle and
+the XP belong to the same transaction. The definition of kind `quest-template` only has the text of a kind of quests and its switch.
 
 `achievements` counts settled sessions, levels and tournaments from their events, once for each event and account, and grants a new tier through `grantBundle` and `awardXp` in the same
 transaction. `rules.ts` decides what counts, without the database. The definitions of kind `achievement` come from the CMS and from `first-set.ts`, and their rules never change once they are

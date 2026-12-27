@@ -106,13 +106,6 @@ Quests (013), achievements (012), rankings (016), the profile (004) and the clos
 
 Stories 1 and 2: XP and levels with their rewards. They can be released together with the settlement of 007, before a page shows them.
 
-## Tags that are still to be set
+## Causes in other features
 
-These requirements are built and tested, but nothing on the running platform calls them yet. They stay in the list of [spec.md](spec.md) and have no tags until the feature that
-owns the cause calls `awardXp`. Its pull request sets the tags and removes the requirement from the list.
-
-| Requirement | Missing | Place of the tags |
-|---|---|---|
-| FR-003 | The completed quests of 013 | `impl`: `XP_AMOUNTS` in xp-amounts.ts. `test`: "An easy and a hard quest give 50 XP each" in progression-awards.test.ts |
-
-The XP of tournaments (FR-005) follow from the event `tournament.finalized`, which 021 publishes as packages/contracts/src/domain-events.ts describes it.
+The tags of the XP of quests (FR-003) came with 013, and those of the tiers of achievements (FR-004) with 012. The XP of tournaments (FR-005) follow from the event `tournament.finalized`, which 021 publishes as packages/contracts/src/domain-events.ts describes it.

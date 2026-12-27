@@ -14,7 +14,7 @@ What can be observed, and which tests show it. `specknit scenarios` puts the res
 | Favourite, rarely played and named game follow from the history | success | yes | FR-006 |  | test:daily-quests/fr-006 |  | no |
 | A new player gets the fixed trio | success | yes | FR-007 |  | test:daily-quests/fr-007 |  | no |
 | Sessions with the smallest stake complete quests | success | yes | FR-008 |  | test:daily-quests/fr-008 |  | no |
-| No game is offered | empty | yes | FR-008 | contracts/http-api.md | test:daily-quests/fr-008 |  | no |
+| No game is offered | empty | yes | FR-008 | contracts/http-api.md | test:daily-quests/fr-008-empty |  | no |
 | Refunded, open and demo sessions do not count, and one that was left early does | success | yes | FR-010 |  | test:daily-quests/fr-010 |  | no |
 | Progress is a number, a sum or the best result, and never above the target | success | yes | FR-011 |  | test:daily-quests/fr-011 |  | no |
 | Completed quests pay 60, 90 and 150 stitches and their XP | success | yes | FR-012 |  | test:daily-quests/fr-012 |  | no |
@@ -24,8 +24,8 @@ What can be observed, and which tests show it. `specknit scenarios` puts the res
 | At midnight unfinished quests end and new ones are there | success | yes | FR-016 | contracts/http-api.md | test:daily-quests/fr-016 |  | no |
 | A player gets quests, rewards, reasons and the end of the day | success | yes | FR-017 | contracts/http-api.md | test:daily-quests/fr-017 |  | no |
 | A player reads the quests on the page of rewards | success | yes | FR-017 | contracts/http-api.md | test:daily-quests/fr-017-page |  | no |
-| The section waits for its data and then shows it | loading | yes | FR-017 | contracts/http-api.md | test:daily-quests/fr-017-page |  | no |
-| A guest sees an explanation and a way to sign in | authorization | yes | FR-017 | contracts/http-api.md | test:daily-quests/fr-017-page |  | no |
+| The section waits for its data and then shows it | loading | yes | FR-017 | contracts/http-api.md | test:daily-quests/fr-017-page-loading |  | no |
+| A guest sees an explanation and a way to sign in | authorization | yes | FR-017 | contracts/http-api.md | test:daily-quests/fr-017-page-guest |  | no |
 | A quest is replaced with the keyboard alone | keyboard | yes | FR-014 | contracts/http-api.md | test:daily-quests/fr-014-keyboard |  | no |
 | The quests fit a phone without scrolling sideways | mobile | yes | FR-017 | contracts/http-api.md | test:daily-quests/fr-017-page | phone | no |
 | A completed quest is named and announced with the result of the session | success | yes | FR-018 | contracts/http-api.md | test:daily-quests/fr-018 |  | no |
@@ -52,6 +52,6 @@ What can be observed, and which tests show it. `specknit scenarios` puts the res
 | Every other kind is switched off or impossible | validation | yes | FR-014 | contracts/http-api.md | test:daily-quests/fr-014-none | | no |
 | A quest is replaced while a paid session is open | sequence | yes | FR-015 |  | test:daily-quests/fr-015-open-session | | no |
 
-- **Tests**: IDs without a revision. None of these tests exists yet.
+- **Tests**: IDs without a revision.
 - **Projects**: the Playwright projects that have to pass. Empty means every project in which the tests run.
 - **Reviewed**: `yes` only after a person has read the tests.
