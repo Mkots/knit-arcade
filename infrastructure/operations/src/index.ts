@@ -25,5 +25,6 @@ export { readSettings } from "./settings.ts";
 export { checkProduction } from "./smoke.ts";
 export { uploadMaps } from "./source-maps.ts";
 export { readStatus } from "./status.ts";
-export { addTask, backUp, restore } from "./tasks.ts";
+export { addTask, backUp, readVisits, restore } from "./tasks.ts";
 export { createStack, updateStack } from "./update-stack.ts";
+export { describeVisits } from "./web-vitals.ts";

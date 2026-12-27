@@ -46,6 +46,7 @@
     "infra:restore": "node infrastructure/operations/src/main.ts restore",
     "infra:rotate": "node infrastructure/operations/src/main.ts rotate",
     "infra:smoke": "node infrastructure/operations/src/main.ts smoke",
+    "infra:web-vitals": "node infrastructure/operations/src/main.ts web-vitals",
     "infra:release": "node infrastructure/operations/src/main.ts",
     "quality:pages": "pnpm --filter @knit-arcade/page-tests quality:pages",
     "quality:scripts": "pnpm --filter @knit-arcade/page-tests quality:scripts",

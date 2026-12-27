@@ -17,6 +17,8 @@
     "@knit-arcade/game-protocol": "workspace:*",
     "@knit-arcade/game-server": "workspace:*",
     "@knit-arcade/game-tickets": "workspace:*",
+    "@knit-arcade/jobs": "workspace:*",
+    "@knit-arcade/operations": "workspace:*",
     "@knit-arcade/play-protocol": "workspace:*",
     "@knit-arcade/properties": "workspace:*",
     "@knit-arcade/test-services": "workspace:*",
