@@ -107,6 +107,16 @@ export const texts = (description: Description): DocumentPart =>
     (value) => z.array(z.string()).parse(value ?? []),
   );
 
+/** Something that is on or off, and never empty. */
+export const toggle = ({
+  isOn,
+  ...description
+}: Description & { readonly isOn: boolean }): DocumentPart =>
+  createPart(
+    (name) => ({ name, type: "checkbox", defaultValue: isOn, ...describe(description) }),
+    (value) => value === true,
+  );
+
 type Options = Description & { readonly options: readonly string[] };
 
 export const choice = ({ options, ...description }: Options): DocumentPart =>
