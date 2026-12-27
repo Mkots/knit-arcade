@@ -7,6 +7,7 @@ export const CARDS = 16;
 export const PAIRS = 8;
 export const PLAY_SECONDS = 180;
 export const MAX_SCORE = 1000;
+export const PAIR_POINTS = 50;
 
 /** Cards are counted from 1, row by row from the top left. */
 const cardSchema = z.int().min(1).max(CARDS);

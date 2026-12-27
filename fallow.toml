@@ -37,6 +37,10 @@ name = "games/meteor-rush"
 patterns = ["games/meteor-rush/**"]
 
 [[boundaries.zones]]
+name = "games/memory-grid/messages"
+patterns = ["games/memory-grid/server/src/messages.ts"]
+
+[[boundaries.zones]]
 name = "games/memory-grid/server"
 patterns = ["games/memory-grid/server/**"]
 
@@ -152,11 +156,15 @@ allow = ["game-sdk"]
 
 [[boundaries.rules]]
 from = "games/memory-grid"
-allow = ["game-sdk", "games/memory-grid/server"]
+allow = ["game-sdk", "games/memory-grid/messages"]
+
+[[boundaries.rules]]
+from = "games/memory-grid/messages"
+allow = []
 
 [[boundaries.rules]]
 from = "games/memory-grid/server"
-allow = ["game-module"]
+allow = ["game-module", "games/memory-grid/messages"]
 
 [[boundaries.rules]]
 from = "games/dungeon-run"

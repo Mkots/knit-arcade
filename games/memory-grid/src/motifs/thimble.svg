@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="var(--motif-line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="var(--motif-steel)" d="M22 14c1-12 19-12 20 0l5 34H17z" />
+  <rect x="12" y="47" width="40" height="11" rx="4" fill="var(--motif-honey)" />
+  <path d="M27 15h.1M32 15h.1M37 15h.1M25 23h.1M30 23h.1M35 23h.1M40 23h.1M25 31h.1M30 31h.1M35 31h.1M40 31h.1M23 39h.1M29 39h.1M35 39h.1M41 39h.1" stroke-width="3" />
+</svg>

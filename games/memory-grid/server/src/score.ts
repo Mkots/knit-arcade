@@ -1,7 +1,6 @@
 import { type Attempt, countPairs } from "./attempt.ts";
-import { PAIRS } from "./messages.ts";
+import { PAIR_POINTS, PAIRS } from "./messages.ts";
 
-const PAIR_POINTS = 50;
 const SPARED_MISMATCH_POINTS = 60;
 /** Fixed, so an allowance from a continue adds nothing. */
 const MISMATCHES_WITH_BONUS = 10;
