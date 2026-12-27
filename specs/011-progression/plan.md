@@ -146,7 +146,7 @@ the 12 items 6 to 17 of the [shop](../015-shop/data-model.md), in rising order o
 | `levelOf(tx, accountId, seasonId)` | 004 | Level, 1 without a row |
 | `seasonXp(tx, { seasonId, accountIds?, offset?, limit?, exclude? })` | 016 | Rows with account, XP and `xp_reached_at` in the order of the season ranking |
 | `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 016 | Place by counting those ahead, or null |
-| Later: `seasonStandings.page(tx, seasonId, after, limit)` | 026, as its interface `SeasonStandings` | Rows with account, XP, level and `xp_reached_at`, by account |
+| `seasonStandings.page(tx, seasonId, after, limit)` | 026, as its interface `SeasonStandings` | Rows with account, XP, level and `xp_reached_at`, by account |
 
 The functions marked as later come with the feature that calls them, because nothing uses them before.
 

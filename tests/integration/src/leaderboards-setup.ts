@@ -7,7 +7,7 @@ import {
   leaderboardsParticipant,
 } from "@knit-arcade/api/leaderboards";
 import { createProgression, progressionParticipant } from "@knit-arcade/api/progression";
-import { ensureSeasons, seasonAfter } from "@knit-arcade/api/seasons";
+import { ensureSeasons, seasonAfter, seasonsParticipant } from "@knit-arcade/api/seasons";
 import { DEFAULT_ITEMS } from "@knit-arcade/api/shop";
 import { gameRankingSchema, seasonRankingSchema } from "@knit-arcade/contracts";
 import { getValkeyUrl, startValkey } from "@knit-arcade/test-services";
@@ -190,7 +190,7 @@ export async function startRankings(settings: RankingSettings = {}) {
       await run(async (tx) => {
         await progressionParticipant.closeAccount(tx, accountId);
         await leaderboardsParticipant.closeAccount(tx, accountId);
-        await tx.deleteFrom("platform.season_result").where("account_id", "=", accountId).execute();
+        await seasonsParticipant.closeAccount(tx, accountId);
         await outbox.publish(tx, {
           name: "account.closed",
           version: 1,
@@ -200,7 +200,7 @@ export async function startRankings(settings: RankingSettings = {}) {
         });
       });
     },
-    /** Stands in for the closing of a season (026, stage B): results and event in one transaction. */
+    /** Ends a season with the results that a test needs, and reports it, as the closing does. */
     finalize: (seasonId: string, results: Parameters<typeof finalize>[2]) =>
       run(async (tx) => {
         await finalize(tx, seasonId, results);

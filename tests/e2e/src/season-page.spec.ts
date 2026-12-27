@@ -270,15 +270,11 @@ test("Player sees two past seasons with level, XP, place and multiplier", async 
 test("Player without a past season, or while the last one is counted, is told so", async ({
   page,
 }) => {
-  await registerPlayer(page);
+  const email = await registerPlayer(page);
   await open(page, "/season");
   await expect(pastPart(page)).toContainText("You have no past season yet.");
 
-  const { startsAt, endsAt } = boundsOf(last);
-  await database
-    .insertInto("platform.season")
-    .values({ id: last, starts_at: startsAt, ends_at: endsAt })
-    .execute();
+  await playSeasons(database, email, [{ seasonId: last }]);
   await page.reload();
   await expect(pastPart(page)).toContainText(
     `${nameOf(last)} is over, and its results are still being counted.`,

@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: stage A is built. Stage B is designed.
+> **State**: built.
 
 ## Summary
 
@@ -75,8 +75,8 @@ season uses the defaults.
 | `ensure-seasons.ts` | A | Adds missing rows of `season` up to the next month |
 | `definition.ts`, `check-definition.ts` | A | `applyDefinition` for the kind `season`, `definitionOf(tx, seasonId)` with the defaults, `runningSeason(tx, instant)` with identifier, name, theme and end for 004 and 024. Both give texts for all languages, and the caller chooses one, `levelTrackInUse(tx, trackId, now)` |
 | `loyalty-multiplier.ts` | A | `loyaltyMultiplier(tx, accountId, seasonId)` |
-| `conditions.ts` | B | The interfaces of the closing |
-| `close-season.ts` | B | The transaction of the closing |
+| `conditions.ts` | B | The interfaces of the closing, and the order in which the conditions are asked for |
+| `close-season.ts`, `closing-lock.ts` | B | The transaction of the closing, and the lock that it shares with deletions |
 | `closing-loop.ts`, `alarm.ts` | B | When to try, and when to call for a person |
 | `results.ts` | A | `seasonResults(tx, { seasonId, upToPlace?, accountId? })`, `isFinalized(tx, seasonId)` and `seasonState(tx, seasonId, now)`, which is one of the states of the data model or nothing for an unknown season. The results are only the final ones: a season that is not finalized has none. For 011 and 016 |
 | `account.ts` | B | `AccountParticipant` of 003 |
@@ -88,7 +88,7 @@ They are defined here and passed by the composition root, so this module imports
 
 | Interface | Operation | Implemented by |
 |---|---|---|
-| `ClosingCondition` | `name`, `isOpen(tx, end): Promise<boolean>` | 007 for paid sessions, with `hasOpenSessions({ chargedBefore: end })`. 021 for tournaments, with `hasOpenTournaments({ endedUntil: end })`, because one that ends exactly at `end` belongs to this season. 007 for waiting events, with `hasPendingEvents({ occurredBefore: end })` |
+| `ClosingConditions` | One question `(tx, end) => Promise<boolean>` for each of `sessions`, `tournaments` and `events`. This module decides about their order | 007 for paid sessions, with `hasOpenSessions({ chargedBefore: end })`. 021 for tournaments, with `hasOpenTournaments({ endedUntil: end })`, because one that ends exactly at `end` belongs to this season. 007 for waiting events, with `hasPendingEvents({ occurredBefore: end })` |
 | `SeasonStandings` | `page(tx, seasonId, after, limit)` returns account, XP, level and the instant at which the XP was reached, by account | 011 |
 | `SeasonOrder` | Compares two entries | `seasonOrder` of 016, a pure function |
 | `LevelTracks` | `exists(tx, trackId)` | 011. Only definitions use it, so stage A gets an empty list until 011 exists |
@@ -121,7 +121,7 @@ finalization, the next pass follows at once.
    2. Read all pages of `SeasonStandings`, 1000 accounts each, and the accounts that are blocked now.
    3. Sort with `SeasonOrder`, give places from 1 to everybody who is not blocked.
    4. Insert `season_result`, 1000 rows for each statement.
-   5. Update `season`, setting `finalized_at` where it is null. This waits for the shared locks of provisional grants.
+   5. Update `season`, setting `finalized_at`. This waits for the shared locks of provisional grants.
    6. Write `season.finalized` with `publish` of 007, with the last millisecond of the season as `occurredAt`.
 3. If 5 seconds pass at a lock (`lock_timeout`), the transaction ends without an effect, and the next pass tries again.
 
@@ -152,7 +152,7 @@ A finalization is logged at `info` as `season finalized` with the season, the nu
 
 ### Alarm
 
-A pass that finds a condition open more than 1 hour after the end logs at `error` with season, waiting time and `waiting_for`, and reports it to the error tracking, if `alarmed_at` is null or 1 hour old. It then sets `alarmed_at`, so a restart does not repeat the alarm. An
+A pass that finds a condition open more than 1 hour after the end logs at `error` with season, waiting time and `waiting_for`, and reports it to the error tracking, if `alarmed_at` is null or 1 hour old. It sets `alarmed_at` in the same transaction, so neither a restart nor a second process repeats the alarm. A season that only waits for the one before it has no alarm of its own: that of the oldest one names the cause. An
 error of the closing itself is treated the same way with `waiting_for = closing`. The runbook in `docs/infrastructure/deployment.md` gets a section that says how to find the cause of each condition.
 
 ### Definitions
@@ -198,12 +198,12 @@ There are no seasons today. The first start after the migration creates the curr
 
 | Layer | What is observed | Data, time, isolation |
 |---|---|---|
-| Unit, `apps/api` and `apps/web` | Boundaries, multipliers, the decision about the alarm, the age of a copy. Properties: each instant is in exactly one season, the multiplier stays between 1000 and 1500 | Generated instants and levels. The clock is an argument |
+| Unit, `apps/api` and `apps/web` | Boundaries, multipliers, the age of a copy. Properties: each instant is in exactly one season, the multiplier stays between 1000 and 1500 | Generated instants and levels. The clock is an argument |
 | Contract, `tests/contract` | The definition of a season: accepted and refused documents | Fixed documents |
-| Integration, `tests/integration` | Rows, places, events, locks and HTTP answers. Two loops at the same time. A closing that throws after each of its steps | Own PostgreSQL for each file. The clock is moved over a boundary. Conditions and standings are stand-ins with rows of the test, except in the composed test, which uses 007, 011, 016 and 021 |
+| Integration, `tests/integration` | Rows, places, events, locks, the alarm and HTTP answers. Two loops at the same time. A closing that fails or loses its connection after each of its steps. The process of the API, which closes by itself | Own PostgreSQL for each file. The clock is moved over a boundary. What is open and who is blocked is said by the test, except in the composed tests, which use the real modules |
 | End to end, `tests/e2e` | The page as a guest and as a player in both projects, keyboard, axe, 320 pixels | Results are put into the database of the suite. For loading and errors, the browser holds or replaces the answer |
 
-SC-001 is tested with a clock of the test that moves in steps of 30 seconds, SC-002 with 10 000 rows and the real clock while another connection starts and settles sessions.
+SC-001 is tested with a clock of the test and the closing every 30 seconds, SC-002 with 10 000 rows and the real clock while another connection starts and settles a session in the middle of the closing.
 
 ## Project Structure
 

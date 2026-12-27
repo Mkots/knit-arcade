@@ -10,6 +10,7 @@ import { leaderboardsParticipant } from "./modules/leaderboards/index.ts";
 import { loyaltyParticipant } from "./modules/loyalty/index.ts";
 import { createProfileParticipant } from "./modules/player-profile/index.ts";
 import { progressionParticipant } from "./modules/progression/index.ts";
+import { seasonsParticipant } from "./modules/seasons/index.ts";
 import { DEFAULT_ITEMS, itemsById, shopParticipant } from "./modules/shop/index.ts";
 import { tournamentsParticipant } from "./modules/tournaments/index.ts";
 
@@ -41,5 +42,6 @@ export function createAccountParticipants({
     achievementsParticipant,
     questsParticipant,
     createAuditParticipant(clock),
+    seasonsParticipant,
   ];
 }

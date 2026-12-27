@@ -32,12 +32,17 @@ import {
 } from "./modules/game-sessions/index.ts";
 import { createGameStorageRoutes } from "./modules/game-storage/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
-import { createLeaderboards } from "./modules/leaderboards/index.ts";
+import { createLeaderboards, seasonOrder } from "./modules/leaderboards/index.ts";
 import { createLoyalty } from "./modules/loyalty/index.ts";
-import { createOutbox } from "./modules/outbox/index.ts";
+import { createOutbox, hasPendingEvents } from "./modules/outbox/index.ts";
 import { createPlayerProfile } from "./modules/player-profile/index.ts";
-import { createProgression, levelOf } from "./modules/progression/index.ts";
-import { createSeasonRoutes, ensureSeasons, seasonOf } from "./modules/seasons/index.ts";
+import { createProgression, levelOf, seasonStandings } from "./modules/progression/index.ts";
+import {
+  createSeasonClosing,
+  createSeasonRoutes,
+  ensureSeasons,
+  seasonOf,
+} from "./modules/seasons/index.ts";
 import {
   createShop,
   DEFAULT_ITEMS,
@@ -47,7 +52,12 @@ import {
   ownsItem,
   presentItem,
 } from "./modules/shop/index.ts";
-import { attempts, createTournaments, tournamentNames } from "./modules/tournaments/index.ts";
+import {
+  attempts,
+  createTournaments,
+  hasOpenTournaments,
+  tournamentNames,
+} from "./modules/tournaments/index.ts";
 import {
   createBooksCheck,
   createWallet,
@@ -282,6 +292,23 @@ const leaderboards = createLeaderboards({
   settledSessions,
 });
 for (const consumer of leaderboards.consumers) outbox.subscribe(consumer);
+const seasonClosing = createSeasonClosing({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+  conditions: {
+    sessions: (tx, end) => hasOpenSessions(tx, { chargedBefore: end }),
+    // One that ends exactly with the season belongs to it.
+    tournaments: (tx, end) => hasOpenTournaments(tx, { endedUntil: end }),
+    events: (tx, end) => hasPendingEvents(tx, { occurredBefore: end }),
+  },
+  standings: seasonStandings,
+  order: seasonOrder,
+  blockedAccounts: (tx, instant) => identity.accounts.blockedAccounts(tx, instant),
+  publish: outbox.publish,
+  wake: outbox.wake,
+});
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -353,6 +380,7 @@ booksCheck.start();
 gameSessions.start();
 loyalty.start();
 tournaments.start();
+seasonClosing.start();
 content.start();
 leaderboards.start();
 achievements.start();
@@ -371,6 +399,7 @@ const shutdown = createShutdown({
     gameSessions.stop,
     loyalty.stop,
     tournaments.stop,
+    seasonClosing.stop,
     // Waits for the deliveries in progress.
     outbox.stop,
     leaderboards.stop,

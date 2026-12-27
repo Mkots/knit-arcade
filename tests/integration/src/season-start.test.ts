@@ -17,20 +17,8 @@ const readSeasons = () =>
     .orderBy("id")
     .execute();
 
-const addResult = (seasonId: string) =>
-  seasons.database
-    .insertInto("platform.season_result")
-    .values({
-      season_id: seasonId,
-      account_id: "0b1f6c1e-6c0c-4a37-9a50-6f0d9a4c2f10",
-      level: 2,
-      xp: 100,
-      place: 9,
-    })
-    .execute();
-
 describe("The start of a season", () => {
-  // The scenario is that of FR-003. Its tag follows with the closing.
+  // [test:seasons/fr-003-stopped#1]
   it("happens while the backend is stopped from 30 January to 2 February", async () => {
     await seasons.startAt("2027-01-30T12:00:00.000Z");
     expect((await readSeasons()).map(({ id }) => id)).toEqual(["2027-01", "2027-02"]);
@@ -78,22 +66,5 @@ describe("The start of a season", () => {
       Array.from({ length: 5 }, () => ensureSeasons(seasons.database, seasons.clock())),
     );
     expect(await readSeasons()).toEqual(rows);
-  });
-});
-
-describe("The results of a season", () => {
-  // The scenario is that of FR-010. Its tag follows with the closing.
-  it("are neither changed nor added after the finalization", async () => {
-    await seasons.startAt("2027-01-20T00:00:00.000Z");
-    await seasons.finalize("2027-01", [{ level: 21, xp: 13_600 }]);
-    await expect(addResult("2027-01")).rejects.toThrow("are final");
-    await expect(addResult("2027-02")).resolves.toBeDefined();
-    const change = seasons.database.updateTable("platform.season_result").set({ xp: 1 });
-    await expect(change.where("season_id", "=", "2027-01").execute()).rejects.toThrow("are final");
-    const removal = await seasons.database
-      .deleteFrom("platform.season_result")
-      .where("season_id", "=", "2027-01")
-      .executeTakeFirst();
-    expect(removal.numDeletedRows).toBe(1n);
   });
 });

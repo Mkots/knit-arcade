@@ -1,6 +1,7 @@
 import type { Transaction } from "@knit-arcade/database";
 import { sql } from "kysely";
 
+import type { SeasonStandings } from "../seasons/index.ts";
 import { levelForXp } from "./levels.ts";
 
 /** The XP of a player in a season, 0 without an award. */
@@ -85,3 +86,23 @@ export async function seasonXpPlace(
     .executeTakeFirstOrThrow();
   return Number(count) + 1;
 }
+
+/** All players of a season with their levels, for its closing. */
+export const seasonStandings: SeasonStandings = {
+  page: async (tx, seasonId, after, limit) => {
+    let query = tx
+      .selectFrom("platform.season_progress")
+      .select(["account_id as accountId", "xp", "xp_reached_at as xpReachedAt"])
+      .where("season_id", "=", seasonId)
+      .orderBy("account_id")
+      .limit(limit);
+    if (after !== undefined) query = query.where("account_id", ">", after);
+    const rows = await query.execute();
+    return rows.map(({ accountId, xp, xpReachedAt }) => ({
+      accountId,
+      xp,
+      level: levelForXp(xp),
+      xpReachedAt,
+    }));
+  },
+};

@@ -1,10 +1,9 @@
 import { randomUUIDv7 } from "node:crypto";
 
 import { isFinalized, loyaltyMultiplier, seasonResults } from "@knit-arcade/api/seasons";
-import { sql } from "kysely";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { finalize, startSeasons } from "./season-fixture.ts";
+import { expectWaiting, finalize, startSeasons } from "./season-fixture.ts";
 
 let seasons: Awaited<ReturnType<typeof startSeasons>>;
 
@@ -76,7 +75,7 @@ describe("The loyalty multiplier", () => {
         return multiplier;
       },
     );
-    await expectWaiting(3);
+    await expectWaiting(seasons.database, 3);
     expect(answered).toBe(0);
     commit.resolve();
     await closing;
@@ -95,7 +94,7 @@ describe("The loyalty multiplier", () => {
     await seasons.inTransaction(async (tx) => {
       expect(await loyaltyMultiplier(tx, randomUUIDv7(), "2027-02")).toEqual(NOT_FINAL);
       closing = seasons.finalize("2027-01", [{ level: 5 }]);
-      await expectWaiting(1);
+      await expectWaiting(seasons.database, 1);
     });
     await closing;
     expect(await seasons.inTransaction((tx) => isFinalized(tx, "2027-01"))).toBe(true);
@@ -130,13 +129,3 @@ describe("The results for other modules", () => {
     expect(await seasons.inTransaction((tx) => isFinalized(tx, "2027-02"))).toBe(false);
   });
 });
-
-/** Waits until this many statements wait for a lock of another transaction. */
-async function expectWaiting(count: number): Promise<void> {
-  await vi.waitFor(async () => {
-    const { rows } = await sql<{ waiting: number }>`
-      select count(*)::integer as waiting from pg_stat_activity
-      where datname = current_database() and wait_event_type = 'Lock'`.execute(seasons.database);
-    expect(rows[0]?.waiting).toBe(count);
-  });
-}
