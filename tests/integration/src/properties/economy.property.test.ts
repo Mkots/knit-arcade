@@ -18,17 +18,16 @@ afterAll(() => platform[Symbol.asyncDispose]());
 function checkEconomy(name: string, post: (entry: LedgerEntry) => Promise<unknown>) {
   return checkProperty(name, { arbitrary: operations }, async (sequence, clock) => {
     platform.clock.moveTo(clock());
-    const players: { id: string; expected: Expected }[] = [];
+    const players: Expected[] = [];
     while (players.length < PLAYERS) {
-      const expected = { beads: 1000, stitches: 0, isClosed: false, hasBonus: false };
-      players.push({ id: await platform.createPlayer(), expected });
+      const id = await platform.createPlayer();
+      players.push({ id, beads: 1000, stitches: 0, isClosed: false, hasBonus: false });
     }
     const ids = players.map(({ id }) => id);
     for (const operation of sequence) {
       await carryOut({ platform, players, post }, operation);
       expect(await findBreaches(platform.database, ids)).toEqual([]);
-      for (const { id, expected } of players) {
-        const { beads, stitches } = expected;
+      for (const { id, beads, stitches } of players) {
         expect(await platform.balances(id)).toEqual({ beads, stitches });
       }
     }

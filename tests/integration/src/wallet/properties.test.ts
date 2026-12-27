@@ -34,6 +34,8 @@ const operation = record({
   ),
 });
 
+type Operation = Parameters<Parameters<typeof operation.map>[0]>[0];
+
 // [test:wallet/sc-001#1]
 it(
   `leaves balanced books after ${OPERATIONS} random operations (PROPERTY_SEED=${SEED})`,
@@ -48,81 +50,24 @@ it(
       seed: SEED,
     });
 
-    // The model: what every player has, and what every key was used for.
-    const balances = new Map(players.map((player) => [player, { beads: 1000, stitches: 0 }]));
-    const recorded = new Map<string, { entry: LedgerEntry; transactionId: string }>();
+    const model = createModel(players);
     const asked: LedgerEntry[] = [];
     const surprises: string[] = [];
     const counts = { accepted: 0, replayed: 0, insufficient: 0, conflict: 0 };
 
-    const plan = ({ action, amount, key, ...places }: (typeof drawn)[number]): LedgerEntry => {
-      const player = players[places.player] ?? "";
-      const tournament = tournaments[places.tournament] ?? "";
-      const entry = {
-        stake: () => describeStake(player, amount),
-        payout: () => describePayout(player, amount),
-        stitches: () => describeStitches(player, amount),
-        exchange: () => describeExchange(player, { stitches: amount, beads: 1 + (amount >> 3) }),
-        entry: () => describeEntry(player, tournament, amount),
-        prize: () => describePrize(player, tournament, amount, asked.length),
-      }[action]();
-      const earlier = asked[key.place % Math.max(asked.length, 1)];
-      if (key.use === "new" || earlier === undefined) return entry;
-      return key.use === "again" ? earlier : { ...entry, key: earlier.key };
-    };
-
     for (let start = 0; start < OPERATIONS; start += AT_ONCE) {
-      const entries = drawn.slice(start, Math.min(start + AT_ONCE, OPERATIONS)).map(plan);
+      const entries = drawn
+        .slice(start, Math.min(start + AT_ONCE, OPERATIONS))
+        .map((each) => plan({ players, tournaments, asked }, each));
       asked.push(...entries);
       const results = await Promise.allSettled(entries.map((entry) => platform.post(entry)));
       for (const [index, result] of results.entries()) {
         const entry = entries[index];
         if (entry === undefined) throw new Error("There is a result without its operation");
-        // Whoever shares a player, a tournament or a key with another operation of the group has no result that is known before.
-        const isAlone = entries.every((each) => each === entry || !isRelated(each, entry));
         const outcome = describe(result);
-        if (isAlone && outcome !== predict(entry)) {
-          surprises.push(`${entry.key} was ${outcome}, and not ${predict(entry)}`);
-        }
         counts[outcome] += 1;
-        if (result.status === "fulfilled") learn(entry, result.value);
-      }
-    }
-
-    function predict(entry: LedgerEntry): keyof typeof counts {
-      const earlier = recorded.get(entry.key);
-      if (earlier !== undefined) {
-        return JSON.stringify(earlier.entry) === JSON.stringify(entry) ? "replayed" : "conflict";
-      }
-      const isCovered = entry.postings.every((posting) => {
-        if (posting.side === "player") {
-          return (balances.get(posting.accountId)?.[posting.currency] ?? 0) + posting.amount >= 0;
-        }
-        return posting.side !== "escrow" || readEscrow(posting.tournamentId) + posting.amount >= 0;
-      });
-      return isCovered ? "accepted" : "insufficient";
-    }
-
-    function readEscrow(tournament: string): number {
-      return [...recorded.values()]
-        .flatMap(({ entry }) => entry.postings)
-        .filter((each) => each.side === "escrow" && each.tournamentId === tournament)
-        .reduce((sum, { amount }) => sum + amount, 0);
-    }
-
-    function learn(entry: LedgerEntry, { transactionId }: Posted): void {
-      const earlier = recorded.get(entry.key);
-      if (earlier !== undefined) {
-        if (transactionId !== earlier.transactionId)
-          surprises.push(`${entry.key} has a second one`);
-        return;
-      }
-      // The one that recorded it can be a later operation of the same group.
-      recorded.set(entry.key, { entry, transactionId });
-      for (const posting of entry.postings) {
-        if (posting.side !== "player") continue;
-        const balance = balances.get(posting.accountId);
-        if (balance !== undefined) balance[posting.currency] += posting.amount;
+        surprises.push(...model.compare(entry, outcome, entries));
+        if (result.status === "fulfilled") surprises.push(...model.learn(entry, result.value));
       }
     }
 
@@ -134,11 +79,11 @@ it(
     expect(Math.min(...Object.values(counts))).toBeGreaterThan(OPERATIONS / 100);
     expect(await findBreaches(platform.database, players)).toEqual([]);
     const found = await Promise.all(players.map((player) => platform.balances(player)));
-    expect(found).toEqual(players.map((player) => balances.get(player)));
+    expect(found).toEqual(players.map((player) => model.balances.get(player)));
   },
 );
 
-function describe(result: PromiseSettledResult<Posted>) {
+function describe(result: PromiseSettledResult<Posted>): Outcome {
   if (result.status === "fulfilled") return result.value.replayed ? "replayed" : "accepted";
   const { code } = Object(result.reason);
   if (code === "insufficient_balance") return "insufficient";
@@ -159,4 +104,86 @@ function listOwners({ key, postings }: LedgerEntry): string[] {
       return posting.side === "escrow" ? [posting.tournamentId] : [];
     }),
   ];
+}
+
+interface Economy {
+  readonly players: readonly string[];
+  readonly tournaments: readonly string[];
+  /** Every operation so far. */
+  readonly asked: readonly LedgerEntry[];
+}
+
+/** Turns generated numbers into an operation, or into one that uses an earlier key again. */
+function plan(
+  { players, tournaments, asked }: Economy,
+  { action, amount, key, ...places }: Operation,
+): LedgerEntry {
+  const player = players[places.player] ?? "";
+  const tournament = tournaments[places.tournament] ?? "";
+  const entry = {
+    stake: () => describeStake(player, amount),
+    payout: () => describePayout(player, amount),
+    stitches: () => describeStitches(player, amount),
+    exchange: () => describeExchange(player, { stitches: amount, beads: 1 + (amount >> 3) }),
+    entry: () => describeEntry(player, tournament, amount),
+    prize: () => describePrize(player, tournament, amount, asked.length),
+  }[action]();
+  const earlier = asked[key.place % Math.max(asked.length, 1)];
+  if (key.use === "new" || earlier === undefined) return entry;
+  return key.use === "again" ? earlier : { ...entry, key: earlier.key };
+}
+
+type Outcome = "accepted" | "replayed" | "insufficient" | "conflict";
+
+/** What every player has, and what every key was used for. */
+function createModel(players: readonly string[]) {
+  const balances = new Map(players.map((player) => [player, { beads: 1000, stitches: 0 }]));
+  const recorded = new Map<string, { entry: LedgerEntry; transactionId: string }>();
+
+  /** What has to come out of an operation that competes with no other one. */
+  function predict(entry: LedgerEntry): Outcome {
+    const earlier = recorded.get(entry.key);
+    if (earlier !== undefined) {
+      return JSON.stringify(earlier.entry) === JSON.stringify(entry) ? "replayed" : "conflict";
+    }
+    const isCovered = entry.postings.every((posting) => {
+      if (posting.side === "player") {
+        return (balances.get(posting.accountId)?.[posting.currency] ?? 0) + posting.amount >= 0;
+      }
+      return posting.side !== "escrow" || readEscrow(posting.tournamentId) + posting.amount >= 0;
+    });
+    return isCovered ? "accepted" : "insufficient";
+  }
+
+  function readEscrow(tournament: string): number {
+    return [...recorded.values()]
+      .flatMap(({ entry }) => entry.postings)
+      .filter((each) => each.side === "escrow" && each.tournamentId === tournament)
+      .reduce((sum, { amount }) => sum + amount, 0);
+  }
+
+  /** Whoever shares a player, a tournament or a key with another operation of the group has no result that is known before. */
+  function compare(entry: LedgerEntry, outcome: Outcome, group: readonly LedgerEntry[]): string[] {
+    const isAlone = group.every((each) => each === entry || !isRelated(each, entry));
+    if (!isAlone || outcome === predict(entry)) return [];
+    return [`${entry.key} was ${outcome}, and not ${predict(entry)}`];
+  }
+
+  /** Follows an accepted operation, and complains if its key has another transaction already. */
+  function learn(entry: LedgerEntry, { transactionId }: Posted): string[] {
+    const earlier = recorded.get(entry.key);
+    if (earlier !== undefined) {
+      return transactionId === earlier.transactionId ? [] : [`${entry.key} has a second one`];
+    }
+    // The one that recorded it can be a later operation of the same group.
+    recorded.set(entry.key, { entry, transactionId });
+    for (const posting of entry.postings) {
+      if (posting.side !== "player") continue;
+      const balance = balances.get(posting.accountId);
+      if (balance !== undefined) balance[posting.currency] += posting.amount;
+    }
+    return [];
+  }
+
+  return { balances, compare, learn };
 }

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import type { LedgerEntry } from "@knit-arcade/api/wallet";
 import { array, boolean, constant, constantFrom, integer, nat, oneof, record } from "fast-check";
 
@@ -21,8 +23,12 @@ const amount = integer({ min: 1, max: 1200 });
  * rewards (014) and the shop (015) exist, the wallet gets the transactions that they will post.
  */
 const operation = oneof(
-  record({ name: constantFrom("stake", "payout", "stitches"), player, amount }),
-  record({ name: constant("exchange"), player, amount }),
+  record({
+    name: constant("transaction"),
+    kind: constantFrom("stake", "payout", "stitches", "exchange"),
+    player,
+    amount,
+  }),
   record({ name: constantFrom("refill", "email bonus", "close account"), player }),
   record({ name: constant("adjustment"), player, amount, isRemoval: boolean() }),
   record({ name: constant("repeat the last one"), player }),
@@ -31,10 +37,20 @@ const operation = oneof(
 
 export const operations = array(operation, { maxLength: 50, size: "max" });
 
+/** What other modules will post. */
+const TRANSACTIONS = {
+  stake: describeStake,
+  payout: describePayout,
+  stitches: describeStitches,
+  exchange: (accountId: string, beads: number) =>
+    describeExchange(accountId, { stitches: beads * 10, beads }),
+};
+
 type Operation = Parameters<Parameters<typeof operation.map>[0]>[0];
 
 /** What a test expects of a player. */
 export interface Expected {
+  readonly id: string;
   beads: number;
   stitches: number;
   isClosed: boolean;
@@ -45,107 +61,116 @@ export interface Expected {
   refilledOn?: string;
 }
 
-interface Case {
+interface Economy {
   readonly platform: TestWallet;
-  readonly players: readonly { readonly id: string; readonly expected: Expected }[];
+  readonly players: readonly Expected[];
   /** How the platform posts. The test of a defect passes a broken one. */
   readonly post: (entry: LedgerEntry) => Promise<unknown>;
 }
 
-/** Carries out one operation, and follows in `expected` what has to come out of it by the rules. */
-export async function carryOut({ platform, players, post }: Case, each: Operation): Promise<void> {
+/** Carries out one operation, and follows in the expected state what has to come out of it by the rules. */
+export async function carryOut(economy: Economy, each: Operation): Promise<void> {
+  const { platform, players } = economy;
   if (each.name === "wait") {
     platform.clock.moveBy(each.hours * HOUR_MS);
-    return;
+    return undefined;
   }
-  const { id, expected } = players[each.player] ?? {};
-  if (id === undefined || expected === undefined) throw new Error("There is no such player");
-
-  const tryToPost = async (entry: LedgerEntry): Promise<void> => {
-    if (expected.last?.entry.key !== entry.key) expected.last = { entry, isRecorded: false };
-    const { last } = expected;
-    const code = await readCode(post(entry));
-    if (last.isRecorded) return expectCode(code, undefined);
-    const changes = readChanges(entry);
-    const isCovered =
-      expected.beads + changes.beads >= 0 && expected.stitches + changes.stitches >= 0;
-    if (expected.isClosed) return expectCode(code, "wallet_closed");
-    if (!isCovered) return expectCode(code, "insufficient_balance");
-    expected.beads += changes.beads;
-    expected.stitches += changes.stitches;
-    last.isRecorded = true;
-    return expectCode(code, undefined);
-  };
-
+  const expected = players[each.player];
+  if (expected === undefined) throw new Error("There is no such player");
   switch (each.name) {
-    case "stake":
-      return tryToPost(describeStake(id, each.amount));
-    case "payout":
-      return tryToPost(describePayout(id, each.amount));
-    case "stitches":
-      return tryToPost(describeStitches(id, each.amount));
-    case "exchange":
-      return tryToPost(describeExchange(id, { stitches: each.amount * 10, beads: each.amount }));
-    case "repeat the last one":
-      return expected.last && tryToPost(expected.last.entry);
-    case "refill": {
-      const day = platform.clock().toISOString().slice(0, 10);
-      const { status } = await platform.request("POST", "/v1/wallet/refill", {
-        player: id,
-        key: crypto.randomUUID(),
-      });
-      const isPossible = !expected.isClosed && expected.beads < 10 && expected.refilledOn !== day;
-      if ((status === 200) !== isPossible) throw new Error(`The refill answered ${status}`);
-      if (isPossible) Object.assign(expected, { beads: 100, refilledOn: day });
-      return undefined;
-    }
-    case "email bonus": {
-      const granting = platform.run((tx) => platform.wallet.grantEmailBonus(tx, id));
-      const code = await readCode(granting);
-      if (expected.isClosed && !expected.hasBonus) return expectCode(code, "wallet_closed");
-      if (!expected.hasBonus) expected.beads += 500;
-      expected.hasBonus = true;
-      return expectCode(code, undefined);
-    }
-    case "adjustment": {
-      const change = each.isRemoval ? -each.amount : each.amount;
-      const { status } = await platform.run((tx) =>
-        platform.wallet.adjustBalance(tx, {
-          accountId: id,
-          currency: "beads",
-          amount: change,
-          reason: "Generated by a test",
-          key: `admin:${crypto.randomUUID()}`,
-          actor: { administratorId: id },
-        }),
-      );
-      const isPossible = !expected.isClosed && expected.beads + change >= 0;
-      if ((status === "done") !== isPossible) throw new Error(`The adjustment was ${status}`);
-      if (isPossible) expected.beads += change;
-      return undefined;
-    }
+    case "refill":
+      return refill(platform, expected);
+    case "email bonus":
+      return grantBonus(platform, expected);
+    case "adjustment":
+      return adjust(platform, expected, each.isRemoval ? -each.amount : each.amount);
     case "close account":
-      await platform.run(async (tx) => {
-        await platform.wallet.walletParticipant.closeAccount(tx, id);
-        // The account of the module of accounts, without its other data.
-        await tx
-          .updateTable("platform.account")
-          .set({
-            closed_at: platform.clock(),
-            email: null,
-            email_key: null,
-            nickname: null,
-            nickname_key: null,
-            password_hash: null,
-            registered_at: null,
-          })
-          .where("id", "=", id)
-          .where("closed_at", "is", null)
-          .execute();
-      });
-      Object.assign(expected, { beads: 0, stitches: 0, isClosed: true });
-      return undefined;
+      return closeAccount(platform, expected);
+    case "repeat the last one":
+      return expected.last && tryToPost(economy, expected, expected.last.entry);
+    case "transaction":
+      return tryToPost(economy, expected, TRANSACTIONS[each.kind](expected.id, each.amount));
   }
+}
+
+async function tryToPost({ post }: Economy, expected: Expected, entry: LedgerEntry): Promise<void> {
+  if (expected.last?.entry.key !== entry.key) expected.last = { entry, isRecorded: false };
+  const { last } = expected;
+  const changes = readChanges(entry);
+  const balances = {
+    beads: expected.beads + changes.beads,
+    stitches: expected.stitches + changes.stitches,
+  };
+  let refusal: string | undefined;
+  if (!last.isRecorded) {
+    if (expected.isClosed) refusal = "wallet_closed";
+    else if (Math.min(balances.beads, balances.stitches) < 0) refusal = "insufficient_balance";
+    else {
+      Object.assign(expected, balances);
+      last.isRecorded = true;
+    }
+  }
+  expectCode(await readCode(post(entry)), refusal);
+}
+
+async function refill(platform: TestWallet, expected: Expected): Promise<void> {
+  const day = platform.clock().toISOString().slice(0, 10);
+  const { status } = await platform.request("POST", "/v1/wallet/refill", {
+    player: expected.id,
+    key: randomUUID(),
+  });
+  const isPossible = !expected.isClosed && expected.beads < 10 && expected.refilledOn !== day;
+  if ((status === 200) !== isPossible) throw new Error(`The refill answered ${status}`);
+  if (isPossible) Object.assign(expected, { beads: 100, refilledOn: day });
+}
+
+async function grantBonus(platform: TestWallet, expected: Expected): Promise<void> {
+  const code = await readCode(
+    platform.run((tx) => platform.wallet.grantEmailBonus(tx, expected.id)),
+  );
+  const isRefused = expected.isClosed && !expected.hasBonus;
+  expectCode(code, isRefused ? "wallet_closed" : undefined);
+  if (isRefused || expected.hasBonus) return;
+  expected.beads += 500;
+  expected.hasBonus = true;
+}
+
+async function adjust(platform: TestWallet, expected: Expected, change: number): Promise<void> {
+  const { status } = await platform.run((tx) =>
+    platform.wallet.adjustBalance(tx, {
+      accountId: expected.id,
+      currency: "beads",
+      amount: change,
+      reason: "Generated by a test",
+      key: `admin:${randomUUID()}`,
+      actor: { administratorId: expected.id },
+    }),
+  );
+  const isPossible = !expected.isClosed && expected.beads + change >= 0;
+  if ((status === "done") !== isPossible) throw new Error(`The adjustment was ${status}`);
+  if (isPossible) expected.beads += change;
+}
+
+async function closeAccount(platform: TestWallet, expected: Expected): Promise<void> {
+  await platform.run(async (tx) => {
+    await platform.wallet.walletParticipant.closeAccount(tx, expected.id);
+    // What the module of accounts does with its own row.
+    await tx
+      .updateTable("platform.account")
+      .set({
+        closed_at: platform.clock(),
+        email: null,
+        email_key: null,
+        nickname: null,
+        nickname_key: null,
+        password_hash: null,
+        registered_at: null,
+      })
+      .where("id", "=", expected.id)
+      .where("closed_at", "is", null)
+      .execute();
+  });
+  Object.assign(expected, { beads: 0, stitches: 0, isClosed: true });
 }
 
 function readChanges({ postings }: LedgerEntry): Record<"beads" | "stitches", number> {

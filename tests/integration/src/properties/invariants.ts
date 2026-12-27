@@ -14,7 +14,7 @@ interface Invariant {
 }
 
 /** Every later feature with value adds its line here. */
-export const INVARIANTS: readonly Invariant[] = [
+const INVARIANTS: readonly Invariant[] = [
   {
     owner: "008 wallet",
     rule: "each transaction adds up to zero in each currency",

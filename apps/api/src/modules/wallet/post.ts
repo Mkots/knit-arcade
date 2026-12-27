@@ -6,10 +6,10 @@ import { sql } from "kysely";
 
 import { LedgerDefect, refusePosting } from "./errors.ts";
 import { checkPostings, type Kind, KINDS, type PostableKind, type Posting } from "./kinds.ts";
-import { type Balances, lockWallet, toNumber } from "./wallets.ts";
+import { type Balances, type LockedWallet, lockWallet, toNumber } from "./wallets.ts";
 
 /** What caused a transaction, by its identifier in the module that owns it. */
-export type Reference =
+type Reference =
   | { readonly type: "game_session"; readonly id: string; readonly gameId: string }
   | {
       readonly type: "tournament" | "item" | "grant" | "exchange" | "day" | "account" | "command";
@@ -60,52 +60,72 @@ export async function postTransaction(
   clock: () => Date,
   entry: LedgerEntry<Kind, Reference>,
 ): Promise<Posted> {
-  const { kind, postings } = entry;
   checkEntry(entry);
-
-  const own = postings.filter((posting) => posting.side === "player");
-  const accountId = own[0]?.accountId;
-  const wallet = accountId === undefined ? undefined : await lockWallet(tx, accountId);
-  if (accountId !== undefined && wallet === undefined) {
-    throw new LedgerDefect("invalid_transaction", kind, "There is no wallet for this account");
-  }
+  const wallet = await lockWalletOf(tx, entry);
   const earlier = await findByKey(tx, entry.key);
   if (earlier !== undefined) return replay(earlier, entry);
-  if (wallet?.isClosed === true) throw refusePosting("wallet_closed", kind);
-
   // The lock is held, so nobody can change these balances before the caller commits.
-  const balancesAfter: Partial<Record<Currency, number>> = {};
-  for (const { currency, amount } of own) {
-    balancesAfter[currency] = addTo(wallet?.[currency] ?? 0, amount, kind);
-  }
-  const transactionId = randomUUIDv7();
-  const sequence = wallet && wallet.lastSequence + 1;
-  const isNew = await insertTransaction(tx, entry, {
-    id: transactionId,
-    accountId,
-    sequence,
-    createdAt: clock(),
-  });
-  if (!isNew) {
+  const change = wallet && planChange(wallet, entry);
+  const transactionId = await insertTransaction(tx, entry, { change, createdAt: clock() });
+  if (transactionId === undefined) {
     // A transaction of somebody else took the key since it was looked for, and is committed by now.
     const other = await findByKey(tx, entry.key);
     if (other === undefined) throw new Error("The key of a transaction is taken, but not there");
     return replay(other, entry);
   }
-  await insertPostings(tx, transactionId, postings, balancesAfter);
-  if (accountId !== undefined && sequence !== undefined) {
-    await tx
-      .updateTable("platform.wallet")
-      .set({ ...balancesAfter, last_sequence: sequence })
-      .where("account_id", "=", accountId)
-      .execute();
-  }
-  for (const posting of postings) {
-    // There is at most one, because an escrow only has beads.
-    // oxlint-disable-next-line eslint/no-await-in-loop
-    if (posting.side === "escrow") await changeEscrow(tx, posting, kind);
-  }
+  const balancesAfter = change?.balancesAfter ?? {};
+  await insertPostings(tx, transactionId, entry.postings, balancesAfter);
+  if (change !== undefined) await updateWallet(tx, change);
+  // An escrow only has beads, so there is at most one movement of it.
+  const escrow = entry.postings.find((posting) => posting.side === "escrow");
+  if (escrow !== undefined) await changeEscrow(tx, escrow, entry.kind);
   return { transactionId, replayed: false, balancesAfter };
+}
+
+type OwnedWallet = LockedWallet & { readonly accountId: string };
+
+/** The wallet of the player whom the transaction concerns, or nothing if it concerns nobody. */
+async function lockWalletOf(
+  tx: Transaction,
+  { kind, postings }: LedgerEntry<Kind, Reference>,
+): Promise<OwnedWallet | undefined> {
+  const own = postings.find((posting) => posting.side === "player");
+  if (own === undefined) return undefined;
+  const wallet = await lockWallet(tx, own.accountId);
+  if (wallet === undefined) {
+    throw new LedgerDefect("invalid_transaction", kind, "There is no wallet for this account");
+  }
+  return { ...wallet, accountId: own.accountId };
+}
+
+/** What a transaction makes out of a wallet. */
+interface WalletChange {
+  readonly accountId: string;
+  readonly sequence: number;
+  readonly balancesAfter: Partial<Balances>;
+}
+
+function planChange(
+  wallet: OwnedWallet,
+  { kind, postings }: LedgerEntry<Kind, Reference>,
+): WalletChange {
+  if (wallet.isClosed) throw refusePosting("wallet_closed", kind);
+  const balancesAfter: Partial<Record<Currency, number>> = {};
+  for (const { side, currency, amount } of postings) {
+    if (side === "player") balancesAfter[currency] = addTo(wallet[currency], amount, kind);
+  }
+  return { accountId: wallet.accountId, sequence: wallet.lastSequence + 1, balancesAfter };
+}
+
+async function updateWallet(
+  tx: Transaction,
+  { accountId, sequence, balancesAfter }: WalletChange,
+): Promise<void> {
+  await tx
+    .updateTable("platform.wallet")
+    .set({ ...balancesAfter, last_sequence: sequence })
+    .where("account_id", "=", accountId)
+    .execute();
 }
 
 function checkEntry({ key, kind, reference, postings }: LedgerEntry<Kind, Reference>): void {
@@ -204,27 +224,20 @@ function readOwner(posting: Posting): string | undefined {
   return posting.side === "escrow" ? posting.tournamentId : undefined;
 }
 
-interface TransactionRow {
-  readonly id: string;
-  readonly accountId: string | undefined;
-  readonly sequence: number | undefined;
-  readonly createdAt: Date;
-}
-
-/** Returns false if the key exists. It waits for another transaction that is using the key now. */
+/** Returns the new identifier, or nothing if the key exists. It waits for another transaction that is using the key now. */
 async function insertTransaction(
   tx: Transaction,
   { key, kind, reference, postings }: LedgerEntry<Kind, Reference>,
-  { id, accountId, sequence, createdAt }: TransactionRow,
-): Promise<boolean> {
+  { change, createdAt }: { readonly change: WalletChange | undefined; readonly createdAt: Date },
+): Promise<string | undefined> {
   const inserted = await tx
     .insertInto("platform.ledger_transaction")
     .values({
-      id,
+      id: randomUUIDv7(),
       key,
       kind,
-      account_id: accountId ?? null,
-      sequence: sequence ?? null,
+      account_id: change?.accountId ?? null,
+      sequence: change?.sequence ?? null,
       reference_type: reference.type,
       reference_id: reference.id,
       game_id: reference.type === "game_session" ? reference.gameId : null,
@@ -234,7 +247,7 @@ async function insertTransaction(
     .onConflict((conflict) => conflict.column("key").doNothing())
     .returning("id")
     .executeTakeFirst();
-  return inserted !== undefined;
+  return inserted?.id;
 }
 
 async function insertPostings(

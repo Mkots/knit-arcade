@@ -3,7 +3,7 @@ import type { Transaction } from "@knit-arcade/database";
 
 export type Balances = Readonly<Record<Currency, number>>;
 
-interface LockedWallet extends Balances {
+export interface LockedWallet extends Balances {
   readonly lastSequence: number;
   readonly isClosed: boolean;
 }

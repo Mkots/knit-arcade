@@ -27,7 +27,7 @@ interface HistorySearch {
   readonly before?: number | undefined;
 }
 
-export interface HistoryPage {
+interface HistoryPage {
   /** Without the names yet. */
   readonly items: readonly WalletEntry[];
   /** The number of the last transaction, if there are more after it. */
