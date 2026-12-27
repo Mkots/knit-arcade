@@ -146,7 +146,14 @@ const game = {
   shortDescription: "A ball of yarn runs away.",
   categoryId: "arcade",
   cover: {
-    landscape: publicPicture("landscape", 1200, 675),
+    landscape: {
+      ...publicPicture("landscape", 1200, 675),
+      small: {
+        url: `${SANDBOX}/media/public/cms/landscape-640x360.webp`,
+        width: 640,
+        height: 360,
+      },
+    },
     square: publicPicture("square", 600, 600),
   },
   updatedAt: "2027-01-10T09:00:00.000Z",

@@ -30,6 +30,8 @@ with `no`, so that a reader knows that it was considered.
 | Each part that is off refuses new actions within 5 seconds | success | yes | FR-018 | contracts/admin-api.md | test:content-management/fr-018 |  |  | no |
 | A picture is stored, and a document needs its text alternative | success | yes | FR-019 |  | test:content-management/fr-019 |  |  | no |
 | Each kind of action is in the audit and can be filtered | success | yes | FR-020 | contracts/admin-api.md | test:content-management/fr-020 |  |  | no |
+| A wide picture is stored with a lighter version, and both are deleted together | success | yes | FR-022 |  | test:content-management/fr-022 |  |  | no |
+| A phone loads the smaller version and a desktop the picture itself | mobile | yes | FR-023 |  | test:content-management/fr-023 |  |  | no |
 | 95 of 100 publications show their result within 5 seconds | performance | yes | SC-001 | contracts/publications.md | test:content-management/sc-001 |  |  | no |
 | The arcade works while the CMS is stopped | failure | yes | SC-002 |  | test:content-management/sc-002 |  |  | no |
 | Each start role can do exactly what the table says | authorization | yes | SC-003 |  | test:content-management/sc-003 |  |  | no |
@@ -56,6 +58,9 @@ with `no`, so that a reader knows that it was considered.
 | The cancelling of a tournament is not possible for the moment and is repeated with the same key | retry | yes | FR-015 | contracts/admin-api.md | test:content-management/fr-015-unavailable |  |  | no |
 | An exchange lies at the border of a page with 50 transactions | boundary | yes | FR-017 | contracts/admin-api.md | test:content-management/fr-017-border |  |  | no |
 | The picture of a withdrawn item is deleted | validation | yes | FR-019 |  | test:content-management/fr-019-withdrawn |  |  | no |
+| A picture is 639 pixels wide | boundary | yes | FR-022 |  | test:content-management/fr-022-narrow |  |  | no |
+| A picture is cut off behind its header | validation | yes | FR-022 |  | test:content-management/fr-022-damaged |  |  | no |
+| A phone shows a picture without a smaller version | success | yes | FR-023 |  | test:content-management/fr-023-without |  |  | no |
 | Version 3 arrives after version 4 was accepted and is refused | order | yes | FR-020 | contracts/publications.md | test:content-management/fr-020-outdated |  |  | no |
 | The CMS on a small screen | mobile | no |  |  |  |  | Administrators work on a desktop | no |
 

@@ -2,6 +2,7 @@ import type { EditorialPage } from "@knit-arcade/contracts";
 import type { ReactElement } from "react";
 
 import { PlatformLink } from "../lobby/platform-link.tsx";
+import { Picture } from "../pictures/picture.tsx";
 
 type Block = EditorialPage["blocks"][number];
 type Content = Extract<Block, { kind: "paragraph" }>["content"];
@@ -51,13 +52,9 @@ function PageBlock({ block }: { readonly block: Block }): ReactElement {
       );
     }
     case "picture": {
-      const { url, width, height, alt } = block.picture;
       return (
-        <img
-          src={url}
-          width={width}
-          height={height}
-          alt={alt ?? ""}
+        <Picture
+          picture={block.picture}
           loading="lazy"
           className="rounded-patch bg-season-soft h-auto max-w-full"
         />

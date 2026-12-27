@@ -19,17 +19,23 @@ export const PICTURES = {
   bannerDesktop: { name: "banner-desktop", width: 1920, height: 640, bytes: 300_000 },
   tile: { name: "tile", width: 600, height: 400, bytes: 60_000 },
   landscape: { name: "landscape", width: 1200, height: 675, bytes: 100_000 },
+  landscapeSmall: { name: "landscape-640x360", width: 640, height: 360, bytes: 35_000 },
   square: { name: "square", width: 600, height: 600, bytes: 60_000 },
   item: { name: "item", width: 512, height: 512, bytes: 30_000 },
 } as const satisfies Record<string, Picture>;
 
-/** How the platform describes a picture. */
-export const describePicture = ({ name, width, height, bytes }: Picture) => ({
+const describeFile = ({ name, width, height, bytes }: Picture) => ({
   path: `public/cms/${name}.webp`,
   type: "image/webp",
   width,
   height,
   bytes,
+});
+
+/** How the platform describes a picture, with the version for small screens that the CMS makes of a wide one. */
+export const describePicture = (picture: Picture, small?: Picture) => ({
+  ...describeFile(picture),
+  ...(small && { small: describeFile(small) }),
   alt: null,
 });
 
@@ -37,7 +43,7 @@ export const describePicture = ({ name, width, height, bytes }: Picture) => ({
 export async function startMedia(browser: Browser): Promise<AsyncDisposable> {
   const files = new Map<string, Buffer>();
   for (const picture of Object.values(PICTURES)) {
-    files.set(`/media/${describePicture(picture).path}`, await draw(browser, picture));
+    files.set(`/media/${describeFile(picture).path}`, await draw(browser, picture));
   }
   const server = createServer(({ url = "/" }, response) => {
     const file = files.get(url);
