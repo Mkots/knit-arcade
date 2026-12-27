@@ -33,9 +33,9 @@ Phases 1 to 5 are implemented, except for what [waits for other features](#what-
 
 **Purpose**: A definition can be accepted and read. All stories need this. The tests for origins and categories follow in US3, because they need the refusals.
 
-- [x] T004 Test "A complete definition of a game is accepted, and one with a value outside of its limits is not" for each field at its limit and one step beyond in apps/api/src/modules/game-catalog/check-game.test.ts, `test:game-catalog/fr-001` (`req:game-catalog/fr-001#1`) (tag)
+- [x] T004 Test "A complete definition of a game is accepted, and one with a value outside of its limits is not" for each field at its limit and one step beyond in apps/api/src/modules/game-catalog/check-game.test.ts, `test:game-catalog/fr-001` (`req:game-catalog/fr-001#2`) (tag)
 - [x] T005 Create the tables `game`, `game_version` and `game_category` with the constraints of data-model.md in packages/database/src/migrations/<next>-create-game-catalog.ts, list it in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts
-- [x] T006 Check category, protocol, capabilities and origin of a parsed document in apps/api/src/modules/game-catalog/check-game.ts (`req:game-catalog/fr-001#1`) (tag)
+- [x] T006 Check category, protocol, capabilities and origin of a parsed document in apps/api/src/modules/game-catalog/check-game.ts (`req:game-catalog/fr-001#2`) (tag)
 - [x] T007 Write the one rule for an offered game, published and trusted, and the warning for a published game that is not trusted, in apps/api/src/modules/game-catalog/offered.ts (`req:game-catalog/fr-003#1`) (tag)
 - [x] T008 Accept a category in apps/api/src/modules/game-catalog/apply-category.ts (`req:game-catalog/fr-008#1`) (tag)
 - [x] T009 Accept a complete definition of a game, with the row in `game_version` and `first_published_at`, in apps/api/src/modules/game-catalog/apply-game.ts
@@ -138,9 +138,7 @@ These requirements stay in the list `Not implemented yet` of the spec, although 
 
 | Requirement | Missing | Tags to set |
 |---|---|---|
-| FR-007 | 007 has to ask `requirePlayableGame` when it starts a paid session. The play page and the catalog refuse a hidden game already | `impl` above `requirePlayableGame` in playable-game.ts. `fr-007`, `fr-007-race` and `fr-007-open` above the three groups of tests in game-withdrawal.test.ts |
-| FR-012 | The play page of 006 resumes the open session | `impl` above `readGame` in read-game.ts. `fr-012` and `fr-012-unknown` above the last two tests in tests/integration/src/game-page.test.ts |
-| FR-014 | T032 and the link of T039 need the page `/sessions` of 007. The play page of 006 reads the choice, and 008 answers with the balance | `impl` above `LaunchPanel` in launch-panel.tsx. `fr-014`, `-stakes`, `-refill` and `-open` above the tests for players in launch-panel.spec.ts, `-tournament` in make-choice.test.ts, and `-history` with T032 |
+| FR-014 | T032 and the link of T039 to the page `/sessions`, which 007 has built. The play page of 006 reads the choice, and 008 answers with the balance | `impl` above `LaunchPanel` in launch-panel.tsx. `fr-014`, `-stakes`, `-refill` and `-open` above the tests for players in launch-panel.spec.ts, `-tournament` in make-choice.test.ts, and `-history` with T032 |
 | FR-015 | 016, 012 and 021. Each one adds its section to `OPEN_SECTIONS` in game-sections.tsx | `impl` above `GameSections`. `fr-015`, `-empty` and `-closing` in game-page.spec.ts |
 | FR-016 | The first of these sections is open | `impl` above `GameSection` in game-section.tsx. `fr-016` in game-page.spec.ts, and `fr-016-loading`, whose steps are in the same test today and need one of their own |
 
