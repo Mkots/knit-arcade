@@ -30,7 +30,7 @@ no longer installed in each run.
 Accepted: [ADR-0001](../../.specify/memory/adr/0001-use-one-pnpm-and-turborepo-monorepo-with-narrow-source.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0012](../../.specify/memory/adr/0012-develop-from-specifications-with-specknit.md).
-Proposed with this feature: [ADR-0038](../../.specify/memory/adr/0038-verify-each-pull-request-completely-on-parallel-runners.md)
+Decided with this feature: [ADR-0038](../../.specify/memory/adr/0038-verify-each-pull-request-completely-on-parallel-runners.md)
 
 **Scale/Scope**: 13 jobs, 13 files with infrastructure tests that take more than 5 seconds
 
