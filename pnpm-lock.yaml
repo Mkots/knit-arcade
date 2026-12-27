@@ -768,6 +768,9 @@ importers:
 
   infrastructure/operations:
     dependencies:
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
       sentry:
         specifier: 'catalog:'
         version: 0.50.0
@@ -1215,6 +1218,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1240,15 +1246,27 @@ importers:
 
   tests/infrastructure:
     devDependencies:
+      '@knit-arcade/counter-game':
+        specifier: workspace:*
+        version: link:../counter-game
       '@knit-arcade/game-sandbox':
         specifier: workspace:*
         version: link:../../apps/game-sandbox
+      '@knit-arcade/game-server':
+        specifier: workspace:*
+        version: link:../../apps/game-server
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
       '@knit-arcade/jobs':
         specifier: workspace:*
         version: link:../../infrastructure/jobs
       '@knit-arcade/operations':
         specifier: workspace:*
         version: link:../../infrastructure/operations
+      '@knit-arcade/play-protocol':
+        specifier: workspace:*
+        version: link:../../packages/play-protocol
       '@knit-arcade/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config

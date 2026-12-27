@@ -149,10 +149,14 @@ export async function openWithChoice(
   launch: Launch = { mode: "paid", stake: 10, operationKey: randomUUID() },
 ): Promise<void> {
   await page.goto("/settings");
-  await page.evaluate(([state, path]) => window.history.pushState(state, "", path), [
-    { launch },
-    `/play/${PLAYABLE}`,
-  ] as const);
+  // The router clears the state of an entry that it does not recognize as one of its own.
+  await page.evaluate(
+    ([state, path]) => {
+      const own: unknown = window.history.state;
+      window.history.pushState(Object.assign({}, own, state), "", path);
+    },
+    [{ launch }, `/play/${PLAYABLE}`] as const,
+  );
   await page.reload();
 }
 
