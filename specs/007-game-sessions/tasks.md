@@ -180,7 +180,7 @@ requirement leaves the list in spec.md, as soon as apps/api/src/main.ts passes t
 
 | Requirement | Waits for |
 |---|---|
-| FR-004 | `requirePartOpen` of 023 (T049), and the `SessionStartGuard` of 021. Until then every part is open, and a start for a tournament is refused with `not_running` |
+| FR-004 | The `SessionStartGuard` of 021. Until then a start for a tournament is refused with `not_running`. The switch of 023 is connected |
 | FR-012 | The guard of 021, because an extra attempt belongs to the tournament of its session |
 | FR-015 | The participants of 009, 011 and 021. Until then a settlement grants no stitches, XP or tournament score |
 | FR-020 | The stitches and XP of 009 and 011, and the loyalty page of 009, to which the note about provisional stitches leads |

@@ -83,6 +83,18 @@ export function localizedText({
 export const integer = (description: Description): DocumentPart =>
   createPart((name) => ({ name, type: "number", ...describe(description) }));
 
+/** A point in time, which the form shows in the time zone of the person. */
+export const moment = ({ label, description }: Description): DocumentPart =>
+  createPart((name) => ({
+    name,
+    type: "date",
+    label,
+    admin: {
+      date: { pickerAppearance: "dayAndTime" },
+      ...(description === undefined ? {} : { description }),
+    },
+  }));
+
 export const integers = (description: Description): DocumentPart =>
   createPart(
     (name) => ({ name, type: "number", hasMany: true, ...describe(description) }),

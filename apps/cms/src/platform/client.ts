@@ -1,3 +1,5 @@
+import { setTimeout as wait } from "node:timers/promises";
+
 import {
   DEFINITION_KINDS,
   type DefinitionKindName,
@@ -28,6 +30,21 @@ export type PublicationAnswer =
   /** Nobody knows whether the version is in force. */
   | { readonly status: "unknown"; readonly cause: string };
 
+/** Something that an administrator asks or commands. */
+interface AdminRequest {
+  readonly method: "GET" | "POST";
+  /** Below `/internal/v1/admin`, with its query. */
+  readonly path: string;
+  readonly body?: string;
+  /** Only for a command. It stays the same for every repetition. */
+  readonly idempotencyKey?: string;
+}
+
+export type AdminAnswer =
+  | { readonly status: "answered"; readonly httpStatus: number; readonly body: unknown }
+  /** Nobody knows whether a command was carried out. */
+  | { readonly status: "unknown" };
+
 type DefinitionsInForce = z.infer<typeof definitionsInForceSchema>;
 
 export interface PlatformClient {
@@ -38,6 +55,8 @@ export interface PlatformClient {
     query: { readonly id: string } | { readonly after: string | null },
     actor: Actor,
   ): Promise<DefinitionsInForce | undefined>;
+  /** Repeats what has no answer, with a new proof and the same key. */
+  ask(request: AdminRequest, actor: Actor): Promise<AdminAnswer>;
 }
 
 interface ClientOptions {
@@ -49,6 +68,7 @@ interface ClientOptions {
 
 const TIME_LIMIT_MS = 5000;
 const NOT_ANSWERED = new Set([401, 429]);
+const PAUSES_MS = [0, 1000, 2000, 4000];
 
 const conflictSchema = z.object({ currentVersion: z.int() });
 const refusalSchema = z.object({ reasons: z.array(reasonSchema) });
@@ -60,6 +80,9 @@ export function createPlatformClient({ url, key, clock }: ClientOptions): Platfo
       headers: {
         authorization: `Bearer ${signProof(request, actor, key, clock())}`,
         "content-type": "application/json",
+        ...(request.idempotencyKey === undefined
+          ? {}
+          : { "idempotency-key": request.idempotencyKey }),
       },
       signal: AbortSignal.timeout(TIME_LIMIT_MS),
       ...(request.body === undefined ? {} : { body: request.body }),
@@ -93,8 +116,26 @@ export function createPlatformClient({ url, key, clock }: ClientOptions): Platfo
         return undefined;
       }
     },
+    async ask(request, actor) {
+      const signed = { ...request, path: `/internal/v1/admin${request.path}` };
+      /* oxlint-disable eslint/no-await-in-loop -- one attempt after the other */
+      for (const pause of PAUSES_MS) {
+        await wait(pause);
+        try {
+          const { status, body } = await send(signed, actor);
+          if (hasDecided(status)) return { status: "answered", httpStatus: status, body };
+        } catch {
+          // Without an answer, the next attempt has the same key.
+        }
+      }
+      /* oxlint-enable eslint/no-await-in-loop */
+      return { status: "unknown" };
+    },
   };
 }
+
+/** Wrong keys or clocks are repaired by the operator, and then the same request is accepted. */
+const hasDecided = (status: number) => status < 500 && !NOT_ANSWERED.has(status);
 
 function readAnswer({
   status,
@@ -105,9 +146,7 @@ function readAnswer({
 }): PublicationAnswer {
   if (status === 200)
     return { status: "accepted", acceptedAt: publicationAcceptedSchema.parse(body).acceptedAt };
-  // Wrong keys or clocks are repaired by the operator, and then the same version is accepted.
-  if (status >= 500 || NOT_ANSWERED.has(status))
-    return { status: "unknown", cause: `answer ${status}` };
+  if (!hasDecided(status)) return { status: "unknown", cause: `answer ${status}` };
 
   const { code, message, details } = errorEnvelopeSchema.parse(body).error;
   if (status === 409) return { status: "conflict", code, ...conflictSchema.parse(details) };

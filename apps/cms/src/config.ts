@@ -6,22 +6,27 @@ import { uniqueIndex } from "@payloadcms/db-postgres/drizzle/pg-core";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { buildConfig, type SanitizedConfig } from "payload";
 
-import { administrators, PASSWORD_ITERATIONS } from "./administrators/administrators.ts";
-import { roles } from "./administrators/roles.ts";
+import { ADMINISTRATORS, createAdministrators } from "./administrators/administrators.ts";
+import { createRoles } from "./administrators/roles.ts";
+import { PASSWORD_ITERATIONS } from "./administrators/sign-in.ts";
 import { auditEntries } from "./audit/collection.ts";
 import { createDocumentCollection } from "./documents/collection.ts";
 import type { DocumentKind } from "./documents/kind.ts";
 import { gameCategories } from "./documents/kinds/game-categories.ts";
 import { games } from "./documents/kinds/games.ts";
+import { items } from "./documents/kinds/items.ts";
 import { settings } from "./documents/kinds/settings.ts";
+import { reportFailure } from "./error-reports.ts";
 import { createPictures, MAX_PICTURE_BYTES } from "./pictures/collection.ts";
 import { createPlatformClient } from "./platform/client.ts";
+import { createPlatformEndpoints } from "./platform/endpoints.ts";
 import { publications } from "./publications/collection.ts";
 import type { Delivery } from "./publications/deliver.ts";
 import type { CmsSettings } from "./settings.ts";
+import { views } from "./views/paths.ts";
 
 /** Every kind whose document exists. A feature adds its own here. */
-export const documentKinds: readonly DocumentKind[] = [games, gameCategories, settings];
+export const documentKinds: readonly DocumentKind[] = [games, gameCategories, items, settings];
 
 export interface CmsOptions {
   readonly settings: CmsSettings;
@@ -41,20 +46,23 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
   const { settings: values, delivery, kinds, push = false } = options;
   return buildConfig({
     admin: {
-      user: administrators.slug,
+      user: ADMINISTRATORS,
       avatar: "default",
       importMap: { baseDir: directory, importMapFile: `${directory}routes/_payload/importMap.js` },
       meta: { titleSuffix: " - Knit Arcade" },
+      components: { afterNavLinks: ["/views/navigation.tsx#Navigation"], views },
     },
     collections: [
       ...kinds.map((kind) => createDocumentCollection(kind, delivery)),
       createPictures(delivery.clock),
       publications,
-      administrators,
-      roles,
+      createAdministrators({ clock: delivery.clock, origin: values.origin }),
+      createRoles(delivery.clock),
       auditEntries,
     ],
+    endpoints: createPlatformEndpoints(delivery),
     auth: { passwordHashIterations: PASSWORD_ITERATIONS },
+    hooks: { afterError: [({ error }) => reportFailure(error)] },
     cors: [],
     // A request with the cookie of the sign-in has to come from a page of the CMS.
     csrf: [values.origin],

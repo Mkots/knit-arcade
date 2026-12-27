@@ -96,12 +96,12 @@ describe("A paid session", () => {
 
   it("is not started while an administrator has switched them off, and an open one goes on", async () => {
     const open = await platform.startPlaying();
-    platform.closedParts.add("paid_sessions");
+    await platform.switchPaidSessions("closed");
     const player = await platform.createPlayer();
     await expectRefusal(player, {}, 503, "part_closed");
     expect((await open.server.lease()).status).toBe(200);
     expect((await open.server.result()).status).toBe(200);
-    platform.closedParts.clear();
+    await platform.switchPaidSessions("open");
     await platform.start(player);
   });
 });

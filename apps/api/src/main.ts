@@ -13,7 +13,14 @@ import { startErrorReports } from "./error-reports.ts";
 import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
-import { applyShippedDefinitions } from "./modules/administration/index.ts";
+import {
+  type AdminOperations,
+  applyShippedDefinitions,
+  createAuditParticipant,
+  requirePartOpen,
+  startRetention,
+} from "./modules/administration/index.ts";
+import { createExchange, exchangeParticipant } from "./modules/exchange/index.ts";
 import {
   createGameSessions,
   hasOpenSessions,
@@ -21,12 +28,14 @@ import {
 } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
+import { createShop, ITEM_PRICES, itemsById, shopParticipant } from "./modules/shop/index.ts";
 import {
   createBooksCheck,
   createWallet,
   createWalletRoutes,
   type SubjectNames,
 } from "./modules/wallet/index.ts";
+import { unavailable } from "./refusal.ts";
 import { createShutdown } from "./shutdown.ts";
 
 const config = readConfig(process.env);
@@ -57,11 +66,15 @@ const outbox = createOutbox({
 
 const { gameCatalog, kinds } = createDefinitionModules({ database, logger, clock, config });
 
-/** What the history of a wallet calls its games. Tournaments (021) and items (015) add their lines. */
+/** What the history of a wallet calls its games. Tournaments (021) add their line. */
 const names: SubjectNames = {
   game: async (tx, ids) => {
     const games = await gameCatalog.gameTitles(tx, ids);
     return new Map(Array.from(games, ([id, { title }]) => [id, title]));
+  },
+  item: async (tx, ids) => {
+    const items = await itemsById(tx, ids);
+    return new Map(Array.from(items, ([id, { name }]) => [id, name]));
   },
 };
 const wallet = createWallet({ clock, names });
@@ -77,9 +90,14 @@ const identity = createIdentity({
   webOrigin: config.webOrigin,
   mailer: config.mail && createMailer(config.mail),
   // The modules with data of players, in the order of their locks. Others follow the wallet.
-  participants: [wallet.walletParticipant, sessionsParticipant],
-  // Every part is open until the module for the administration brings `requirePartOpen` (023, T049).
-  requirePartOpen: () => Promise.resolve(),
+  participants: [
+    wallet.walletParticipant,
+    sessionsParticipant,
+    shopParticipant,
+    exchangeParticipant,
+    createAuditParticipant(clock),
+  ],
+  requirePartOpen,
   grantEmailBonus: wallet.grantEmailBonus,
   publish: outbox.publish,
 });
@@ -100,8 +118,7 @@ const gameSessions = createGameSessions({
   accounts: identity.accounts,
   wallet,
   catalog: gameCatalog,
-  // Every part is open until the module for the administration brings `requirePartOpen` (023, T049).
-  requirePartOpen: () => Promise.resolve(),
+  requirePartOpen,
   // There are no tournaments yet (021), so none of them is running.
   guard: {
     hold: () => Promise.resolve({ status: "refused", reason: "not_running" }),
@@ -114,6 +131,40 @@ const gameSessions = createGameSessions({
   ticketKey: config.ticketKey,
   gameServerCredential: config.gameServerCredential,
 });
+const shop = createShop({
+  database,
+  clock,
+  logger,
+  mediaUrl: config.mediaUrl,
+  webOrigin: config.webOrigin,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  requirePartOpen,
+  lockWallets: wallet.lockWallets,
+  balances: wallet.balances,
+  post: wallet.post,
+});
+const exchange = createExchange({
+  database,
+  clock,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  requirePartOpen,
+  lockWallets: wallet.lockWallets,
+  balances: wallet.balances,
+  post: wallet.post,
+  prices: ITEM_PRICES,
+});
+/** For what a module that does not exist yet will do. The CMS shows that it is not possible at the moment. */
+const notYet = () => Promise.reject(unavailable());
+const operations: AdminOperations = {
+  ...identity.accounts,
+  balances: wallet.balances,
+  adjustBalance: wallet.adjustBalance,
+  transactionsForAdmin: wallet.transactionsForAdmin,
+  sessionsForAdmin: gameSessions.sessionsForAdmin,
+  cancelTournament: notYet, // 021
+  levelOf: () => Promise.resolve(undefined), // 011
+};
+
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -132,7 +183,14 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
-    routes: [identity.routes, walletRoutes, gameCatalog.routes, gameSessions.routes],
+    routes: [
+      identity.routes,
+      walletRoutes,
+      gameCatalog.routes,
+      gameSessions.routes,
+      shop.routes,
+      exchange.routes,
+    ],
   },
 });
 
@@ -146,6 +204,7 @@ const internalServer = startInternalServer({
   database,
   clock,
   kinds,
+  operations,
   proofKeys: config.proofKeys,
   reportError: errorReports.report,
   reportRoutes: gameSessions.reportRoutes,
@@ -153,6 +212,7 @@ const internalServer = startInternalServer({
 outbox.start();
 booksCheck.start();
 gameSessions.start();
+const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
 void gameCatalog.warnAboutUntrustedGames();
 
@@ -168,6 +228,7 @@ const shutdown = createShutdown({
     outbox.stop,
     identity.stop,
     booksCheck.stop,
+    retention.stop,
     () => database.destroy(),
     () => {
       valkey.disconnect();

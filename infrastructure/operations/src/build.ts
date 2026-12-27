@@ -39,6 +39,12 @@ const RECIPES: Readonly<Record<ApplicationName, Recipe>> = {
     context: ".",
     options: ["--target=game-server"],
   },
+  cms: {
+    workspace: "@knit-arcade/cms",
+    dockerfile: "application.Dockerfile",
+    context: ".",
+    options: ["--target=cms"],
+  },
   web: {
     workspace: "@knit-arcade/web",
     dockerfile: "application.Dockerfile",

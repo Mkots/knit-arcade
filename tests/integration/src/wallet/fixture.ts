@@ -38,27 +38,27 @@ interface RequestSettings {
   readonly body?: object;
 }
 
-type AppOptions = Parameters<typeof createApp>[0];
-
-interface WalletSettings {
-  readonly names?: SubjectNames;
-  /** The routes of other modules, which work with the same players. */
-  readonly createRoutes?: (parts: PlatformParts) => AppOptions["platform"]["routes"];
-}
-
-/** What other modules get from the composition root. */
-interface PlatformParts {
+/** What a module that uses the wallet gets, as from the composition root. */
+export interface Neighbours {
   readonly database: Database;
   readonly clock: ReturnType<typeof createClock>;
+  readonly logger: ReturnType<typeof createLogger>;
   readonly wallet: ReturnType<typeof createWallet>;
   readonly accounts: Identity["accounts"];
   readonly outbox: Outbox;
-  readonly logger: ReturnType<typeof createLogger>;
   readonly reportError: (error: unknown, id: string) => void;
 }
 
+type Routes = ReturnType<typeof createWalletRoutes>;
+
+export interface WalletSettings {
+  readonly names?: SubjectNames;
+  /** The routes of another module that uses the wallet. */
+  readonly addRoutes?: (neighbours: Neighbours) => Routes;
+}
+
 /** A platform with its own PostgreSQL and a clock that only the test moves. */
-export async function startWallet({ names = {}, createRoutes = () => [] }: WalletSettings = {}) {
+export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}) {
   await using stack = new AsyncDisposableStack();
   const postgres = await startPostgres("wallet");
   stack.defer(async () => {
@@ -80,6 +80,8 @@ export async function startWallet({ names = {}, createRoutes = () => [] }: Walle
     return pool;
   };
   const database = connect();
+  /** Sees the others wait, also when they have taken every connection of their pool. */
+  const observer = connect();
   const clock = createClock(START);
   const lines: string[] = [];
   const reports: { readonly error: unknown; readonly id: string }[] = [];
@@ -116,7 +118,7 @@ export async function startWallet({ names = {}, createRoutes = () => [] }: Walle
   });
   stack.defer(identity.stop);
   const { accounts } = identity;
-  const parts = { database, clock, wallet, accounts, outbox, logger, reportError };
+  const neighbours = { database, clock, wallet, accounts, outbox, logger, reportError };
 
   const app = createApp({
     logger,
@@ -142,7 +144,7 @@ export async function startWallet({ names = {}, createRoutes = () => [] }: Walle
             identity.accounts.requireActiveAccount(tx, accountId),
           hasOpenSessions,
         }),
-        ...createRoutes(parts),
+        ...(addRoutes === undefined ? [] : [addRoutes(neighbours)]),
       ],
     },
   });
@@ -166,7 +168,7 @@ export async function startWallet({ names = {}, createRoutes = () => [] }: Walle
     /** Another pool, by default to the same database. */
     connect,
     migrate,
-    ...parts,
+    ...neighbours,
     logs: () => lines.join(""),
     reports,
     /** Stores a paid session that was just charged, as its module does. */
@@ -232,22 +234,24 @@ export async function startWallet({ names = {}, createRoutes = () => [] }: Walle
       expect
         .poll(async () => {
           const { rows } = await sql`
-            select from pg_stat_activity where wait_event_type = 'Lock'`.execute(database);
+            select from pg_stat_activity where wait_event_type = 'Lock'`.execute(observer);
           return rows.length;
         })
         .toBeGreaterThanOrEqual(count),
-    request: async (
-      method: string,
-      path: string,
-      { player, key, body: sent }: RequestSettings = {},
-    ) => {
+    /** Every way into the modules, such as `POST /v1/wallet/refill`. */
+    paths: app.routes
+      .filter(({ method, path }) => method !== "ALL" && path.startsWith("/v1/"))
+      .map(({ method, path }) => `${method} ${path}`),
+    request: async (method: string, path: string, settings: RequestSettings = {}) => {
+      const { player, key, body: content } = settings;
       const headers = new Headers({ "x-gateway-key": GATEWAY_KEY });
       if (player !== undefined) headers.set(PLAYER_HEADER, player);
       if (key !== undefined) headers.set("idempotency-key", key);
+      if (content !== undefined) headers.set("content-type", "application/json");
       const response = await app.request(path, {
         method,
         headers,
-        ...(sent !== undefined && { body: JSON.stringify(sent) }),
+        ...(content !== undefined && { body: JSON.stringify(content) }),
       });
       const body: unknown = await response.json();
       return { status: response.status, headers: response.headers, body };

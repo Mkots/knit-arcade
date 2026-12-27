@@ -1,12 +1,12 @@
 # Quickstart: Content Management and Administration
 
-> For after the implementation. None of these commands works today.
+> The banners and seasons need their features. Everything else works on the computer of a developer.
 
 ## Start
 
 1. `pnpm infra:up` and `pnpm db:migrate` start the services and create both schemas.
 2. `pnpm --filter @knit-arcade/cms administrator:create` asks for name and email address, and prints a link for the password. A second run refuses, because an administrator exists.
-3. `pnpm dev` starts everything. Open `http://localhost:4100/admin`, set the password with the link, and sign in.
+3. `pnpm dev` starts everything. Open `http://localhost:3003/admin`, set the password with the link, and sign in.
 
 ## Check by hand
 

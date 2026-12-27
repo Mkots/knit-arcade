@@ -52,6 +52,8 @@ services:
       BACKUP_PASSWORD: ${STORAGE_BACKUP_PASSWORD:?}
       RESTORE_USER: ${STORAGE_RESTORE_USER:?}
       RESTORE_PASSWORD: ${STORAGE_RESTORE_PASSWORD:?}
+      CMS_USER: ${STORAGE_CMS_USER:?}
+      CMS_PASSWORD: ${STORAGE_CMS_PASSWORD:?}
     configs:
       - source: setup
         target: /setup.sh
@@ -59,6 +61,8 @@ services:
         target: /backup-policy.json
       - source: restore-policy
         target: /restore-policy.json
+      - source: cms-policy
+        target: /cms-policy.json
       - source: assets-policy
         target: /assets-policy.json
     networks:
@@ -101,6 +105,9 @@ configs:
       rc admin policy create storage knit-arcade-restore /restore-policy.json
       rc admin user add --secret-from-env RESTORE_PASSWORD storage "$$RESTORE_USER"
       rc admin policy attach storage knit-arcade-restore --user "$$RESTORE_USER"
+      rc admin policy create storage knit-arcade-cms /cms-policy.json
+      rc admin user add --secret-from-env CMS_PASSWORD storage "$$CMS_USER"
+      rc admin policy attach storage knit-arcade-cms --user "$$CMS_USER"
   # [impl:production-infrastructure/fr-015#1]
   backup-policy:
     content: |
@@ -139,6 +146,19 @@ configs:
             "Effect": "Allow",
             "Action": ["s3:PutObject"],
             "Resource": ["arn:aws:s3:::knit-arcade-assets/*"]
+          }
+        ]
+      }
+  # The pictures of administrators. Everybody can read them, and only the CMS writes there.
+  cms-policy:
+    content: |
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+            "Resource": ["arn:aws:s3:::knit-arcade-assets/public/cms/*"]
           }
         ]
       }

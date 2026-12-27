@@ -8,8 +8,9 @@ import {
 import { once } from "node:events";
 
 import { serve } from "@hono/node-server";
-import type { DefinitionKind } from "@knit-arcade/api/administration";
+import type { AdminOperations, DefinitionKind } from "@knit-arcade/api/administration";
 import { createInternalApp } from "@knit-arcade/api/internal-server";
+import { unavailable } from "@knit-arcade/api/refusal";
 import {
   errorEnvelopeSchema,
   type Permission,
@@ -47,7 +48,7 @@ export function createThingKind(
   change: Partial<DefinitionKind<z.infer<typeof thingSchema>>> = {},
 ): DefinitionKind<z.infer<typeof thingSchema>> {
   return {
-    kind: "item",
+    kind: "achievement",
     schema: thingSchema,
     withdrawable: true,
     async applyDefinition(tx, { id, document }) {
@@ -116,22 +117,46 @@ export function createProofs(now: () => Date) {
 
 type Proofs = ReturnType<typeof createProofs>;
 
+const notThere = () => Promise.reject(unavailable());
+
+/** Modules that do not answer, for tests that do not need them. */
+export const noOperations: AdminOperations = {
+  lockAccount: () => Promise.resolve("closed"),
+  findAccount: () => Promise.resolve(undefined),
+  blockAccount: notThere,
+  unblockAccount: notThere,
+  balances: notThere,
+  levelOf: () => Promise.resolve(undefined),
+  adjustBalance: notThere,
+  transactionsForAdmin: notThere,
+  sessionsForAdmin: notThere,
+  cancelTournament: notThere,
+};
+
 interface PlatformOptions {
   readonly databaseUrl: string;
   readonly kinds: readonly DefinitionKind[];
   readonly proofs: Pick<Proofs, "keys">;
   readonly clock?: () => Date;
+  readonly operations?: AdminOperations;
 }
 
 /** The internal listener of the API in the process of the test, so that modules of other features can be replaced. */
 export async function startPlatform(options: PlatformOptions) {
-  const { databaseUrl, kinds, proofs, clock = () => new Date() } = options;
+  const {
+    databaseUrl,
+    kinds,
+    proofs,
+    clock = () => new Date(),
+    operations = noOperations,
+  } = options;
   const database = createDatabase({ url: databaseUrl, onError: () => {} });
   const app = createInternalApp({
     database,
     logger: pino({ level: "silent" }),
     clock,
     kinds,
+    operations,
     proofKeys: proofs.keys,
     reportError: () => {},
   });
@@ -151,14 +176,28 @@ export async function startPlatform(options: PlatformOptions) {
 }
 
 /** Sends requests as the CMS does, each with a proof of its own. */
-export function createCaller(url: string, proofs: Proofs, permissions?: readonly Permission[]) {
-  const claims = permissions === undefined ? {} : { permissions };
-  const send = async (method: string, path: string, value?: object) => {
+export function createCaller(
+  url: string,
+  proofs: Proofs,
+  permissions: readonly Permission[] = PERMISSIONS,
+  person: { readonly sub: string; readonly name: string } = administrator,
+) {
+  const claims = { permissions, ...person };
+  const send = async (method: string, path: string, value?: object, key?: string) => {
     const body = value === undefined ? undefined : JSON.stringify(value);
-    const proof = proofs.sign({ method, path, ...(body === undefined ? {} : { body }) }, claims);
+    const signed = {
+      method,
+      path,
+      ...(body === undefined ? {} : { body }),
+      ...(key === undefined ? {} : { key }),
+    };
+    const proof = proofs.sign(signed, claims);
     const response = await fetch(url + path, {
       method,
-      headers: { authorization: `Bearer ${proof}` },
+      headers: {
+        authorization: `Bearer ${proof}`,
+        ...(key === undefined ? {} : { "idempotency-key": key }),
+      },
       ...(body === undefined ? {} : { body }),
     });
     const answer: unknown = await response.json();

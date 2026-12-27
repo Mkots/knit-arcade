@@ -13,6 +13,8 @@ services:
       INTERNAL_PORT: "4001"
       TICKET_KEY_ID: "1"
       TICKET_PRIVATE_KEY: ${TICKET_PRIVATE_KEY}
+      # The CMS signs with the other half of this key, by the identifier that cms.yaml gives it.
+      ADMIN_PROOF_PUBLIC_KEYS: '{"cms-1":"${ADMIN_PROOF_PUBLIC_KEY}"}'
       GAME_SERVER_CREDENTIAL: ${GAME_SERVER_CREDENTIAL}
       DATABASE_URL: postgres://knit_api:${POSTGRES_API_PASSWORD}@10.87.10.2:5432/knit_arcade
       GATEWAY_KEY: ${GATEWAY_KEY}

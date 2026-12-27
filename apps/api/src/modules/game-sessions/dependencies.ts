@@ -23,6 +23,8 @@ interface Neighbours {
   readonly accounts: {
     requireActiveAccount(tx: Transaction, accountId: string): Promise<unknown>;
     lockAccount(tx: Transaction, accountId: string): Promise<unknown>;
+    /** Nothing if there never was such an account. */
+    findAccount(tx: Transaction, search: { readonly accountId: string }): Promise<unknown>;
   };
   readonly wallet: Pick<WalletFunctions, "post" | "lockWallets">;
   readonly catalog: {

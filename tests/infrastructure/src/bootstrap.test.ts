@@ -67,8 +67,8 @@ describe("Provisioning", () => {
     const before = await readAll();
     const values = before.flatMap((environment) => Object.values(environment));
 
-    expect(values).toHaveLength(22);
-    expect(new Set(values).size).toBe(22);
+    expect(values).toHaveLength(27);
+    expect(new Set(values).size).toBe(27);
     for (const value of values) expect(value).toMatch(/^[\da-f]{20,}$/);
     expect([...masked].toSorted()).toEqual(values.toSorted());
     await provision();
@@ -130,7 +130,7 @@ describe("Provisioning", () => {
   });
 
   /** Uses the object storage as one of its users. */
-  const store = async (user: "ADMIN" | "BACKUP" | "RESTORE", ...command: string[]) => {
+  const store = async (user: "ADMIN" | "BACKUP" | "RESTORE" | "CMS", ...command: string[]) => {
     const environment = await readEnvironment("knit-arcade-storage");
     const login = [environment[`STORAGE_${user}_USER`], environment[`STORAGE_${user}_PASSWORD`]];
     const host = `RC_HOST_storage=http://${login.join(":")}@rustfs:9000`;
@@ -175,6 +175,21 @@ describe("Provisioning", () => {
     await expect(restored("storage/knit-arcade-backups/b.txt")).rejects.toThrow("failed");
     const read = store("RESTORE", "object", "show", "storage/knit-arcade-backups/b.txt");
     await expect(read).rejects.toThrow("failed");
+  });
+
+  it("limits the content management to its own pictures", async () => {
+    const assets = "storage/knit-arcade-assets";
+    const copy = (target: string) => store("CMS", "object", "copy", "/tmp/file", target);
+    await copy(`${assets}/public/cms/c.txt`);
+    expect(await readStatus("knit-arcade-assets/public/cms/c.txt")).toBe("200");
+    await store("CMS", "object", "remove", `${assets}/public/cms/c.txt`);
+
+    for (const target of [`${assets}/public/c.txt`, `${assets}/private/c.txt`]) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- one after the other
+      await expect(copy(target)).rejects.toThrow("failed");
+    }
+    await expect(copy("storage/knit-arcade-backups/c.txt")).rejects.toThrow("failed");
+    await expect(store("CMS", "object", "list", assets)).rejects.toThrow("failed");
   });
 
   /** Asks the proxy as a visitor does, without a valid certificate. */

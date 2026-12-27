@@ -9,18 +9,21 @@
   },
   "scripts": {
     "dev": "node --env-file-if-exists=../../.env node_modules/vite/bin/vite.js dev",
-    "build": "vite build",
+    "build": "vite build && tsdown",
     "start": "node --env-file-if-exists=../../.env node_modules/srvx/bin/srvx.mjs --prod -s ../client dist/server/server.js",
     "typecheck": "tsc",
     "test:unit": "vitest run",
+    "administrator:create": "node --env-file-if-exists=../../.env src/create-administrator.ts",
     "payload": "node --env-file-if-exists=../../.env node_modules/payload/bin.js"
   },
   "dependencies": {
     "@knit-arcade/contracts": "workspace:*",
+    "@knit-arcade/error-reports": "workspace:*",
     "@payloadcms/db-postgres": "catalog:",
     "@payloadcms/storage-s3": "catalog:",
     "@payloadcms/tanstack-start": "catalog:",
     "@payloadcms/ui": "catalog:",
+    "@sentry/node": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
     "graphql": "catalog:",
@@ -38,6 +41,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitejs/plugin-rsc": "catalog:",
+    "tsdown": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

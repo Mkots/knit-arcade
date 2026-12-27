@@ -57,3 +57,19 @@ export async function leaveBeads(email: string, beads: number): Promise<void> {
     wallet.post(tx, describeSession(accountId, 1000 - beads)),
   );
 }
+
+/** Leaves the exchange in this state for every player, as the switch of an administrator does. */
+export async function switchExchange(state: "open" | "closed"): Promise<void> {
+  await using database = await openDatabase();
+  const values = {
+    open: state === "open",
+    changed_at: new Date(),
+    administrator_id: randomUUID(),
+    reason: "Switched by a test",
+  };
+  await database
+    .insertInto("platform.part_switch")
+    .values({ part: "exchange", ...values })
+    .onConflict((conflict) => conflict.column("part").doUpdateSet(values))
+    .execute();
+}

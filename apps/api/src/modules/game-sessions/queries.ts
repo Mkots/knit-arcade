@@ -110,7 +110,7 @@ function need<Value>(value: Value | null): Value {
   return value;
 }
 
-interface AdminSearch {
+export interface AdminSearch {
   readonly accountId: string;
   /** Days of the charge in UTC such as `2027-01-31`, both included. */
   readonly from?: string | undefined;
@@ -151,6 +151,7 @@ export async function sessionsForAdmin(
   const page = rows.slice(0, ADMIN_PAGE);
   const last = rows.length > ADMIN_PAGE ? page.at(-1) : undefined;
   return {
+    status: "found" as const,
     entries: page.map((row) => ({
       id: row.id,
       gameId: row.game_id,

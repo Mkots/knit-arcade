@@ -68,6 +68,26 @@ new key, and their stakes come back. Open games are not affected, because only a
 A release of the Game Server ends all open games, and paid sessions are refunded. Choose a quiet hour. If only other applications changed, it
 keeps running.
 
+### The first release of the CMS
+
+`apps/cms` uses a beta of Payload. As long as [`inventory.ts`](../../infrastructure/operations/src/inventory.ts) does not name it in `ACCEPTED_BETAS`, a release leaves the CMS out, and
+deploys everything else. Only the owner accepts a beta. A stable version needs no entry. Then, once and in this order:
+
+1. Point `cms.knit-arcade.win` to the server.
+2. `pnpm infra:bootstrap`. It creates the credentials of the CMS, its user of the storage and its project of the error tracking.
+3. Publish the release, and make the new package `knit-arcade-cms` public.
+4. Create the first administrator. This is part of the preparation of the server, so it runs there, as `root`:
+
+   ```bash
+   docker exec -it pier-knit-arcade-cms-cms-1 node dist/commands/create-administrator.js
+   ```
+
+   It asks for the name and the email address, and prints a link that sets the password once within 24 hours. No log has it. It refuses if an administrator exists.
+5. In the CMS, open each kind of document and take over the definitions in force. Then the CMS knows the games, the categories and the items that came with the platform.
+
+The API works without the CMS, and players do not notice when it is down. What was published while the API is down is sent again later. Releases from before the CMS have none, and
+leave the one that runs alone.
+
 ## Go back
 
 ```bash
@@ -124,6 +144,8 @@ It is removed with all other errors after 90 days.
 | The API answers 503 at `/health/ready` | The answer names the store. The API recovers by itself when the store is back |
 | The API answers 503 at `/health/serving` | The database does not answer. Only this decides about the container, so a release or a return works while the ephemeral store is down, and fails while the database is |
 | `ERRORS_GAME_SERVER_KEY of knit-arcade-errors` is missing | `pnpm infra:bootstrap` was not run since the Game Server was added |
+| `… of knit-arcade-…` is missing for `cms` | `pnpm infra:bootstrap` was not run since the CMS was added |
+| The CMS answers 503 at `/health/ready` | The database does not answer |
 | The Game Server answers 503 at `/health/ready` | No module of a game runs. Its log says why each worker failed |
 | `The latest backup failed` | See [recovery](recovery.md#a-backup-failed) |
 

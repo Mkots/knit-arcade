@@ -19,8 +19,9 @@ const player = nat(PLAYERS - 1);
 const amount = integer({ min: 1, max: 1200 });
 
 /**
- * One operation of a player, of an administrator or of time. Each owner adds its own ones here: until paid sessions (007), exchange (010),
- * rewards (014) and the shop (015) exist, the wallet gets the transactions that they will post.
+ * One operation of a player, of an administrator or of time. Each owner adds its own ones here: until paid sessions (007) and rewards (014)
+ * exist, the wallet gets the transactions that they will post. The shop and the exchange have sequences of their own in
+ * `shop-properties.test.ts` and `exchange-properties.test.ts`.
  */
 const operation = oneof(
   record({

@@ -6,13 +6,14 @@ import type { ReactElement } from "react";
 import { destinationTexts } from "../../texts/shell.ts";
 import { walletTexts } from "../../texts/wallet.ts";
 import { LoadedSection } from "../app-shell/section.tsx";
+import { ExchangeSection } from "../exchange/exchange-section.tsx";
 import { useTexts } from "../language/texts.ts";
 import { Balances } from "./balances.tsx";
 import { History } from "./history.tsx";
 import { Refill } from "./refill.tsx";
 import { walletQuery } from "./wallet-query.ts";
 
-/** The frame of the wallet. Loyalty and the currency exchange add their sections before the history. */
+/** The frame of the wallet. Loyalty adds its section before the exchange. */
 export function WalletPage({
   currency,
 }: {
@@ -33,6 +34,7 @@ export function WalletPage({
           </>
         )}
       </LoadedSection>
+      <ExchangeSection />
       <Link to="/sessions" className="inline-flex min-h-11 items-center self-start underline">
         {texts.sessions}
       </Link>

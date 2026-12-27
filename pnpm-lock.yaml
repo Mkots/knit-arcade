@@ -498,6 +498,9 @@ importers:
       '@knit-arcade/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@knit-arcade/error-reports':
+        specifier: workspace:*
+        version: link:../../packages/error-reports
       '@payloadcms/db-postgres':
         specifier: 'catalog:'
         version: 4.0.0-beta.15(@opentelemetry/api@1.10.0)(kysely@0.29.10)(payload@4.0.0-beta.15(graphql@16.15.0)(supports-color@7.2.0)(typescript@7.1.2))(supports-color@7.2.0)
@@ -510,6 +513,9 @@ importers:
       '@payloadcms/ui':
         specifier: 'catalog:'
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.58.0)(payload@4.0.0-beta.15(graphql@16.15.0)(supports-color@7.2.0)(typescript@7.1.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
+      '@sentry/node':
+        specifier: 'catalog:'
+        version: 11.29.0(rollup@4.71.1)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -556,6 +562,9 @@ importers:
       '@vitejs/plugin-rsc':
         specifier: 'catalog:'
         version: 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.12(tsx@4.23.15)(typescript@7.1.2)
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

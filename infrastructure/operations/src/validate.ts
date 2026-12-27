@@ -1,7 +1,7 @@
 import { readdir } from "node:fs/promises";
 
 import { checkRecipe } from "./build.ts";
-import { APPLICATION_NAMES, insertImage, readDefinition } from "./inventory.ts";
+import { insertImage, KNOWN_APPLICATIONS, readDefinition } from "./inventory.ts";
 import type { Run } from "./run.ts";
 import { addTask } from "./tasks.ts";
 
@@ -11,7 +11,7 @@ const ACTIONLINT =
 /** Checks the definitions that the tests do not start. Needs Docker, and nothing of production. */
 // [impl:production-infrastructure/fr-038#1]
 export async function validate(run: Run, report: (line: string) => void): Promise<void> {
-  for (const application of APPLICATION_NAMES) {
+  for (const application of KNOWN_APPLICATIONS) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- the messages of one tool after the other
     await checkRecipe(application, run);
     report(`image ${application}: ok`);

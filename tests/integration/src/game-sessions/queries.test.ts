@@ -1,6 +1,7 @@
+import { randomUUID } from "node:crypto";
+
 import {
   hasOpenSessions,
-  sessionsForAdmin,
   settledSessionCount,
   settledSessions,
 } from "@knit-arcade/api/game-sessions";
@@ -15,6 +16,13 @@ beforeAll(async () => {
   platform = await startSessions();
 });
 afterAll(() => platform[Symbol.asyncDispose]());
+
+/** A page of sessions, which has to be there. */
+async function searchSessions(accountId: string, more: object = {}) {
+  const page = await platform.run((tx) => platform.sessionsForAdmin(tx, { accountId, ...more }));
+  if (page.status !== "found") throw new Error("There is no such player");
+  return page;
+}
 
 const MIDNIGHT = new Date("2027-02-01T00:00:00.000Z");
 
@@ -118,11 +126,11 @@ describe("The sessions for an administrator", () => {
     const cancelled = await platform.start(player);
     await platform.cancel(player, cancelled.session.id);
 
-    const search = (more: object) =>
-      platform.run((tx) => sessionsForAdmin(tx, { accountId: player, ...more }));
+    const search = (more: object) => searchSessions(player, more);
     const instant = "2027-03-21T00:00:59.999Z";
     const all = await search({});
     expect(all).toEqual({
+      status: "found",
       entries: [
         expect.objectContaining({
           state: "refunded",
@@ -166,11 +174,15 @@ describe("The sessions for an administrator", () => {
       player,
       Array.from({ length: 60 }, (_, index) => new Date(start + Math.floor(index / 3))),
     );
-    const read = (after?: string) =>
-      platform.run((tx) => sessionsForAdmin(tx, { accountId: player, after }));
+    const read = (after?: string) => searchSessions(player, { after });
     const first = await read();
     const second = await read(first.next ?? "");
     expect([first.entries.length, second.entries.length, second.next]).toEqual([50, 10, null]);
     expect(new Set([...first.entries, ...second.entries].map(({ id }) => id)).size).toBe(60);
+  });
+  it("are refused for an account that never was", async () => {
+    const accountId = randomUUID();
+    const page = await platform.run((tx) => platform.sessionsForAdmin(tx, { accountId }));
+    expect(page).toEqual({ status: "refused", code: "not_found" });
   });
 });

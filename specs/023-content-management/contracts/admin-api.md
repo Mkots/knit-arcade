@@ -1,9 +1,9 @@
 # Contract: Administrative Commands and Queries
 
 How administrators act on players, tournaments and switches, and read histories. The requirements are in the
-[specification](../spec.md). The schemas will be in `packages/contracts/src/admin-api.ts`.
+[specification](../spec.md). The schemas are in `packages/contracts/src/admin-api.ts`.
 
-> **State**: designed, not built.
+> **State**: built. the cancelling of a tournament answers 503 until 021 is connected, and `level` is left out until 011 is.
 
 | | |
 |---|---|
@@ -153,7 +153,19 @@ The number is part of the message only with the permission `wallets.read`.
 `tournament_entries`, `shop`, `exchange`.
 
 `POST /switches/{part}` with `{ "open": false, "reason": "Wrong price shown since 09:00" }` answers 200 with the new state of the part. Setting the state it already has is
-accepted, records the reason and changes nothing else. An unknown part is answered with 404.
+accepted, records the reason and changes nothing else, so `changedAt` stays as it was. An unknown part is answered with 404.
+
+## Endpoints of the CMS
+
+The browser never talks to the platform. The pages of the CMS use the same paths below `/api/platform`, such as `POST /api/platform/players/{accountId}/block`, with the header `Idempotency-Key` for commands.
+The CMS checks the permission, signs the proof and passes the answer on. It adds `administrators` to transactions, an object from identifiers to names.
+
+| Status | Meaning |
+|---|---|
+| 200 | The answer of the platform |
+| 403 | The permission is missing. A command leaves `command.refused` in the audit of the CMS |
+| 503 | The platform did not answer after all repetitions. For a command, the result is not known, and the same key asks again |
+| Others | The refusal of the platform, as `{ "errors": [{ "message": … }] }` with its reasons in the text |
 
 ## Errors
 

@@ -6,6 +6,7 @@
   "exports": {
     "./administration": "./src/modules/administration/index.ts",
     "./app": "./src/app.ts",
+    "./exchange": "./src/modules/exchange/index.ts",
     "./game-catalog": "./src/modules/game-catalog/index.ts",
     "./game-sessions": "./src/modules/game-sessions/index.ts",
     "./identity": "./src/modules/identity/index.ts",
@@ -15,6 +16,7 @@
     "./mailer": "./src/mailer.ts",
     "./outbox": "./src/modules/outbox/index.ts",
     "./refusal": "./src/refusal.ts",
+    "./shop": "./src/modules/shop/index.ts",
     "./wallet": "./src/modules/wallet/index.ts"
   },
   "scripts": {

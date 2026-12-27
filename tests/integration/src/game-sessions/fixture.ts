@@ -2,20 +2,20 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 
 import { serve } from "@hono/node-server";
+import { requirePartOpen } from "@knit-arcade/api/administration";
 import { createGameSessions, type GameSessionsOptions } from "@knit-arcade/api/game-sessions";
 import { createInternalApp } from "@knit-arcade/api/internal-server";
-import { Refusal } from "@knit-arcade/api/refusal";
 import {
   gameSessionSchema,
   startedGameSessionSchema,
   type StartGameSession,
 } from "@knit-arcade/contracts";
-import type { Transaction } from "@knit-arcade/database";
 import { createTicketKeys, ticketPrivateKeySchema } from "@knit-arcade/game-tickets";
 import { type RawBuilder, sql } from "kysely";
 import { z } from "zod";
 
 import { readCode } from "../identity/start-identity.ts";
+import { noOperations } from "../platform-stand-ins.ts";
 import { startWallet } from "../wallet/fixture.ts";
 import { createCatalog, GAME_ID } from "./catalog.ts";
 import {
@@ -44,35 +44,33 @@ interface Answer {
 export async function startSessions() {
   await using stack = new AsyncDisposableStack();
   const granting = createParticipants(() => platform.wallet);
-  const closedParts = new Set<string>();
   const { privateKey, publicKey } = createTicketKeys();
   let games: ReturnType<typeof createCatalog> | undefined;
   let options: GameSessionsOptions | undefined;
   let sessions: ReturnType<typeof createGameSessions> | undefined;
 
   const platform = await startWallet({
-    createRoutes: (parts) => {
+    addRoutes: (parts) => {
       games = createCatalog(parts.database, parts.clock);
       options = {
         ...parts,
         catalog: games.catalog,
         guard,
         participants: granting.participants,
-        requirePartOpen: (_tx: Transaction, part: string) =>
-          closedParts.has(part) ? Promise.reject(createPartClosed()) : Promise.resolve(),
+        requirePartOpen,
         publish: parts.outbox.publish,
         wake: parts.outbox.wake,
         ticketKey: { privateKey: ticketPrivateKeySchema.parse(privateKey), keyId: "first" },
         gameServerCredential: CREDENTIAL,
       };
       sessions = createGameSessions(options);
-      return [sessions.routes];
+      return sessions.routes;
     },
   });
   stack.use(platform);
   if (sessions === undefined || options === undefined || games === undefined)
     throw new Error("There are no sessions");
-  const { sweep, reportRoutes } = sessions;
+  const { sweep, reportRoutes, sessionsForAdmin } = sessions;
   const { database, clock, logger, reportError, request, createPlayerWith } = platform;
   await createStandInTables(database);
   const { publishGame, prepare } = games;
@@ -85,6 +83,7 @@ export async function startSessions() {
     reportError,
     reportRoutes,
     kinds: [],
+    operations: noOperations,
     proofKeys: new Map(),
   });
 
@@ -168,7 +167,21 @@ export async function startSessions() {
     ticketKeys: JSON.stringify({ first: publicKey }),
     calls: granting.calls,
     failAt: granting.failAt,
-    closedParts,
+    /** As the switch of an administrator does. */
+    switchPaidSessions: async (state: "open" | "closed") => {
+      const values = {
+        open: state === "open",
+        changed_at: clock(),
+        administrator_id: randomUUID(),
+        reason: "Switched by a test",
+      };
+      await database
+        .insertInto("platform.part_switch")
+        .values({ part: "paid_sessions", ...values })
+        .onConflict((conflict) => conflict.column("part").doUpdateSet(values))
+        .execute();
+    },
+    sessionsForAdmin,
     publishGame,
     hideGame: () => publishGame(GAME_ID, { state: "hidden" }),
     showGame: () => publishGame(GAME_ID),
@@ -239,10 +252,6 @@ export async function startSessions() {
 }
 
 export type TestSessions = Awaited<ReturnType<typeof startSessions>>;
-
-function createPartClosed(): Error {
-  return new Refusal(503, "part_closed", "New paid sessions are switched off");
-}
 
 const RESULT = {
   outcome: "defeated",
