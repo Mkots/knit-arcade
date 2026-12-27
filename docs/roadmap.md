@@ -31,3 +31,4 @@ no requirement, no code and no placeholder exists for it.
 also affect the connection of games.
 
 The columns are hints for planning. The specification of a feature decides about its scope and may change the order.
+<!-- Temporary change for a measurement. -->
