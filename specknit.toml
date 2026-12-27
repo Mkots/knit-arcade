@@ -64,6 +64,26 @@ root = "tests/counter-game"
 
 [[verify.reports]]
 runner = "specknit"
+source = "meteor-rush-server"
+root = "games/meteor-rush/server"
+
+[[verify.reports]]
+runner = "specknit"
+source = "meteor-rush"
+root = "games/meteor-rush"
+
+[[verify.reports]]
+runner = "specknit"
+source = "dungeon-run"
+root = "games/dungeon-run"
+
+[[verify.reports]]
+runner = "specknit"
+source = "dungeon-run-server"
+root = "games/dungeon-run/server"
+
+[[verify.reports]]
+runner = "specknit"
 source = "api"
 root = "apps/api"
 

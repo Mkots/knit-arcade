@@ -1,0 +1,27 @@
+{
+  "name": "@knit-arcade/meteor-rush",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vite preview",
+    "demo": "node ../../apps/game-demo/src/main.ts meteor-rush",
+    "typecheck": "tsc",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@knit-arcade/game-sdk": "workspace:*",
+    "@knit-arcade/meteor-rush-server": "workspace:*",
+    "phaser": "catalog:"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@mkots/specknit-vitest": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

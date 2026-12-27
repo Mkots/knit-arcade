@@ -224,6 +224,14 @@ have the details.
 Memory Grid is the first game. Its client in `games/memory-grid` draws the last view that it got and sends the numbers of selected cards. Its rules in
 `games/memory-grid/server` never send the motif of a closed card. `pnpm --filter @knit-arcade/memory-grid demo` plays it without the platform.
 
+Meteor Rush in `games/meteor-rush` draws with Phaser between the two latest views, and knows only two commands: a target for the ship, and a stop. Its rules in
+`games/meteor-rush/server` move everything in steps of 50 milliseconds. Texts, buttons and questions are elements of the page above the field. The rules also export
+`./reference-players`, three programs that play at different levels of skill.
+
+Dungeon Run has the same two parts in `games/dungeon-run`. Its client draws the floor with PixiJS and has all texts and buttons beside the picture, so the
+picture is never needed. Its rules send the current floor and nothing about the next ones. It is the first game that saves something: a journal, which
+decides nothing. `pnpm --filter @knit-arcade/dungeon-run demo` plays it without the platform.
+
 [games/README.md](../../games/README.md) says how to add one.
 
 ## Designed and not built
@@ -232,7 +240,6 @@ The head of each specification says what is not implemented yet. What is left ch
 
 | Today | Designed | Record, proposed |
 |---|---|---|
-| The Game Server runs Memory Grid | It runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
 | The CMS only runs on the computers of developers and in tests | It is in production at `cms.knit-arcade.win`, in a network that only the API shares | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
 | The browser may call the API | It calls the web application, which passes requests on | [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |
 

@@ -1,42 +1,23 @@
-import { type ChildProcess, spawn } from "node:child_process";
-import { once } from "node:events";
-import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
-
 import { viewSchema } from "@knit-arcade/memory-grid-server/messages";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
+import { collectViews, startDemoServer } from "../demo-command.ts";
 import { cardOf } from "./host-stand-in.ts";
 import { findAllPairs } from "./player.ts";
 
-const SERVER = fileURLToPath(new URL("./game-server.ts", import.meta.url));
-const messageSchema = z.looseObject({ view: z.unknown().optional() });
-
-let server: ChildProcess;
+let stop: () => Promise<void>;
 
 test.beforeEach(async () => {
-  const child = spawn(process.execPath, [SERVER], {
-    env: { PATH: process.env["PATH"] ?? "" },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  server = child;
-  await once(createInterface(child.stdout), "line", { signal: AbortSignal.timeout(15_000) });
+  stop = await startDemoServer("memory-grid");
 });
 
-test.afterEach(async () => {
-  const exited = once(server, "exit");
-  server.kill();
-  await exited;
-});
+test.afterEach(() => stop());
 
 test("A guest plays the demo in the platform with the real Game Server", async ({ page }) => {
   const requests: string[] = [];
-  const messages: string[] = [];
   page.on("request", (request) => requests.push(new URL(request.url()).pathname));
-  page.on("websocket", (socket) =>
-    socket.on("framereceived", ({ payload }) => messages.push(payload.toString())),
-  );
+  const views = collectViews(page);
 
   await page.goto("/play/memory-grid");
   const game = page.frameLocator('iframe[title="Memory Grid"]');
@@ -55,9 +36,6 @@ test("A guest plays the demo in the platform with the real Game Server", async (
   expect(requests.filter((path) => path.startsWith("/api/v1/game-sessions"))).toEqual([]);
 
   // What a curious guest finds in the developer tools: a motif stands only beside a visible card.
-  const views = messages
-    .map((message) => messageSchema.parse(JSON.parse(message)).view)
-    .filter((view) => view !== undefined);
   expect(views.length).toBeGreaterThan(16);
   for (const view of views) {
     const { cards } = z.object({ cards: z.array(z.record(z.string(), z.unknown())) }).parse(view);
