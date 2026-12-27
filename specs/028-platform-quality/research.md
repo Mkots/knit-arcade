@@ -1,0 +1,66 @@
+# Research: Platform Quality
+
+Checked on 2026-12-27 with `npm view` and the documentation of the projects. Nothing was installed, built or run.
+
+## Properties: fast-check 5.0.1
+
+- **Decision**: `fast-check` directly, behind the small package `packages/properties`, which sets the number of cases, prints seed, path and instant, and passes the clock.
+- **Rationale**: it shrinks a failing case and repeats it from `seed` and `path`. Its commands for models generate sequences of operations, and need `replayPath` as well. It needs Node.js 22.12 or newer, and the project has 26.
+- **Alternatives**: `@fast-check/vitest` 0.6.2 supports Vitest 5, but only saves a line for each test and is one more dependency. Own random loops do not shrink.
+
+## Load: an own program
+
+- **Decision**: a program for Node.js in `tests/load` with `ws` as the client, as in ADR-0036.
+- **Rationale**: the players use the schemas of the play protocol and the programs that play the games. `ws` can set the header `Origin`, which the Game Server demands, and 022 brings it anyway.
+- **Alternatives**: k6 and Autocannon, see ADR-0036. Real browsers for 100 players need more processors than the server that is tested.
+- **Assumption**: one process with two worker threads sends 440 commands a second in time. If not, the run is invalid and says so.
+
+## Pages: lighthouse 13.9.1
+
+- **Decision**: the Node.js interface of `lighthouse` with the Chromium of Playwright, five runs, and the median of each measure.
+- **Checked**: it needs Node.js 22.19 or newer. Its simulated network of a phone is 1638.4 Kbit/s with 150 ms and a processor slowed down four times, and that of a desktop 10 240 Kbit/s with 40 ms. These are the conditions of FR-012. The audits
+  `total-byte-weight` and `total-blocking-time` exist.
+- **Rationale**: the owner named Lighthouse. Simulated throttling varies less than an applied one. Its documentation gives a confidence interval of about 8 points for five runs, measured with applied throttling, so budgets need some distance from the typical value.
+- **Alternatives**: Lighthouse CI adds a server and its own format of budgets. Playwright alone measures no score.
+
+## Script size: from the build
+
+- **Decision**: read the manifest of the client build, follow the static imports of the entry and of the route, compress each file with gzip, and add the sizes.
+- **Rationale**: exact, without a browser, in seconds. `srvx` compresses static files itself, with Brotli if the browser accepts it, so gzip is an upper estimate.
+- **Open**: HTML that is rendered on the server is not compressed today, neither by `srvx` nor by a setting in this repository. The laboratory measures the application as it is, so this shows up there.
+
+## Field: web-vitals 6.2.3
+
+- **Decision**: the package `web-vitals`, loaded after the page became interactive, and `navigator.sendBeacon`.
+- **Checked**: it calls back for each measure at the latest when the page is hidden, and can call more than once. The page therefore keeps which measures it has sent. A measure without support never calls back.
+- **Alternatives**: own observers repeat known mistakes, above all for interaction to next paint. An external service would get data about visitors.
+
+## Counting in ranges
+
+- **Decision**: counts for fixed ranges, with the targets as limits.
+- **Rationale**: a percentile over days can be calculated from sums, no single visit is stored, and the table stays small. The verdict is exact, and only the percentile itself is known as a range.
+- **Alternatives**: single values need more space and are closer to a person. A sketch such as t-digest needs a library and is not exact at the target.
+
+## Simulation: in memory with the functions of the platform
+
+- **Decision**: a program in `tests/simulation` that calls the pure functions of the modules and keeps accounts in memory. One worker thread for each run, and no database.
+- **Rationale**: the shares and habits of the profiles give about 83 000 sessions a day, so 4 seasons are about 10 million sessions for each seed. A database would need days.
+- **Risk**: the program could connect the functions in another way than the platform. FR-018 therefore plays one scripted player through both and compares.
+- **Assumption**: at most 5 microseconds for a session, so 35 runs (10 seeds, 22 changed numbers, 3 exploitations) take about 30 minutes on 4 threads or less. The first full run has to confirm it.
+- **Changed numbers**: the result of a function is scaled where it is used, for example the payout by 0.8. The functions of the platform need no parameter for it.
+
+## Expected results, calculated by hand
+
+No simulation ran. These estimates only helped to choose limits that are neither met by everything nor by nothing.
+
+| Measure | Estimate | Limit |
+|---|---|---|
+| Growth of beads per active player and season | About 550. Optimizers gain about 25 000 each and are 2 % of the players | 1000 |
+| Level of a regular player | About 21 with achievements, 18 without | 14 to 25 |
+| Level of a casual player | About 10 | 5 to 12 |
+| Balance of a regular player | Falls by about 450 a season, then stays near 200 because of the exchange | 100 to 3000 |
+| Loss through tournaments of a regular player who entered | About 165 before prizes | 300 |
+
+## Concentration of prizes
+
+With about 170 participants, three of them get the whole pool, so the best 10 % always have all prizes. A limit for this share would only test the rule of the owner. The report shows the share, and the limit is on the loss of regular players.

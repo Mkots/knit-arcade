@@ -7,7 +7,8 @@ It is also the reference implementation of [Specknit](https://github.com/Mkots/s
 from specifications: each requirement leads to its decisions, its code, and the tests that ran for it.
 
 > **Status: foundation.** You can open a start page, ask the backend for its health, and connect a sandbox from another origin. There are
-> no games, accounts or currency yet. The [roadmap](docs/roadmap.md) has the plan.
+> no games, accounts or currency yet. All of them are [designed](docs/design/README.md) down to their tasks, and the [roadmap](docs/roadmap.md)
+> has an overview.
 
 ## Start
 
@@ -67,9 +68,9 @@ decisions](.specify/memory/stack.md).
 | `packages/game-protocol`, `packages/game-sdk`, `packages/game-host` | The language between platform and games, and its two ends |
 | `tests/` | Contract, integration, end-to-end and tooling tests |
 | `infrastructure/` | Images, [production](docs/infrastructure/architecture.md) and its operations, and the list of games |
-| `specs/` | Specifications of the [foundation](specs/001-engineering-foundation/spec.md) and of [production](specs/002-production-infrastructure/spec.md), plans and tasks |
+| `specs/` | Specifications, plans and tasks. Built are the [foundation](specs/001-engineering-foundation/spec.md) and [production](specs/002-production-infrastructure/spec.md) |
 | `.specify/memory/` | [Constitution](.specify/memory/constitution.md), [stack](.specify/memory/stack.md) and [decision records](.specify/memory/adr/) |
-| `docs/` | [Product](docs/product-brief.md), [roadmap](docs/roadmap.md), architecture and [conventions](docs/conventions.md) |
+| `docs/` | [Product](docs/product-brief.md), [roadmap](docs/roadmap.md), [design](docs/design/README.md) of what is not built yet, architecture and [conventions](docs/conventions.md) |
 
 ## Check
 

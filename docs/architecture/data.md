@@ -13,6 +13,8 @@ most of this binds future features. It follows from [ADR-0005](../../.specify/me
 | Caches, projections such as leaderboards | Valkey | Rebuilt from PostgreSQL |
 | Rate limits, presence, launch tickets | Valkey | Starts again from nothing |
 
+The [design of the product](../design/README.md) changes one line: tickets for the Game Server are signed and not stored anywhere.
+
 A feature that writes to Valkey says in its plan what happens when Valkey is empty. If the answer is that a player loses something or gets
 something twice, the data belongs in PostgreSQL.
 
@@ -45,6 +47,10 @@ A request can arrive twice because of a retry, a double click or a game that con
 
 Balances change only through rows that are never updated or deleted. A correction is another row. Amounts are integers in the smallest
 unit. The sum of the rows explains each balance.
+
+The design of the [wallet](../../specs/008-wallet/spec.md) refines this: one double-entry ledger for both currencies, proposed in
+[ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md). The order of locks, participants and the outbox are in the
+[design foundations](../design/foundations.md#transactions). Nothing of it is built yet.
 
 ## Migrations
 

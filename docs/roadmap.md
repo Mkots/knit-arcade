@@ -1,32 +1,37 @@
 # Roadmap
 
-Each entry becomes a directory in [`specs/`](../specs/) when its specification is written. Until then it is a plan and nothing more:
-no requirement, no code and no placeholder exists for it.
+001 and 002 are built. Every other entry is **designed**: it has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
+everything that blocks it, is in the [implementation graph](design/implementation-graph.md).
 
-| Feature | Subject | Builds on |
-|---|---|---|
-| [001-engineering-foundation](../specs/001-engineering-foundation/spec.md) | Repository, applications without business features, connection of games, verification | |
-| [002-production-infrastructure](../specs/002-production-infrastructure/spec.md) | Server, releases, backups, error tracking | 001 |
-| 003-player-identity | Sign up, sign in, sessions | 001 |
-| 004-player-profile | Name, avatar, settings | 003 |
-| 005-game-catalog | Published games. Replaces the file with manifests | 001 |
-| 006-game-integration | Launch from the catalog, further functions of the protocol | 003, 005 |
-| 007-game-sessions | Sessions that the server knows, reported results, plausibility | 006 |
-| 008-wallet | Append-only ledger, balances, idempotency | 003 |
-| 009-loyalty | Points for results of games | 007, 008 |
-| 010-currency-exchange | From loyalty points to currency | 008, 009 |
-| 011-progression | Experience and levels | 007 |
-| 012-achievements | Rules, unlocking, history | 007, 011 |
-| 013-daily-quests | Quests and their progress | 007, 008 |
-| 014-daily-rewards | Streaks and claims | 008 |
-| 015-shop | Items, purchases, inventory | 008 |
-| 016-leaderboards | Rankings from results, projections in Valkey | 007 |
-| 017-game-storage | Saved games, separated by game and player | 006 |
-| 018-meteor-rush | Arcade game with Phaser | 007 |
-| 019-memory-grid | Puzzle with vanilla TypeScript | 007 |
-| 020-dungeon-run | Roguelike with PixiJS | 007, 017 |
+| Feature | Subject | Builds on | State |
+|---|---|---|---|
+| [001-engineering-foundation](../specs/001-engineering-foundation/spec.md) | Repository, applications without business features, connection of games, verification | | built |
+| [002-production-infrastructure](../specs/002-production-infrastructure/spec.md) | Server, releases, backups, error tracking | 001 | built |
+| [003-player-identity](../specs/003-player-identity/spec.md) | Sign up, sign in, recovery, confirmation, export, deletion | 001 | designed |
+| [004-player-profile](../specs/004-player-profile/spec.md) | Public profile, cosmetics in use, statistics | 003, 007, 015 | designed |
+| [005-game-catalog](../specs/005-game-catalog/spec.md) | Published games, page of a game. Replaces the file with manifests | 001, 025 | designed |
+| [006-game-integration](../specs/006-game-integration/spec.md) | Functions of the protocol, SDK and host for playing, saving, purchases, progress | 005, 022 | designed |
+| [007-game-sessions](../specs/007-game-sessions/spec.md) | Paid sessions from the charge to the settlement or refund | 003, 005, 008, 022 | designed |
+| [008-wallet](../specs/008-wallet/spec.md) | Ledger and balances of both currencies, daily refill | 003 | designed |
+| [009-loyalty](../specs/009-loyalty/spec.md) | Stitches for spend and activity | 007, 008, 026 | designed |
+| [010-currency-exchange](../specs/010-currency-exchange/spec.md) | From stitches to beads | 008 | designed |
+| [011-progression](../specs/011-progression/spec.md) | XP and levels | 007, 014, 026 | designed |
+| [012-achievements](../specs/012-achievements/spec.md) | Tiered, seasonal and time-limited achievements | 007, 011, 014 | designed |
+| [013-daily-quests](../specs/013-daily-quests/spec.md) | Personal quests | 007, 011, 014 | designed |
+| [014-daily-rewards](../specs/014-daily-rewards/spec.md) | Calendar, reward bundles, boosters | 008, 015 | designed |
+| [015-shop](../specs/015-shop/spec.md) | Items, purchases, inventory | 003, 008 | designed |
+| [016-leaderboards](../specs/016-leaderboards/spec.md) | Season ranking and ranking of each game | 007, 011, 026 | designed |
+| [017-game-storage](../specs/017-game-storage/spec.md) | Saved games, separated by game and player | 003, 006 | designed |
+| [018-meteor-rush](../specs/018-meteor-rush/spec.md) | Arcade game with Phaser | 006, 022 | designed |
+| [019-memory-grid](../specs/019-memory-grid/spec.md) | Puzzle with vanilla TypeScript | 006, 022 | designed |
+| [020-dungeon-run](../specs/020-dungeon-run/spec.md) | Roguelike with PixiJS | 006, 017, 022 | designed |
+| [021-tournaments](../specs/021-tournaments/spec.md) | Daily, weekly and multi-game tournaments | 003, 005, 007, 008 | designed |
+| [022-game-server](../specs/022-game-server/spec.md) | Rules of all games in one process, standalone demo | 001 | designed |
+| [023-content-management](../specs/023-content-management/spec.md) | Payload CMS, roles, audit, commands | 001 | designed |
+| [024-lobby-content](../specs/024-lobby-content/spec.md) | Lobby, banners, targeting, pages, search engines | 005, 023, 025 | designed |
+| [025-app-shell](../specs/025-app-shell/spec.md) | Design system, navigation, themes, localization | 001 | designed |
+| [026-seasons](../specs/026-seasons/spec.md) | Monthly seasons and their closing | 007, 011, 016, 021 for the closing | designed |
+| 027-fast-verification | Shorter checks of pull requests. Specified in a pull request of its own | 001, 002 | under way |
+| [028-platform-quality](../specs/028-platform-quality/spec.md) | Capacity, budgets for pages, simulation of the economy, layers of tests | all | designed |
 
-**Next**: 003-player-identity. Almost every other feature needs to know who the player is. Its decisions about sessions and origins
-also affect the connection of games.
-
-The columns are hints for planning. The specification of a feature decides about its scope and may change the order.
+**Next**: the owner decides about the [proposed records](design/README.md#what-waits-for-the-owner). The first wave starts after that.

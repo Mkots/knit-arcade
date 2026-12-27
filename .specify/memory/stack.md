@@ -89,3 +89,14 @@ What the project uses today. Versions are in the linked files and are not repeat
 | Code graph for agents | Gortex | [`gortex`](../../package.json), [`exclude`](../../.gortex.yaml) | [ADR-0015](adr/0015-give-coding-agents-a-code-graph-with-gortex.md) |
 | CI | GitHub Actions | [`jobs`](../../.github/workflows/ci.yml) | [ADR-0012](adr/0012-develop-from-specifications-with-specknit.md) |
 | Dependency updates | Dependabot | [`updates`](../../.github/dependabot.yml) | [ADR-0011](adr/0011-enforce-architecture-with-fallow-and-quality-with-the-oxc.md) |
+
+## Proposed
+
+Not approved, not installed, and not part of the stack until the owner accepts the record. The features that need them wait for that.
+
+- **Connection to games**: `ws`, for 022-game-server. [ADR-0026](adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md), [ADR-0027](adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md)
+- **Content management**: Payload CMS 4 with its adapters for TanStack Start, PostgreSQL and S3, for 023-content-management. [ADR-0029](adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md)
+- **Email**: `nodemailer`, and Mailpit for development, for 003-player-identity. [ADR-0035](adr/0035-send-email-through-smtp-from-a-durable-queue.md)
+- **Properties**: `fast-check`, for 008-wallet and all features with value. [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md)
+- **Laboratory checks of pages**: `lighthouse`, for 028-platform-quality. [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md)
+- **Field measurement of pages**: `web-vitals`, for 028-platform-quality. [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md)
