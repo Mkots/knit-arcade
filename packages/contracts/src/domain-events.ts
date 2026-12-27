@@ -43,6 +43,29 @@ export const gameSessionRefundedSchema = sessionSchema.extend({
   reason: refundReasonSchema,
 });
 
+/** The result of a tournament. See specs/021-tournaments/data-model.md. */
+export const tournamentFinalizedSchema = z.object({
+  tournamentId: z.uuid(),
+  /** A text for each language. */
+  name: z.record(z.string(), z.string()),
+  games: z.array(z.string()).min(1).max(3),
+  endedAt: instant,
+  /** Only those with a place. */
+  participants: z.int().nonnegative(),
+  /** Everybody with a place, in this order. */
+  ranked: z.array(
+    z.object({
+      accountId: z.uuid(),
+      place: z.int().positive(),
+      score: z.int().nonnegative(),
+    }),
+  ),
+  /** Everybody who paid, also without a place. */
+  entries: z.array(
+    z.object({ accountId: z.uuid(), entryId: z.uuid(), amount: z.int().positive() }),
+  ),
+});
+
 /** The envelope says everything. Nothing about the person is left at this time. */
 const accountClosedSchema = z.object({});
 
@@ -53,8 +76,10 @@ export const domainEventPayloads: Readonly<
   "account.closed": { 1: accountClosedSchema },
   "game_session.settled": { 1: gameSessionSettledSchema },
   "game_session.refunded": { 1: gameSessionRefundedSchema },
+  "tournament.finalized": { 1: tournamentFinalizedSchema },
 };
 
 export type DomainEvent = z.infer<typeof domainEventSchema>;
 export type GameSessionSettled = z.infer<typeof gameSessionSettledSchema>;
 export type GameSessionRefunded = z.infer<typeof gameSessionRefundedSchema>;
+export type TournamentFinalized = z.infer<typeof tournamentFinalizedSchema>;

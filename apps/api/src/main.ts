@@ -24,7 +24,17 @@ import { createExchange, exchangeParticipant } from "./modules/exchange/index.ts
 import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
-import { createShop, ITEM_PRICES, itemsById, shopParticipant } from "./modules/shop/index.ts";
+import { createPlayerProfile, createProfileParticipant } from "./modules/player-profile/index.ts";
+import {
+  createShop,
+  DEFAULT_ITEMS,
+  ITEM_PRICES,
+  itemsById,
+  ownedItems,
+  ownsItem,
+  presentItem,
+  shopParticipant,
+} from "./modules/shop/index.ts";
 import {
   createBooksCheck,
   createWallet,
@@ -60,7 +70,7 @@ const outbox = createOutbox({
   payloads: domainEventPayloads,
 });
 
-const { gameCatalog, content, kinds } = createDefinitionModules({
+const { gameCatalog, content, runningSeason, kinds } = createDefinitionModules({
   database,
   logger,
   clock,
@@ -93,6 +103,7 @@ const identity = createIdentity({
   // The modules with data of players, in the order of their locks. Others follow the wallet.
   participants: [
     wallet.walletParticipant,
+    createProfileParticipant({ items: { defaults: DEFAULT_ITEMS, byId: itemsById } }),
     shopParticipant,
     exchangeParticipant,
     createAuditParticipant(clock),
@@ -144,6 +155,24 @@ const exchange = createExchange({
   post: wallet.post,
   prices: ITEM_PRICES,
 });
+const playerProfile = createPlayerProfile({
+  database,
+  clock,
+  logger,
+  accounts: identity.accounts,
+  items: {
+    defaults: DEFAULT_ITEMS,
+    byId: itemsById,
+    owned: ownedItems,
+    owns: ownsItem,
+    present: (item, locale) => presentItem(item, config, locale),
+  },
+  gameTitles: gameCatalog.gameTitles,
+  runningSeason,
+  levelOf: () => Promise.resolve(1), // 011. Without XP, every player has the first level.
+  highestTiers: () => Promise.resolve([]), // 012. Without achievements, nobody has unlocked one.
+});
+for (const consumer of playerProfile.consumers) outbox.subscribe(consumer);
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -169,6 +198,7 @@ const app = createApp({
       content.routes,
       shop.routes,
       exchange.routes,
+      playerProfile.routes,
     ],
   },
 });

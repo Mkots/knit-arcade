@@ -10,7 +10,7 @@ import type { Database } from "@knit-arcade/database";
 import { sql } from "kysely";
 import { z } from "zod";
 
-const FALLBACK_LOCALE = "en";
+import { chooseText, FALLBACK_LOCALE } from "../../localized-text.ts";
 
 const localizedSchema = z.record(z.string(), z.string());
 const rowSchema = z.object({
@@ -112,18 +112,13 @@ export function presentItem(
     id,
     type,
     rarity,
-    name: choose(name, locale),
-    description: choose(description, locale),
-    picture: { url: new URL(path, `${base}/`).href, width, height, alt: choose(alt, locale) },
+    name: chooseText(name, locale),
+    description: chooseText(description, locale),
+    picture: { url: new URL(path, `${base}/`).href, width, height, alt: chooseText(alt, locale) },
   };
 }
 
 /** Whether a picture came with the platform, and not from the content management. */
 export function isShippedPath(path: ItemDocument["picture"]["path"]): boolean {
   return path.startsWith("items/");
-}
-
-/** The language comes from a request, and may be anything. */
-function choose(text: Readonly<Record<string, string>>, locale: string): string {
-  return (Object.hasOwn(text, locale) ? text[locale] : text[FALLBACK_LOCALE]) ?? "";
 }

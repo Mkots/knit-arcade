@@ -12,6 +12,7 @@ import * as createGameCatalog from "./migrations/0007-create-game-catalog.ts";
 import * as createShop from "./migrations/0008-create-shop.ts";
 import * as createCurrencyExchange from "./migrations/0009-create-currency-exchange.ts";
 import * as createContent from "./migrations/0010-create-content.ts";
+import * as createPlayerProfile from "./migrations/0011-create-player-profile.ts";
 
 /** A change of the schema. */
 export interface SchemaChange extends Migration {
@@ -31,6 +32,7 @@ export const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
   "0008-create-shop": createShop,
   "0009-create-currency-exchange": createCurrencyExchange,
   "0010-create-content": createContent,
+  "0011-create-player-profile": createPlayerProfile,
 };
 
 /**

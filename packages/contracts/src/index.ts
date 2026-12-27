@@ -40,6 +40,7 @@ export * from "./exchange.ts";
 export * from "./game-catalog.ts";
 export * from "./game-sessions.ts";
 export * from "./permissions.ts";
+export * from "./player-profile.ts";
 export * from "./publications.ts";
 export * from "./session-reports.ts";
 export * from "./settings-document.ts";
