@@ -14,9 +14,9 @@ let platform: TestExchange;
 beforeAll(async () => {
   platform = await startExchange();
 });
-beforeEach(() => {
+beforeEach(async () => {
   platform.clock.moveTo(NOW);
-  platform.switchExchange("open");
+  await platform.switchTo("open", "exchange");
 });
 afterAll(() => platform[Symbol.asyncDispose]());
 
@@ -328,11 +328,11 @@ it("changes nothing but the balances, so no other reward can follow", async () =
   ]);
 });
 
-// `test:currency-exchange/fr-014` and `fr-014-repeated` belong here, as soon as an administrator can really switch the exchange off (023).
 describe("While the exchange is switched off", () => {
+  // [test:currency-exchange/fr-014#1]
   it("a new exchange is refused, and the state says so", async () => {
     const player = await platform.createPlayerWithStitches(1000);
-    platform.switchExchange("closed");
+    await platform.switchTo("closed", "exchange");
     expect(await platform.exchange(player, 100)).toMatchObject({
       status: 503,
       code: "part_closed",
@@ -346,11 +346,12 @@ describe("While the exchange is switched off", () => {
     await expectNothingExchanged(player, 1000);
   });
 
+  // [test:currency-exchange/fr-014-repeated#1]
   it("an earlier exchange still returns its result", async () => {
     const player = await platform.createPlayerWithStitches(1000);
     const key = randomUUID();
     const { exchange } = await platform.exchange(player, 100, { key });
-    platform.switchExchange("closed");
+    await platform.switchTo("closed", "exchange");
     expect(await platform.exchange(player, 100, { key })).toEqual({
       status: 200,
       isRepetition: true,
@@ -403,7 +404,7 @@ it("checks the rules in the order of the contract", async () => {
     code: "exchange_limit_reached",
   });
   expect(await platform.exchange(player, 10_000)).toMatchObject({ code: "insufficient_balance" });
-  platform.switchExchange("closed");
+  await platform.switchTo("closed", "exchange");
   expect(await platform.exchange(player, 10_100, { beads: 1 })).toMatchObject({
     code: "part_closed",
   });

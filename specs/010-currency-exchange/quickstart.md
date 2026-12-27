@@ -1,7 +1,5 @@
 # Quickstart: Currency Exchange
 
-> Step 6 works as soon as content management has the switch (FR-014).
-
 ## Prepare
 
 ```sh

@@ -37,6 +37,7 @@ export async function exchangeStitches(
   // Before everything that may have changed since the first time: the switch, the rate and the day.
   if (await wasCarriedOut(tx, order)) return postExchange(tx, dependencies, order);
 
+  // [impl:currency-exchange/fr-014#1]
   await requirePartOpen(tx, "exchange");
   // [impl:currency-exchange/fr-007#1]
   const inForce = beadsFor(stitches);

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { requirePartOpen } from "@knit-arcade/api/administration";
 import { createExchange } from "@knit-arcade/api/exchange";
-import { Refusal } from "@knit-arcade/api/refusal";
 import { ITEM_PRICES } from "@knit-arcade/api/shop";
 import {
   errorEnvelopeSchema,
@@ -34,18 +34,13 @@ export interface ExchangeAnswer extends RefusedAnswer {
 
 /** The exchange beside the real shop and the real wallet, with a clock that only the test moves. */
 export async function startExchange() {
-  let isOpen = true;
   const platform = await startShop({
     addRoutes: ({ wallet, accounts, database, clock }) =>
       createExchange({
         database,
         clock,
         requireActiveAccount: (tx, accountId) => accounts.requireActiveAccount(tx, accountId),
-        // Stands for the switch of the administration.
-        requirePartOpen: () =>
-          isOpen
-            ? Promise.resolve()
-            : Promise.reject(new Refusal(503, "part_closed", "This part is closed")),
+        requirePartOpen,
         lockWallets: wallet.lockWallets,
         balances: wallet.balances,
         post: wallet.post,
@@ -56,10 +51,6 @@ export async function startExchange() {
 
   return {
     ...platform,
-    /** Switches the exchange on or off, as an administrator does. */
-    switchExchange: (state: "open" | "closed") => {
-      isOpen = state === "open";
-    },
     exchange: async (
       player: string | undefined,
       stitches: number,

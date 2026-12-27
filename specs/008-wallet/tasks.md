@@ -115,13 +115,11 @@ Every other feature that moves value needs phases 1 and 2 of this one.
 
 ## What Is Still Open
 
-The code and the tests of these requirements exist, but a part of each belongs to a feature that is not built. They are in the list of [spec.md](spec.md) and have no tag yet.
+The code and the tests of this requirement exist, but a part of it belongs to features that are not built. It is in the list of [spec.md](spec.md) and has no tag yet.
 
 | Requirement | Missing | Tags to set then |
 |---|---|---|
 | FR-014 | The names of games (`gameTitles` of 005), tournaments (021) and items (015), passed as `names` in apps/api/src/main.ts, and a name in the test in the browser | `impl:wallet/fr-014` above `Entry` in apps/web/src/features/wallet/history.tsx, `test:wallet/fr-014` above the first test of tests/e2e/src/wallet-history.spec.ts, `test:wallet/fr-014-language` above "The name of what a transaction is about" in tests/integration/src/wallet/history.test.ts |
-| FR-015 | The path of 023 that checks `wallets.adjust` and writes the audit, and a test that a proof without the right is refused | `impl:wallet/fr-015` above `createAdjustBalance` in apps/api/src/modules/wallet/administration.ts, `test:wallet/fr-015` above "A correction" and `test:wallet/fr-015-refused` above its last case in tests/integration/src/wallet/administration.test.ts |
-| FR-016 | The path of 023 that checks `wallets.read`, and its test | `impl:wallet/fr-016` above `transactionsForAdmin`, `test:wallet/fr-016` above "The transactions for an administrator" and `test:wallet/fr-016-paging` above its last case |
 
 T013 is complete with the merge of 003. `hasOpenSessions` in apps/api/src/modules/game-sessions/queries.ts answers for one player from the table of 007. T029 of 007 extends it.
 

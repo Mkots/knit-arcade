@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: built, except for the switch of content management (FR-014). See [tasks.md](tasks.md#what-is-still-missing).
+> **State**: built.
 
 ## Summary
 

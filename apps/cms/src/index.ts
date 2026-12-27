@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 
 import { handleEndpoints, type Payload } from "payload";
 
+import { removeOldEntries } from "./audit/retention.ts";
 import { type CmsOptions, createConfig, createDelivery, documentKinds } from "./config.ts";
 import { openPayload } from "./open-payload.ts";
 import { deliverDue } from "./publications/deliver.ts";
 import type { CmsSettings } from "./settings.ts";
 
+export { createFirstAdministrator } from "./administrators/first-administrator.ts";
 export type { DocumentKind } from "./documents/kind.ts";
 export { keepPicture, pictureFields, readPicture } from "./documents/picture-field.ts";
 export { readSettings } from "./settings.ts";
@@ -32,6 +34,8 @@ export async function startCms(options: StartOptions) {
       handleEndpoints({ config, request, payloadInstanceCacheKey: key }),
     /** One round of what the server does every 5 seconds. */
     deliverDue: async () => deliverDue(payload, delivery),
+    /** What the server does every hour. */
+    removeOldEntries: async () => removeOldEntries(payload, clock()),
     stop: async () => {
       const { pool } = payload.db;
       await payload.destroy();

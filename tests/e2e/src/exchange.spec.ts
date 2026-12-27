@@ -3,7 +3,7 @@ import type { Page, Route } from "@playwright/test";
 import { findAccessibilityViolations } from "./accessibility.ts";
 import { calm, disturb } from "./api-proxy.ts";
 import { giveStitches, test } from "./items.ts";
-import { changeWallet } from "./ledger.ts";
+import { changeWallet, switchExchange } from "./ledger.ts";
 import { expect, registerPlayer } from "./player.ts";
 import { open, readOverflow } from "./shell.ts";
 
@@ -46,15 +46,6 @@ async function ask(page: Page, stitches: number): Promise<void> {
 }
 
 const isExchange = (route: Route): boolean => route.request().method() === "POST";
-
-/** Changes what the platform says about the state, which only an administrator or a release could do. */
-async function changeState(page: Page, change: object): Promise<void> {
-  await page.route(EXCHANGE, async (route) => {
-    if (isExchange(route)) return route.fallback();
-    const response = await route.fetch();
-    return route.fulfill({ response, json: { ...(await response.json()), ...change } });
-  });
-}
 
 // [test:currency-exchange/fr-008#1]
 test("The section shows the rate, the balances, the limit and the largest amount", async ({
@@ -230,13 +221,26 @@ test("Stitches that were spent meanwhile are not exchanged, and the page shows w
   await expect(fact(page, "You have")).toHaveText("100 stitches and 1,000 beads");
 });
 
-// `test:currency-exchange/fr-014-page` belongs here, as soon as an administrator can really switch the exchange off (023).
-test("The section says that the exchange is switched off, and has no button", async ({ page }) => {
-  await changeState(page, { state: "switched_off", largestAmount: 0 });
-  await openExchange(page, 1000);
-  await expect(section(page)).toContainText("The exchange is closed for a while.");
-  await expect(fact(page, "Rate")).toBeVisible();
-  await expect(section(page).getByRole("button")).toHaveCount(0);
+// [test:currency-exchange/fr-014-page#1]
+test.describe("While the exchange is switched off", () => {
+  test.afterEach(() => switchExchange("open"));
+
+  test("the section says so, and has no button", async ({ page }) => {
+    await openExchange(page, 1000);
+    await ask(page, 300);
+    await switchExchange("closed");
+    await confirmation(page).click();
+    await expect(outcome(page)).toHaveText(
+      "Nothing was exchanged. The exchange is closed for a while. Please come back later.",
+    );
+    await expect(askButton(page)).toHaveCount(0);
+
+    await page.reload();
+    await expect(section(page)).toContainText("The exchange is closed for a while.");
+    await expect(fact(page, "Rate")).toBeVisible();
+    await expect(fact(page, "You have")).toHaveText("1,000 stitches and 1,000 beads");
+    await expect(section(page).getByRole("button")).toHaveCount(0);
+  });
 });
 
 // [test:currency-exchange/fr-015#1]

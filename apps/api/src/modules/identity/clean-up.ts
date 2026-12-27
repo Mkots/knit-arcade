@@ -1,10 +1,10 @@
 import type { Database } from "@knit-arcade/database";
 import type { Logger } from "pino";
 
+import { repeatHourly } from "../../repeat-hourly.ts";
 import { findExpiry } from "./sign-in-sessions.ts";
 
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface CleaningOptions {
   readonly database: Database;
@@ -16,21 +16,11 @@ interface CleaningOptions {
 export function startCleaning({ database, clock, logger }: CleaningOptions): {
   readonly stop: () => Promise<void>;
 } {
-  let running: Promise<void> = Promise.resolve();
-  const start = (): void => {
-    running = cleanUp(database, clock()).then(
-      (counts) => logger.info(counts, "accounts cleaned up"),
-      (error: unknown) => logger.warn({ err: error }, "accounts not cleaned up"),
-    );
-  };
-  start();
-  const timer = setInterval(start, HOUR_MS);
-  return {
-    stop: async () => {
-      clearInterval(timer);
-      await running;
-    },
-  };
+  return repeatHourly(() => cleanUp(database, clock()), {
+    logger,
+    done: "accounts cleaned up",
+    failed: "accounts not cleaned up",
+  });
 }
 
 async function cleanUp(

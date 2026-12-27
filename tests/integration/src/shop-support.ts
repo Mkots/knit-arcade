@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import { applyShippedDefinitions, publishDefinition } from "@knit-arcade/api/administration";
-import { Refusal } from "@knit-arcade/api/refusal";
+import {
+  applyShippedDefinitions,
+  publishDefinition,
+  requirePartOpen,
+} from "@knit-arcade/api/administration";
+import { createInternalApp } from "@knit-arcade/api/internal-server";
 import {
   createItemKind,
   createShop,
@@ -10,6 +14,7 @@ import {
   type ShopOptions,
 } from "@knit-arcade/api/shop";
 import {
+  type ArcadePart,
   errorEnvelopeSchema,
   inventorySchema,
   type ItemDocument,
@@ -18,6 +23,7 @@ import {
   shopSchema,
 } from "@knit-arcade/contracts";
 
+import { createProofs, noOperations } from "./platform-stand-ins.ts";
 import {
   describeStitches,
   type Neighbours,
@@ -72,23 +78,19 @@ export interface PurchaseAnswer {
   readonly details?: unknown;
 }
 
+const createOptions = ({ wallet, accounts, ...common }: Neighbours): ShopOptions => ({
+  ...common,
+  mediaUrl: MEDIA_URL,
+  webOrigin: WEB_ORIGIN,
+  requireActiveAccount: (tx, accountId) => accounts.requireActiveAccount(tx, accountId),
+  requirePartOpen,
+  lockWallets: wallet.lockWallets,
+  balances: wallet.balances,
+  post: wallet.post,
+});
+
 /** The shop with the real wallet, a clock that only the test moves, and the items that come with the platform. */
 export async function startShop({ addRoutes }: Pick<WalletSettings, "addRoutes"> = {}) {
-  let isOpen = true;
-  const createOptions = ({ wallet, accounts, ...common }: Neighbours): ShopOptions => ({
-    ...common,
-    mediaUrl: MEDIA_URL,
-    webOrigin: WEB_ORIGIN,
-    requireActiveAccount: (tx, accountId) => accounts.requireActiveAccount(tx, accountId),
-    // Stands for the switch of the administration.
-    requirePartOpen: () =>
-      isOpen
-        ? Promise.resolve()
-        : Promise.reject(new Refusal(503, "part_closed", "This part is closed")),
-    lockWallets: wallet.lockWallets,
-    balances: wallet.balances,
-    post: wallet.post,
-  });
   const platform = await startWallet({
     names: {
       item: async (tx, ids) =>
@@ -105,6 +107,17 @@ export async function startShop({ addRoutes }: Pick<WalletSettings, "addRoutes">
   const kind = createItemKind({ clock, logger });
   await applyShippedDefinitions({ database, clock, logger }, [kind]);
 
+  const proofs = createProofs(clock);
+  const administration = createInternalApp({
+    database,
+    logger,
+    clock,
+    kinds: [],
+    operations: noOperations,
+    proofKeys: proofs.keys,
+    reportError: () => {},
+  });
+
   const publish = (id: string, version: number, document: ItemDocument | null) =>
     publishDefinition({ database, clock }, { kind, id, version, document, actor: null });
 
@@ -112,9 +125,20 @@ export async function startShop({ addRoutes }: Pick<WalletSettings, "addRoutes">
     ...platform,
     shop,
     kind,
-    /** Switches purchases on or off, as an administrator does. */
-    switchTo: (state: "open" | "closed") => {
-      isOpen = state === "open";
+    /** Switches purchases or another part on or off, as an administrator does. */
+    switchTo: async (state: "open" | "closed", part: ArcadePart = "shop"): Promise<void> => {
+      const [method, path, key] = ["POST", `/internal/v1/admin/switches/${part}`, randomUUID()];
+      const reason = "Wrong price shown since 09:00";
+      const body = JSON.stringify({ open: state === "open", reason });
+      const { ok } = await administration.request(path, {
+        method,
+        headers: {
+          authorization: `Bearer ${proofs.sign({ method, path, key, body })}`,
+          "idempotency-key": key,
+        },
+        body,
+      });
+      if (!ok) throw new Error("The switch did not change");
     },
     publish,
     /** Publishes a new item and returns its identifier. */

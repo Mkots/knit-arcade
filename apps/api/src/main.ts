@@ -13,7 +13,13 @@ import { startErrorReports } from "./error-reports.ts";
 import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
-import { applyShippedDefinitions } from "./modules/administration/index.ts";
+import {
+  type AdminOperations,
+  applyShippedDefinitions,
+  createAuditParticipant,
+  requirePartOpen,
+  startRetention,
+} from "./modules/administration/index.ts";
 import { createExchange, exchangeParticipant } from "./modules/exchange/index.ts";
 import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
@@ -25,6 +31,7 @@ import {
   createWalletRoutes,
   type SubjectNames,
 } from "./modules/wallet/index.ts";
+import { unavailable } from "./refusal.ts";
 import { createShutdown } from "./shutdown.ts";
 
 const config = readConfig(process.env);
@@ -67,8 +74,6 @@ const names: SubjectNames = {
   },
 };
 const wallet = createWallet({ clock, names });
-/** Every part is open until the module for the administration brings `requirePartOpen` (023, T049). */
-const requirePartOpen = () => Promise.resolve();
 
 if (config.mail === undefined) logger.warn("no mail server is set, so emails wait");
 const identity = createIdentity({
@@ -81,11 +86,28 @@ const identity = createIdentity({
   webOrigin: config.webOrigin,
   mailer: config.mail && createMailer(config.mail),
   // The modules with data of players, in the order of their locks. Others follow the wallet.
-  participants: [wallet.walletParticipant, shopParticipant, exchangeParticipant],
+  participants: [
+    wallet.walletParticipant,
+    shopParticipant,
+    exchangeParticipant,
+    createAuditParticipant(clock),
+  ],
   requirePartOpen,
   grantEmailBonus: wallet.grantEmailBonus,
   publish: outbox.publish,
 });
+
+/** For what a module that does not exist yet will do. The CMS shows that it is not possible at the moment. */
+const notYet = () => Promise.reject(unavailable());
+const operations: AdminOperations = {
+  ...identity.accounts,
+  balances: wallet.balances,
+  adjustBalance: wallet.adjustBalance,
+  transactionsForAdmin: wallet.transactionsForAdmin,
+  sessionsForAdmin: notYet, // 007, T030
+  cancelTournament: notYet, // 021
+  levelOf: () => Promise.resolve(undefined), // 011
+};
 
 const walletRoutes = createWalletRoutes({
   database,
@@ -149,11 +171,13 @@ const internalServer = startInternalServer({
   database,
   clock,
   kinds,
+  operations,
   proofKeys: config.proofKeys,
   reportError: errorReports.report,
 });
 outbox.start();
 booksCheck.start();
+const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
 void gameCatalog.warnAboutUntrustedGames();
 
@@ -168,6 +192,7 @@ const shutdown = createShutdown({
     outbox.stop,
     identity.stop,
     booksCheck.stop,
+    retention.stop,
     () => database.destroy(),
     () => {
       valkey.disconnect();
