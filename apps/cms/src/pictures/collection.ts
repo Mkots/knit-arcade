@@ -17,6 +17,14 @@ import { findUsage } from "./usage.ts";
 export const MAX_PICTURE_BYTES = 5_000_000;
 const MAX_SIDE = 4096;
 
+/** The version for small screens. A picture that is narrower gets none. */
+// [impl:content-management/fr-022#1]
+export const SMALL_PICTURE = {
+  name: "small",
+  width: 640,
+  formatOptions: { format: "webp", options: { quality: 75 } },
+} as const;
+
 const storedSchema = z.object({ prefix: z.string(), _objectKey: z.string(), filename: z.string() });
 
 /** The place of a file in the bucket of published media. */

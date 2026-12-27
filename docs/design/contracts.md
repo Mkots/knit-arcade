@@ -55,7 +55,7 @@ contract or the data model of the owner.
 
 | Rule | Value |
 |---|---|
-| Pictures | A definition carries `path` in the bucket of published media. An answer for browsers carries `{ url, width, height, alt }` with the complete public address |
+| Pictures | A definition carries `path` in the bucket of published media. An answer for browsers carries `{ url, width, height, alt }` with the complete public address, and `small` with `{ url, width, height }` if there is a version for small screens |
 | Language | Optional query parameter `locale`, by default and for an unknown value `en`. The address of the page decides, `Accept-Language` is never used |
 | Cache | `private, no-store` on every answer of the Platform API to the web server. Only pages for guests are cached, by the rules of 024 |
 | Place of a reason in a definition | Names and positions from 0, separated by dots, such as `items.1.itemId` |

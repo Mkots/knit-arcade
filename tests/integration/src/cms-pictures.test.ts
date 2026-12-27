@@ -18,6 +18,16 @@ import {
 import { createCaller, createThingKind, createThings } from "./platform-stand-ins.ts";
 
 const countSchema = z.object({ totalDocs: z.number() });
+const storedSchema = z.object({ path: z.string(), bytes: z.number() });
+const publishedSchema = z.object({
+  entries: z.tuple([
+    z.object({
+      document: z.object({
+        sharePicture: storedSchema.loose().extend({ small: storedSchema.loose() }),
+      }),
+    }),
+  ]),
+});
 
 let environment: Environment;
 let mara: Person;
@@ -77,6 +87,40 @@ describe("a picture", () => {
         },
       ],
     });
+  });
+
+  // [test:content-management/fr-022#1]
+  it("comes with a lighter version for small screens, which a document names too", async () => {
+    const file = createPng(1200, 630, 100_000);
+    const picture = readUploaded(await upload(mara, file, { decorative: true }));
+    expect((await publishSettings({ sharePicture: picture.id })).state).toBe("accepted");
+    const caller = createCaller(environment.platform.url, environment.proofs);
+    const { body } = await caller.send("GET", "/internal/v1/definitions/settings");
+    const { sharePicture } = publishedSchema.parse(body).entries[0].document;
+    expect(sharePicture).toMatchObject({ path: picture.path, width: 1200, bytes: file.length });
+    const { small } = sharePicture;
+    expect(small).toMatchObject({ width: 640, height: 336, type: "image/webp" });
+    expect(small.path).toMatch(/^public\/cms\/[\w/-]+\.webp$/);
+    expect(small.bytes).toBeLessThan(file.length);
+    expect(await environment.storage.readSize(small.path)).toBe(small.bytes);
+
+    expect((await publishSettings({ sharePicture: null })).state).toBe("accepted");
+    expect((await mara.write("DELETE", `/pictures/${picture.id}`)).status).toBe(200);
+    expect(await environment.storage.readSize(small.path)).toBeUndefined();
+  });
+
+  // [test:content-management/fr-022-narrow#1]
+  it("has no other version when it is narrow already", async () => {
+    const uploaded = await upload(mara, createPng(639, 639, 50_000), { decorative: true });
+    expect(uploaded.body).toMatchObject({ doc: { variants: { small: { filename: null } } } });
+  });
+
+  // [test:content-management/fr-022-damaged#1]
+  it("is refused when it is damaged behind its header", async () => {
+    const before = await countPictures();
+    const refused = await upload(mara, createPng(1200, 630).subarray(0, 60));
+    expect(refused.status).toBe(400);
+    expect(await countPictures()).toBe(before);
   });
 
   it("can be decoration instead", async () => {

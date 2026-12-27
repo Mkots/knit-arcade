@@ -12,6 +12,7 @@ import { usePassedTime } from "../app-shell/use-passed-time.ts";
 import { useReloadAt } from "../calendar/use-reload-at.ts";
 import { LaunchPanel } from "../game-catalog/launch-panel.tsx";
 import { useLanguage, useTexts } from "../language/texts.ts";
+import { Picture } from "../pictures/picture.tsx";
 import { describeTimeLeft } from "../season/time-left.ts";
 import { Fact, FACTS, SharedFacts } from "./facts.tsx";
 import { OwnEntry } from "./own-entry.tsx";
@@ -49,11 +50,8 @@ export function TournamentPage({ initial }: TournamentPageProps): ReactElement {
       <h1 className="text-3xl font-bold wrap-anywhere">{name}</h1>
       {query.error !== null && <p>{texts.outdated}</p>}
       {picture !== null && (
-        <img
-          src={picture.url}
-          width={picture.width}
-          height={picture.height}
-          alt={picture.alt ?? ""}
+        <Picture
+          picture={picture}
           className="rounded-patch h-auto max-h-80 w-full max-w-2xl object-cover"
         />
       )}

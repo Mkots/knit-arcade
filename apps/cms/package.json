@@ -23,6 +23,7 @@
     "@payloadcms/richtext-lexical": "catalog:",
     "@payloadcms/storage-s3": "catalog:",
     "@payloadcms/tanstack-start": "catalog:",
+    "@payloadcms/transformer-sharp": "catalog:",
     "@payloadcms/ui": "catalog:",
     "@sentry/node": "catalog:",
     "@tanstack/react-router": "catalog:",
@@ -31,6 +32,7 @@
     "payload": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "sharp": "catalog:",
     "srvx": "catalog:",
     "zod": "catalog:"
   },

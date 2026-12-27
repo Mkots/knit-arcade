@@ -155,6 +155,8 @@ The other features need T003, T004, T007 and the module `administration` of user
 - [x] T057 Define the stacks in infrastructure/stacks/cms.yaml and infrastructure/stacks/cms-migrations.yaml, the network `knit-arcade-internal` in infrastructure/stacks/api.yaml, the credential for `public/cms/` in infrastructure/stacks/storage.yaml, and the application, its name, its keys and its project for errors in infrastructure/operations/src/inventory.ts, infrastructure/docker/application.Dockerfile and .github/workflows/release.yml
 - [x] T058 Test "The arcade works while the CMS is stopped" (`test:content-management/sc-002`) in tests/e2e/src/cms-outage.spec.ts with a CMS of its own that is stopped after a publication (`req:content-management/sc-002#1`) (tag)
 - [x] T059 Describe the CMS for administrators and operators, with the rotation of keys and the takeover of definitions, in docs/infrastructure/architecture.md, docs/architecture/overview.md, specs/002-production-infrastructure/contracts/domains.md and .specify/memory/stack.md
+- [x] T062 Store a smaller version of each uploaded picture in apps/cms/src/config.ts and apps/cms/src/pictures/collection.ts, name it in documents in apps/cms/src/documents/picture-field.ts, and test it in tests/integration/src/cms-pictures.test.ts (`req:content-management/fr-022#1`) (tag)
+- [x] T063 Load it in small windows with apps/web/src/features/pictures/picture.tsx, and test it in tests/e2e/src/lobby.spec.ts (`req:content-management/fr-023#1`) (tag)
 - [ ] T060 Go through specs/023-content-management/quickstart.md
 - [ ] T061 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace`, and expect all three to pass
 
