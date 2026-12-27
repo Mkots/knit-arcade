@@ -3,12 +3,12 @@ import type { Transaction } from "@knit-arcade/database";
 import { sql } from "kysely";
 
 import { Refusal } from "../../refusal.ts";
+import { startOfNextDay, toDay } from "../../utc-day.ts";
 import { postTransaction } from "./post.ts";
 import { type Balances, balances, lockWallets, toNumber } from "./wallets.ts";
 
 const BELOW_BEADS = 10;
 const FILLS_UP_TO = 100;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface RefillDependencies {
   readonly clock: () => Date;
@@ -142,10 +142,4 @@ function refuseRefill(state: Exclude<RefillState, "available">, now: Date): Refu
         logged,
       });
   }
-}
-
-const toDay = (instant: Date): string => instant.toISOString().slice(0, 10);
-
-function startOfNextDay(now: Date): string {
-  return new Date(Date.parse(toDay(now)) + DAY_MS).toISOString();
 }

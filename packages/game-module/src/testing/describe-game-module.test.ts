@@ -59,7 +59,7 @@ const dice: Dice = {
 };
 
 const player = {
-  play: (): Command => ({ kind: "roll" }),
+  play: (_view: View): Command => ({ kind: "roll" }),
   commands: fc.constant<Command>({ kind: "roll" }),
 };
 

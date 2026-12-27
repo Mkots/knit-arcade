@@ -96,6 +96,16 @@ export interface PlatformContentPreview {
   version: number;
 }
 
+export interface PlatformCurrencyExchange {
+  account_id: string;
+  beads: number;
+  created_at: Timestamp;
+  day: Timestamp;
+  request_key: string;
+  stitches: number;
+  transaction_id: string;
+}
+
 export interface PlatformDefinition {
   accepted_at: Timestamp;
   administrator_id: string | null;
@@ -374,6 +384,7 @@ export interface DB {
   "platform.admin_command": PlatformAdminCommand;
   "platform.content_entry": PlatformContentEntry;
   "platform.content_preview": PlatformContentPreview;
+  "platform.currency_exchange": PlatformCurrencyExchange;
   "platform.definition": PlatformDefinition;
   "platform.email_change": PlatformEmailChange;
   "platform.email_link": PlatformEmailLink;
