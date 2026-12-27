@@ -17,16 +17,18 @@ or demonstrates Specknit.
 
 ## What the platform will offer
 
-- An identity and a profile, and a catalog of games.
-- A wallet with virtual currency, loyalty points that games grant through the platform, and an exchange between both.
-- Progression, achievements, daily quests and rewards, a shop and leaderboards.
+- An account with nothing but an email address and a password, a public profile with avatars and frames, and a lobby with all games.
+- Every game free to try as a guest. Players choose a stake in beads, the virtual currency, and get back what their result is worth.
+- Stitches for what is spent on games and for playing regularly. They buy cosmetic items, bring back a missed day of the calendar, or become beads.
+- Monthly seasons with levels and a ranking, tournaments, achievements, daily quests and a calendar of rewards.
 - Storage for each game, kept apart from other games.
+- An administration for content, tournaments and the support of players.
 
-The planned games are in [games/](../games/README.md). The order of the work is in the [roadmap](roadmap.md).
+The planned games are in [games/](../games/README.md), the [design](design/README.md) has the details, and the [roadmap](roadmap.md) the order of the work.
 
 ## Principles
 
-- **The server decides about value.** A game reports what happened, never what it is worth.
+- **The server decides.** The rules of each game run on a server, and the platform alone decides what a result is worth.
 - **Games are guests.** Each one runs on its own origin and is built and released alone.
 - **Nothing is lost by accident.** Whatever belongs to a player survives the loss of every cache.
 - **Everybody can play.** Pages work with a keyboard, on a small phone and with assistive technology.
@@ -38,4 +40,4 @@ Real money, deposits, withdrawals, cash equivalents, payment integrations, and g
 ## Today
 
 Only the foundation exists: a start page, a health check, the connection to a sandbox in a frame, and the tools around them. There
-is no game, no account and no currency yet.
+is no game, no account and no currency yet. Everything else on this page is designed in [`specs/`](../specs/) and not built.

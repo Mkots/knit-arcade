@@ -7,7 +7,8 @@ It is also the reference implementation of [Specknit](https://github.com/Mkots/s
 from specifications: each requirement leads to its decisions, its code, and the tests that ran for it.
 
 > **Status: foundation.** You can open a start page, ask the backend for its health, and connect a sandbox from another origin. There are
-> no games, accounts or currency yet. The [roadmap](docs/roadmap.md) has the plan.
+> no games, accounts or currency yet. All of them are [designed](docs/design/README.md) down to their tasks, and the [roadmap](docs/roadmap.md)
+> has an overview.
 
 ## Start
 
@@ -67,9 +68,9 @@ decisions](.specify/memory/stack.md).
 | `packages/game-protocol`, `packages/game-sdk`, `packages/game-host` | The language between platform and games, and its two ends |
 | `tests/` | Contract, integration, end-to-end and tooling tests |
 | `infrastructure/` | Images, [production](docs/infrastructure/architecture.md) and its operations, and the list of games |
-| `specs/` | Specifications of the [foundation](specs/001-engineering-foundation/spec.md) and of [production](specs/002-production-infrastructure/spec.md) and of the [verification](specs/027-fast-verification/spec.md), plans and tasks |
+| `specs/` | Specifications, plans and tasks. Built are the [foundation](specs/001-engineering-foundation/spec.md), [production](specs/002-production-infrastructure/spec.md) and the [verification](specs/027-fast-verification/spec.md) |
 | `.specify/memory/` | [Constitution](.specify/memory/constitution.md), [stack](.specify/memory/stack.md) and [decision records](.specify/memory/adr/) |
-| `docs/` | [Product](docs/product-brief.md), [roadmap](docs/roadmap.md), architecture and [conventions](docs/conventions.md) |
+| `docs/` | [Product](docs/product-brief.md), [roadmap](docs/roadmap.md), [design](docs/design/README.md) of what is not built yet, architecture and [conventions](docs/conventions.md) |
 
 ## Check
 
@@ -80,8 +81,8 @@ decisions](.specify/memory/stack.md).
 | `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:infrastructure`, `test:e2e` | One layer of tests |
 | `pnpm format` | Formats everything |
 
-Integration, infrastructure and end-to-end tests start their own services in Docker. The infrastructure tests need privileged containers. The end-to-end tests use the stable
-Google Chrome of your machine. If there is none, install it with `pnpm --filter @knit-arcade/e2e-tests browsers`.
+Integration, infrastructure and end-to-end tests start their own services in Docker. The infrastructure tests need privileged containers. The end-to-end tests need a browser once:
+`pnpm --filter @knit-arcade/e2e-tests browsers`.
 
 ## From requirement to evidence
 
@@ -94,7 +95,7 @@ pnpm exec specknit gate      # Did those tests pass, on exactly these sources?
 pnpm exec specknit query --help
 ```
 
-CI does the same for each pull request, in about 3 minutes, and keeps the HTML reports as the artifact `specknit-reports`. A missing or outdated report fails
+CI does the same for each pull request and keeps the HTML reports as the artifact `specknit-reports`. A missing or outdated report fails
 the gate. A passing gate says that the linked tests passed. It does not say that they are good tests, which is why people review them.
 
 ## Contribute

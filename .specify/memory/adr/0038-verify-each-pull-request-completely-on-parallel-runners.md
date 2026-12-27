@@ -1,4 +1,4 @@
-# ADR-0026 — Verify each pull request completely on parallel runners
+# ADR-0038 — Verify each pull request completely on parallel runners
 
 **Status** Proposed
 

@@ -88,3 +88,10 @@ Valkey keeps nothing on disk.
 - Backups are on the same disk until a [copy at another place](recovery.md#copy-at-another-place) is configured.
 - The token of Pier has all rights of the panel. Pier knows no smaller ones.
 - Nobody gets a message when something fails. GitHub reports a failed workflow, and `pnpm infra:status` shows the rest on demand.
+
+## Designed and not built
+
+The [Game Server](../../specs/022-game-server/spec.md) and the [CMS](../../specs/023-content-management/spec.md) will add the stacks `knit-arcade-game-server` and
+`knit-arcade-cms` with the names `play.knit-arcade.win` and `cms.knit-arcade.win`. Their limits of 512 and 640 MB, and 128 MB more for the API, raise the sum of all
+limits of running services from about 3.5 to 4.8 GB of the 5.4 GB of the server, before Pier and the system. This is too close to rely on: the
+[load test](../../specs/028-platform-quality/spec.md) has to show the real use, and the owner decides about a larger server before the release.
