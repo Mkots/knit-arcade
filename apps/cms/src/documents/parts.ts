@@ -133,6 +133,21 @@ export const picture = ({ label }: Description): DocumentPart => ({
   keep: (value, name) => keepPicture(name, value),
 });
 
+/** A picture that says nothing a text does not say. It never has a text alternative, whatever the upload says. */
+export const decoration = ({ label }: Description): DocumentPart => {
+  const part = picture({ label });
+  return {
+    ...part,
+    fields: (name) => pictureFields(name, `${label}, only as decoration`),
+    read: (row, name) => {
+      const { value } = part.read(row, name);
+      return { value: value && { ...rowOf(value), alt: null }, reasons: [] };
+    },
+  };
+};
+
+const rowOf = (value: JsonValue) => z.record(z.string(), z.json()).parse(value);
+
 /** Fields that belong together, such as an identifier and its version. */
 export const group = (description: Description, parts: DocumentParts): DocumentPart => ({
   fields: (name) => [{ name, type: "group", fields: fieldsOf(parts), ...describe(description) }],

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { settingsKind } from "@knit-arcade/api/administration";
 import { createContentKinds } from "@knit-arcade/api/content";
+import { createCalendarKind } from "@knit-arcade/api/daily-rewards";
 import { createCatalogKinds } from "@knit-arcade/api/game-catalog";
 import { createItemKind } from "@knit-arcade/api/shop";
 import { documentKinds } from "@knit-arcade/cms";
@@ -114,6 +115,20 @@ const examples: Readonly<Record<string, Example>> = {
     first: { title: "About us" },
     second: { description: "What the arcade is" },
   },
+  calendars: {
+    inForce: {
+      month: "2027-01",
+      title: { en: "From before" },
+      description: { en: "A warm start into the year." },
+      picture: { ...describeTile("any").picture, alt: null },
+      days: [
+        { day: 1, text: { en: "A new thread" }, picture: null },
+        { day: 31, text: null, picture: { ...describeTile("any").picture, alt: null } },
+      ],
+    },
+    first: { title: "Winter Wool" },
+    second: { month: "2027-02", days: [{ entry: { day: 28, text: "The last thread" } }] },
+  },
   "game-categories": {
     inForce: { categoryId: "arcade", name: { en: "From before" }, position: 10 },
     first: { name: "Quick games" },
@@ -144,6 +159,7 @@ beforeAll(async () => {
     platformKinds: [
       settingsKind,
       createThingKind(),
+      createCalendarKind({ clock: () => new Date() }),
       createItemKind({ clock: () => new Date(), logger: pino({ level: "silent" }) }),
       ...createContentKinds({
         clock: () => new Date(),
@@ -326,6 +342,47 @@ describe("the kinds of documents", () => {
       contactEmail: null,
       notice: null,
       sharePicture: null,
+    });
+  });
+
+  it("dress a month from an empty form, with pictures that are only decoration", async () => {
+    const wool = readUploaded(await upload(mara, createPng(60, 40), { alt: "Wool" }));
+    const { id } = readSaved(await mara.create("calendars", {}));
+    const missing = readPublication(await mara.publish("calendars", id, 1));
+    expect(missing.state).toBe("refused");
+    expect(missing.reasons?.map(({ field }) => field).toSorted()).toEqual([
+      "description",
+      "month",
+      "picture",
+      "title",
+    ]);
+
+    const values = {
+      month: "2027-04",
+      title: "Spring Wool",
+      description: "Lighter threads.",
+      picture: wool.id,
+    };
+    const dayOf = (day: number) => ({ entry: { day, picture: wool.id } });
+    readSaved(
+      await mara.save("calendars", id, { version: 1, ...values, days: [dayOf(1), dayOf(31)] }),
+    );
+    expect(readPublication(await mara.publish("calendars", id, 2))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "days.1.day", code: "out_of_range" }],
+    });
+    readSaved(await mara.save("calendars", id, { version: 2, days: [dayOf(30)] }));
+    expect(readPublication(await mara.publish("calendars", id, 3)).state).toBe("accepted");
+    const picture = { path: wool.path, alt: null };
+    expect((await readInForce("calendar", id))?.document).toMatchObject({
+      picture,
+      days: [{ day: 30, text: null, picture }],
+    });
+
+    const copy = readSaved(await mara.write("POST", `/calendars/${id}/duplicate?depth=0`, {}));
+    expect(readPublication(await mara.publish("calendars", copy.id, 1))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "month", code: "not_unique" }],
     });
   });
 

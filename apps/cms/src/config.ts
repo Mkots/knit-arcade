@@ -13,6 +13,7 @@ import { auditEntries } from "./audit/collection.ts";
 import { createDocumentCollection } from "./documents/collection.ts";
 import type { DocumentKind } from "./documents/kind.ts";
 import { banners } from "./documents/kinds/banners.ts";
+import { calendars } from "./documents/kinds/calendars.ts";
 import { gameCategories } from "./documents/kinds/game-categories.ts";
 import { games } from "./documents/kinds/games.ts";
 import { items } from "./documents/kinds/items.ts";
@@ -36,6 +37,7 @@ export const documentKinds: readonly DocumentKind[] = [
   banners,
   promotions,
   pages,
+  calendars,
   settings,
 ];
 
