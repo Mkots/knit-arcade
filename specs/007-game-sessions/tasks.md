@@ -98,7 +98,7 @@ Numbers of migrations are given when a task starts, because features share the l
 
 **Goal**: A demo leaves no trace. **Independent test**: count the rows of all tables before and after.
 
-- [ ] T041 [US3] Test "A guest plays a demo session to its end and no record exists" as `test:game-sessions/fr-006` by comparing the number of rows of all tables of the platform in tests/e2e/src/demo-session.spec.ts (`req:game-sessions/fr-006#1`) (tag)
+- [x] T041 [US3] Test "A guest plays a demo session to its end and no record exists" as `test:game-sessions/fr-006` by comparing the number of rows of all tables of the platform in tests/e2e/src/demo-session.spec.ts (`req:game-sessions/fr-006#1`) (tag)
 
 ## Phase 6: User Story 4 - Go on after a defeat (P2)
 
@@ -131,7 +131,7 @@ Numbers of migrations are given when a task starts, because features share the l
 ### Tests
 
 - [x] T051 [P] [US6] Test "A player reads the results of 45 past sessions in three pages" as `test:game-sessions/fr-020`, and a session of somebody else, in tests/integration/src/game-sessions/history.test.ts (`req:game-sessions/fr-020#1`) (tag)
-- [ ] T052 [P] [US6] Test "A player without a past session is led to the games" as `test:game-sessions/fr-020-empty`, "The result waits for the settlement and shows the numbers of the game meanwhile" as `test:game-sessions/fr-020-loading`, "A session is settled before the last season was closed" as `test:game-sessions/fr-020-provisional`, "A player opens a past session with the keyboard only" as `test:game-sessions/fr-020-keyboard`, "The past sessions fit on a phone with a width of 320 pixels" as `test:game-sessions/fr-020-phone` in tests/e2e/src/game-sessions.spec.ts (`req:game-sessions/fr-020#1`)
+- [x] T052 [P] [US6] Test "A player without a past session is led to the games" as `test:game-sessions/fr-020-empty`, "The result waits for the settlement and shows the numbers of the game meanwhile" as `test:game-sessions/fr-020-loading`, "A session is settled before the last season was closed" as `test:game-sessions/fr-020-provisional`, "A player opens a past session with the keyboard only" as `test:game-sessions/fr-020-keyboard`, "The past sessions fit on a phone with a width of 320 pixels" as `test:game-sessions/fr-020-phone` in tests/e2e/src/game-sessions.spec.ts (`req:game-sessions/fr-020#1`)
 
 ### Implementation
 
@@ -142,7 +142,7 @@ Numbers of migrations are given when a task starts, because features share the l
 ## Phase 9: Polish
 
 - [x] T056 [P] Test "1000 generated sequences leave no value unexplained" as `test:game-sessions/sc-002` with fast-check in tests/integration/src/game-sessions/sequences.test.ts (`req:game-sessions/sc-002#1`) (tag)
-- [ ] T057 [P] Test "The settled result appears within 3 seconds" as `test:game-sessions/sc-003` with 100 sessions of a bot through the browser API and the Game Server in tests/e2e/src/result-time.spec.ts (`req:game-sessions/sc-003#1`) (tag)
+- [x] T057 [P] Test "The settled result appears within 3 seconds" as `test:game-sessions/sc-003` with 100 sessions of a bot through the browser API and the Game Server in tests/e2e/src/result-time.spec.ts (`req:game-sessions/sc-003#1`) (tag)
 - [x] T058 Test "The export contains all paid sessions of the player" as `test:game-sessions/fr-021`, "The player deletes the account while a session is open" as `test:game-sessions/fr-021-open` in tests/integration/src/game-sessions/account.test.ts (`req:game-sessions/fr-021#1`) (tag)
 - [x] T059 Add the export and the refusal of a deletion as an `AccountParticipant` in apps/api/src/modules/game-sessions/account-participant.ts, and pass it in apps/api/src/main.ts (`req:game-sessions/fr-021#1`) (tag)
 - [x] T060 Log starts, ends, refused reports and the numbers of the plan without accounts and balances in apps/api/src/modules/game-sessions/observe.ts and apps/api/src/modules/outbox/deliver.ts
