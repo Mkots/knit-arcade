@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: designed, not built.
+> **State**: built, except for the switch of content management (FR-014). See [tasks.md](tasks.md#what-is-still-missing).
 
 ## Summary
 
@@ -87,7 +87,7 @@ The module writes no event, so no quest, achievement, XP or stitches can follow.
 
 ### State and preview
 
-Both read the switch, the balances and the sum of the day in one read-only transaction and calculate with the rules. They take no lock and write nothing, so they can be outdated. The prices for the comparison
+Both read the switch, the balances and the sum of the day in one transaction and calculate with the rules. They take no lock and write nothing, so they can be outdated. The prices for the comparison
 come from the constant `ITEM_PRICES` of the shop.
 
 ### Section of the page
@@ -99,7 +99,7 @@ the sentence that an exchange cannot be undone.
 The browser creates the key when the dialog opens. A second click cannot send a second request while the first one runs. The result is **unknown** after a lost connection, a time limit, or an answer that says nothing about this key: 401, 403, 429, 500
 and 503 `unavailable`. The section then says so, keeps key and amounts, also when the dialog closes, and offers only to repeat the exchange, whatever its state is. The key is given up when an answer arrives that the platform gives after it looked for the
 key: a result, or one of `idempotency_conflict`, `part_closed`, `quote_outdated`, `exchange_limit_reached` and `insufficient_balance`. State, wallet and history are read again before the next key is made.
-The key lives in the memory of the page. Loading the page again forgets it, but also reads balances and history from the platform.
+The key lives in the memory of the document, so a look at another page of the arcade keeps it. Loading the page again forgets it, but also reads balances and history from the platform.
 
 After `quote_outdated` the dialog closes, and the section shows a new preview with an explanation. After a success, state, wallet and history are asked again.
 An `<output>` announces the preview, the result and a refusal.
@@ -166,6 +166,8 @@ apps/api/src/modules/exchange/
 ├── rules.ts           # rate, step, limit, pure
 ├── exchange.ts
 ├── daily-limit.ts
+├── refusals.ts
+├── dependencies.ts
 ├── state.ts           # state and preview
 ├── participant.ts     # deletion
 └── routes.ts

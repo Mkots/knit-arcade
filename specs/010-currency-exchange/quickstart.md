@@ -1,6 +1,6 @@
 # Quickstart: Currency Exchange
 
-> **After implementation.** Nothing here works today.
+> Step 6 works as soon as content management has the switch (FR-014).
 
 ## Prepare
 
