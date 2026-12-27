@@ -123,6 +123,8 @@ export function connectGame(options: GameConnectionOptions): PlatformConnection 
       respond(id, outcome, currentVersion());
       return;
     }
+    // The game goes on whatever happens to this one function.
+    // [impl:game-integration/fr-020#1]
     const askedIn = epoch;
     const respondLate = (late: Outcome): void => {
       if (askedIn === epoch) respond(id, late, currentVersion());
