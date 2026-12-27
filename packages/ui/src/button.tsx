@@ -6,7 +6,7 @@ export function Button({ className = "", ...props }: ComponentProps<"button">): 
   return (
     <button
       type="button"
-      className={`rounded-patch bg-berry px-8 py-4 font-bold text-white shadow-md transition-colors hover:bg-berry-deep focus-visible:ring-4 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-wool disabled:cursor-not-allowed disabled:bg-bark ${className}`}
+      className={`rounded-patch bg-berry text-wool shadow-patch hover:bg-berry-deep disabled:bg-bark aria-disabled:bg-bark min-h-11 min-w-11 px-6 py-3 font-bold wrap-anywhere disabled:cursor-not-allowed aria-disabled:cursor-not-allowed ${className}`}
       {...props}
     />
   );

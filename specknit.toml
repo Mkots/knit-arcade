@@ -29,6 +29,11 @@ root = "apps/web"
 
 [[verify.reports]]
 runner = "specknit"
+source = "ui"
+root = "packages/ui"
+
+[[verify.reports]]
+runner = "specknit"
 source = "contract"
 root = "tests/contract"
 

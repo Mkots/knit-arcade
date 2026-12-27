@@ -1,0 +1,32 @@
+/* Without an animation, an element has its final look, also when it was moving just now. */
+/* [impl:app-shell/fr-017#1] */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .lift {
+    transform: none !important;
+  }
+}
+
+[data-motion="reduced"],
+[data-motion="reduced"] * {
+  &,
+  &::before,
+  &::after,
+  &::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  &.lift {
+    transform: none !important;
+  }
+}
