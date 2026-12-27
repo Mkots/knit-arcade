@@ -4,6 +4,7 @@ import { getMailpitUrls, startMailpit } from "@knit-arcade/test-services";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { waitForTokens } from "./mailbox.ts";
+import { createRecordedWallet } from "./recorded-wallet.ts";
 import {
   createEmail,
   findAccountId,
@@ -14,7 +15,6 @@ import {
   startIdentity,
   startStores,
 } from "./start-identity.ts";
-import { createWalletStandIn } from "./wallet-stand-in.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -22,6 +22,7 @@ let stores: Awaited<ReturnType<typeof startStores>>;
 let mailpit: Awaited<ReturnType<typeof startMailpit>>;
 let mailbox: string;
 let ledger: Database;
+let wallet: ReturnType<typeof createRecordedWallet>;
 let platform: Awaited<ReturnType<typeof startIdentity>>;
 /** What the module `quests` of the test does at an export. */
 let deliver: NonNullable<AccountParticipant["exportAccount"]>;
@@ -33,7 +34,7 @@ beforeAll(async () => {
   const urls = getMailpitUrls(mailpit);
   mailbox = urls.mailbox;
   ledger = createDatabase({ url: stores.databaseUrl, onError: () => {} });
-  const wallet = await createWalletStandIn(ledger);
+  wallet = createRecordedWallet(ledger);
   platform = await startIdentity({
     stores,
     smtpUrl: urls.smtp,
@@ -106,7 +107,11 @@ describe("An export", () => {
           emails: expect.any(Array),
         },
         quests: [],
-        wallet: { postings: [1000] },
+        wallet: {
+          beads: 1000,
+          stitches: 0,
+          transactions: [expect.objectContaining({ kind: "starting_grant" })],
+        },
       },
     });
     const { password_hash: hash } = await platform.database
@@ -125,19 +130,14 @@ describe("An export", () => {
     const accountId = await findAccountId(platform.database, email);
     deliver = async () => {
       // Another request of the player commits between the two modules.
-      await ledger.transaction().execute(async (tx) =>
-        (await createWalletStandIn(ledger)).accountCreated?.(tx, {
-          accountId,
-          registeredAt: platform.now(),
-        }),
-      );
+      await wallet.correct(accountId, "Lost beads in a bug");
       return "changed";
     };
     const { body } = await exportAccount(token);
-    expect(body).toMatchObject({ modules: { quests: "changed", wallet: { postings: [1000] } } });
+    expect(body).toMatchObject({ modules: { quests: "changed", wallet: { beads: 1000 } } });
     deliver = () => Promise.resolve([]);
     const next = await exportAccount(token);
-    expect(next.body).toMatchObject({ modules: { wallet: { postings: [1000, 1000] } } });
+    expect(next.body).toMatchObject({ modules: { wallet: { beads: 700 } } });
   });
 
   it("is only for the player", async () => {

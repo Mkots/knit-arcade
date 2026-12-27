@@ -3,6 +3,7 @@ import { getMailpitUrls, startMailpit } from "@knit-arcade/test-services";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { readMessages, waitForTokens } from "./mailbox.ts";
+import { createRecordedWallet } from "./recorded-wallet.ts";
 import {
   findAccountId,
   readCode,
@@ -11,7 +12,6 @@ import {
   startStores,
   startTogether,
 } from "./start-identity.ts";
-import { createWalletStandIn } from "./wallet-stand-in.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -19,7 +19,7 @@ let stores: Awaited<ReturnType<typeof startStores>>;
 let mailpit: Awaited<ReturnType<typeof startMailpit>>;
 let mailbox: string;
 let ledger: Database;
-let wallet: Awaited<ReturnType<typeof createWalletStandIn>>;
+let wallet: ReturnType<typeof createRecordedWallet>;
 let platform: Awaited<ReturnType<typeof startIdentity>>;
 
 beforeAll(async () => {
@@ -27,7 +27,7 @@ beforeAll(async () => {
   const urls = getMailpitUrls(mailpit);
   mailbox = urls.mailbox;
   ledger = createDatabase({ url: stores.databaseUrl, onError: () => {} });
-  wallet = await createWalletStandIn(ledger);
+  wallet = createRecordedWallet(ledger);
   platform = await startIdentity({
     stores,
     smtpUrl: urls.smtp,

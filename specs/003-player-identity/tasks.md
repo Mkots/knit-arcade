@@ -172,18 +172,12 @@ Stories 1 and 2: accounts with sign-in. Story 3 has to follow before real player
 
 ## Tags that are still to be set
 
-The code of FR-020 and two of its tests exist, and only the rows of the table for operations of the later stories are missing. The tags follow with T014:
+The code of FR-001, FR-017 and FR-019 and all their tests exist. What is missing is in other features, and the tests replace it. The tags follow in the
+pull request that connects it in apps/api/src/main.ts, together with the change of the list in the head of [spec.md](spec.md):
 
-| Tag | Place |
-|---|---|
-| `impl:player-identity/fr-020` | `createLimits` in apps/api/src/modules/identity/limits.ts |
-| `test:player-identity/fr-020-store` | "goes on with the limits in the process …" in tests/integration/src/identity/limits.test.ts |
-| `test:player-identity/fr-020-repeat` | "The limit for registrations" in tests/integration/src/identity/registration.test.ts |
-| `test:player-identity/fr-020` | The test of all rows, which T014 still has to write |
-
-The code of FR-001, FR-002 and SC-003 and all their tests exist. Two things are missing in the platform itself: the switch for the registration, which the tests
-replace, and the wallet with its starting balance, for which the tests use a participant of their own. The tags follow in the pull request that connects the last
-of them in apps/api/src/main.ts, `requirePartOpen` of 023 for FR-001 and the participant of 008 for the other two:
+- FR-001: the switch for the registration, `requirePartOpen` of 023 (T049 there).
+- FR-017: the participant of 007 that answers `open_game_session` while a paid session is open.
+- FR-019: the administrative routes of 023 that call `blockAccount` and `unblockAccount`. Until then, no administrator can block anybody.
 
 | Tag | Place |
 |---|---|
@@ -191,8 +185,11 @@ of them in apps/api/src/main.ts, `requirePartOpen` of 023 for FR-001 and the par
 | `test:player-identity/fr-001` | "A guest registers with address and password and is a player with a nickname" in tests/e2e/src/registration.spec.ts |
 | `test:player-identity/fr-001-pending` | "The button is busy while a registration runs, …" in tests/e2e/src/registration.spec.ts |
 | `test:player-identity/fr-001-closed` | "refuses a registration while it is switched off, …" in tests/integration/src/identity/registration.test.ts |
-| `impl:player-identity/fr-002` | `register` in apps/api/src/modules/identity/register.ts |
-| `test:player-identity/fr-002` | "creates account, nickname, wallet and starting balance together" in the same file of tests |
-| `test:player-identity/fr-002-replay` | "A repeated registration" in the same file of tests |
-| `test:player-identity/fr-002-rollback` | "leaves nothing behind if the starting balance cannot be written" in the same file of tests |
-| `test:player-identity/sc-003` | "leaves one account after 20 simultaneous registrations with one address" in the same file of tests |
+| `impl:player-identity/fr-017` | `closeAccount` in apps/api/src/modules/identity/close-account.ts |
+| `test:player-identity/fr-017` | "A deletion" in tests/integration/src/identity/close-account.test.ts |
+| `test:player-identity/fr-017-race` | "never lets a deletion and the start of a paid session both succeed" in the same file |
+| `test:player-identity/fr-017-page` | "The page of the deletion says what is lost, …" in tests/e2e/src/account-page.spec.ts |
+| `impl:player-identity/fr-019` | `createBlocks` in apps/api/src/modules/identity/blocks.ts |
+| `test:player-identity/fr-019` | "A block" in tests/integration/src/identity/blocks.test.ts |
+| `test:player-identity/fr-019-end` | "stops by itself exactly at its end" in the same file |
+| `test:player-identity/fr-019-past` | "refuses an end that is not in the future, without any effect" in the same file |

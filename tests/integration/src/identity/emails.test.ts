@@ -46,7 +46,7 @@ async function findClosedAddress(): Promise<{
 function readRows({ database }: Awaited<ReturnType<typeof startIdentity>>, kind: EmailKind) {
   return database
     .selectFrom("platform.email_message")
-    .select(["state", "recipient", "attempts"])
+    .select(["state", "recipient", "attempts", "next_attempt_at"])
     .where("kind", "=", kind)
     .execute();
 }
@@ -108,8 +108,20 @@ it("gives up the email for a reset after 60 minutes, and tells the operator with
   await platform.database
     .transaction()
     .execute((tx) => queueEmail(tx, { kind: "reset", recipient: email, now: platform.now() }));
+  // The attempt has to be over. One under way would wait for the new time, which then stands still.
+  let before = 0;
+  await vi.waitFor(
+    async () => {
+      const [row] = await readRows(platform, "reset");
+      expect(row?.attempts).toBeGreaterThan(0);
+      // While an attempt runs, nobody else may take the message for a whole minute.
+      const waits = Number(row?.next_attempt_at) - platform.now().getTime();
+      expect(waits).toBeLessThan(MINUTE_MS);
+      before = row?.attempts ?? 0;
+    },
+    { timeout: 20_000 },
+  );
   platform.advance(60 * MINUTE_MS - 1);
-  const before = (await readRows(platform, "reset"))[0]?.attempts ?? 0;
   await vi.waitFor(
     async () => {
       const [row] = await readRows(platform, "reset");
@@ -129,6 +141,8 @@ it("gives up the email for a reset after 60 minutes, and tells the operator with
   // The message of the registration still arrives, so this one would have arrived as well.
   await waitForMessage(mailbox, email, () => platform.advance(1000));
   expect(proxy.lastSent()).toBeDefined();
+  // The mailbox has it before the platform knows. Without the answer, the row would wait for the next test.
+  await vi.waitFor(async () => expect(await readRows(platform, "confirm")).toEqual([]));
   const subjects = (await readMessages(mailbox, email)).map(({ Subject }) => Subject);
   expect(subjects).toEqual(["Confirm your address for Knit Arcade"]);
 });

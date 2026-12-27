@@ -6,6 +6,7 @@ import { createDatabase, type Database } from "@knit-arcade/database";
 import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { createRecordedWallet } from "./recorded-wallet.ts";
 import {
   createEmail,
   createNetwork,
@@ -17,13 +18,12 @@ import {
   startStores,
   WRONG_PASSWORD,
 } from "./start-identity.ts";
-import { createWalletStandIn } from "./wallet-stand-in.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 
 let stores: Awaited<ReturnType<typeof startStores>>;
 let platform: Awaited<ReturnType<typeof startIdentity>>;
-let wallet: Awaited<ReturnType<typeof createWalletStandIn>>;
+let wallet: ReturnType<typeof createRecordedWallet>;
 /** The connections with which the test reads the ledger. */
 let ledger: Database;
 let isOpen = true;
@@ -33,7 +33,7 @@ let nicknameBytes: Buffer | undefined;
 beforeAll(async () => {
   stores = await startStores();
   ledger = createDatabase({ url: stores.databaseUrl, onError: () => {} });
-  wallet = await createWalletStandIn(ledger);
+  wallet = createRecordedWallet(ledger);
   platform = await startIdentity({
     stores,
     participants: [wallet],
@@ -97,6 +97,7 @@ it("refuses a registration while it is switched off, and changes nothing else", 
   expect((await register(email)).status).toBe(201);
 });
 
+// [test:player-identity/fr-002#1]
 it("creates account, nickname, wallet and starting balance together", async () => {
   const email = createEmail();
   const answer = await register(` ${email} `);
@@ -116,6 +117,7 @@ it("creates account, nickname, wallet and starting balance together", async () =
   expect(state.body).toEqual({ account });
 });
 
+// [test:player-identity/fr-002-replay#1]
 describe("A repeated registration", () => {
   it("answers with the same account and a new session, and with one starting balance", async () => {
     const email = createEmail();
@@ -168,6 +170,7 @@ describe("A repeated registration", () => {
   });
 });
 
+// [test:player-identity/fr-002-rollback#1]
 it("leaves nothing behind if the starting balance cannot be written", async () => {
   const email = createEmail();
   const key = randomUUID();
@@ -285,6 +288,7 @@ it("creates nothing if all 10 generated nicknames are taken", async () => {
   expect((await register(email, { network })).status).toBe(201);
 });
 
+// [test:player-identity/fr-020-repeat#1]
 describe("The limit for registrations", () => {
   it("does not count the repetition of the tenth one, and refuses the eleventh", async () => {
     const network = createNetwork();
@@ -322,6 +326,7 @@ describe("The limit for registrations", () => {
   });
 });
 
+// [test:player-identity/sc-003#1]
 it("leaves one account after 20 simultaneous registrations with one address", async () => {
   const email = createEmail();
   const postings = await wallet.countPostings();

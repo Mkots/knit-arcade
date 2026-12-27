@@ -6,7 +6,9 @@ import { getMailpitUrls, startMailpit } from "@knit-arcade/test-services";
 import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { describeCharge } from "../game-sessions/fixture.ts";
 import { readMessages, waitForTokens } from "./mailbox.ts";
+import { createRecordedWallet } from "./recorded-wallet.ts";
 import {
   createEmail,
   findAccountId,
@@ -15,6 +17,7 @@ import {
   readDetails,
   readEverything,
   readPlayer,
+  readTables,
   registerPlayer,
   signIn,
   startIdentity,
@@ -22,7 +25,6 @@ import {
   startTogether,
   WRONG_PASSWORD,
 } from "./start-identity.ts";
-import { createWalletStandIn } from "./wallet-stand-in.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -30,7 +32,7 @@ let stores: Awaited<ReturnType<typeof startStores>>;
 let mailpit: Awaited<ReturnType<typeof startMailpit>>;
 let mailbox: string;
 let ledger: Database;
-let wallet: Awaited<ReturnType<typeof createWalletStandIn>>;
+let wallet: ReturnType<typeof createRecordedWallet>;
 let platform: Awaited<ReturnType<typeof startIdentity>>;
 /** Runs while a deletion holds its locks. */
 let duringDeletion: () => Promise<void>;
@@ -40,7 +42,7 @@ beforeAll(async () => {
   const urls = getMailpitUrls(mailpit);
   mailbox = urls.mailbox;
   ledger = createDatabase({ url: stores.databaseUrl, onError: () => {} });
-  wallet = await createWalletStandIn(ledger);
+  wallet = createRecordedWallet(ledger);
   await sql`create table public.open_session (account_id uuid)`.execute(ledger);
   platform = await startIdentity({
     stores,
@@ -92,7 +94,14 @@ const readNickname = async (token: string): Promise<string> => {
   return String(Object(Object(body).account).nickname);
 };
 
-/** A player who has something in every table of this module. */
+/** The tables of the platform with a row about an account. */
+const findTables = async (accountId: string): Promise<string[]> =>
+  [...(await readTables(platform.database))]
+    .filter(([, rows]) => rows.some((row) => row.includes(accountId)))
+    .map(([name]) => name)
+    .toSorted();
+
+/** A player who has something in every module. */
 async function createHistory() {
   const player = await registerPlayer(platform);
   const { email, token } = player;
@@ -101,6 +110,18 @@ async function createHistory() {
   await platform.send("POST", "/v1/auth/email/confirm", { body: { token: link } });
   await platform.send("POST", "/v1/auth/password-reset", { body: { email } });
   await waitForTokens(mailbox, email, "/reset-password");
+  const nickname = await readNickname(token);
+  await wallet.correct(accountId, `${nickname} wrote from ${email}`);
+  await ledger
+    .insertInto("platform.game_session")
+    .values({
+      ...describeCharge(accountId, platform.now()),
+      state: "refunded",
+      ended_at: platform.now(),
+      refund_reason: "not_started",
+      refund_amount: 50,
+    })
+    .execute();
   const pending = createEmail();
   const change = { email: pending, currentPassword: PASSWORD };
   expect((await platform.send("PUT", "/v1/account/email", { token, body: change })).status).toBe(
@@ -118,10 +139,9 @@ async function createHistory() {
       ends_at: new Date(platform.now().getTime() - DAY_MS),
     })
     .execute();
-  return { ...player, accountId, pending, nickname: await readNickname(token) };
+  return { ...player, accountId, pending, nickname };
 }
 
-// [test:player-identity/fr-017#1]
 describe("A deletion", () => {
   it("with the password takes effect at once in all browsers", async () => {
     const { email, token } = await registerPlayer(platform);
@@ -188,7 +208,6 @@ describe("A deletion", () => {
   });
 });
 
-// [test:player-identity/fr-017-race#1]
 it("never lets a deletion and the start of a paid session both succeed", async () => {
   const outcomes: string[] = [];
   for (let round = 0; round < 4; round += 1) {
@@ -208,8 +227,7 @@ it("never lets a deletion and the start of a paid session both succeed", async (
 describe("After a deletion", () => {
   it("only records of value remain, and the address is free", async () => {
     const { email, token, accountId, nickname } = await createHistory();
-    const { rows: before } = await sql`
-      select from public.posting where account_id = ${accountId}`.execute(ledger);
+    expect(await findTables(accountId)).toContain("email_link");
     expect((await close(token)).status).toBe(204);
 
     const account = await platform.database
@@ -221,12 +239,16 @@ describe("After a deletion", () => {
     expect(id).toBe(accountId);
     expect(closedAt).toEqual(platform.now());
     expect(Object.values(rest).every((value) => value === null)).toBe(true);
-    const content = await readEverything(platform.database);
-    // The account itself and the event about its deletion.
-    expect(content.split("\n").filter((row) => row.includes(accountId))).toHaveLength(2);
-    const { rows: after } = await sql`
-      select from public.posting where account_id = ${accountId}`.execute(ledger);
-    expect(after.length).toBeGreaterThan(before.length);
+    // The account itself, the event about its deletion, and what explains the movement of value.
+    expect(await findTables(accountId)).toEqual([
+      "account",
+      "game_session",
+      "ledger_posting",
+      "ledger_transaction",
+      "outbox_event",
+      "wallet",
+      "wallet_correction",
+    ]);
 
     const shown = await platform.database
       .transaction()
@@ -269,7 +291,7 @@ describe("After a deletion", () => {
   });
 });
 
-// SC-002 speaks about every module and the real ledger, so its tag follows with the wallet. See T065.
+// [test:player-identity/sc-002#1]
 it("leaves no address and no nickname, and a ledger whose sum is zero", async () => {
   const { email, token, pending, nickname } = await createHistory();
   const personal = [email, pending, nickname].map((text) => text.toLowerCase());
@@ -281,5 +303,5 @@ it("leaves no address and no nickname, and a ledger whose sum is zero", async ()
     expect(after).not.toContain(text);
     expect(platform.logs().toLowerCase()).not.toContain(text);
   }
-  expect(await wallet.sumPostings()).toBe(0);
+  expect(await wallet.sumPostings()).toEqual([{ currency: "beads", sum: 0 }]);
 });
