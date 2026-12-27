@@ -21,6 +21,7 @@ let now: number;
 let isUp: boolean;
 let games: GameList;
 let site: Site;
+let tournaments: string[];
 let load: () => Promise<string | undefined>;
 
 const answer = <Value>(value: Value): Promise<Value> =>
@@ -37,10 +38,16 @@ beforeEach(() => {
     season: { id: "2027-01", name: null, theme: "classic", endsAt: "2027-02-01T00:00:00.000Z" },
     pages: [{ slug: "privacy", title: "Privacy", updatedAt: CHANGED }],
   };
+  tournaments = ["01941f2e-7a10-7c3e-9b52-0f6f5f0c1a77"];
   const askForGames = createPublicCopy({ read: () => answer(games), now: () => now });
   const askForSite = createPublicCopy({ read: () => answer(site), now: () => now });
+  const askForTournaments = createPublicCopy({ read: () => answer(tournaments), now: () => now });
   load = async () =>
-    buildSitemap(ORIGIN, { games: await askForGames("/games"), site: await askForSite("/site") });
+    buildSitemap(ORIGIN, {
+      games: await askForGames("/games"),
+      site: await askForSite("/site"),
+      tournaments: await askForTournaments("/tournaments"),
+    });
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => vi.restoreAllMocks());
@@ -58,6 +65,7 @@ describe("The site map has exactly the listed pages, and the rules for programs 
       ...ALWAYS,
       `${ORIGIN}/games/memory-grid`,
       `${ORIGIN}/games/meteor-rush`,
+      `${ORIGIN}/tournaments/01941f2e-7a10-7c3e-9b52-0f6f5f0c1a77`,
       `${ORIGIN}/pages/privacy`,
     ]);
     expect(sitemap).toContain(
@@ -70,6 +78,8 @@ describe("The site map has exactly the listed pages, and the rules for programs 
     await load();
     games = { ...games, games: [createGame("meteor-rush")] };
     site = { ...site, pages: [{ slug: "help", title: "Help", updatedAt: CHANGED }] };
+    // The tournament has ended.
+    tournaments = [];
     now = 30_000;
     expect(readAddresses(await load())).toEqual([
       ...ALWAYS,
@@ -93,12 +103,16 @@ describe("The site map is read while the backend is down and nothing was kept", 
   });
 
   it("is not there if only a part of the pages is known", () => {
-    const known = { status: "current", value: games } as const;
+    const known = {
+      games: { status: "current", value: games },
+      site: { status: "current", value: site },
+      tournaments: { status: "current", value: tournaments },
+    } as const;
     const unknown = { status: "unavailable" } as const;
-    expect(buildSitemap(ORIGIN, { games: known, site: unknown })).toBeUndefined();
-    expect(
-      buildSitemap(ORIGIN, { games: unknown, site: { status: "current", value: site } }),
-    ).toBeUndefined();
+    expect(buildSitemap(ORIGIN, known)).toBeDefined();
+    for (const part of ["games", "site", "tournaments"]) {
+      expect(buildSitemap(ORIGIN, { ...known, [part]: unknown }), part).toBeUndefined();
+    }
   });
 
   it("is the last one for an hour", async () => {

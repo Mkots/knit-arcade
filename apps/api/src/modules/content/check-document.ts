@@ -1,38 +1,11 @@
 import { bannerDocumentSchema, promotionDocumentSchema } from "@knit-arcade/contracts";
 import { z } from "zod";
 
+import { documentRule as rule } from "../administration/index.ts";
+
 const KILOBYTE = 1024;
 /** How far the sides may be from the ratio. */
 const RATIO_TOLERANCE_PERCENT = 1;
-
-interface Broken {
-  readonly path: readonly string[];
-  readonly code: string;
-  readonly message: string;
-}
-
-interface RuleOptions {
-  readonly path: string[];
-  readonly error: string;
-  readonly params: { readonly code: string };
-  readonly when: () => boolean;
-}
-
-/**
- * A rule about some fields of a document. It is checked as soon as these have their form, whatever is wrong with the others, so that
- * no reason hides another one.
- */
-const rule = <Part>(
-  part: z.ZodType<Part>,
-  holds: (value: Part) => boolean,
-  { path, code, message }: Broken,
-): [check: (document: unknown) => boolean, options: RuleOptions] => [
-  (document) => {
-    const { success, data } = part.safeParse(document);
-    return !success || holds(data);
-  },
-  { path: [...path], error: message, params: { code }, when: () => true },
-];
 
 const period = rule(
   z.object({ startsAt: z.iso.datetime(), endsAt: z.iso.datetime() }),

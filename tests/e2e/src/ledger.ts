@@ -28,15 +28,32 @@ export async function changeWallet(
 }
 
 /** A paid session that takes beads from the player, or gives some with a negative stake. */
-export function describeSession(accountId: string, stake: number): LedgerEntry {
+export function describeSession(
+  accountId: string,
+  stake: number,
+  gameId = "meteor-rush",
+): LedgerEntry {
   const id = randomUUID();
   return {
     key: `session:${id}`,
     kind: stake > 0 ? "session_stake" : "session_payout",
-    reference: { type: "game_session", id, gameId: "meteor-rush" },
+    reference: { type: "game_session", id, gameId },
     postings: [
       { side: "player", accountId, currency: "beads", amount: -stake },
       { side: "games", currency: "beads", amount: stake },
+    ],
+  };
+}
+
+/** The entry of 100 beads for a tournament. */
+export function describeEntry(accountId: string, tournamentId: string): LedgerEntry {
+  return {
+    key: `tournament:${tournamentId}:entry:${accountId}`,
+    kind: "tournament_entry",
+    reference: { type: "tournament", id: tournamentId },
+    postings: [
+      { side: "player", accountId, currency: "beads", amount: -100 },
+      { side: "escrow", tournamentId, currency: "beads", amount: 100 },
     ],
   };
 }

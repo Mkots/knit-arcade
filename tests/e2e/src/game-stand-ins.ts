@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import type { Page, Route } from "@playwright/test";
 
 type Respond = (route: Route) => Promise<void>;
@@ -7,7 +9,7 @@ const json =
   (route) =>
     route.fulfill({ json: body });
 
-/** A test answers in the place of the features behind these paths, by their contracts. Achievements and tournaments do not exist yet. */
+/** A test answers in the place of the features behind these paths, by their contracts. Achievements do not exist yet. */
 async function answer(page: Page, path: string, respond: Respond): Promise<void> {
   const pattern = `**/api/v1${path}?**`;
   await page.unroute(pattern);
@@ -69,7 +71,7 @@ export async function answerTournaments(
     questions.push(new URL(route.request().url()).searchParams);
     await json({
       tournaments: tournaments.map(({ name, endsInMinutes }) => ({
-        id: name,
+        id: randomUUID(),
         name,
         endsAt: new Date(Date.now() + endsInMinutes * 60_000).toISOString(),
       })),

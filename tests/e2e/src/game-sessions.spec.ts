@@ -86,6 +86,7 @@ test("A guest is asked to sign in", async ({ page }) => {
   await expect(page).toHaveURL("/sign-in?to=%2Fsessions");
 });
 
+// [test:game-sessions/fr-020-empty#1]
 test("A player without a past session is led to the games", async ({ page }) => {
   await registerPlayer(page);
   await open(page, "/sessions");
@@ -118,6 +119,7 @@ function settle(session: GameSession): GameSession {
   };
 }
 
+// [test:game-sessions/fr-020-loading#1]
 test("The result waits for the settlement and shows the numbers of the game meanwhile", async ({
   page,
 }) => {
@@ -140,6 +142,7 @@ test("The result waits for the settlement and shows the numbers of the game mean
   await expect(main).toContainText("Score120");
 });
 
+// [test:game-sessions/fr-020-provisional#1]
 test("The stitches of a session before the closing of the last season are provisional", async ({
   page,
 }) => {
@@ -156,6 +159,7 @@ test("The stitches of a session before the closing of the last season are provis
   );
 });
 
+// [test:game-sessions/fr-020-keyboard#1]
 test("A player opens a past session with the keyboard only", async ({ page }) => {
   const email = await registerPlayer(page);
   for (let index = 0; index < 21; index += 1) {
@@ -181,6 +185,7 @@ test("A player opens a past session with the keyboard only", async ({ page }) =>
   await expect(details(page)).toContainText("Won54 beads");
 });
 
+// [test:game-sessions/fr-020-phone#1]
 test("The past sessions fit on a phone with a width of 320 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   const email = await registerPlayer(page);

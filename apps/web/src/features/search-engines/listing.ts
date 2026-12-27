@@ -8,6 +8,8 @@ const LISTED = new Map<string, readonly string[]>([
   ["/tournaments/", []],
   // The ranking of a game or of a season asked for by name is no page of its own for them.
   ["/rankings", ["game", "season"]],
+  // Only as long as somebody can take part. Its loader hides an ended one.
+  ["/tournaments/$tournamentId", []],
   ["/season", []],
   ["/pages/$slug", []],
 ]);

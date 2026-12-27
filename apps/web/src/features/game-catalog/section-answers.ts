@@ -1,6 +1,7 @@
+import { tournamentSummarySchema } from "@knit-arcade/contracts";
 import { z } from "zod";
 
-// What this page reads of the answers of 012 and 021. The complete contracts come to packages/contracts with those features.
+// What this page reads of the answers of 012. The complete contract comes to packages/contracts with that feature.
 
 const instant = z.iso.datetime();
 
@@ -24,8 +25,9 @@ export const achievementsSchema = z.object({
   ),
 });
 
+/** What this page reads of the answer about tournaments. */
 export const tournamentsSchema = z.object({
-  tournaments: z.array(z.object({ id: z.string(), name: z.string(), endsAt: instant })),
+  tournaments: z.array(tournamentSummarySchema.pick({ id: true, name: true, endsAt: true })),
 });
 
 export type Achievement = z.infer<typeof achievementsSchema>["achievements"][number];

@@ -30,6 +30,8 @@ export const gamePageTexts = {
 export const launchTexts = {
   en: {
     title: "Play",
+    /** On a page with several games. */
+    titleOf: (game: string) => `Play ${game}`,
     demo: "Play the demo",
     demoOf: (game: string) => `Play the demo of ${game}`,
     demoLacks: "A demo has no rewards, no saved progress and no place in the rankings.",

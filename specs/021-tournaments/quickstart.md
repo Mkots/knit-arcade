@@ -1,6 +1,6 @@
 # Quickstart: Tournaments
 
-> **After implementation.** Nothing on this page works yet.
+> The steps by hand were not followed yet, see T075 in [tasks.md](./tasks.md).
 
 ## Preparation
 

@@ -127,5 +127,5 @@ apps/api/src/main.ts passes the real functions to `createPlayerProfile`. The pul
 |---|---|---|
 | FR-012 | `highestTiers` of 012 | `impl`: the part `achievements` in public-profile.ts. `test`: "shows the highest tier of each achievement" in player-profile-public.test.ts |
 
-The history of tournaments (FR-011) already takes the event `tournament.finalized`, which 021 has to publish as packages/contracts/src/domain-events.ts describes it. Rankings and tournaments
+The history of tournaments (FR-011) already takes the event `tournament.finalized`, which 021 publishes as packages/contracts/src/domain-events.ts describes it. Rankings and tournaments
 (016, 021) show players with `publicPlayers` and `PlayerBadge`.

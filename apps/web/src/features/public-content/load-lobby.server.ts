@@ -1,6 +1,5 @@
 import { type GameList, type LobbyContent, lobbyContentSchema } from "@knit-arcade/contracts";
 
-import { readWebConfig } from "../../config.server.ts";
 import type { PublicAnswer } from "../../public-copy.server.ts";
 import { loadGames } from "../game-catalog/load-catalog.server.ts";
 import { askForPlayer } from "../gateway/ask-on-server.server.ts";
@@ -21,7 +20,7 @@ export interface LobbyAnswer {
   /** Somebody with a session counts as a player as long as nobody knows better. */
   readonly viewer: LobbyContent["viewer"];
   readonly content: Part<LobbyContent>;
-  /** Undefined as long as the feature does not exist. */
+  /** Undefined if the platform has no address for them, as one from before this feature. */
   readonly tournaments: Part<Tournament[]> | undefined;
   readonly games: Part<GameList>;
   readonly loadedAt: number;
@@ -32,14 +31,13 @@ export interface LobbySources {
   /** Undefined for a guest. Rejects if the platform does not answer. */
   readonly askForPlayer: () => Promise<LobbyContent | undefined>;
   readonly content: () => Promise<PublicAnswer<LobbyContent>>;
-  readonly tournaments: (() => Promise<PublicAnswer<Tournament[]>>) | undefined;
+  readonly tournaments: () => Promise<PublicAnswer<Tournament[]>>;
   readonly games: () => Promise<PublicAnswer<GameList>>;
 }
 
 const askForContent = keepAnswers(lobbyContentSchema);
 const askForTournaments = keepAnswers(tournamentListSchema);
 
-/** The feature behind this section does not exist yet, so only the pages for tests ask for it. */
 const loadTournaments = async (language: Language): Promise<PublicAnswer<Tournament[]>> => {
   const lists = await Promise.all(
     TOURNAMENT_STATES.map((state) =>
@@ -62,7 +60,7 @@ const loadTournaments = async (language: Language): Promise<PublicAnswer<Tournam
 export const guestSources = (language: Language): LobbySources => ({
   askForPlayer: () => Promise.resolve(undefined),
   content: () => askForContent(`/lobby?${describeLanguage(language)}`),
-  tournaments: readWebConfig().testPages ? () => loadTournaments(language) : undefined,
+  tournaments: () => loadTournaments(language),
   games: () => loadGames(language),
 });
 
@@ -83,12 +81,11 @@ export function loadLobby(language: Language): Promise<LobbyAnswer> {
 export async function collectLobby(sources: LobbySources): Promise<LobbyAnswer> {
   const [content, tournaments, games] = await Promise.all([
     findContent(sources),
-    sources.tournaments?.(),
+    sources.tournaments(),
     sources.games(),
   ]);
   return {
     ...content,
-    // Without an address for them there are no tournaments yet, and nothing is wrong.
     tournaments: tournaments?.status === "missing" ? undefined : tournaments,
     games: toPart(games),
     loadedAt: Date.now(),

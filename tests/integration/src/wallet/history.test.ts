@@ -139,6 +139,7 @@ const nameOf = async (player: string, locale?: string) => {
   return items.map(({ subject }) => subject?.name);
 };
 
+// [test:wallet/fr-014-language#1]
 describe("The name of what a transaction is about", () => {
   it("follows the language of the page, and is English without a translation or for an unknown language", async () => {
     const player = await platform.createPlayer();

@@ -36,6 +36,7 @@ const readBeads = async (player: Locator) => {
   return Number(text?.replace(/\D/g, ""));
 };
 
+// [test:content-management/fr-015-confirm#1]
 test("A command names its target and effect and is confirmed without a mouse", async ({
   browser,
 }) => {

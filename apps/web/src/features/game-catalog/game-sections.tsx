@@ -22,6 +22,7 @@ const TOURNAMENTS = 3;
 /** The feature behind a section adds its name here, and the section appears. Until then, only pages for tests have it. */
 const OPEN_SECTIONS: ReadonlySet<string> = new Set<"ranking" | "achievements" | "tournaments">([
   "ranking",
+  "tournaments",
 ]);
 
 interface GameSectionsProps {
@@ -158,7 +159,14 @@ function TournamentList({
     <ul className="flex flex-col gap-2">
       {tournaments.map(({ id, name, endsAt }) => (
         <li key={id}>
-          <span className="font-bold">{name}</span> {texts.ends} <Instant value={endsAt} isEnd />
+          <Link
+            to="/tournaments/$tournamentId"
+            params={{ tournamentId: id }}
+            className="inline-flex min-h-11 items-center font-bold underline"
+          >
+            {name}
+          </Link>{" "}
+          {texts.ends} <Instant value={endsAt} isEnd />
         </li>
       ))}
     </ul>

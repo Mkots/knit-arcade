@@ -133,6 +133,25 @@ test("A tournament that has ended is not on the page", async ({ page }) => {
   await expect(region(page, TOURNAMENTS)).toHaveCount(0);
 });
 
+// [test:game-catalog/fr-016-loading#1]
+test("The ranking is still loading while the description is read", async ({ page }) => {
+  await answerEmptySections(page, "yarn-chase");
+  const release = Promise.withResolvers<void>();
+  await answerRanking(page, "yarn-chase", async (route) => {
+    await release.promise;
+    await ranking(3)(route);
+  });
+  await open(page, GAME);
+  // Nothing waits for it.
+  await expect(region(page, "Achievements")).toContainText("This game has no achievements.");
+  await expect(page.getByText("Catch it before the cat does.")).toBeVisible();
+  await expect(region(page, "Play").getByRole("link", { name: /demo/ })).toBeVisible();
+  await expect(region(page, RANKING)).toContainText("Loading");
+  release.resolve();
+  await expect(region(page, RANKING).getByRole("row")).toHaveCount(4);
+});
+
+// [test:game-catalog/fr-016#1]
 test("The ranking does not answer for 10 seconds, and only its section says so", async ({
   page,
 }) => {
@@ -140,10 +159,6 @@ test("The ranking does not answer for 10 seconds, and only its section says so",
   await answerEmptySections(page, "yarn-chase");
   await answerRanking(page, "yarn-chase", () => new Promise(() => {}));
   await open(page, GAME);
-  // Nothing waits for it.
-  await expect(region(page, "Achievements")).toContainText("This game has no achievements.");
-  await expect(page.getByText("Catch it before the cat does.")).toBeVisible();
-  await expect(region(page, "Play").getByRole("link", { name: /demo/ })).toBeVisible();
   await expect(region(page, RANKING)).toContainText("Loading");
 
   await page.clock.runFor(10_000);

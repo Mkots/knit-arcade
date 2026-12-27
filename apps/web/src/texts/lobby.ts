@@ -20,7 +20,6 @@ export const lobbyTexts = {
     noTournaments: "No tournament is running or planned at the moment.",
     allTournaments: "All tournaments",
     entry: (beads: string) => `Entry: ${beads}`,
-    freeEntry: "Free entry",
     starts: "Starts",
     ends: "Ends",
     promotions: "More from the arcade",

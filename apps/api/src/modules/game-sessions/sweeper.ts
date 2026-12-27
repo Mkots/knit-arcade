@@ -1,6 +1,7 @@
 import type { Transaction } from "@knit-arcade/database";
 
 import { describeFailure } from "../../migration-failure.ts";
+import { repeatWork } from "../../repeat-work.ts";
 import { removeOldReports } from "./closed-reports.ts";
 import type { Dependencies } from "./dependencies.ts";
 import { createNumbers, logRefund } from "./observe.ts";
@@ -53,7 +54,7 @@ export function createSweeper(dependencies: Dependencies): Sweeper {
     { every: SWEEP_EVERY_MS, run: sweep },
     { every: NUMBERS_EVERY_MS, run: () => writeNumbers(database, clock()) },
     { every: REMOVE_EVERY_MS, run: () => removeOldReports(database, clock()) },
-  ].map((job) => repeat(job, dependencies));
+  ].map((job) => repeatWork(job, { logger, failed: "work on the sessions waits" }));
 
   return {
     sweep,
@@ -122,39 +123,4 @@ function findReason(session: LockedSession, now: Date) {
   // An ended session keeps its last lease.
   if (session.ended_at !== null || session.lease_until === null) return undefined;
   return session.lease_until <= now ? "lease_expired" : undefined;
-}
-
-interface Job {
-  readonly every: number;
-  readonly run: () => Promise<void>;
-}
-
-/** Runs a job in an interval, and never twice at the same time. */
-function repeat({ every, run }: Job, { logger }: Dependencies) {
-  let timer: NodeJS.Timeout | undefined;
-  let running: Promise<void> | undefined;
-  const attempt = async (): Promise<void> => {
-    try {
-      await run();
-    } catch (error) {
-      logger.warn({ failure: describeFailure(error) }, "work on the sessions waits");
-    } finally {
-      running = undefined;
-    }
-  };
-  const tick = (): void => {
-    running ??= attempt();
-  };
-  return {
-    start: () => {
-      if (timer !== undefined) return;
-      timer = setInterval(tick, every);
-      tick();
-    },
-    stop: async () => {
-      clearInterval(timer);
-      timer = undefined;
-      await running;
-    },
-  };
 }

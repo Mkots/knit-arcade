@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: daily and weekly tournaments for one game and tournaments for several games, with one entry, a stake for
 every attempt, no limit of attempts, the sum of all results on a scale from 0 to 1000, and prizes of 50, 30 and 20 percent of the entries.
