@@ -52,7 +52,7 @@ describe("readConfig", () => {
       TRUSTED_GAME_ORIGINS: "http://localhost:4100/game",
       MEDIA_PUBLIC_URL: "s3://assets",
       INTERNAL_HOST: "internal.example",
-      INTERNAL_PORT: "-1",
+      INTERNAL_PORT: "-7",
       TICKET_PRIVATE_KEY: privateKey.slice(1),
       TICKET_KEY_ID: "the first one",
       GAME_SERVER_CREDENTIAL: "too-short",
