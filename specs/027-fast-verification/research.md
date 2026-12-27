@@ -5,16 +5,31 @@ first job to the verdict. "Runners" adds up all jobs. The runs are linked, and t
 
 ## Before and after
 
-| | Total | Runners | Longest job | Tests of the infrastructure |
+| | Total | Runners | Longest job | Infrastructure tests |
 |---|---:|---:|---:|---|
 | Before, [run 17](https://github.com/Mkots/knit-arcade/actions/runs/51975489628) | 617 | 825 | 592 | 1 runner |
-| Cold, without the image of the server, [run](https://github.com/Mkots/knit-arcade/actions/runs/52044084030/attempts/1) | 257 | 1273 | 237 | 5 runners |
-| Warm, [run](https://github.com/Mkots/knit-arcade/actions/runs/52045836719) | WARM | WRUN | WJOB | 6 runners |
+| Warm, median of the five below | 172 | 1082 | 152 | 6 runners |
+| Without the image of the server, [first](https://github.com/Mkots/knit-arcade/actions/runs/52048453944/attempts/1) and [second](https://github.com/Mkots/knit-arcade/actions/runs/52048454884/attempts/1) run | 241, 233 | 1442, 1398 | 225, 214 | 6 runners |
 
-WSERIES
+The faster run uses about 30 % more time of runners, because each of them installs the dependencies and starts servers. They are free for a public
+repository. The dependencies came from the cache in all of these runs. A run after a change of `pnpm-lock.yaml` was not measured.
 
-The faster run uses more minutes of runners, because each of them installs the dependencies and starts servers. They are free for a public
-repository.
+**Five warm runs** of [the same commit](https://github.com/Mkots/knit-arcade/actions/runs/52049069311), all green, one after the other:
+
+| | 1 | 2 | 3 | 4 | 5 | Median | Range |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Total | 190 | 172 | 168 | 187 | 167 | 172 | 167 to 190 |
+| Unit, contract and static checks have ended | 49 | 39 | 37 | 38 | 39 | 39 | 37 to 49 |
+
+Another pull request ran at the same time as the first four. An earlier series with the same tests took 175, 176, 169, 176 and 226, and its static checks
+failed because of a link to this file, which was missing. The slowest warm run of the day took 243. In it, one runner
+needed twice the time for everything, also for tests that only use the processor, so it was a slow machine.
+
+**Three pull requests at once**, warm: 190, 168 and 175. No job waited longer than 22 for a runner, although 36 jobs met a limit of 20 runners, because
+the short ones end soon. The same without the image of the server: 241, 233 and 178, where the third one had it.
+
+The goal of 2 minutes is out of reach with these tests. The files with one server each take 85 to 130, of which 60 to 70 belong to a deployment that has
+to fail by its real limit.
 
 ## Where the time went
 
@@ -55,7 +70,20 @@ Turborepo looks at packages, and Specknit also at requirements. Tested with one 
 
 ## Ways to break a run
 
-BROKEN
+Each one was tried on a temporary branch, with a commit that broke one thing. The verdict was red in all of them.
+
+| Change | What failed |
+|---|---|
+| [One test of the contract fails](https://github.com/Mkots/knit-arcade/actions/runs/52050248228) | Its job, and `Specification and gate` |
+| [One part of the infrastructure tests loses its report](https://github.com/Mkots/knit-arcade/actions/runs/52049443040) | Only `Specification and gate`: requirements without a result |
+| [A source changes between tests and gate](https://github.com/Mkots/knit-arcade/actions/runs/52049792372) | Only `Specification and gate`: the results are outdated |
+
+A push during a run [cancelled that run](https://github.com/Mkots/knit-arcade/actions/runs/52045836719) and none of another pull request.
+
+## Cache of builds
+
+A new runner took all 5 builds from the cache in 0.04 instead of 4. Another version of a dependency in `pnpm-lock.yaml`, and another value of
+`VITE_TRUSTED_HOST_ORIGINS`, each led to a new build. The tests were executed in every run, also when nothing had changed.
 
 ## Found on the way
 
