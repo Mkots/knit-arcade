@@ -6,7 +6,7 @@
 
 ## Prerequisites
 
-The owner accepts ADR-0031 and ADR-0033 before the module is built.
+The owner accepted ADR-0031 and ADR-0033 on 2026-12-27.
 
 | Feature | Needed | Kind | Allows an earlier start |
 |---|---|---|---|

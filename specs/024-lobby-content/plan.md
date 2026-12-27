@@ -30,20 +30,20 @@ last public answers in its memory for an outage, and decides in one place what a
 **Stack and decisions**: [Web](../../.specify/memory/stack.md#web), [Backend](../../.specify/memory/stack.md#backend), [Data](../../.specify/memory/stack.md#data), [Testing](../../.specify/memory/stack.md#testing), [Production](../../.specify/memory/stack.md#production). Accepted:
 [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-with-tanstack-start.md), [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-modular-monolith.md), [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-postgresql-behind-kysely.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md), [ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md), [ADR-0021](../../.specify/memory/adr/0021-store-objects-in-a-dedicated-rustfs.md).
-**Proposed, needs acceptance by the owner before implementation**: [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md), [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md),
+**Accepted by the owner on 2026-12-27, after this plan was written**: [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md), [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md),
 [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md), [ADR-0037](../../.specify/memory/adr/0037-localize-with-typed-catalogs-and-the-functions-of-the.md)
 
 **Scale/Scope**: Up to 200 published banners and tiles, 500 pages, 100 visitors at the same time, 3 new pages and 3 new addresses for programs
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force.
+Checked against version 1.0.0, which was in force until 2026-12-27.
 
 | Principle | Result |
 |---|---|
 | I. Specification First | Pass. The edge cases are decided in the specification |
 | II. Verification Is Evidence | Pass. The suites exist and are expected sources already |
-| III. Modular by Capability | Pass. One module of the Platform API, without knowledge of HTTP in its rules. The CMS as a process of its own needs the proposed amendment 2.0.0, which the feature content-management waits for. This module can be built and tested before |
+| III. Modular by Capability | Pass. One module of the Platform API, without knowledge of HTTP in its rules. The CMS as a process of its own needs amendment 2.0.0, which the feature content-management waits for. This module can be built and tested before |
 | IV. Server Authority | Pass. Selection and checks run on the backend. The web application keeps answers, but never decides who may see one: only answers for guests are kept |
 | V. Games Are Independent and Untrusted | Not affected. The lobby links to games and loads none |
 | VI. Strict and Explicit TypeScript | Pass. Documents, answers and settings are parsed with Zod |

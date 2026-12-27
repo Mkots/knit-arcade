@@ -8,7 +8,7 @@
 
 | From | Needed | Kind | Earlier start |
 |---|---|---|---|
-| The owner | Acceptance of the amendment 2.0.0 of the constitution and of ADR-0026, ADR-0027, ADR-0036 and ADR-0037 | Decision | None |
+| The owner, accepted on 2026-12-27 | Acceptance of the amendment 2.0.0 of the constitution and of ADR-0026, ADR-0027, ADR-0036 and ADR-0037 | Decision | None |
 | game-server | `packages/game-module` with types, random numbers and shared tests | Development | The types and `seedRandom` of its contract are enough to begin |
 | game-server | Registry of modules and standalone demo | Runtime | User stories 1 to 4 do without, except for the task that changes the registry. User story 5 needs both |
 | game-integration | Methods for games in `packages/game-protocol`, `packages/game-sdk` and `packages/game-host` | Runtime | The schemas of its contract are enough for the stand-in page |

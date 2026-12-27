@@ -13,7 +13,7 @@ description: "Tasks for tournaments"
 
 ## Prerequisites
 
-The owner has to accept the proposed records and the amendment 2.0.0 that [plan.md](./plan.md#technical-context) names. Nothing below starts before.
+The owner accepted the records and the amendment 2.0.0 that [plan.md](./plan.md#technical-context) names on 2026-12-27.
 
 | Feature | Needed | Kind | Earlier start with |
 |---|---|---|---|

@@ -33,7 +33,7 @@ Accepted: [ADR-0007](../../.specify/memory/adr/0007-deliver-games-as-cross-origi
 [ADR-0013](../../.specify/memory/adr/0013-treat-every-game-as-untrusted-by-the-platform.md),
 [ADR-0014](../../.specify/memory/adr/0014-build-and-deploy-each-game-independently.md),
 [ADR-0019](../../.specify/memory/adr/0019-serve-static-applications-and-games-from-one-caddy-with.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md),
 [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md),
 [ADR-0036](../../.specify/memory/adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) and
@@ -44,7 +44,7 @@ Accepted: [ADR-0007](../../.specify/memory/adr/0007-deliver-games-as-cross-origi
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. The server module needs the proposed amendment 2.0.0.
+Checked against version 1.0.0, which was in force until 2026-12-27. The server module needs amendment 2.0.0.
 
 | Principle | Result |
 |---|---|
@@ -56,7 +56,7 @@ Checked against version 1.0.0, which is in force. The server module needs the pr
 | VI. Strict and Explicit TypeScript | Pass. The Game Server checks each command and the client each view with Zod |
 | VII. Accessible, Server-Rendered Interfaces | Pass with a stated limit. Everything but steering works with assistive technology, and the game says that it needs sight. Server rendering concerns the web application and not a game |
 
-**The module and everything that needs it MUST NOT be implemented before the owner accepts amendment 2.0.0, ADR-0026 and ADR-0027.**
+The owner accepted amendment 2.0.0, ADR-0026 and ADR-0027 on 2026-12-27.
 
 After the design, the result is the same.
 
@@ -272,6 +272,6 @@ infrastructure/stacks/meteor-rush.yaml
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| Rules of a game in a second process, against III of version 1.0.0 | Decision of the owner, covered by the proposed amendment 2.0.0 | Rules in the client: every result could be invented |
+| Rules of a game in a second process, against III of version 1.0.0 | Decision of the owner, covered by amendment 2.0.0 | Rules in the client: every result could be invented |
 | Import of a server module of a game by the Game Server, against V of version 1.0.0 | The same | A process for each game: more memory and deployments, see ADR-0026 |
 | A stand-in page for the browser tests | Offers, pauses and failures have to happen at a chosen moment, before all other features exist | Only testing on the whole platform: slow, late and without control over the moment |

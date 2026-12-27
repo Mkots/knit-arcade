@@ -13,7 +13,7 @@ wallet, no game session of the platform and no CMS.
 
 | Feature | What is needed | Kind | Earlier start with |
 |---|---|---|---|
-| Decisions | Acceptance of amendment 2.0.0 of the constitution and of ADR-0026, ADR-0027, ADR-0036 and ADR-0037 by the owner | Before T004 | T001 to T003 do not depend on them |
+| Decisions, accepted on 2026-12-27 | Acceptance of amendment 2.0.0 of the constitution and of ADR-0026, ADR-0027, ADR-0036 and ADR-0037 by the owner | Before T004 | T001 to T003 do not depend on them |
 | 022 game-server | `packages/game-module` with types, random numbers and shared tests | Development, for US1 | The [contract](../022-game-server/contracts/game-module.md) alone: the rules in T011 to T017 only need its types |
 | 022 game-server | The registry of modules and the standalone host with its command | Run time, for US4 | US1 to US3 with written views |
 | 006 game-integration | SDK groups `play` and `preferences`, the play page and demo mode | Run time, for US1 | The module: T004, T011 to T017 and T020 to T023 |

@@ -1,6 +1,6 @@
 # Research: XP and levels of a season with their rewards
 
-Checked on 2026-12-27: the code of the repository, the proposed records, and the version of `fast-check` in the registry of npm (5.0.1). Everything about other
+Checked on 2026-12-27: the code of the repository, the decision records, and the version of `fast-check` in the registry of npm (5.0.1). Everything about other
 features is taken from their specifications and the [design foundations](../../docs/design/foundations.md), because none of them is built. Nothing was measured.
 
 ## Where the XP is stored
@@ -36,7 +36,7 @@ features is taken from their specifications and the [design foundations](../../d
 
 ## Properties
 
-- **Decision**: `fast-check` as proposed in ADR-0036, in the integration suite.
+- **Decision**: `fast-check` as decided in ADR-0036, in the integration suite.
 - **Why**: order and simultaneous awards are where mistakes hide, and the database is part of the rule.
 - **Assumed**: 1000 sequences with up to 30 awards take less than two minutes with one container. If not, raise the parallelism and never lower the number.
 

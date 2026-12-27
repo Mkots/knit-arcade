@@ -35,7 +35,7 @@ Accepted: [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-p
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0011](../../.specify/memory/adr/0011-enforce-architecture-with-fallow-and-quality-with-the-oxc.md),
 [ADR-0012](../../.specify/memory/adr/0012-develop-from-specifications-with-specknit.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0036](../../.specify/memory/adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) for this feature,
 [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) and
 [ADR-0028](../../.specify/memory/adr/0028-authorize-game-sessions-with-signed-tickets-and-settle-them.md) for the load test,
@@ -46,7 +46,7 @@ Accepted: [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-p
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. The load test and the simulation of games need the Game Server, so they wait for the proposed amendment 2.0.0. Properties, page budgets and the field measurement do not.
+Checked against version 1.0.0, which was in force until 2026-12-27. The load test and the simulation of games need the Game Server, so they wait for amendment 2.0.0. Properties, page budgets and the field measurement do not.
 
 | Principle | Result |
 |---|---|

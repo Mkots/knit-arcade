@@ -8,7 +8,7 @@
 
 ## Prerequisites
 
-Nothing starts before the owner has accepted the amendment 2.0.0 of the constitution and ADR-0026, ADR-0027 and ADR-0028. ADR-0036 is needed for the property test in user story 1.
+The owner accepted the amendment 2.0.0 of the constitution, ADR-0026, ADR-0027, ADR-0028 and ADR-0036 on 2026-12-27. The last one is needed for the property test in user story 1.
 
 | Feature | What is needed | Kind | Earlier start |
 |---|---|---|---|

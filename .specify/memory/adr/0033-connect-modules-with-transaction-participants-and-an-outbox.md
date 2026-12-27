@@ -1,6 +1,6 @@
 # ADR-0033 — Connect modules with transaction participants and an outbox
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

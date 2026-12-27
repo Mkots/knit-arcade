@@ -1,6 +1,6 @@
 # ADR-0026 — Run game rules in one separate Game Server with a worker for each game
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

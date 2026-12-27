@@ -6,7 +6,7 @@
 
 ## Prerequisites
 
-The owner has to accept the amendment 2.0.0 of the constitution and the records named as proposed in [plan.md](./plan.md) before the first task.
+The owner accepted the amendment 2.0.0 of the constitution and the records in [plan.md](./plan.md) on 2026-12-27.
 
 | Feature | What is needed | Kind | Earlier start with |
 |---|---|---|---|

@@ -33,7 +33,7 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 [ADR-0006](../../.specify/memory/adr/0006-use-valkey-only-for-ephemeral-data-that-can-be-rebuilt.md),
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md),
 [ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md),
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
@@ -46,7 +46,7 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. This feature adds no process and does not depend on the proposed amendment 2.0.0 itself. The
+Checked against version 1.0.0, which was in force until 2026-12-27. This feature adds no process and does not depend on amendment 2.0.0 itself. The
 features that it relies on for definitions and results (022, 023) do.
 
 | Principle | Result |

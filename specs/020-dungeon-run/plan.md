@@ -15,7 +15,7 @@ schemas of the command and the view. A journal in game-storage remembers the pla
 
 **Storage**: None of its own. The journal is a document of game-storage
 
-**Testing**: Vitest for module and client, Playwright for the browser, `fast-check` for generated runs (proposed)
+**Testing**: Vitest for module and client, Playwright for the browser, `fast-check` for generated runs
 
 **Target Platform**: Static files on an own origin, and a worker of the Game Server
 
@@ -31,7 +31,7 @@ Accepted: [ADR-0008](../../.specify/memory/adr/0008-connect-games-through-a-vers
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0013](../../.specify/memory/adr/0013-treat-every-game-as-untrusted-by-the-platform.md),
 [ADR-0014](../../.specify/memory/adr/0014-build-and-deploy-each-game-independently.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md),
 [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md),
 [ADR-0036](../../.specify/memory/adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md),
@@ -41,7 +41,7 @@ Accepted: [ADR-0008](../../.specify/memory/adr/0008-connect-games-through-a-vers
 
 ## Constitution Check
 
-The version in force is 1.0.0. The proposed amendment 2.0.0 is needed for the module. **The module must not be added to the Game Server before the owner accepts it.**
+The version in force was 1.0.0. The module needs amendment 2.0.0, which is in force since 2026-12-27.
 
 | Principle | Result |
 |---|---|

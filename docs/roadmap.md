@@ -34,4 +34,4 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [027-fast-verification](../specs/027-fast-verification/spec.md) | Complete verification of a pull request in 3 minutes | 001, 002 | built |
 | [028-platform-quality](../specs/028-platform-quality/spec.md) | Capacity, budgets for pages, simulation of the economy, layers of tests | all | designed |
 
-**Next**: the owner decides about the [proposed records](design/README.md#what-waits-for-the-owner). The first wave starts after that.
+The owner accepted the [records of the design](design/README.md#what-the-owner-decided) on 2026-12-27.

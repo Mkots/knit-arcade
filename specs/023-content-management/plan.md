@@ -39,7 +39,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 [ADR-0022](../../.specify/memory/adr/0022-track-errors-with-rustrak.md),
 [ADR-0023](../../.specify/memory/adr/0023-keep-the-credentials-of-production-in-the-environment-of-pier.md),
 [ADR-0025](../../.specify/memory/adr/0025-deploy-the-applications-from-tags-through-pier.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md),
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md),
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
@@ -50,13 +50,13 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force, and the proposed amendment 2.0.0.
+Checked against version 1.0.0, which was in force until 2026-12-27, and amendment 2.0.0.
 
 | Principle | Result |
 |---|---|
 | I. Specification First | Pass. Specification, contracts and plan precede the code |
 | II. Verification Is Evidence | Pass. Tests run in the existing sources, plus one new source `cms` for the unit tests of the new application |
-| III. Modular by Capability | **Not with 1.0.0**, which demands one deployable backend. Passes with 2.0.0, which allows the content management as a process of its own that reaches data only through the Platform API. No implementation before the owner accepted it |
+| III. Modular by Capability | **Not with 1.0.0**, which demands one deployable backend. Passes with 2.0.0, which allows the content management as a process of its own that reaches data only through the Platform API. It is in force since 2026-12-27 |
 | IV. Server Authority | Pass. The Platform API checks every publication and command. An effect, its repetition key and its audit entry are one transaction |
 | V. Games Are Independent and Untrusted | Pass. A definition names an address and rules, and brings no code |
 | VI. Strict and Explicit TypeScript | Pass for our code. The types that Payload can generate are not used. What comes from it is checked with schemas |
@@ -309,4 +309,4 @@ tests/contract/src/, tests/integration/src/, tests/e2e/src/cms/, tests/infrastru
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| A second process beside the one deployable backend, against III of version 1.0.0 | The owner chose Payload CMS, whose panel brings its own server, dependencies and memory | Inside of the web application, its credentials and failures would share the process with every visitor. The proposed amendment 2.0.0 allows this process |
+| A second process beside the one deployable backend, against III of version 1.0.0 | The owner chose Payload CMS, whose panel brings its own server, dependencies and memory | Inside of the web application, its credentials and failures would share the process with every visitor. Amendment 2.0.0 allows this process |

@@ -1,6 +1,6 @@
 # ADR-0029 — Manage content and operations with Payload CMS 4 in its own process
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

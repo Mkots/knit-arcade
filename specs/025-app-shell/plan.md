@@ -36,14 +36,14 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0011](../../.specify/memory/adr/0011-enforce-architecture-with-fallow-and-quality-with-the-oxc.md),
 [ADR-0012](../../.specify/memory/adr/0012-develop-from-specifications-with-specknit.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0037](../../.specify/memory/adr/0037-localize-with-typed-catalogs-and-the-functions-of-the.md)
 
 **Scale/Scope**: About 20 pages, 9 destinations, one language and one test language
 
 ## Constitution Check
 
-*Checked before the research and again after the design. The text in force is version 1.0.0. This feature does not need the proposed
+*Checked before the research and again after the design. The text in force was version 1.0.0. This feature does not need 
 amendment 2.0.0.*
 
 | Principle | Result |

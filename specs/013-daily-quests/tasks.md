@@ -6,7 +6,7 @@
 
 ## Prerequisites
 
-Nothing below exists today. The proposed records that plan.md names have to be accepted first.
+Nothing below exists today. The owner accepted the records that plan.md names on 2026-12-27.
 
 | Feature | What is needed | Kind | Earlier start |
 |---|---|---|---|

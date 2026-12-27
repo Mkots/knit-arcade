@@ -4,7 +4,7 @@ Checked on 2026-12-27, on the development machine and in the documentation. Noth
 
 ## Accounts of our own
 
-- **Decision**: a module of the Platform API, without a library. Proposed in [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md).
+- **Decision**: a module of the Platform API, without a library. Decided in [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md).
 - **Why**: account, nickname, wallet and starting balance are one transaction (FR-002).
 - **Alternatives**: see the record.
 
@@ -56,7 +56,7 @@ Checked on 2026-12-27, on the development machine and in the documentation. Noth
 
 ## Email
 
-- **Decision**: `nodemailer` 11.2 (MIT-0, no dependencies) over SMTP, from a queue in PostgreSQL. Proposed in
+- **Decision**: `nodemailer` 11.2 (MIT-0, no dependencies) over SMTP, from a queue in PostgreSQL. Decided in
   [ADR-0035](../../.specify/memory/adr/0035-send-email-through-smtp-from-a-durable-queue.md). Mailpit 1.35 for development and tests.
 - **Time limits**: `connectionTimeout` 10 s, `greetingTimeout` 10 s, `socketTimeout` 20 s. The defaults are 2 minutes, 30 seconds and 10 minutes.
 - **Encryption**: `requireTLS` in production. In development the address of Mailpit is `smtp://localhost:1025`.

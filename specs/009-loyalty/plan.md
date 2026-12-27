@@ -14,7 +14,7 @@ with a factor of 1000 and corrected by a small loop after the season before was 
 
 **Language/Version**: TypeScript 7 on Node.js 26
 
-**Primary Dependencies**: Hono, Kysely, Zod, React with TanStack Start, Router and Query. No new dependency in production. `fast-check` in tests, as ADR-0036 proposes
+**Primary Dependencies**: Hono, Kysely, Zod, React with TanStack Start, Router and Query. No new dependency in production. `fast-check` in tests, as ADR-0036 decides
 
 **Storage**: PostgreSQL, schema `platform`. Nothing in Valkey
 
@@ -37,7 +37,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-postgresql-behind-kysely.md),
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md),
 [ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md),
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
@@ -47,7 +47,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. This feature needs nothing of the proposed amendment 2.0.0. It can only be used in production together with
+Checked against version 1.0.0, which was in force until 2026-12-27. This feature needs nothing of amendment 2.0.0. It can only be used in production together with
 007-game-sessions and 022-game-server, which need it.
 
 | Principle | Result | How |

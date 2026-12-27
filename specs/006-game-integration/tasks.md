@@ -6,7 +6,7 @@
 
 ## Prerequisites
 
-The owner accepts ADR-0026, ADR-0027 and ADR-0028 and the constitution 2.0.0 before the connection to the Game Server is built.
+The owner accepted ADR-0026, ADR-0027 and ADR-0028 and the constitution 2.0.0 on 2026-12-27.
 
 | Feature | Needed | Kind | Allows an earlier start |
 |---|---|---|---|

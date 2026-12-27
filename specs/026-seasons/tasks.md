@@ -25,7 +25,7 @@ description: "Tasks of seasons"
 | 016-leaderboards | The pure function `seasonOrder` | stage B, runtime | The same order written in the test |
 | 021-tournaments | `hasOpenTournaments` | stage B, runtime | A condition made by the test |
 | 009, 012, 014, 015 | Their modules, for the composed test | stage B, last test only | None |
-| Owner | Acceptance of ADR-0030, ADR-0033, ADR-0034, ADR-0036 and ADR-0037 | development | None |
+| Owner, accepted on 2026-12-27 | Acceptance of ADR-0030, ADR-0033, ADR-0034, ADR-0036 and ADR-0037 | development | None |
 
 ## Stages
 

@@ -9,7 +9,7 @@
 
 ## Prerequisites
 
-The proposed decision records that the [plan](plan.md#technical-context) names have to be accepted by the owner first.
+The owner accepted the decision records that the [plan](plan.md#technical-context) names on 2026-12-27.
 
 | Feature | What is needed | Kind | Start before it exists |
 |---|---|---|---|

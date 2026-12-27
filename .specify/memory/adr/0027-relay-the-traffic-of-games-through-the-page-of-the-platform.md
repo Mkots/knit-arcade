@@ -1,6 +1,6 @@
 # ADR-0027 — Relay the traffic of games through the page of the platform
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

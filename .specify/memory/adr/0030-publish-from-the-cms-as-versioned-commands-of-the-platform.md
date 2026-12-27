@@ -1,6 +1,6 @@
 # ADR-0030 — Publish from the CMS as versioned commands of the Platform API
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 
