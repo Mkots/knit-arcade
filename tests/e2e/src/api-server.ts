@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
 import { once } from "node:events";
+import { rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 
@@ -14,7 +14,14 @@ import {
   startValkey,
 } from "@knit-arcade/test-services";
 
-import { API_BEHIND_PROXY, GATEWAY_KEY, MAILBOX } from "./addresses.ts";
+import {
+  API_BEHIND_PROXY,
+  GAME_SERVER_CREDENTIAL,
+  GATEWAY_KEY,
+  INTERNAL_API,
+  MAILBOX,
+  TICKET_KEYS_FILE,
+} from "./addresses.ts";
 import { CATALOG_SETTINGS, forgetDatabase, rememberDatabase } from "./games.ts";
 
 // Runs the built API with a database, an ephemeral store and a mail server of its own, until Playwright stops it.
@@ -27,6 +34,8 @@ const [postgres, valkey, mailpit] = await Promise.all([
 ]);
 await migrate(postgres.getConnectionUri());
 await rememberDatabase(postgres.getConnectionUri());
+const ticketKeys = createTicketKeys();
+await writeFile(TICKET_KEYS_FILE, JSON.stringify({ test: ticketKeys.publicKey }));
 
 const { smtp, mailbox } = getMailpitUrls(mailpit);
 // The port of the container changes with each start, and the tests need one that they know.
@@ -39,10 +48,11 @@ const api = spawn(process.execPath, [entry], {
     DATABASE_URL: postgres.getConnectionUri(),
     VALKEY_URL: getValkeyUrl(valkey),
     API_PORT: new URL(API_BEHIND_PROXY).port,
-    INTERNAL_PORT: "0",
-    TICKET_PRIVATE_KEY: createTicketKeys().privateKey,
+    INTERNAL_HOST: "localhost",
+    INTERNAL_PORT: new URL(INTERNAL_API).port,
+    TICKET_PRIVATE_KEY: ticketKeys.privateKey,
     TICKET_KEY_ID: "test",
-    GAME_SERVER_CREDENTIAL: randomUUID(),
+    GAME_SERVER_CREDENTIAL,
     ...CATALOG_SETTINGS,
     SMTP_URL: smtp,
     MAIL_FROM: "Knit Arcade <arcade@knit-arcade.example>",
@@ -56,4 +66,10 @@ const exited = once(api, "exit");
 process.once("SIGTERM", () => api.kill("SIGTERM"));
 await exited;
 signpost.close();
-await Promise.all([postgres.stop(), valkey.stop(), mailpit.stop(), forgetDatabase()]);
+await Promise.all([
+  postgres.stop(),
+  valkey.stop(),
+  mailpit.stop(),
+  forgetDatabase(),
+  rm(TICKET_KEYS_FILE, { force: true }),
+]);

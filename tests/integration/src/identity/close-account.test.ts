@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 
+import { sessionsParticipant } from "@knit-arcade/api/game-sessions";
 import type { AccountParticipant } from "@knit-arcade/api/identity";
 import { createDatabase, type Database } from "@knit-arcade/database";
 import { getMailpitUrls, startMailpit } from "@knit-arcade/test-services";
 import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { describeCharge } from "../game-sessions/fixture.ts";
+import { describeCharge } from "../game-sessions/charge.ts";
 import { readMessages, waitForTokens } from "./mailbox.ts";
 import { createRecordedWallet } from "./recorded-wallet.ts";
 import {
@@ -43,7 +44,6 @@ beforeAll(async () => {
   mailbox = urls.mailbox;
   ledger = createDatabase({ url: stores.databaseUrl, onError: () => {} });
   wallet = createRecordedWallet(ledger);
-  await sql`create table public.open_session (account_id uuid)`.execute(ledger);
   platform = await startIdentity({
     stores,
     smtpUrl: urls.smtp,
@@ -62,14 +62,9 @@ afterAll(async () => {
   await Promise.all([stores[Symbol.asyncDispose](), mailpit.stop()]);
 });
 
-/** Stands for the module of the paid sessions. */
+/** The module of the paid sessions, which a test can stop in the middle of a deletion. */
 const sessions: AccountParticipant = {
-  name: "game-sessions",
-  mayClose: async (tx, accountId) => {
-    const { rows } = await sql`
-      select from public.open_session where account_id = ${accountId}`.execute(tx);
-    return rows.length > 0 ? "open_game_session" : undefined;
-  },
+  ...sessionsParticipant,
   closeAccount: () => duringDeletion(),
 };
 
@@ -81,7 +76,10 @@ async function startPaidSession(accountId: string): Promise<{ status: number }> 
     } catch {
       return { status: 401 };
     }
-    await sql`insert into public.open_session values (${accountId})`.execute(tx);
+    await tx
+      .insertInto("platform.game_session")
+      .values(describeCharge(accountId, platform.now()))
+      .execute();
     return { status: 201 };
   });
 }
@@ -142,6 +140,7 @@ async function createHistory() {
   return { ...player, accountId, pending, nickname };
 }
 
+// [test:player-identity/fr-017#1]
 describe("A deletion", () => {
   it("with the password takes effect at once in all browsers", async () => {
     const { email, token } = await registerPlayer(platform);
@@ -179,7 +178,7 @@ describe("A deletion", () => {
     expect(await readPlayer(platform, token)).toBe(email);
     expect(await wallet.readPostings(email)).toEqual([1000]);
 
-    await sql`delete from public.open_session where account_id = ${accountId}`.execute(ledger);
+    await ledger.deleteFrom("platform.game_session").where("account_id", "=", accountId).execute();
     duringDeletion = () => Promise.reject(new Error("The module fails"));
     expect((await close(token)).status).toBe(500);
     expect(await readPlayer(platform, token)).toBe(email);
@@ -208,6 +207,7 @@ describe("A deletion", () => {
   });
 });
 
+// [test:player-identity/fr-017-race#1]
 it("never lets a deletion and the start of a paid session both succeed", async () => {
   const outcomes: string[] = [];
   for (let round = 0; round < 4; round += 1) {

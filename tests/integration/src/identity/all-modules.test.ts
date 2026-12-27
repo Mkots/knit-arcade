@@ -9,7 +9,7 @@ import { getMailpitUrls, startMailpit } from "@knit-arcade/test-services";
 import { type RawBuilder, sql } from "kysely";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { describeCharge } from "../game-sessions/fixture.ts";
+import { describeCharge } from "../game-sessions/charge.ts";
 import { waitForTokens } from "./mailbox.ts";
 import {
   createEmail,
@@ -36,6 +36,9 @@ const REMAINING = [
   "outbox_event",
   "wallet",
 ];
+
+/** Tables that nothing fills yet. Whoever writes the first row removes the line, and adds a participant: 026, stage B. */
+const EMPTY_SO_FAR = new Set(["season_result"]);
 
 /** Participants without a part in the export. The wallet has all exchanges, and the audit belongs to the administrators. */
 const NOT_EXPORTED = new Set(["exchange", "administration"]);
@@ -86,7 +89,7 @@ async function findTablesWithAccounts(): Promise<string[]> {
   const { rows } = await sql<{ name: string }>`
     select table_name as name from information_schema.columns
     where table_schema = 'platform' and column_name = 'account_id'`.execute(platform.database);
-  return rows.map(({ name }) => name);
+  return rows.map(({ name }) => name).filter((name) => !EMPTY_SO_FAR.has(name));
 }
 
 /** A player with a row in every table that knows accounts. A new table needs a line here. */
@@ -177,6 +180,7 @@ it("An export has a part for every module with data of the player", async () => 
   expect(modules).toMatchObject({
     account: { email, blocks: [{}] },
     wallet: { beads: 1700, stitches: 700 },
+    gameSessions: [{ gameId: "meteor-rush", refund: { reason: "not_started", amount: 50 } }],
     profile: {
       appearance: { avatar: avatar.name },
       games: [{ gameId: "meteor-rush", sessions: 3 }],

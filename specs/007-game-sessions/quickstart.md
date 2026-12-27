@@ -1,6 +1,6 @@
 # Quickstart: Game Sessions
 
-> **State**: after implementation. None of this can run yet.
+> **State**: built. Stitches, XP and tournaments follow with their features.
 
 ## Check without the Game Server
 
@@ -14,7 +14,7 @@
    `GAME_SERVER_CREDENTIAL` into `.env`.
 2. `pnpm dev`. Expected: web, Platform API, Game Server and the games run.
 3. Sign in, open a game and start it with a stake of 50. Expected: the balance falls from 1000 to 950.
-4. Finish the game. Expected: the result shows payout, stitches and XP within 3 seconds, and `/sessions` lists it first.
+4. Finish the game. Expected: the result shows the payout within 3 seconds, with stitches and XP as soon as 009 and 011 exist, and `/sessions` lists it first.
 5. Start again, and stop the Game Server with `kill -9`. Expected: after at most 75 seconds the session is refunded, and the balance is the one before the start.
 6. Start again and close the tab. Expected: after about 60 seconds the session is settled as `abandoned`, and not refunded.
 7. Sign out and play a demo. Expected: `select count(*) from platform.game_session` gives the same number before and after.

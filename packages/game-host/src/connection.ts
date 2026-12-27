@@ -183,7 +183,8 @@ export function connectGame(options: GameConnectionOptions): PlatformConnection 
     if (!payload.success) return invalid("The payload is invalid");
     const { [method]: run } = methods;
     if (run === undefined) return MISSING;
-    // The schema drops everything that the contract does not name.
+    // The schema drops everything that the contract does not name. Events are parsed in the same way.
+    // [impl:game-integration/fr-019#1]
     const finish = (answered: Answer<unknown>): Outcome =>
       answered.ok ? succeed(definition.result.parse(answered.result)) : answered;
     const answered = run(payload.data);

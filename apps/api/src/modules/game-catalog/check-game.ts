@@ -19,9 +19,9 @@ interface Surroundings {
 }
 
 /** Everything that is wrong with a document whose form is right. No reason hides another one. */
-// [impl:game-catalog/fr-001#1]
+// [impl:game-catalog/fr-001#2]
 export function checkGame(
-  { categoryId, protocolVersions, capabilities, entryUrl, state }: GameDocument,
+  { gameId, categoryId, protocolVersions, capabilities, entryUrl, module, state }: GameDocument,
   { origins, categoryExists }: Surroundings,
 ): Reason[] {
   const reasons: Reason[] = [];
@@ -40,6 +40,10 @@ export function checkGame(
   for (const [index, capability] of capabilities.entries()) {
     if (known.includes(capability)) continue;
     refuse(`capabilities.${index}`, "not_in_list", `The capability ${capability} does not exist`);
+  }
+  // The Game Server refuses the tickets of such a game, so each paid session would be charged and refunded.
+  if (module.id !== gameId) {
+    refuse("module.id", "other_game", `The rules have to be those of ${gameId}`);
   }
   if (state === "published") {
     const { origin } = new URL(entryUrl);

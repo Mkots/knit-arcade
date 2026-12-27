@@ -192,11 +192,11 @@ export function createEmail(): string {
 }
 
 /** The stable code of a refusal. */
-export function readCode({ body }: Answer): string {
+export function readCode({ body }: Pick<Answer, "body">): string {
   return errorEnvelopeSchema.parse(body).error.code;
 }
 
-export function readDetails({ body }: Answer): unknown {
+export function readDetails({ body }: Pick<Answer, "body">): unknown {
   return errorEnvelopeSchema.parse(body).error.details;
 }
 

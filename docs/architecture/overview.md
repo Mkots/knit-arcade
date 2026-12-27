@@ -96,7 +96,11 @@ apps/api/src/modules/<capability>/
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `player-profile` the
-looks and results that everybody sees, and `game-sessions` so far only the question whether a paid session is open.
+looks and results that everybody sees, and `game-sessions` the paid sessions from their charge to their settlement or refund.
+
+`game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
+list of `SettlementParticipant`, whose grants belong to the settlement. The Game Server reports to it over the internal listener, which no other network can reach. The tickets with which a
+browser plays a paid session are signed by the API and checked by the Game Server, in `packages/game-tickets`.
 
 Only `shop` decides who owns an item. Another module that gives one calls `grantItem` in its own transaction, after it has locked the account and then
 the wallet. Whoever has the item gets stitches instead. The starter set and the rewards of the first levels come with the platform, as definitions in
@@ -199,7 +203,9 @@ platform refuses a game before it loads anything if its origin is not trusted or
 message.
 
 A game with the capability `play` has a session: a demo, or a paid one that begins when the game says that it is ready. The frame, the session and its
-result belong to `packages/game-host`, and the page around them to `apps/web/src/features/play`. A lost connection has 60 seconds to return. The
+result belong to `packages/game-host`, and the page around them to `apps/web/src/features/play`. The game never connects to the Game Server: the
+page relays its commands and the views, adds the ticket, which the game never sees, and drops whatever does not have the shape of the protocol. A
+lost connection has 60 seconds to return. The
 [play protocol](../../specs/022-game-server/contracts/play-protocol.md) and the [methods for games](../../specs/006-game-integration/contracts/game-protocol-methods.md)
 have the details.
 

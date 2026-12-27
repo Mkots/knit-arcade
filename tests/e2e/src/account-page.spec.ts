@@ -11,6 +11,7 @@ const NEW_PASSWORD = `goat ${randomUUID()}`;
 
 const part = (page: Page, name: string): Locator => page.getByRole("region", { name, exact: true });
 
+// [test:player-identity/fr-017-page#1]
 test("The page of the deletion says what is lost, asks for the password, and can be cancelled", async ({
   page,
   context,

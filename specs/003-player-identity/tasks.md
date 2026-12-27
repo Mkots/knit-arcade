@@ -169,16 +169,3 @@ because it needs the form.
 ## Smallest useful delivery
 
 Stories 1 and 2: accounts with sign-in. Story 3 has to follow before real players are invited, because a forgotten password would otherwise be the end of an account.
-
-## Tags that are still to be set
-
-The code of FR-017 and all its tests exist. Nothing in the platform opens a paid session yet, so the tests replace the module that refuses the deletion. The
-tags follow in the pull request that connects the participant of 007, which answers `open_game_session`, together with the change of the list in the head of
-[spec.md](spec.md):
-
-| Tag | Place |
-|---|---|
-| `impl:player-identity/fr-017` | `closeAccount` in apps/api/src/modules/identity/close-account.ts |
-| `test:player-identity/fr-017` | "A deletion" in tests/integration/src/identity/close-account.test.ts |
-| `test:player-identity/fr-017-race` | "never lets a deletion and the start of a paid session both succeed" in the same file |
-| `test:player-identity/fr-017-page` | "The page of the deletion says what is lost, …" in tests/e2e/src/account-page.spec.ts |

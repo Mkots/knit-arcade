@@ -3,7 +3,8 @@ import { randomUUID, randomUUIDv7 } from "node:crypto";
 import type { Database } from "@knit-arcade/database";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { describeCharge, startTestDatabase } from "./fixture.ts";
+import { describeCharge } from "./charge.ts";
+import { startTestDatabase } from "./test-database.ts";
 
 const chargedAt = new Date("2026-12-27T12:00:00.000Z");
 const at = (seconds: number) => new Date(chargedAt.getTime() + seconds * 1000);

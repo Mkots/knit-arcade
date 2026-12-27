@@ -1,6 +1,8 @@
 import { serve } from "@hono/node-server";
+import type { Hono } from "hono";
 
 import { createBaseApp } from "./app.ts";
+import type { ApiEnvironment } from "./environment.ts";
 import {
   type AdministrationOptions,
   createAdministrationRoutes,
@@ -8,6 +10,8 @@ import {
 
 interface InternalOptions extends AdministrationOptions {
   readonly reportError: (error: unknown, requestId: string) => void;
+  /** For the reports of the Game Server about paid sessions. A stand-in for the CMS does without them. */
+  readonly reportRoutes?: Hono<ApiEnvironment>;
 }
 
 interface InternalServerOptions extends InternalOptions {
@@ -23,9 +27,11 @@ interface InternalServer {
 /** Everything below `/internal/v1`. Each group of routes brings its own proof of who is asking. */
 export function createInternalApp({
   reportError,
+  reportRoutes,
   ...administration
 }: InternalOptions): ReturnType<typeof createBaseApp> {
   const app = createBaseApp({ logger: administration.logger, reportError });
+  if (reportRoutes !== undefined) app.route("/internal/v1", reportRoutes);
   app.route("/internal/v1", createAdministrationRoutes(administration));
   return app;
 }

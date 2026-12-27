@@ -1,6 +1,7 @@
 import { createAuditParticipant } from "./modules/administration/index.ts";
 import { rewardsParticipant } from "./modules/daily-rewards/index.ts";
 import { exchangeParticipant } from "./modules/exchange/index.ts";
+import { sessionsParticipant } from "./modules/game-sessions/index.ts";
 import type { AccountParticipant } from "./modules/identity/index.ts";
 import { createProfileParticipant } from "./modules/player-profile/index.ts";
 import { DEFAULT_ITEMS, itemsById, shopParticipant } from "./modules/shop/index.ts";
@@ -20,6 +21,7 @@ export function createAccountParticipants({
 }: ParticipantOptions): readonly AccountParticipant[] {
   return [
     wallet,
+    sessionsParticipant,
     createProfileParticipant({ items: { defaults: DEFAULT_ITEMS, byId: itemsById } }),
     shopParticipant,
     exchangeParticipant,

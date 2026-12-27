@@ -4,9 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation. Review by a person is open
-
-**Not implemented yet**: FR-017
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: accounts with an email address and a password only, a generated nickname, recovery, voluntary
 confirmation of the address with a bonus, change of address and password, export and deletion.

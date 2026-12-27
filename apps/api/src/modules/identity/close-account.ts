@@ -7,6 +7,7 @@ import type { Dependencies } from "./dependencies.ts";
 import { checkFields } from "./fields.ts";
 
 /** Deletes an account in every module together, or not at all if one of them refuses. Nothing brings it back. */
+// [impl:player-identity/fr-017#1]
 export async function closeAccount(
   dependencies: Dependencies,
   player: Player,
