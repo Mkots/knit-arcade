@@ -9,7 +9,7 @@ most of this binds future features. It follows from [ADR-0005](../../.specify/me
 
 | Data | Store | After its loss |
 |---|---|---|
-| Accounts, sign-in sessions, waiting emails, balances, transactions, rewards, progression, items, achievements | PostgreSQL | Restored from a backup |
+| Accounts, sign-in sessions, waiting emails, balances, transactions, rewards, progression, items, achievements, daily quests of the last 35 days | PostgreSQL | Restored from a backup |
 | Caches, projections such as leaderboards | Valkey | Rebuilt from PostgreSQL |
 | Rate limits, presence, launch tickets | Valkey | Starts again from nothing |
 | Published banners, promo tiles and pages | PostgreSQL | Restored from a backup, or sent again by the CMS |

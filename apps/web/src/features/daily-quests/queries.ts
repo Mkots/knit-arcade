@@ -17,7 +17,7 @@ export const questsQuery = (language: Language) =>
     retry: false,
   });
 
-export const askForQuests = (language: Language, signal: AbortSignal): Promise<Quests> =>
+const askForQuests = (language: Language, signal: AbortSignal): Promise<Quests> =>
   askPlatform(`/quests?locale=${language}`, { schema: questsSchema, signal });
 
 /** The quests that a session completed. They come a moment after its settlement. */

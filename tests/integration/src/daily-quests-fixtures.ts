@@ -25,19 +25,19 @@ import { sql } from "kysely";
 import { z } from "zod";
 
 import { eraseAccount } from "./accounts.ts";
-import { createRewards, MEDIA_URL } from "./daily-rewards/setup.ts";
+import { createRewards } from "./daily-rewards/setup.ts";
 import { describeGame, GAME_ORIGIN } from "./game-catalog-support.ts";
 import { describeCharge, describeSettledRow } from "./game-sessions/charge.ts";
 import { describeSettlement } from "./game-sessions/test-database.ts";
 import { createModules } from "./progression-setup.ts";
-import { WEB_ORIGIN } from "./shop-support.ts";
+import { MEDIA_URL, WEB_ORIGIN } from "./shop-support.ts";
 import { type Neighbours, startWallet } from "./wallet/fixture.ts";
 
 const NOON = "2027-01-14T12:00:00.000Z";
 /** What a new player gets, as `kind target`. */
 export const FIXED = ["play_sessions 2", "total_performance 1000", "reach_performance 500"];
 
-export interface Play {
+interface Play {
   readonly gameId?: string;
   readonly performance?: number;
   readonly outcome?: GameSessionSettled["outcome"];

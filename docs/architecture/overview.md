@@ -97,7 +97,7 @@ functions it exports, not through its tables. `identity` has the accounts, `wall
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `player-profile` the
 looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
-levels of a season, `game-storage` one document for each player and game, with the rules that it shares with the demos through
+levels of a season, `daily-quests` three goals for each player and day, `game-storage` one document for each player and game, with the rules that it shares with the demos through
 `packages/game-protocol`, and `game-sessions` the paid sessions from their charge to their settlement or refund.
 
 `game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
@@ -116,6 +116,10 @@ rules in the code. The definition of kind `calendar` only has texts and pictures
 Only `progression` gives XP. Another module calls `awardXp` in its own transaction with the instant and the key of the cause, after it has locked at most the account. The
 same key counts once, the season follows from the instant, and every level that is reached is rewarded at once through `grantBundle`. A level is never stored,
 because it follows from the XP. The items of the levels come from the definition of kind `level-track` that the season names, or from the default track in the code.
+
+`daily-quests` chooses the quests of a day in pure functions, from the settled sessions of the 14 days before. The first request or the first settled session of a day creates
+them. Progress is never added up. It is computed again from the sessions of the day, under the lock of the account, so a repeated or late event cannot change it. The bundle and
+the XP belong to the same transaction. The definition of kind `quest-template` only has the text of a kind of quests and its switch.
 
 `exchange` posts both currencies in one transaction of the ledger, with a daily limit that only counts its own table. Its rate and limit are constants
 in `rules.ts`, which has no other dependency, and there is no function for the other direction.

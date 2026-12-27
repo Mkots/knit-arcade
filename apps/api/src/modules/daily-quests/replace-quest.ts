@@ -1,9 +1,10 @@
 import type { Transaction } from "@knit-arcade/database";
 
 import { toDay } from "../../utc-day.ts";
-import { chooseOne } from "./choice.ts";
+import { type ChoiceInput, chooseOne } from "./choice.ts";
 import type { DailyQuestsOptions } from "./dependencies.ts";
 import { advanceDay, putInPlace, readChoiceInput } from "./quest-day.ts";
+import type { Goal } from "./rules.ts";
 import { findDay, findQuests, noteReplacement, type StoredQuest } from "./store.ts";
 
 interface ReplacementOrder {
@@ -48,9 +49,7 @@ export async function replaceQuest(
   }
 
   const [quest] = await findQuests(tx, { accountId, id: questId });
-  if (quest === undefined || quest.state === "replaced" || quest.state === "exchanged") {
-    return refuse("not_found");
-  }
+  if (quest === undefined || isGone(quest)) return refuse("not_found");
   // [impl:daily-quests/fr-016#1]
   if (quest.day !== player.day) return refuse("quest_day_over");
   const current = await advanceDay(tx, dependencies, player);
@@ -62,9 +61,7 @@ export async function replaceQuest(
   }
 
   const input = await readChoiceInput(tx, dependencies, player);
-  const kinds = current.map(({ kind }) => kind);
-  const goal =
-    input.offered.length === 0 ? undefined : chooseOne(input, quest.difficulty, kinds, "replace-");
+  const goal = chooseAnother(input, quest, current);
   if (goal === undefined) return refuse("no_other_quest");
   const newQuestId = await putInPlace(tx, dependencies, player, { quest, goal, state: "replaced" });
   const replacement = { key, replacedQuestId: questId, newQuestId };
@@ -74,6 +71,18 @@ export async function replaceQuest(
     isRepeated: false,
     quest: await findNew(tx, accountId, replacement),
   };
+}
+
+const isGone = ({ state }: StoredQuest): boolean => state === "replaced" || state === "exchanged";
+
+function chooseAnother(
+  input: ChoiceInput,
+  { difficulty }: StoredQuest,
+  current: readonly StoredQuest[],
+): Goal | undefined {
+  if (input.offered.length === 0) return undefined;
+  const kinds = current.map(({ kind }) => kind);
+  return chooseOne(input, difficulty, kinds, "replace-");
 }
 
 /** The new quest as it was created, whatever happened to it since then. */

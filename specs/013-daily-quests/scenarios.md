@@ -52,6 +52,6 @@ What can be observed, and which tests show it. `specknit scenarios` puts the res
 | Every other kind is switched off or impossible | validation | yes | FR-014 | contracts/http-api.md | test:daily-quests/fr-014-none | | no |
 | A quest is replaced while a paid session is open | sequence | yes | FR-015 |  | test:daily-quests/fr-015-open-session | | no |
 
-- **Tests**: IDs without a revision. None of these tests exists yet.
+- **Tests**: IDs without a revision.
 - **Projects**: the Playwright projects that have to pass. Empty means every project in which the tests run.
 - **Reviewed**: `yes` only after a person has read the tests.

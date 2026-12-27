@@ -24,7 +24,7 @@ interface GameHabit {
 }
 
 /** How somebody played lately. */
-export interface Habits {
+interface Habits {
   /** The usual number of sessions on a day with at least one, or 0 without any. */
   readonly sessionsADay: number;
   /** The usual performance in all games. */

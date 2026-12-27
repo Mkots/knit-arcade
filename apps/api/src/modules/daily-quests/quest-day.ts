@@ -28,13 +28,13 @@ import {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HISTORY_DAYS = 14;
 
-export type QuestDependencies = Pick<
+type QuestDependencies = Pick<
   DailyQuestsOptions,
   "clock" | "logger" | "publishedGames" | "grantBundle" | "awardXp"
 >;
 
 /** A day in UTC of a player, whose account is locked. */
-export interface DayOfPlayer {
+interface DayOfPlayer {
   readonly accountId: string;
   readonly day: string;
 }
@@ -72,7 +72,7 @@ function readCurrent(tx: Transaction, { accountId, day }: DayOfPlayer): Promise<
   return findQuests(tx, { accountId, currentOn: day });
 }
 
-export const describeForLog = ({ kind, difficulty, target }: Goal) => ({
+const describeForLog = ({ kind, difficulty, target }: Goal) => ({
   kind,
   difficulty,
   target,
