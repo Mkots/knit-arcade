@@ -85,6 +85,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The operating system of the servers in the tests, without a state. Its name contains the hash of its sources.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ startsWith(matrix.name, 'infrastructure') }}
+        id: pier
+        with:
+          path: /tmp/pier.tar.zst
+          key: pier-${{ runner.os }}-${{ hashFiles('tests/infrastructure/src/pier/Dockerfile', 'tests/infrastructure/src/pier/start.sh') }}
+      # Continues while the dependencies are installed. The tests build the image if this fails.
+      - id: load
+        run: |
+          nohup sh -c 'zstd --decompress --stdout /tmp/pier.tar.zst | docker load' > /tmp/pier.log 2>&1 &
+          echo "pid=$!" >> "$GITHUB_OUTPUT"
+        if: ${{ steps.pier.outputs.cache-hit == 'true' }}
       - uses: ./.github/actions/setup
       # Builds are restored if their inputs are the same. Tests never are.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -93,15 +106,10 @@ jobs:
           path: .turbo/cache
           key: turbo-build-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-build-${{ runner.os }}-
-      # The operating system of the servers in the tests, without a state. Its name contains the hash of its sources.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: ${{ startsWith(matrix.name, 'infrastructure') }}
-        id: pier
-        with:
-          path: /tmp/pier.tar.zst
-          key: pier-${{ runner.os }}-${{ hashFiles('tests/infrastructure/src/pier/Dockerfile', 'tests/infrastructure/src/pier/start.sh') }}
-      - run: zstd --decompress --stdout /tmp/pier.tar.zst | docker load
+      - run: tail --pid="$LOAD" --follow /dev/null && cat /tmp/pier.log
         if: ${{ steps.pier.outputs.cache-hit == 'true' }}
+        env:
+          LOAD: ${{ steps.load.outputs.pid }}
       - run: pnpm exec turbo run --continue ${{ matrix.tasks }}
       - run: docker images --format '{{.Repository}}:{{.Tag}}' knit-arcade-pier | xargs docker save | zstd -T0 --stdout > /tmp/pier.tar.zst
         if: ${{ !cancelled() && startsWith(matrix.name, 'infrastructure') && steps.pier.outputs.cache-hit != 'true' }}

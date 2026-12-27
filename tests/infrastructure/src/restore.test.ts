@@ -1,15 +1,8 @@
-import { readStatus, restore } from "@knit-arcade/operations";
+import { restore } from "@knit-arcade/operations";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import {
-  checkSchema,
-  createPlatform,
-  findBackupImages,
-  provisionWithJobs,
-  SCHEDULE,
-  STORAGE,
-} from "./backups.ts";
+import { checkSchema, createPlatform, findBackupImages, provisionWithJobs } from "./backups.ts";
 import { startServer, type Server } from "./pier/server.ts";
 import { API } from "./platform.ts";
 
@@ -63,23 +56,5 @@ describe("Backups that are needed", () => {
     expect(await platform.query(`set role knit_api; ${count}`)).toBe("50000|0");
     await platform.query("drop schema next cascade");
     expect(await platform.report()).toBe("200");
-  });
-
-  // [test:production-infrastructure/fr-033-storage#1]
-  it("fail visibly without the object storage, while the platform serves", async () => {
-    await server.run(["docker", "stop", STORAGE]);
-    const read = async () => (await readStatus(server.pier)).problems.join("\n");
-    expect(await read()).not.toContain(SCHEDULE);
-    await expect(platform.makeBackup()).rejects.toThrow("rc object");
-    // One that was made by hand counts as well.
-    await expect.poll(read, { timeout: 60_000 }).toMatch(new RegExp(`${SCHEDULE}: .*unhealthy`));
-    await server.run(["docker", "restart", SCHEDULE]);
-    await expect.poll(read, { timeout: 60_000 }).toContain("The latest backup failed");
-    const ready = ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}"];
-    expect(await server.run([...ready, "http://127.0.0.1:18082/health/ready"])).toBe("200");
-
-    await server.run(["docker", "start", STORAGE]);
-    await server.run(["docker", "restart", SCHEDULE]);
-    await expect.poll(read, { timeout: 60_000 }).not.toContain("backup failed");
   });
 });

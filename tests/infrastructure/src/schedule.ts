@@ -3,20 +3,20 @@ import { basename } from "node:path";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 
 /**
- * What each file costs a runner of GitHub in seconds, from the summary of the infrastructure tests. A file that starts two servers or
- * all services slows down what runs beside it, so it counts more than it takes. A wrong number only makes a run slower. A file that is
+ * What each file costs a runner of GitHub in seconds, from the summary of the infrastructure tests. The recovery starts two
+ * servers with all services, so it counts more than it takes and has a runner almost for itself. A wrong number only makes a run slower. A file that is
  * missing here runs nevertheless.
  */
 const SECONDS: Readonly<Record<string, number>> = {
-  recovery: 170,
-  restore: 160,
-  deploy: 125,
-  bootstrap: 120,
-  "return-api": 112,
+  recovery: 210,
+  backup: 125,
+  deploy: 123,
+  restore: 118,
+  "return-api": 117,
   rollback: 110,
+  bootstrap: 102,
   "return-untagged": 100,
   "return-web": 98,
-  backup: 90,
   static: 50,
   "update-stack": 35,
   errors: 12,

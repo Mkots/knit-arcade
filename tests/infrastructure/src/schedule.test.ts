@@ -24,10 +24,7 @@ describe("The runners of these tests", () => {
 
   it("do not start two of the longest files together", () => {
     const parts = divide(["static", "recovery", "restore", "update-stack"], 2);
-    expect(parts).toEqual([
-      ["restore", "update-stack"],
-      ["recovery", "static"],
-    ]);
+    expect(parts).toEqual([["recovery"], ["restore", "static", "update-stack"]]);
   });
 
   // [test:fast-verification/fr-006#1]

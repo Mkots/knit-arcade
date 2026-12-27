@@ -10,6 +10,7 @@ import {
   findBackupImages,
   provisionWithJobs,
   SCHEDULE,
+  STORAGE,
 } from "./backups.ts";
 import { startServer, type Server } from "./pier/server.ts";
 import { API, POSTGRES } from "./platform.ts";
@@ -158,5 +159,23 @@ describe("Backups", () => {
       events: 1,
     });
     expect(await platform.readStart(API)).toBe(start);
+  });
+
+  // [test:production-infrastructure/fr-033-storage#1]
+  it("fail visibly without the object storage, while the platform serves", async () => {
+    await server.run(["docker", "stop", STORAGE]);
+    const read = async () => (await readStatus(server.pier)).problems.join("\n");
+    expect(await read()).not.toContain(SCHEDULE);
+    await expect(platform.makeBackup()).rejects.toThrow("rc object");
+    // One that was made by hand counts as well.
+    await expect.poll(read, { timeout: 60_000 }).toMatch(new RegExp(`${SCHEDULE}: .*unhealthy`));
+    await server.run(["docker", "restart", SCHEDULE]);
+    await expect.poll(read, { timeout: 60_000 }).toContain("The latest backup failed");
+    const ready = ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}"];
+    expect(await server.run([...ready, "http://127.0.0.1:18082/health/ready"])).toBe("200");
+
+    await server.run(["docker", "start", STORAGE]);
+    await server.run(["docker", "restart", SCHEDULE]);
+    await expect.poll(read, { timeout: 60_000 }).not.toContain("backup failed");
   });
 });
