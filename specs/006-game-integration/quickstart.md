@@ -1,6 +1,6 @@
 # Quickstart: Game integration
 
-How to check the feature end to end **after the implementation**. Nothing here works yet.
+How to check the feature end to end. The lists of quests and achievements follow with 012 and 013, and saved games with 017.
 
 ## Prepare
 

@@ -29,7 +29,6 @@ async function startInTournament() {
 }
 
 describe("A settlement", () => {
-  // [test:game-sessions/fr-015#1]
   it("records the result, pays, and grants stitches, XP and tournament score together", async () => {
     const { player, tournamentId, id, server } = await startInTournament();
     const chargedAt = platform.clock();
@@ -92,7 +91,6 @@ describe("A settlement", () => {
     expect((await platform.readSession(player, id)).result).toMatchObject({ payout: 0, spend: 50 });
   });
 
-  // [test:game-sessions/fr-015-blocked#1]
   it("does not depend on a block of the account or a withdrawal of the game", async () => {
     const { player, id, server } = await platform.startPlaying();
     await platform.block(player);
@@ -104,7 +102,6 @@ describe("A settlement", () => {
     expect(await platform.readGrants(id)).toEqual({ loyalty: 50, progression: 720 });
   });
 
-  // [test:game-sessions/fr-015-rollback#1]
   it.each(["loyalty", "progression", "tournament"] as const)(
     "leaves nothing behind if the %s fails, and succeeds when the result is repeated",
     async (name) => {

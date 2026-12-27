@@ -90,7 +90,11 @@ apps/api/src/modules/<capability>/
 
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
-`administration` what the CMS publishes, and `game-sessions` so far only the question whether a paid session is open.
+`administration` what the CMS publishes, and `game-sessions` the paid sessions from their charge to their settlement or refund.
+
+`game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
+list of `SettlementParticipant`, whose grants belong to the settlement. The Game Server reports to it over the internal listener, which no other network can reach. The tickets with which a
+browser plays a paid session are signed by the API and checked by the Game Server, in `packages/game-tickets`.
 
 ## The frame of the pages
 

@@ -261,6 +261,7 @@ describe("A settlement", () => {
   });
 });
 
+// [test:game-sessions/fr-019-consumer#1]
 it("repeats an event for the one of two consumers that fails ten times, and raises one alarm", async () => {
   let isBroken = true;
   const outbox = start(
@@ -332,6 +333,7 @@ describe("The end of the process", () => {
     }
   };
 
+  // [test:game-sessions/fr-019-crash#1]
   it("is counted each time a consumer causes it, and other accounts are not affected", async () => {
     // Only publishes. The processes deliver.
     const outbox = open([consumer("fragile")]);

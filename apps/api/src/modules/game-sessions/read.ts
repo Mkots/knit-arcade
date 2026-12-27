@@ -57,7 +57,6 @@ interface EndedPage {
 }
 
 /** One page of the past sessions, the newest first. The place in the order never changes, so no page repeats or misses one. */
-// [impl:game-sessions/fr-020#1]
 export async function readEndedSessions(
   database: Database,
   accountId: string,

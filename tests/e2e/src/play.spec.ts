@@ -95,6 +95,7 @@ test("A visitor plays a game in a frame that cannot leave its place", async ({ p
   expect(surprises).toEqual([]);
 });
 
+// [test:game-integration/fr-003-file#1]
 test("A game from the file is opened as a demo without a choice", async ({ page }) => {
   const { platform, server } = await preparePlayer(page);
   await page.goto(`/play/${PLAYABLE}`);
@@ -103,6 +104,7 @@ test("A game from the file is opened as a demo without a choice", async ({ page 
   expect(platform.charges()).toBe(0);
 });
 
+// [test:game-integration/fr-003-link#1]
 test("A link to the play page is opened without a choice and leads to the page of the game", async ({
   page,
 }) => {
@@ -123,6 +125,7 @@ test("A link to the play page is opened without a choice and leads to the page o
   }
 });
 
+// [test:game-integration/fr-003-loading#1]
 test("The visitor sees that the game is loading and that nothing is charged yet", async ({
   page,
 }) => {

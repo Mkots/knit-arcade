@@ -21,7 +21,6 @@ async function endInTournament(lastsMs: number, beads = 1000) {
 }
 
 describe("An extra attempt", () => {
-  // [test:game-sessions/fr-012#1]
   it("is a new session with the game, stake and tournament of the ended one, for the full stake", async () => {
     const { player, tournamentId, id, server } = await endInTournament(3600 * SECOND);
     const early = await platform.ask(player, { extraAttemptOf: id });

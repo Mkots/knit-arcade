@@ -23,7 +23,6 @@ async function expectRefusal(player: string, change: object, status: number, cod
 const inAnHour = () => new Date(platform.clock().getTime() + 3600 * SECOND);
 
 describe("A paid session", () => {
-  // [test:game-sessions/fr-004#1]
   it("is only started for a player who may act, and for a published game", async () => {
     const guest = await platform.request("POST", "/v1/game-sessions", {
       body: { gameId: "meteor-rush", stake: 50, tournamentId: null },
@@ -42,7 +41,6 @@ describe("A paid session", () => {
     await platform.start(player);
   });
 
-  // [test:game-sessions/fr-004-tournament#1]
   it("needs an entry, a game of the tournament, and a tournament that runs at the instant of the charge", async () => {
     const player = await platform.createPlayer();
     const endsAt = inAnHour();
@@ -71,7 +69,6 @@ describe("A paid session", () => {
     expect(session.tournamentId).toBe(next);
   });
 
-  // [test:game-sessions/fr-004-finalizing#1]
   it("waits for a tournament that is being finalized without holding up others", async () => {
     const [player, other] = [await platform.createPlayer(), await platform.createPlayer()];
     const tournamentId = await platform.createTournament({ endsAt: inAnHour(), entries: [player] });
@@ -96,7 +93,6 @@ describe("A paid session", () => {
     expect((await platform.ask(player, {}, key)).status).toBe(201);
   });
 
-  // [test:game-sessions/fr-004-switch#1]
   it("is not started while an administrator has switched them off, and an open one goes on", async () => {
     const open = await platform.startPlaying();
     platform.closedParts.add("paid_sessions");

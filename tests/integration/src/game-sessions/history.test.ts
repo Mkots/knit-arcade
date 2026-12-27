@@ -38,7 +38,6 @@ async function playOften(player: string, count: number): Promise<string[]> {
 }
 
 describe("The past sessions", () => {
-  // [test:game-sessions/fr-020#1]
   it("are read in pages of 20, newest first, without the open one and those of others", async () => {
     const [player, other] = [await platform.createPlayer(), await platform.createPlayer()];
     const ids = await playOften(player, 45);
