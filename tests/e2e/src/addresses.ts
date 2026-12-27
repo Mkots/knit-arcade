@@ -13,6 +13,10 @@ export const OWN_WEB = "http://localhost:3206";
 export const OWN_API = "http://localhost:3207";
 /** Where the API of the tests writes the address of its database, whose port changes with each start. */
 export const DATABASE_FILE = new URL("../node_modules/.e2e-database", import.meta.url);
+/** The internal listener of the API, for the Game Server that a test starts. */
+export const INTERNAL_API = "http://localhost:3208";
+/** Where the API of the tests writes the public keys of its tickets, which are new with each start. */
+export const TICKET_KEYS_FILE = new URL("../node_modules/.e2e-ticket-keys", import.meta.url);
 export const SANDBOX = "http://localhost:4200";
 export const MEMORY_GRID = "http://localhost:4202";
 export const METEOR_RUSH = "http://localhost:4203";
@@ -26,3 +30,6 @@ export const PLAY = "ws://localhost:3210";
 
 /** The web application proves itself to the API of the tests with it. */
 export const GATEWAY_KEY = "only-for-the-end-to-end-tests-0123456789";
+
+/** The Game Server proves itself to the API of the tests with it. */
+export const GAME_SERVER_CREDENTIAL = "only-for-the-game-server-of-the-tests-0123456789";

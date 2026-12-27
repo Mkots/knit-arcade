@@ -38,10 +38,10 @@ All paths start with `/v1/game-sessions`.
 | `continues` | list of `{ number, price, state }` | `state` is `bought`, `applied` or `returned` |
 | `offer` | `{ number, price, expiresAt }` or null | Only in `awaiting_continue` |
 | `result` | object or null | Only when `settled`: `outcome`, `score`, `performance`, `durationMs`, `spend`, `payout`, `returned` |
-| `effects` | object or null | Only when `settled`: `loyalty`, `progression` and `tournament`, as each participant stored them |
+| `effects` | object or null | Only when `settled`: `loyalty`, `progression` and `tournament`, as each participant stored them. A part is null if its feature did not take part in the settlement, so `tournament` is null without a tournament |
 | `refund` | `{ reason, amount }` or null | Only when `refunded`. Reasons as in the [events](domain-events.md) |
 
-`effects` contains at least `loyalty.stitches`, `progression.xp`, and for an attempt `tournament.performance`. What else is in the three parts belongs to 009, 011 and
+A part that is not null contains at least `loyalty.stitches`, `progression.xp`, or for an attempt `tournament.performance`. What else is in the three parts belongs to 009, 011 and
 021. Quests and achievements follow a moment later from an event, and are read there.
 
 `effects` never changes after the settlement. `loyalty.stitches` is the amount at that moment. If `loyalty.provisional` is true, the page says that a difference can be added after the closing of the last season, and
@@ -67,6 +67,7 @@ unless a bought continue was not applied yet.
 ## Continue
 
 Body: `{ "number": 1 }`, the number of the offer. Answer 201: `{ "session": …, "continueTicket": "…" }`. The price is half of the stake.
+A repetition gets the session in its present state. `continueTicket` is null in it if the continue was applied already, or if the session has ended.
 
 ## Cancel
 

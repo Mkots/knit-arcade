@@ -147,7 +147,7 @@ already accepted the start. The page does not look at the purpose and sends both
 
 1. Refuse at once: demo or no sign-in, another confirmation open, occasion already refused, wrong state.
 2. Read the balance and the price. The price of a continue is in the offer of the session, and that of an extra attempt is its stake. Neither comes from the game.
-3. Open the dialog. It ignores clicks, taps and keys during its first 500 milliseconds, also for refusing, and shows its buttons as not ready in that time. The focus starts on refusing. Escape refuses. The frame is `inert`.
+3. Open the dialog. It ignores clicks, taps and keys during its first 500 milliseconds, also for refusing, and shows its buttons as not ready in that time. The focus starts on refusing. Escape refuses. The frame is hidden, so that the game cannot take the focus.
    An open dialog closes by itself at the end of the offer or after 60 seconds.
 4. After the confirmation, send the request with a new key. Without an answer, repeat it with the same key after 1, 2 and 4 seconds, each with a limit of 5 seconds, and at most until 85 seconds after the request of the game
    (case "The answer to a confirmed purchase is lost"). If it stays unknown, the answer is `unavailable`, and the page reads the session again and shows what was charged. The feature game-sessions returns a

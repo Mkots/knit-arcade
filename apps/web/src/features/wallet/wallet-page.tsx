@@ -1,5 +1,6 @@
 import type { Currency } from "@knit-arcade/contracts";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { destinationTexts } from "../../texts/shell.ts";
@@ -34,6 +35,9 @@ export function WalletPage({
         )}
       </LoadedSection>
       <ExchangeSection />
+      <Link to="/sessions" className="inline-flex min-h-11 items-center self-start underline">
+        {texts.sessions}
+      </Link>
       <History currency={currency} />
     </div>
   );

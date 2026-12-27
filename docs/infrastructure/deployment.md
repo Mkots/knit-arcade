@@ -60,6 +60,11 @@ The names of its stack, its credentials and its project of the error tracking ar
 Releases from before it have no Game Server. They can still be deployed, and leave the one that runs alone. The operations derive its public
 key for tickets from the private one of the API at each deployment.
 
+The API signs a ticket for each start of a paid session with this key, and a ticket is valid for 60 seconds. Both stacks name one key with the identifier `1`. The Game Server accepts
+several public keys, so a key is changed without refused starts in three releases: first [`game-server.yaml`](../../infrastructure/stacks/game-server.yaml) gets the new public key beside the
+old one, then `api.yaml` the new private key with its own `TICKET_KEY_ID`, and at last the old public key goes. If both change at the same time, starts are refused until both have the
+new key, and their stakes come back. Open games are not affected, because only a new connection needs a ticket.
+
 A release of the Game Server ends all open games, and paid sessions are refunded. Choose a quiet hour. If only other applications changed, it
 keeps running.
 

@@ -75,22 +75,28 @@ export const reasonTexts = {
 export const resultTexts = {
   en: {
     title: "Your result",
-    completed: "You finished the game.",
-    defeated: "The game was stronger this time.",
-    abandoned: "You left the game before its end.",
-    failed: "The game stopped because of a fault.",
-    score: "Score",
-    performance: "Performance",
-    ofThousand: (value: string) => `${value} of 1,000`,
-    spend: "Paid",
-    payout: "Won",
-    returned: "Given back",
-    beads: (amount: string) => `${amount} beads`,
     waiting: "The beads are being counted…",
     late: "The beads are still being counted. You will find the value in your history.",
-    refund: (amount: string) => `Your ${amount} beads came back.`,
+    history: "Look at this game in your history",
     demo: "This was a demo, so nothing of it is kept.",
     again: "Play another demo",
     signIn: "Sign in to play for beads",
+  },
+};
+
+/** The question before a game may charge something. */
+export const purchaseTexts = {
+  en: {
+    continue: "Buy another try?",
+    continueText: (game: string) => `The same game of ${game} goes on where you were defeated.`,
+    extra_attempt: "Buy another attempt?",
+    extra_attemptText: (game: string) =>
+      `A new game of ${game} begins with the same stake as the one before.`,
+    price: "Price",
+    balance: "Your balance",
+    confirm: (price: string) => `Buy for ${price}`,
+    refuse: "No, thanks",
+    tooExpensive: "You do not have enough beads for this.",
+    close: "Close",
   },
 };

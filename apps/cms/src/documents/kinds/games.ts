@@ -76,7 +76,10 @@ export const games = createDocumentKind({
     module: group(
       { label: "Rules on the Game Server" },
       {
-        id: text({ label: "Identifier of the rules" }),
+        id: text({
+          label: "Identifier of the rules",
+          description: "The same as the identifier of the game",
+        }),
         major: integer({ label: "Main version" }),
       },
     ),

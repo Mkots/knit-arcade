@@ -26,7 +26,7 @@ import {
 let platform: Administration;
 const DAY_MS = 86_400_000;
 
-/** Stands for the paid sessions of 007: 60 of one player, all charged at the same instant. */
+/** Stands for the paid sessions, which have tests of their own: 60 of one player, all charged at the same instant. */
 const busyPlayer = randomUUIDv7();
 const sessions = Array.from({ length: 60 }, (_, index) => ({
   id: randomUUIDv7(),
@@ -147,6 +147,7 @@ describe("A player", () => {
 });
 
 describe("Transactions and sessions", () => {
+  // [test:content-management/fr-017#1]
   it("appear 50 at a time, and a player without any gets an empty list", async () => {
     const { id } = await platform.createPlayer();
     for (let amount = 1; amount <= 119; amount += 1) {
@@ -171,6 +172,7 @@ describe("Transactions and sessions", () => {
     expect(await readSessions("?gameId=memory-grid")).toEqual({ entries: [], next: null });
   });
 
+  // [test:content-management/fr-017-border#1]
   it("have both movements of an exchange at the border of a page", async () => {
     const { id } = await platform.createPlayer();
     await platform.post(describeStitches(id, 100));

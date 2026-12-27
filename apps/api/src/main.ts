@@ -22,7 +22,11 @@ import {
 } from "./modules/administration/index.ts";
 import { createDailyRewards, rewardsParticipant } from "./modules/daily-rewards/index.ts";
 import { createExchange, exchangeParticipant } from "./modules/exchange/index.ts";
-import { hasOpenSessions } from "./modules/game-sessions/index.ts";
+import {
+  createGameSessions,
+  hasOpenSessions,
+  sessionsParticipant,
+} from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile, createProfileParticipant } from "./modules/player-profile/index.ts";
@@ -104,6 +108,7 @@ const identity = createIdentity({
   // The modules with data of players, in the order of their locks. Others follow the wallet.
   participants: [
     wallet.walletParticipant,
+    sessionsParticipant,
     createProfileParticipant({ items: { defaults: DEFAULT_ITEMS, byId: itemsById } }),
     shopParticipant,
     exchangeParticipant,
@@ -115,18 +120,6 @@ const identity = createIdentity({
   publish: outbox.publish,
 });
 
-/** For what a module that does not exist yet will do. The CMS shows that it is not possible at the moment. */
-const notYet = () => Promise.reject(unavailable());
-const operations: AdminOperations = {
-  ...identity.accounts,
-  balances: wallet.balances,
-  adjustBalance: wallet.adjustBalance,
-  transactionsForAdmin: wallet.transactionsForAdmin,
-  sessionsForAdmin: notYet, // 007, T030
-  cancelTournament: notYet, // 021
-  levelOf: () => Promise.resolve(undefined), // 011
-};
-
 const walletRoutes = createWalletRoutes({
   database,
   clock,
@@ -134,6 +127,27 @@ const walletRoutes = createWalletRoutes({
   names,
   requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
   hasOpenSessions,
+});
+const gameSessions = createGameSessions({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+  accounts: identity.accounts,
+  wallet,
+  catalog: gameCatalog,
+  requirePartOpen,
+  // There are no tournaments yet (021), so none of them is running.
+  guard: {
+    hold: () => Promise.resolve({ status: "refused", reason: "not_running" }),
+    check: () => false,
+  },
+  // In this order: loyalty (009), progression (011), tournaments (021). Each module adds its own.
+  participants: [],
+  publish: outbox.publish,
+  wake: outbox.wake,
+  ticketKey: config.ticketKey,
+  gameServerCredential: config.gameServerCredential,
 });
 const shop = createShop({
   database,
@@ -169,6 +183,17 @@ const exchange = createExchange({
   post: wallet.post,
   prices: ITEM_PRICES,
 });
+/** For what a module that does not exist yet will do. The CMS shows that it is not possible at the moment. */
+const notYet = () => Promise.reject(unavailable());
+const operations: AdminOperations = {
+  ...identity.accounts,
+  balances: wallet.balances,
+  adjustBalance: wallet.adjustBalance,
+  transactionsForAdmin: wallet.transactionsForAdmin,
+  sessionsForAdmin: gameSessions.sessionsForAdmin,
+  cancelTournament: notYet, // 021
+  levelOf: () => Promise.resolve(undefined), // 011
+};
 const playerProfile = createPlayerProfile({
   database,
   clock,
@@ -209,6 +234,7 @@ const app = createApp({
       identity.routes,
       walletRoutes,
       gameCatalog.routes,
+      gameSessions.routes,
       content.routes,
       shop.routes,
       exchange.routes,
@@ -231,9 +257,11 @@ const internalServer = startInternalServer({
   operations,
   proofKeys: config.proofKeys,
   reportError: errorReports.report,
+  reportRoutes: gameSessions.reportRoutes,
 });
 outbox.start();
 booksCheck.start();
+gameSessions.start();
 content.start();
 const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
@@ -246,6 +274,7 @@ const shutdown = createShutdown({
     // Waits for the requests in progress.
     () => new Promise((resolve) => server.close(resolve)),
     internalServer.stop,
+    gameSessions.stop,
     // Waits for the deliveries in progress.
     outbox.stop,
     identity.stop,

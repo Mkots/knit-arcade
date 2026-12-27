@@ -57,14 +57,13 @@ export const gameSessionSchema = z.object({
       returned: beads,
     })
     .nullable(),
-  /** What the features stored that took part in the settlement. Each one owns its other fields. */
+  /** What the features stored that took part in the settlement, or null for one that did not. Each one owns its other fields. */
   effects: z
     .object({
-      loyalty: z.looseObject({
-        stitches: z.int().nonnegative(),
-        provisional: z.boolean().optional(),
-      }),
-      progression: z.looseObject({ xp: z.int().nonnegative() }),
+      loyalty: z
+        .looseObject({ stitches: z.int().nonnegative(), provisional: z.boolean().optional() })
+        .nullable(),
+      progression: z.looseObject({ xp: z.int().nonnegative() }).nullable(),
       tournament: z.looseObject({ performance: z.int().nonnegative() }).nullable(),
     })
     .nullable(),
@@ -114,7 +113,8 @@ export const buyContinueSchema = z.object({ number: continueNumberSchema });
 
 export const boughtContinueSchema = z.object({
   session: gameSessionSchema,
-  continueTicket: z.string(),
+  /** Null if a repeated purchase finds the continue applied, or the session ended. */
+  continueTicket: z.string().nullable(),
 });
 
 export const cancelledGameSessionSchema = z.object({ session: gameSessionSchema });
@@ -131,6 +131,7 @@ export type Stake = z.infer<typeof stakeSchema>;
 export type GameSessionState = z.infer<typeof gameSessionStateSchema>;
 export type RefundReason = z.infer<typeof refundReasonSchema>;
 export type GameSession = z.infer<typeof gameSessionSchema>;
+export type SessionEffects = NonNullable<GameSession["effects"]>;
 export type StartGameSession = z.infer<typeof startGameSessionSchema>;
 export type StartedGameSession = z.infer<typeof startedGameSessionSchema>;
 export type GameSessionQuery = z.infer<typeof gameSessionQuerySchema>;

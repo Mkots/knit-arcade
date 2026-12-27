@@ -63,6 +63,28 @@ The [wallet](../../specs/008-wallet/spec.md) keeps one double-entry ledger for b
 
 The order of locks, participants and the outbox are in the [design foundations](../design/foundations.md#transactions).
 
+## Paid sessions
+
+A [paid session](../../specs/007-game-sessions/spec.md) is one row of `game_session`, from its charge to its only end. `apps/api/src/modules/game-sessions` owns it:
+
+- The start posts the stake in the transaction that stores the session. A partial unique index allows one open session for each account, and a repeated key finds the first one.
+- `game_session_continue` has the bought continues, and `game_session_report` each kind of refused report once, for 90 days.
+- A session ends as `settled` or `refunded`. Checks of the table make each end complete, and a trigger refuses to change it afterwards.
+- A settlement records the result, pays, returns unused continues and lets its participants grant what belongs to it, in one transaction. A participant that throws undoes all of it, and the
+  Game Server repeats its report.
+- A session without a sign of life is refunded by the sweeper, which looks every 10 seconds. After an interruption of the platform it waits for 90 seconds, so that the Game Server can repeat its reports.
+
+## Events between modules
+
+A module that tells others what happened stores an event in `outbox_event` with its change. `outbox_delivery` has a row for each consumer, and one for each account if the
+event is about several.
+
+- A delivery and its effect are committed together, so the effect happens once, however often it is tried. Events of an account arrive in their order.
+- A failed delivery is repeated with growing pauses, forever. The tenth failure writes a line of the level `error`.
+- Events are removed 90 days after their last delivery.
+
+The [contract](../../specs/007-game-sessions/contracts/domain-events.md) has the envelope and every event.
+
 ## Migrations
 
 - One file for each change in `packages/database/src/migrations`, in order, listed in `migrate.ts`. A merged migration is never edited.

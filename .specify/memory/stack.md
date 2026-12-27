@@ -53,6 +53,7 @@ What the project uses today. Versions are in the linked files and are not repeat
 |---|---|---|---|
 | Build | Vite | [`vite`](../../apps/game-sandbox/package.json) | [ADR-0014](adr/0014-build-and-deploy-each-game-independently.md) |
 | Connection to the platform | postMessage and a protocol of our own | [`PROTOCOL`](../../packages/game-protocol/src/messages.ts) | [ADR-0008](adr/0008-connect-games-through-a-versioned-postmessage-protocol.md) |
+| Relay between a game and the Game Server, in the page | WebSocket of the browser and `play-protocol` | [`play-protocol`](../../packages/game-host/package.json) | [ADR-0027](adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md) |
 | Meteor Rush | Phaser | [`phaser`](../../games/meteor-rush/package.json) | [ADR-0014](adr/0014-build-and-deploy-each-game-independently.md) |
 | Dungeon Run | PixiJS | [`pixi.js`](../../games/dungeon-run/package.json) | [ADR-0014](adr/0014-build-and-deploy-each-game-independently.md) |
 
