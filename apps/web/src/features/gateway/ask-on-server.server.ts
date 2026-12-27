@@ -1,4 +1,4 @@
-import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
+import { getRequest } from "@tanstack/react-start/server";
 import type { z } from "zod";
 
 import { readWebConfig } from "../../config.server.ts";
@@ -22,8 +22,6 @@ export async function askForPlayer<Schema extends z.ZodType>(
   const request = getRequest();
   const cookie = request.headers.get("cookie");
   if (readSessionToken(cookie) === undefined) return undefined;
-  // The page is about one person now.
-  setResponseHeader("cache-control", "private, no-store");
   const question = new Request(new URL(`/api/v1${path}`, request.url), {
     headers: { accept: "application/json", cookie: cookie ?? "" },
   });

@@ -12,7 +12,7 @@ import { createPictures, type Locale } from "../../pictures.ts";
 import type { FindDestination } from "./targets.ts";
 
 /** How content looks from outside. */
-export interface Presentation {
+interface Presentation {
   readonly locale: Locale;
   /** The public address in front of the path of a picture. */
   readonly mediaUrl: string;

@@ -15,7 +15,7 @@ import type { LobbyVisitor } from "./select-content.ts";
 import type { TargetSources } from "./targets.ts";
 
 /** The level of a player in the season of an instant. */
-export type ReadLevel = (tx: Transaction, accountId: string, instant: Date) => Promise<number>;
+type ReadLevel = (tx: Transaction, accountId: string, instant: Date) => Promise<number>;
 
 export interface ContentRoutesOptions extends TargetSources {
   readonly database: Database;

@@ -6,7 +6,7 @@ import { siteSettings } from "../administration/index.ts";
 import { readPublishedPages } from "./entries.ts";
 
 /** The season that is running, with its name in every language. */
-export interface RunningSeason {
+interface RunningSeason {
   readonly id: string;
   readonly name: Readonly<Record<Locale, string>> | null;
   readonly theme: string;
