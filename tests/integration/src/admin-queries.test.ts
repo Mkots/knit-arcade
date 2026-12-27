@@ -80,6 +80,7 @@ const readSessions = async (query = "") => {
 };
 
 describe("A player", () => {
+  // [test:content-management/fr-016#1]
   it("is found by each exact value, without the email address if the right is missing", async () => {
     const { id, email } = await platform.createPlayer();
     const found = await all().search("accountId", id.toUpperCase());

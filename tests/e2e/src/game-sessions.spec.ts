@@ -20,7 +20,7 @@ const details = (page: Page) => page.getByRole("region", { name: "How it went" }
 /** What the features behind the settlement store in a session. */
 const effects = (loyalty: object) => ({
   loyalty,
-  progression: { xp: 86 },
+  progression: { xp: 86, boosted: false, activeDayXp: 0, levels: [] },
   tournament: null,
 });
 
@@ -58,7 +58,7 @@ test("A settled and a refunded session explain what they cost and returned", asy
     "Paid75 beads",
     "Won54 beads",
     "Stitches75",
-    "Experience86",
+    "You gained 86 XP.",
   ]) {
     await expect(details(page)).toContainText(text);
   }
@@ -86,6 +86,7 @@ test("A guest is asked to sign in", async ({ page }) => {
   await expect(page).toHaveURL("/sign-in?to=%2Fsessions");
 });
 
+// [test:game-sessions/fr-020-empty#1]
 test("A player without a past session is led to the games", async ({ page }) => {
   await registerPlayer(page);
   await open(page, "/sessions");
@@ -110,10 +111,15 @@ function settle(session: GameSession): GameSession {
       payout: 4,
       returned: 0,
     },
-    effects: { loyalty: { stitches: 10 }, progression: { xp: 13 }, tournament: null },
+    effects: {
+      loyalty: { stitches: 10 },
+      progression: { xp: 13, boosted: false, activeDayXp: 0, levels: [] },
+      tournament: null,
+    },
   };
 }
 
+// [test:game-sessions/fr-020-loading#1]
 test("The result waits for the settlement and shows the numbers of the game meanwhile", async ({
   page,
 }) => {
@@ -132,10 +138,11 @@ test("The result waits for the settlement and shows the numbers of the game mean
   platform.session = settle(platform.session);
   await expect(main).toContainText("Won4 beads");
   await expect(main).toContainText("Stitches10");
-  await expect(main).toContainText("Experience13");
+  await expect(main).toContainText("You gained 13 XP.");
   await expect(main).toContainText("Score120");
 });
 
+// [test:game-sessions/fr-020-provisional#1]
 test("The stitches of a session before the closing of the last season are provisional", async ({
   page,
 }) => {
@@ -152,6 +159,7 @@ test("The stitches of a session before the closing of the last season are provis
   );
 });
 
+// [test:game-sessions/fr-020-keyboard#1]
 test("A player opens a past session with the keyboard only", async ({ page }) => {
   const email = await registerPlayer(page);
   for (let index = 0; index < 21; index += 1) {
@@ -177,6 +185,7 @@ test("A player opens a past session with the keyboard only", async ({ page }) =>
   await expect(details(page)).toContainText("Won54 beads");
 });
 
+// [test:game-sessions/fr-020-phone#1]
 test("The past sessions fit on a phone with a width of 320 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   const email = await registerPlayer(page);

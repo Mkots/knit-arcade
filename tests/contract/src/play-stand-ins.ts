@@ -5,6 +5,7 @@ import {
   type PaidSession,
   type PlaySession,
   type PlayState,
+  type SavedGames,
 } from "@knit-arcade/game-host";
 import type { EventName } from "@knit-arcade/game-protocol";
 import type { GameConnection } from "@knit-arcade/game-sdk";
@@ -148,7 +149,11 @@ interface Frame {
 const GROUPS = ["play", "purchases", "storage", "progress"] as const;
 
 /** A frame with a game that can play sessions. Without a platform, it plays demos. */
-export function openFrame(paid?: PaidSession, confirmPurchase?: ConfirmPurchase): Frame {
+export function openFrame(
+  paid?: PaidSession,
+  confirmPurchase?: ConfirmPurchase,
+  savedGames?: SavedGames,
+): Frame {
   const windows = createWindowPair();
   const server = standInForGameServer();
   const states: PlayState[] = [];
@@ -167,6 +172,7 @@ export function openFrame(paid?: PaidSession, confirmPurchase?: ConfirmPurchase)
       openSocket: server.openSocket,
       ...(paid === undefined ? {} : { paid }),
       ...(confirmPurchase === undefined ? {} : { confirmPurchase }),
+      ...(savedGames === undefined ? {} : { savedGames }),
       onPlayChange: (state) => states.push(state),
     },
   );
@@ -195,8 +201,9 @@ export async function openRunningFrame(
   paid?: PaidSession,
   fields: Partial<Welcome> = {},
   confirmPurchase?: ConfirmPurchase,
+  savedGames?: SavedGames,
 ) {
-  const frame = openFrame(paid, confirmPurchase);
+  const frame = openFrame(paid, confirmPurchase, savedGames);
   const game = await frame.load();
   const play = expectPlay(game);
   await play.ready("1.2.0");

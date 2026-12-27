@@ -182,8 +182,7 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 
 | Requirement | Missing |
 |---|---|
-| FR-012 | The kinds of 011 to 013, 021 and 026, each added by its feature. Items, banners, promo tiles, pages and reward calendars have their forms |
-| FR-016 | `levelOf` of 011 |
+| FR-012 | The kinds of 011 to 013 and 021, each added by its feature. Items, banners, promo tiles, pages, reward calendars and seasons have their forms |
 | SC-002 | T058 |
 
 | Tag | Place |
@@ -191,7 +190,5 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 | `impl:content-management/fr-012` | `createTakeOverEndpoint` in apps/cms/src/documents/take-over.ts |
 | `test:content-management/fr-012` | "of $slug can be taken over, edited and published" in tests/integration/src/cms-kinds.test.ts |
 | `test:content-management/fr-012-shipped` | "keep the picture of a shipped document until another one is chosen" in tests/integration/src/cms-kinds.test.ts |
-| `impl:content-management/fr-016` | `findPlayer` in apps/api/src/modules/administration/players.ts |
-| `test:content-management/fr-016` | "is found by each exact value, …" in tests/integration/src/admin-queries.test.ts |
 
 The page for tournaments asks for the identifier. It can show the name with the form for tournaments, which is a part of FR-012.

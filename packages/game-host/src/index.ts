@@ -18,6 +18,7 @@ export {
   type PaidSession,
   type Refusal,
   refuse,
+  type SavedGames,
   succeed,
   type Tickets,
 } from "./services.ts";

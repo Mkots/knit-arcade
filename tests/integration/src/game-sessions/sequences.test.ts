@@ -13,15 +13,18 @@ import {
 } from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
+import { startLoyalty, type TestLoyalty } from "../loyalty-fixture.ts";
 import { findBreaches } from "../properties/invariants.ts";
-import { SECOND, startSessions, type TestSessions } from "./fixture.ts";
+import { SECOND } from "./fixture.ts";
+import { readGrants } from "./stand-ins.ts";
 
 const SEQUENCES = 1000;
 const AT_ONCE = 8;
 
-let platform: TestSessions;
+// With the real loyalty, because the rules compare its grants with the ledger.
+let platform: TestLoyalty;
 beforeAll(async () => {
-  platform = await startSessions();
+  platform = await startLoyalty();
   await platform.passTime(120 * SECOND);
 });
 afterAll(() => platform[Symbol.asyncDispose]());
@@ -164,7 +167,9 @@ async function expectExplained(player: string): Promise<number> {
     expect((await platform.readEvents(id)).map(({ name }) => name)).toEqual([
       `game_session.${state}`,
     ]);
-    expect(Object.keys(await platform.readGrants(id)).length > 0).toBe(state === "settled");
+    expect(Object.keys(await readGrants(platform.database, id)).length > 0).toBe(
+      state === "settled",
+    );
   }
   expect((await platform.balances(player)).beads).toBe(beads);
   expect(await findBreaches(platform.database, [player])).toEqual([]);

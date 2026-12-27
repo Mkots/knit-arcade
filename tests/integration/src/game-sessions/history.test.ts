@@ -39,6 +39,7 @@ async function playOften(player: string, count: number): Promise<string[]> {
 }
 
 describe("The past sessions", () => {
+  // [test:game-sessions/fr-020#1]
   it("are read in pages of 20, newest first, without the open one and those of others", async () => {
     const [player, other] = [await platform.createPlayer(), await platform.createPlayer()];
     const ids = await playOften(player, 45);
@@ -73,7 +74,11 @@ describe("The past sessions", () => {
       stake: 10,
       continues: [],
       result: { outcome: "defeated", score: 1728, performance: 667, payout: 10, returned: 0 },
-      effects: { loyalty: { stitches: 10 }, progression: { xp: 667 }, tournament: null },
+      effects: {
+        loyalty: { stitches: 10 },
+        progression: { xp: 667, boosted: false, activeDayXp: 0, levels: [] },
+        tournament: null,
+      },
       refund: null,
     });
   });

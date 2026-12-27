@@ -155,6 +155,14 @@ async function createPlayerWithEverything() {
       values (${randomUUID()}, ${accountId}, 'xp', ${now}, ${later}, ${grantId})`,
     sql`insert into platform.calendar_day
       values (${accountId}, '2027-01-04', 'claimed', null, ${randomUUID()}, ${now}, ${grantId})`,
+    sql`insert into platform.loyalty_grant
+      values (${randomUUID()}, ${accountId}, 'session', ${session.id}, ${session.id}, '2027-01', ${now},
+        50, 1000, 1000, 50, false, null, null, ${now})`,
+    sql`insert into platform.season_progress values (${accountId}, '2027-01', 200, ${now})`,
+    sql`insert into platform.xp_award
+      values (${accountId}, 'session', ${session.id}, '2027-01', 200, 1000, 200, 200, ${now}, ${now})`,
+    sql`insert into platform.level_reward
+      values (${accountId}, '2027-01', 2, 'session', ${session.id}, null, false, ${now})`,
     sql`insert into platform.player_game_statistics
       values (${accountId}, 'meteor-rush', 3, 1728, 720)`,
     sql`insert into platform.player_counted_session values (${session.id}, ${accountId})`,
@@ -169,6 +177,8 @@ async function createPlayerWithEverything() {
       values (${session.id}, ${tournamentId}, ${accountId}, 'meteor-rush', ${earlier}, 720)`,
     sql`insert into platform.tournament_result
       values (${tournamentId}, ${accountId}, 2, 720, 1, 30)`,
+    sql`insert into platform.saved_game
+      values (${accountId}, 'meteor-rush', 1, 1, ${JSON.stringify({ journal: nickname })}, ${now})`,
     sql`insert into platform.outbox_event (id, name, version, occurred_at, account_id, payload, stored_at)
       values (${eventId}, 'game_session.settled', 1, ${now}, ${accountId}, '{}', ${now})`,
     sql`insert into platform.outbox_delivery
@@ -205,6 +215,13 @@ it("An export has a part for every module with data of the player", async () => 
       boosters: [{ kind: "xp" }],
     },
     tournaments: [{ name: { en: "Winter Weekend" }, paidBeads: 50, place: 2, attempts: [{}] }],
+    loyalty: [{ cause: "session", base: 50, amount: 50 }],
+    progression: {
+      seasons: [{ season: "2027-01", level: 2, xp: 200 }],
+      awards: [{ source: "session", xp: 200 }],
+      levelRewards: [{ level: 2 }],
+    },
+    savedGames: [{ gameId: "meteor-rush", revision: 1, document: { journal: expect.any(String) } }],
   });
   expect(JSON.stringify(body)).not.toContain(accountId);
   expect(JSON.stringify(body)).not.toContain("wrote from");

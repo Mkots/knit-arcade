@@ -158,6 +158,74 @@ const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
+    owner: "009 loyalty",
+    rule: "each grant and each correction is in the ledger with its amount, and nothing else is",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select * from (
+          select recorded.kind, recorded.reference_id as grant_id, posting.amount
+          from platform.ledger_transaction as recorded
+          join platform.ledger_posting as posting on posting.transaction_id = recorded.id
+          where posting.side = 'player' and recorded.account_id = any(${players}::uuid[])
+            and recorded.kind like 'loyalty\\_%'
+        ) as recorded
+        full join (
+          select id::text as grant_id, amount as expected, case cause
+            when 'session' then 'loyalty_session'
+            when 'active_day' then 'loyalty_activity'
+            else 'loyalty_tournament' end as kind
+          from platform.loyalty_grant where account_id = any(${players}::uuid[])
+          union all
+          select id::text, correction, 'loyalty_season_topup'
+          from platform.loyalty_grant
+          where correction > 0 and account_id = any(${players}::uuid[])
+        ) as granted using (kind, grant_id)
+        where amount is distinct from expected`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "011 progression",
+    rule: "the XP of a season are the sum of its awards",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select account_id, season_id, progress.xp, awarded.xp as awarded
+        from (select * from platform.season_progress where account_id = any(${players}::uuid[]))
+          as progress
+        full join (
+          select account_id, season_id, sum(xp) as xp from platform.xp_award
+          where account_id = any(${players}::uuid[]) group by account_id, season_id
+        ) as awarded using (account_id, season_id)
+        where progress.xp is distinct from awarded.xp`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "011 progression",
+    rule: "each reached level has one reward with its bundle, and no other level has one",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select * from (
+          select account_id, season_id, level from platform.season_progress
+          cross join generate_series(2, 60) as level
+          where account_id = any(${players}::uuid[])
+            and xp >= 200 * (level - 1) + 25 * (level - 1) * (level - 2)
+        ) as reached
+        full join (
+          select account_id, season_id, level::integer from platform.level_reward
+          where account_id = any(${players}::uuid[])
+        ) as rewarded using (account_id, season_id, level)
+        full join (
+          select account_id, split_part(source_key, ':', 2) as season_id,
+            split_part(source_key, ':', 3)::integer as level, beads
+          from platform.reward_grant
+          where source = 'level' and account_id = any(${players}::uuid[])
+        ) as granted using (account_id, season_id, level)
+        where reached is null or rewarded is null or beads is distinct from 50`.execute(database);
+      return rows;
+    },
+  },
+  {
     owner: "021 tournaments",
     rule: "each entry, prize and returned entry is in the ledger with its amount, and nothing else is",
     findBreaches: async (database, players) => {

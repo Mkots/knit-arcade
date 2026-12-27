@@ -170,25 +170,5 @@ Phases 1 to 4. A player can play for a stake, gets the payout, and loses nothing
 
 ## What waits for other features
 
-T030 is done except for three neighbours: the condition for the closing of a season goes to 026, `sessionsForAdmin` to 023, and guard, switch and participants come
-from the features below. `hasOpenSessions`, `settledSessions` and `sessionsForAdmin` are ready in apps/api/src/modules/game-sessions/queries.ts.
-
-## Tags that are still to be set
-
-FR-015 and FR-020 are built and tested, but the running platform does not have their neighbours yet. Their tags follow, and the
-requirement leaves the list in spec.md, as soon as apps/api/src/main.ts passes the real ones:
-
-| Requirement | Waits for |
-|---|---|
-| FR-015 | The participants of 009 and 011. Until then a settlement grants no stitches and no XP. The one of 021 is connected |
-| FR-020 | The stitches and XP of 009 and 011, and the loyalty page of 009, to which the note about provisional stitches leads |
-
-| Tag | Place |
-|---|---|
-| `impl:game-sessions/fr-015` | `settle` in apps/api/src/modules/game-sessions/settle.ts |
-| `test:game-sessions/fr-015` | "records the result, pays, and grants stitches, XP and tournament score together" in tests/integration/src/game-sessions/settlement.test.ts |
-| `test:game-sessions/fr-015-blocked` | "does not depend on a block of the account or a withdrawal of the game" in the same file |
-| `test:game-sessions/fr-015-rollback` | The `it.each` about loyalty, progression and tournament in the same file |
-| `impl:game-sessions/fr-020` | `readEndedSessions` in apps/api/src/modules/game-sessions/read.ts |
-| `test:game-sessions/fr-020` | "are read in pages of 20, newest first, …" in tests/integration/src/game-sessions/history.test.ts |
-| `test:game-sessions/fr-020-empty`, `-loading`, `-provisional`, `-keyboard`, `-phone` | The tests with the names of the scenarios in tests/e2e/src/game-sessions.spec.ts. The third one is "The stitches of a session before the closing of the last season are provisional" |
+T030 is done except for the condition for the closing of a season, which goes to 026. `hasOpenSessions`, `settledSessions` and `sessionsForAdmin` are ready in
+apps/api/src/modules/game-sessions/queries.ts.

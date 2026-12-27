@@ -4,9 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation. Review by a person is open
-
-**Not implemented yet**: FR-015, FR-020
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: players choose a stake, the payout follows from stake and result, continues and extra attempts can be bought, a
 confirmed technical failure is refunded automatically, and guests play the same games without rewards.

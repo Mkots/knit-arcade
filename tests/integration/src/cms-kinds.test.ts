@@ -4,6 +4,7 @@ import { settingsKind } from "@knit-arcade/api/administration";
 import { createContentKinds } from "@knit-arcade/api/content";
 import { createCalendarKind } from "@knit-arcade/api/daily-rewards";
 import { createCatalogKinds } from "@knit-arcade/api/game-catalog";
+import { createSeasonKind } from "@knit-arcade/api/seasons";
 import { createItemKind } from "@knit-arcade/api/shop";
 import { documentKinds } from "@knit-arcade/cms";
 import { SETTINGS_ID } from "@knit-arcade/contracts";
@@ -49,6 +50,7 @@ const shippedPicture = {
   alt: { en: "A cap" },
 };
 const shippedId = newId();
+const levelTrackId = newId();
 
 interface Example {
   /** A complete document, which is in force before the CMS knows it. */
@@ -115,6 +117,18 @@ const examples: Readonly<Record<string, Example>> = {
     first: { title: "About us" },
     second: { description: "What the arcade is" },
   },
+  // The level track of a season is fixed as soon as it starts, so this one never does.
+  seasons: {
+    inForce: {
+      seasonId: "2999-02",
+      name: { en: "From before" },
+      description: { en: "The coldest month of the workshop." },
+      theme: "winter",
+      levelTrackId,
+    },
+    first: { name: "Frost and Fibre", theme: "classic" },
+    second: { description: "", levelTrackId: "" },
+  },
   calendars: {
     inForce: {
       month: "2027-01",
@@ -160,6 +174,10 @@ beforeAll(async () => {
       settingsKind,
       createThingKind(),
       createCalendarKind({ clock: () => new Date() }),
+      createSeasonKind({
+        clock: () => new Date(),
+        levelTracks: { exists: (_tx, id) => Promise.resolve(id === levelTrackId) },
+      }),
       createItemKind({ clock: () => new Date(), logger: pino({ level: "silent" }) }),
       ...createContentKinds({
         clock: () => new Date(),
@@ -383,6 +401,35 @@ describe("the kinds of documents", () => {
     expect(readPublication(await mara.publish("calendars", copy.id, 1))).toMatchObject({
       state: "refused",
       reasons: [{ field: "month", code: "not_unique" }],
+    });
+  });
+
+  it("give a season its character, and name what the platform does not allow", async () => {
+    const { id } = readSaved(await mara.create("seasons", { seasonId: "2999-03", name: "Me" }));
+    const { state, reasons } = readPublication(await mara.publish("seasons", id, 1));
+    expect(state).toBe("refused");
+    expect(reasons?.map(({ field }) => field).toSorted()).toEqual(["name.en", "theme"]);
+
+    const values = { name: "Spring Threads", theme: "spring", levelTrackId: newId() };
+    readSaved(await mara.save("seasons", id, { version: 1, ...values }));
+    expect(readPublication(await mara.publish("seasons", id, 2))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "levelTrackId", code: "unknown_reference" }],
+    });
+    readSaved(await mara.save("seasons", id, { version: 2, levelTrackId: null }));
+    expect(readPublication(await mara.publish("seasons", id, 3)).state).toBe("accepted");
+    expect((await readInForce("season", id))?.document).toEqual({
+      seasonId: "2999-03",
+      name: { en: "Spring Threads" },
+      description: null,
+      theme: "spring",
+      levelTrackId: null,
+    });
+
+    readSaved(await mara.save("seasons", id, { version: 3, seasonId: "2999-04" }));
+    expect(readPublication(await mara.publish("seasons", id, 4))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "seasonId", code: "not_changeable" }],
     });
   });
 
