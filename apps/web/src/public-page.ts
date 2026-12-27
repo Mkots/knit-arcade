@@ -14,18 +14,18 @@ type Status = PublicAnswer<unknown>["status"];
 
 /**
  * Says that others may keep this page, which is the same for every guest, and that a page without its content is only a failure. The
- * shortest time of all that belongs to a page counts.
+ * shortest time of all that belongs to a page counts. A page whose content ends soon gives its own limit.
  */
 export const describeFreshness = createIsomorphicFn()
-  .server((status: Status) => {
+  .server((status: Status, maxSeconds: number = MAX_SHARED_SECONDS) => {
     if (status === "unavailable") {
       setResponseStatus(503);
       setResponseHeader("retry-after", String(RETRY_SECONDS));
     }
     // Without the backend the page is not kept, so that its return is visible at once.
-    shareFor(status === "current" ? MAX_SHARED_SECONDS : 0);
+    shareFor(status === "current" ? maxSeconds : 0);
   })
-  .client((_status: Status) => {});
+  .client((_status: Status, _maxSeconds?: number) => {});
 
 /** Says that nobody may keep this page, because a part of it is older than it could be. */
 export const keepPrivate = createIsomorphicFn()

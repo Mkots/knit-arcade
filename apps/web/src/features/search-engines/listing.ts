@@ -7,6 +7,7 @@ const LISTED = new Map<string, readonly string[]>([
   ["/games/$gameId", []],
   ["/tournaments/", []],
   ["/rankings", []],
+  ["/season", []],
   ["/pages/$slug", []],
 ]);
 
