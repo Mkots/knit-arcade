@@ -6,32 +6,36 @@ import { createGame, publish } from "./games.ts";
 import { createNetwork, expect, registerPlayer, test } from "./player.ts";
 import { open } from "./shell.ts";
 
-const GAME = "paid-counter";
 const LIMIT_MS = 3000;
 const PLAYERS = 10;
 /** As many as the platform lets one player start within a minute. */
 const SESSIONS_EACH = 10;
 
-const change = createGame(GAME, "Paid Counter", {
-  entryUrl: `${COUNTER}/`,
-  capabilities: ["play"],
-  module: { id: "counter", major: 1 },
-  maxScore: 100,
-});
+// Both tests share the servers and the game.
+test.describe.configure({ mode: "serial" });
 
+let gameId: string;
+let change: ReturnType<typeof createGame>;
 let servers: Awaited<ReturnType<typeof startCounterServers>>;
 test.beforeAll(async () => {
+  gameId = `paid-counter-${test.info().project.name}`;
+  change = createGame(gameId, "Paid Counter", {
+    entryUrl: `${COUNTER}/`,
+    capabilities: ["play"],
+    module: { id: gameId, major: 1 },
+    maxScore: 100,
+  });
   servers = await startCounterServers("paid");
   await publish(change());
 });
 test.afterAll(async () => {
-  await publish(change({ state: "hidden" }));
   await servers[Symbol.asyncDispose]();
+  await publish(change({ state: "hidden" }));
 });
 
 test("A player pays for a game, wins, and sees the payout", async ({ page }) => {
   await registerPlayer(page);
-  await open(page, `/games/${GAME}`);
+  await open(page, `/games/${gameId}`);
   await page.getByRole("radio", { name: /50/ }).check();
   await page.getByRole("button", { name: "Play with this stake" }).click();
   const game = page.frameLocator('iframe[title="Paid Counter"]');
@@ -51,11 +55,11 @@ test("A player pays for a game, wins, and sees the payout", async ({ page }) => 
 /** Plays one session as the page of a player does, and returns the milliseconds from its end to the settled result. */
 async function measure(page: Page): Promise<number> {
   return page.evaluate(
-    async ({ gameId, play }) => {
+    async ({ game, play }) => {
       const start = await fetch("/api/v1/game-sessions", {
         method: "POST",
         headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
-        body: JSON.stringify({ gameId, stake: 10, tournamentId: null }),
+        body: JSON.stringify({ gameId: game, stake: 10, tournamentId: null }),
       });
       if (!start.ok) throw new Error(`The start was answered with ${start.status}`);
       const { session, ticket } = await start.json();
@@ -63,7 +67,13 @@ async function measure(page: Page): Promise<number> {
       const socket = new WebSocket(`${play}/v1/play`);
       socket.addEventListener("open", () =>
         socket.send(
-          JSON.stringify({ type: "hello", gameId, clientVersion: "1.0.0", mode: "paid", ticket }),
+          JSON.stringify({
+            type: "hello",
+            gameId: game,
+            clientVersion: "1.0.0",
+            mode: "paid",
+            ticket,
+          }),
         ),
       );
       socket.addEventListener("message", ({ data }) => {
@@ -87,7 +97,7 @@ async function measure(page: Page): Promise<number> {
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
     },
-    { gameId: GAME, play: PLAY },
+    { game: gameId, play: PLAY },
   );
 }
 

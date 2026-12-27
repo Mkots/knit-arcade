@@ -10,7 +10,7 @@ import type { GameManifest } from "@knit-arcade/game-protocol";
 import { Button } from "@knit-arcade/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBlocker } from "@tanstack/react-router";
-import { type ReactElement, useEffect, useRef, useState } from "react";
+import { type ReactElement, type RefObject, useEffect, useRef, useState } from "react";
 
 import { sessionTexts } from "../../texts/play.ts";
 import { gameSessionQuery } from "../game-sessions/session-queries.ts";
@@ -53,6 +53,7 @@ function PlayFrame(props: PlayFrameProps): ReactElement {
   const isOpen = game.status === "loading" || game.status === "connected";
   const isRunning = isOpen && ["active", "paused", "offered"].includes(play.status);
   const question = useLeaveQuestion(isPaid && isRunning);
+  useReturnToGame(purchase !== undefined, container);
 
   // [impl:game-integration/fr-009#1]
   const mayLeave = async (): Promise<boolean> => !(isPaid && isRunning) || question.ask();
@@ -72,8 +73,8 @@ function PlayFrame(props: PlayFrameProps): ReactElement {
       <div ref={area} hidden={!isOpen} className="flex w-full flex-col items-start gap-6">
         <div
           ref={container}
-          inert={purchase !== undefined}
-          className="bg-linen sm:rounded-patch shadow-patch -mx-4 h-120 w-[calc(100%+2rem)] overflow-hidden *:size-full sm:mx-0 sm:aspect-video sm:h-auto sm:w-full"
+          // An inert frame still gets the keys of the player if its game takes the focus. A frame without a box cannot take it.
+          className={`bg-linen sm:rounded-patch shadow-patch -mx-4 h-120 w-[calc(100%+2rem)] overflow-hidden *:size-full sm:mx-0 sm:aspect-video sm:h-auto sm:w-full ${purchase === undefined ? "" : "*:hidden"}`}
         />
         {isOpen && (
           <Button
@@ -99,6 +100,15 @@ function PlayFrame(props: PlayFrameProps): ReactElement {
       <PurchaseDialog question={purchase} game={manifest.title} />
     </>
   );
+}
+
+/** Gives the focus back to the game after a question. The dialog cannot do that, because the frame was hidden meanwhile. */
+function useReturnToGame(isAsked: boolean, container: RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    if (!isAsked) return;
+    const frame = container.current?.querySelector("iframe");
+    return () => frame?.focus();
+  }, [isAsked, container]);
 }
 
 /** Opens the game, and follows what happens in its frame. */

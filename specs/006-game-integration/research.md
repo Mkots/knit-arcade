@@ -29,10 +29,12 @@ Playwright for `page.routeWebSocket`. Everything marked as assumed was not tried
 
 ## Confirmation outside of the frame
 
-- **Decision**: a native `<dialog>` opened as a modal by the shared dialog of the app shell. The frame gets `inert` in addition.
+- **Decision**: a native `<dialog>` opened as a modal by the shared dialog of the app shell. The frame has no box (`display: none`) while the question is open.
 - **Rationale**: a modal dialog makes the rest of the page inert, and focus and Escape work without a library. The delay of 500 milliseconds and the focus on refusing stop a
   game from placing its own button where the confirmation will appear.
-- **Assumed**: `inert` also stops input to a cross-origin frame in Chromium. The end-to-end test of FR-011 checks it first.
+- **Measured** on 2026-12-27 in Chromium: neither a modal dialog nor `inert` stops a game that calls `focus()` itself. Its frame then gets every key, and the dialog none. `visibility: hidden`, `content-visibility`
+  and taking the focus back at once do not help either. A frame of the same site without a box cannot take the focus, and its place in the page stays. The end-to-end test of FR-011 checks it.
+- **Limit**: a frame of another site can still take the focus in Chromium. All games of the platform run on subdomains of its own site.
 - **Alternatives**: a separate window or page would interrupt the game.
 
 ## Restrictions of the frame

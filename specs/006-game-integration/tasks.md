@@ -65,7 +65,7 @@ Messages, rights and limits. Every story needs them.
 - [x] T028 [P] [US2] Test the confirmation in a browser in tests/e2e/src/purchases.spec.ts, with axe in both themes, and that a request alone charges nothing in tests/contract/src/purchase-request.test.ts: "A purchase is only made after the confirmation of the player" (`test:game-integration/fr-010`, `test:game-integration/fr-010-browser`), "Two quick taps at the moment when the confirmation opens" (`test:game-integration/fr-011`), "A purchase is confirmed and refused with the keyboard alone" (`test:game-integration/sc-002`), "A purchase is confirmed on a screen that is 320 pixels wide" (`test:game-integration/sc-002`) (depends on T011, T005) (`req:game-integration/fr-010#1`, `req:game-integration/fr-011#1`, `req:game-integration/sc-002#1`) (tag)
 - [x] T029 [US2] Write the rules of purchases, with occasions, reasons, time limits and a continue that was paid before a reload, in packages/game-host/src/purchases.ts and packages/game-host/src/play-session.ts (depends on T019, T018) (`req:game-integration/fr-012#1`, `req:game-integration/fr-013#1`, `req:game-integration/fr-014#1`) (tag)
 - [x] T030 [US2] Send continue and extra attempt with one key for each purchase in apps/web/src/features/play/platform-services.ts (depends on T021) (`req:game-integration/fr-014#1`)
-- [x] T031 [US2] Build the confirmation with price and balance, the delay of 500 milliseconds and the inert frame in apps/web/src/features/play/purchase-dialog.tsx and apps/web/src/features/play/play-page.tsx (depends on T023) (`req:game-integration/fr-010#1`, `req:game-integration/fr-011#1`) (tag)
+- [x] T031 [US2] Build the confirmation with price and balance, the delay of 500 milliseconds and the hidden frame in apps/web/src/features/play/purchase-dialog.tsx and apps/web/src/features/play/play-page.tsx (depends on T023) (`req:game-integration/fr-010#1`, `req:game-integration/fr-011#1`) (tag)
 
 ## Phase 5: User Story 3 - Try a game without an account (P1)
 
@@ -104,7 +104,7 @@ Messages, rights and limits. Every story needs them.
 
 - Phases 1 and 2 come first. They change what every story uses.
 - User story 1 is the base. T029, T033, T037 and T042 name what they need from it. Stories 2 and 3 can then be built at the same time by different people, with care for packages/game-host/src/play-session.ts.
-- T028 checks first whether an inert frame gets no input. If it still does, the backdrop of the dialog covers the frame instead, and research.md is corrected.
+- T028 checked first whether an inert frame gets no input. It still does, so the frame is hidden while the question is open, see research.md.
 
 ## Parallel Work
 

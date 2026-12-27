@@ -20,14 +20,18 @@ export async function startCounterServers(program: keyof typeof PROGRAMS): Promi
     env: { PATH: process.env["PATH"] ?? "" },
     stdio: ["ignore", "pipe", "inherit"],
   });
-  await once(createInterface(child.stdout), "line", { signal: AbortSignal.timeout(30_000) });
-  return {
-    process: child,
-    [Symbol.asyncDispose]: async () => {
-      if (child.exitCode !== null) return;
-      const exited = once(child, "exit");
-      child.kill();
-      await exited;
-    },
+  const stop = async (): Promise<void> => {
+    if (child.exitCode !== null) return;
+    const exited = once(child, "exit");
+    child.kill();
+    await exited;
   };
+  try {
+    await once(createInterface(child.stdout), "line", { signal: AbortSignal.timeout(25_000) });
+  } catch (error) {
+    // Its ports would be taken for every later test.
+    await stop();
+    throw error;
+  }
+  return { process: child, [Symbol.asyncDispose]: stop };
 }

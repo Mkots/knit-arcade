@@ -16,7 +16,7 @@ Object.assign(process.env, {
   TICKET_PUBLIC_KEYS: await readFile(TICKET_KEYS_FILE, "utf8"),
   LOG_LEVEL: "warn",
 });
-await runGameServer(["counter"], WORKER);
+await runGameServer(["paid-counter-desktop", "paid-counter-phone"], WORKER);
 while (!(await isReady())) await new Promise((resolve) => setTimeout(resolve, 100));
 console.info("The counter game is ready");
 

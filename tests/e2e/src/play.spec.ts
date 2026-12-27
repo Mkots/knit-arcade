@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import type { GameSession } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
@@ -108,16 +110,17 @@ test("A game from the file is opened as a demo without a choice", async ({ page 
 test("A link to the play page is opened without a choice and leads to the page of the game", async ({
   page,
 }) => {
-  const change = createGame("linked-game", "Linked Game", { capabilities: ["play"] });
+  const gameId = `linked-${randomUUID().slice(0, 8)}`;
+  const change = createGame(gameId, "Linked Game", { capabilities: ["play"] });
   await publish(change());
   try {
     const { platform, server } = await preparePlayer(page);
-    await page.goto("/play/linked-game");
-    await expect(page).toHaveURL("/games/linked-game");
+    await page.goto(`/play/${gameId}`);
+    await expect(page).toHaveURL(`/games/${gameId}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Linked Game");
     // The address was replaced, so that the way back does not lead there again.
     await page.goBack();
-    await expect(page).not.toHaveURL(/linked-game/);
+    await expect(page).not.toHaveURL(new RegExp(gameId));
     expect(platform.charges()).toBe(0);
     expect(server.connections()).toBe(0);
   } finally {

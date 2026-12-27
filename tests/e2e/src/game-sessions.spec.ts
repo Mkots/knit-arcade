@@ -166,7 +166,7 @@ test("A player opens a past session with the keyboard only", async ({ page }) =>
     await expect(async () => {
       await page.keyboard.press("Tab");
       await expect(target).toBeFocused({ timeout: 100 });
-    }).toPass();
+    }).toPass({ intervals: [0] });
   };
   await tabTo("Show more", false);
   await page.keyboard.press("Enter");

@@ -79,9 +79,9 @@ test.describe("The confirmation is protected", () => {
   test("from quick taps and keys at the moment when it opens", async ({ page }) => {
     await page.clock.install();
     const { platform } = await openDefeat(page);
-    await ask(page);
     // The time of the page only passes with the test from here on.
-    await page.clock.pauseAt(Date.now() + 60_000);
+    await page.clock.pauseAt(Date.now() + 1000);
+    await ask(page);
     await question(page).waitFor();
     await expect(refuse(page)).toBeFocused();
     for (const button of [confirm(page), refuse(page)]) {
@@ -104,13 +104,14 @@ test.describe("The confirmation is protected", () => {
 
   test("from the game behind it, which gets no input", async ({ page }) => {
     const { server } = await openDefeat(page);
+    const frame = await page.locator("iframe").boundingBox();
+    if (frame === null) throw new Error("There is no frame");
     await ask(page);
     await isReady(page);
     const before = server.received.length;
-    const frame = await page.locator("iframe").boundingBox();
-    if (frame === null) throw new Error("There is no frame");
     // Beside the question, where the buttons of the game are.
     await page.mouse.click(frame.x + 5, frame.y + 5);
+    // A game may take the focus by itself, which an inert frame does not prevent.
     await gameIn(page)
       .getByRole("button", { name: "Leave the session" })
       .evaluate((button) => button.focus());
