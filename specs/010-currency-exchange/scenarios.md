@@ -30,9 +30,9 @@ with `no`, so that a reader knows that it was considered.
 | Exchange 0, −100, 50, 150 and 100.5 stitches | validation | yes | FR-002 | contracts/http-api.md | test:currency-exchange/fr-002 | | no |
 | Exchange 100 stitches with a balance of exactly 100 | boundary | yes | FR-003 | contracts/http-api.md | test:currency-exchange/fr-003-exact | | no |
 | A purchase takes the stitches between preview and confirmation | concurrency | yes | FR-003 | contracts/http-api.md | test:currency-exchange/fr-003-outdated | | no |
-| 10 000 stitches on a new day, then 100 more | boundary | yes | FR-004 | contracts/http-api.md | test:currency-exchange/fr-004 | | no |
-| Two exchanges of 6000 stitches at the same time | concurrency | yes | FR-004 | contracts/http-api.md | test:currency-exchange/fr-004-concurrent | | no |
-| Exchanges of 10 000 stitches at 23:59:59.999 and at 00:00:00.000 UTC | boundary | yes | FR-004 | contracts/http-api.md | test:currency-exchange/fr-004-midnight | | no |
+| 5000 stitches on a new day, then 100 more | boundary | yes | FR-004 | contracts/http-api.md | test:currency-exchange/fr-004 | | no |
+| Two exchanges of 3000 stitches at the same time | concurrency | yes | FR-004 | contracts/http-api.md | test:currency-exchange/fr-004-concurrent | | no |
+| Exchanges of 5000 stitches at 23:59:59.999 and at 00:00:00.000 UTC | boundary | yes | FR-004 | contracts/http-api.md | test:currency-exchange/fr-004-midnight | | no |
 | An exchange of yesterday is repeated today with the same key | retry | yes | FR-006 | contracts/http-api.md | test:currency-exchange/fr-006-next-day | | no |
 | The answer is lost, and the player closes the dialog and opens it again | retry | yes | FR-015 | contracts/http-api.md | test:currency-exchange/fr-015-closed | | no |
 | The same key arrives with 200 instead of 100 stitches | retry | yes | FR-006 | contracts/http-api.md | test:currency-exchange/fr-006-conflict | | no |

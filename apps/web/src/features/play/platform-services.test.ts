@@ -156,7 +156,7 @@ describe("An open session", () => {
 const wallet = (beads: number) => ({
   beads,
   stitches: 0,
-  refill: { state: "balance_sufficient", belowBeads: 10, fillsUpTo: 100, nextAt: null },
+  refill: { state: "balance_sufficient", belowBeads: 10, fillsUpTo: 500, nextAt: null },
 });
 
 /** Answers the two questions that come before the player is asked. */

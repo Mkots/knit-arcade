@@ -72,7 +72,7 @@ The first table has what the owner decided, and where it became a requirement. T
 | C20 | All days, weeks and seasons in UTC | One boundary for everybody, no days with 23 hours | 026 | |
 | C21 | A tournament has 1 to 3 games and a window of 1 hour to 14 days. The first entry needs five settled sessions | Covers daily, weekly and multi-game tournaments. New accounts cannot carry their starting balance to somebody else | 021 | Other limits in one requirement |
 | C22 | A blocked or deleted participant gets no place, and the entry stays in the pool | Others do not lose a part of the prizes | 021 | |
-| C23 | The refill needs a balance below 10 and no open paid session, and fills up to 100 | It is a way back into the game, no income | 008 | |
+| C23 | The refill needs a balance below 10 and no open paid session, and fills up to 500. The owner raised it from 100 after the first simulation | It is a way back into the game, no income | 008 | |
 | C24 | Three quests a day from the medians of 14 days, and a fixed trio below five sessions | Can be explained and reproduced | 013 | |
 | C25 | There are no quests for a season. Its goals are the seasonal achievements | One system for each kind of goal | 012, 013 | A kind of quest with a season as its period |
 | C26 | Stitches before the closing of the last season are provisional, and the difference is added later | Nobody waits, and nobody loses | 009, 026 | |

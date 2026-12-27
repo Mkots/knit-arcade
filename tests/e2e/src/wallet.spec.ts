@@ -15,7 +15,7 @@ const amount = (page: Page, name: "Beads" | "Stitches") =>
     .locator("dl > div")
     .filter({ has: page.getByText(name, { exact: true }) })
     .getByRole("definition");
-const refill = (page: Page) => page.getByRole("button", { name: "Fill up to 100 beads" });
+const refill = (page: Page) => page.getByRole("button", { name: "Fill up to 500 beads" });
 
 // [test:wallet/fr-012#1]
 test.describe("The wallet", () => {
@@ -51,7 +51,7 @@ test.describe("The wallet", () => {
     await expect(amount(page, "Beads")).toHaveText("9");
     await expect(refill(page)).toHaveAccessibleDescription(/You have fewer than 10 beads/);
     await refill(page).click();
-    await expect(amount(page, "Beads")).toHaveText("100");
+    await expect(amount(page, "Beads")).toHaveText("500");
     await expect(refill(page)).toHaveAttribute("aria-disabled", "true");
     await expect(refill(page)).toHaveAccessibleDescription(/possible from .*12:00\sAM UTC/);
     await expect(entries(page).first()).toContainText("Free refill");
@@ -111,7 +111,7 @@ test("A refill whose request was lost is repeated with the same key", async ({ p
   await expect(balance(page).getByRole("status")).toContainText("The refill did not work:");
   await expect(amount(page, "Beads")).toHaveText("0");
   await refill(page).click();
-  await expect(amount(page, "Beads")).toHaveText("100");
+  await expect(amount(page, "Beads")).toHaveText("500");
   expect(keys).toHaveLength(2);
   expect(keys[1]).toBe(keys[0]);
 });
@@ -139,9 +139,9 @@ test.describe("Everybody can use the wallet", () => {
     };
     const announcement = balance(page).getByRole("status");
     await expect(announcement).toBeEmpty();
-    await tabTo("Fill up to 100 beads");
+    await tabTo("Fill up to 500 beads");
     await page.keyboard.press("Enter");
-    await expect(announcement).toHaveText("You got 91 beads. Now you have 100 beads.");
+    await expect(announcement).toHaveText("You got 491 beads. Now you have 500 beads.");
     // The focus stays, and a second activation does nothing.
     await expect(refill(page)).toBeFocused();
     await expect(refill(page)).toHaveAttribute("aria-disabled", "true");

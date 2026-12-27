@@ -10,7 +10,7 @@
 Lighthouse, and the economy is checked with properties, simulations and load tests.
 
 > No complete load test of this specification has run yet, so its limits are targets. The first full simulation broke two limits, and the
-> [proposed corrections](../../docs/design/economy.md#proposed-corrections) wait for the owner. The descriptions of players are hypotheses.
+> [corrections](../../docs/design/economy.md#corrections) changed two numbers. The descriptions of players are hypotheses.
 
 ## Goal and Scope
 

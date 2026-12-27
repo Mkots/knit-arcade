@@ -14,7 +14,7 @@ The state of the page.
   "state": "available",
   "rate": { "stitches": 100, "beads": 5 },
   "balances": { "stitches": 2000, "beads": 40 },
-  "limit": { "perDay": 10000, "remaining": 9500, "resetsAt": "2027-01-05T00:00:00.000Z" },
+  "limit": { "perDay": 5000, "remaining": 4500, "resetsAt": "2027-01-05T00:00:00.000Z" },
   "largestAmount": 2000,
   "comparison": [
     { "rarity": "common", "stitches": 1500, "beads": 75 },

@@ -4,7 +4,7 @@ The numbers of the virtual economy, why they were chosen, and what follows from 
 column **Owner**. If this page and the requirement differ, the requirement is right and this page has a defect.
 
 > **All values are hypotheses.** They were checked by hand on this page and with one full simulation, which broke two limits. The
-> [proposed corrections](#proposed-corrections) wait for a decision of the owner. The
+> [corrections](#corrections) changed two numbers. The
 > [quality specification](../../specs/028-platform-quality/spec.md) owns the limits.
 
 Everything here was chosen by the design and not by the owner, except where a line says "owner".
@@ -18,13 +18,13 @@ Everything here was chosen by the design and not by the owner, except where a li
 | E03 | Stakes to choose from (owner: player chooses) | 10, 20, 50, 100 beads | 007 |
 | E04 | Payout | `floor(stake × performance × 3 / 2000)` beads, so at most 1.5 × stake | 007 |
 | E05 | Continue | 50 % of the stake, at most 2 for each session | 007 |
-| E06 | Daily refill (owner: once a day, up to a minimum) | When the balance is below 10 beads: up to 100 beads | 008 |
+| E06 | Daily refill (owner: once a day, up to a minimum) | When the balance is below 10 beads: up to 500 beads | 008 |
 | E07 | Stitches for spend, base | 1 for each bead of spend | 009 |
 | E08 | Stitches for an active day, base | 50 for the first settled session charged on a day | 009 |
 | E09 | Season multiplier (owner: from the level of the season before) | `1000 + 10 × (min(level, 51) − 1)` permille, so 1.0 to 1.5 | 026 |
 | E10 | Multiplier in the first season of a player | 1000 permille | 026 |
 | E11 | Booster | 1500 permille for 24 hours, for XP or for stitches | 014 |
-| E12 | Exchange (owner: one way) | 100 stitches to 5 beads, in multiples of 100, at most 10 000 stitches a day | 010 |
+| E12 | Exchange (owner: one way) | 100 stitches to 5 beads, in multiples of 100, at most 5000 stitches a day | 010 |
 | E13 | XP of a session (owner: proportional to spend) | 1 for each bead of spend | 011 |
 | E14 | XP of an active day, of a completed daily quest | 50, 50 | 011 |
 | E15 | XP of an achievement tier | bronze 100, silver 250, gold 500 | 011 |
@@ -91,7 +91,7 @@ time-limited ones add at most 8400 stitches and 6 loyalty boosters in a season, 
 **Spend, stitches, exchange, spend.** One bead of spend returns `r` beads as payout and `k` stitches, which are `k / 20` beads. At most,
 `k = 1.5 × 1.5 = 2.25`, so the exchange adds at most 11.25 %. An average player with `r = 0.75` stays at 0.8625 and cannot grow. The
 loop gains from `r > 0.8875`, a performance of 592, and only while the best multiplier and a booster are active; without them from `r > 0.95`, a performance of 634.
-The daily limit of the exchange caps this at 500 beads a day.
+The daily limit of the exchange caps this at 250 beads a day.
 
 **Buying back, reward, buying back.** Day `d` costs at least twice its stitches. For 100 stitches invested at most 50 return, so the chain ends. A
 day with a booster costs `2 × (40 + 4d) + 200`, for example 392 stitches for day 14, and returns 96 and a loyalty booster. It pays for itself when more than
@@ -103,7 +103,7 @@ settlement, so a refunded session is worth nothing and costs nothing. Provoking 
 **Level, beads, XP.** A level pays 50 beads. A player with the return `r` turns them into `50 / (1 − r)` beads of spend and as much XP: 200 for `r = 0.75`.
 Level 1 costs 200 XP and each further one 50 more, so the chain shrinks from the second level on. For `r ≥ 1` only time limits a player, which holds without levels as well.
 
-**Refill.** At most 100 beads a day, and only below 10. With `r = 0.75` this is about 400 beads of spend. Emptying the balance on purpose costs more than the refill gives.
+**Refill.** At most 500 beads a day, and only below 10. With `r = 0.75` this is about 2000 beads of spend. Emptying the balance on purpose costs more than the refill gives.
 
 **Exchange, shop and calendar compared.** 1500 stitches are a common item, 75 beads, or 11 missed days of about 70 stitches. The exchange is deliberately the
 worst use: it is a way out for a player without beads, not an income.
@@ -135,29 +135,24 @@ attempt is converted, then everything is added.
 The pool is `4 × 100 = 400`. The stakes, the payouts and the entry are three separate flows: D has the largest payout and no prize. C wins with three modest
 attempts, which shows the effect of the number of attempts.
 
-## Proposed corrections
+## Corrections
 
-**Proposed, not decided.** The values above stay in force until the owner decides.
-
-The full simulation ran on 2026-12-27 at commit `b94c21c` with 10 000 players, four seasons and ten seeds. The first season only fills the
+The first full simulation ran on 2026-12-27 at commit `b94c21c` with 10 000 players, four seasons and ten seeds. The first season only fills the
 model, so each measure has 30 values. Two limits broke, and every other one was met. No exploitation paid.
 
 | Broken limit | Result | Cause |
 |---|---|---|
-| Heavy players can play in at least 95 % of the cases in which they want to | 90.7 to 92.7 %, missed in 30 of 30 | Those with less skill run out of beads, and 100 beads a day are soon spent |
+| Heavy players can play in at least 95 % of the cases in which they want to | 90.7 to 92.7 %, missed in 30 of 30 | Those with less skill run out of beads, and the refill of 100 beads was soon spent |
 | The supply grows by at most 1000 beads for each active player in a season | 875 to 1051, missed in 9 of 30 | Optimizers are 2 % of the players and cause about 600 of the 975 beads of the mean |
 
-One number is proposed for each. The effect of a number alone comes from a shorter run with the seed that had the largest growth, over the same seasons:
+The owner decided on 2026-12-28 to change one number for each. The effect of a number alone comes from a shorter run with the seed that had the largest
+growth, over the same seasons:
 
-| Number | Today | Proposed | Heavy players can play | Growth of the supply |
+| Number | Before | Now | Heavy players can play | Growth of the supply |
 |---|---|---|---|---|
 | None changed | | | 91 to 92 % | 981 to 1051 |
 | E06, daily refill up to | 100 beads | 500 beads | **99.9 %** | 991 to 1052 |
 | E12, exchange on a day at most | 10 000 stitches | 5000 stitches | 91 to 92 % | **894 to 963** |
-
-**Both together** met every limit in a full run with all ten seeds: heavy players can play in 99.8 to 100 % of the cases, and the supply grows by 800 to 965
-beads. Provoking failures and emptying the balance for the refill still gain nothing. This run used a copy of the simulation with the two numbers changed, so it is a
-forecast and no evidence. The evidence is the full simulation after the change.
 
 What stays tight with both:
 
@@ -165,15 +160,8 @@ What stays tight with both:
 - A payout or a performance that is 20 % higher lets the supply grow by about 2200 to 2400 beads. A better balance of the games matters more than either number.
 - Beads of a level or a rate of the exchange that are 20 % higher break the limit of growth by less than 2 %.
 
-Alternatives that were tried with the same seed:
-
-| Refill up to | Exchange at most | Result |
-|---|---|---|
-| 200 beads | 5000 stitches | Meets every limit with the numbers as they are. With a payout that is 20 % lower, a refill of 200 lets heavy players play in only about 81 % of the cases, and the simulation fails |
-| 300 beads | 3000 stitches | The same, with about 91 % for a refill of 300 |
-| 500 beads | 3000 stitches | Meets every limit, with a growth of 758 to 821 beads. It takes more from players who save stitches for the exchange than the limit needs |
-
-The lower payout was tried with refills of 200 and 300 beads and the exchange limit of today.
+A refill of 200 or 300 beads meets every limit too, but not with a payout that is 20 % lower: heavy players could then play in only about 81 or 91 % of
+the cases, and the simulation would fail. An exchange of at most 3000 stitches takes more from players who save stitches for it than the limit needs.
 
 ## Known weaknesses
 

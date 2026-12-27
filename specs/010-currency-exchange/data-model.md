@@ -12,7 +12,7 @@ The balances and the transaction belong to the [wallet](../008-wallet/data-model
 | `account_id` | `uuid` | Not null, foreign key to `wallet` |
 | `request_key` | `uuid` | Not null. **Unique** with `account_id` |
 | `day` | `date` | Not null. Day in UTC of the exchange |
-| `stitches` | `integer` | Not null, 100 to 10 000, a multiple of 100 |
+| `stitches` | `integer` | Not null, 100 to 10 000, a multiple of 100. The daily limit is lower. The bound stays, because older exchanges have to fit |
 | `beads` | `integer` | Not null, more than 0 |
 | `created_at` | `timestamptz` | Not null. The instant from which `day` follows |
 

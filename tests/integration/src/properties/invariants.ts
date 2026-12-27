@@ -235,12 +235,12 @@ const INVARIANTS: readonly Invariant[] = [
   },
   {
     owner: "010 exchange",
-    rule: "nobody exchanged more than 10 000 stitches on one day in UTC",
+    rule: "nobody exchanged more than 5000 stitches on one day in UTC",
     findBreaches: async (database, players) => {
       const { rows } = await sql`
         select account_id, (created_at at time zone 'UTC')::date as day, sum(stitches) as total
         from platform.currency_exchange where account_id = any(${players}::uuid[])
-        group by 1, 2 having sum(stitches) > 10000 or bool_or(day <> (created_at at time zone 'UTC')::date)`.execute(
+        group by 1, 2 having sum(stitches) > 5000 or bool_or(day <> (created_at at time zone 'UTC')::date)`.execute(
         database,
       );
       return rows;

@@ -3,7 +3,7 @@ import { sql } from "kysely";
 
 import { startOfNextDay, toDay } from "../../utc-day.ts";
 import { limitReached } from "./refusals.ts";
-import { DAILY_LIMIT } from "./rules.ts";
+import { restOfDay } from "./rules.ts";
 
 interface ExchangeDay {
   readonly day: string;
@@ -25,11 +25,11 @@ export async function readExchangeDay(
     .where("account_id", "=", accountId)
     .where("day", "=", sql<Date>`${day}::date`)
     .executeTakeFirstOrThrow();
-  return { day, remaining: DAILY_LIMIT - exchanged, resetsAt: startOfNextDay(now) };
+  return { day, remaining: restOfDay(exchanged), resetsAt: startOfNextDay(now) };
 }
 
 /** Refuses the whole amount if it is more than the rest of the day. */
-// [impl:currency-exchange/fr-004#1]
+// [impl:currency-exchange/fr-004#2]
 export function requireRest(day: ExchangeDay, stitches: number): void {
   if (stitches > day.remaining) throw limitReached(day);
 }

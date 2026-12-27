@@ -108,7 +108,7 @@ export async function answerPlayer(page: Page, { beads, openGame }: PlayerState)
       : json({
           beads,
           stitches: 0,
-          refill: { state: "available", belowBeads: 10, fillsUpTo: 100, nextAt: null },
+          refill: { state: "available", belowBeads: 10, fillsUpTo: 500, nextAt: null },
         })(route),
   );
   const session = openGame && {

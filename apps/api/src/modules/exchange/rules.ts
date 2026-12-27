@@ -3,7 +3,10 @@
 export const RATE = { stitches: 100, beads: 5 } as const;
 
 /** The most stitches that one player can exchange on one day in UTC. */
-export const DAILY_LIMIT = 10_000;
+export const DAILY_LIMIT = 5000;
+
+/** What is left of a day. It is never negative, because a day can have started with a higher limit. */
+export const restOfDay = (exchanged: number): number => Math.max(0, DAILY_LIMIT - exchanged);
 
 /** The beads for an amount that `isPossibleAmount` accepts. */
 export const beadsFor = (stitches: number): number => (stitches / RATE.stitches) * RATE.beads;

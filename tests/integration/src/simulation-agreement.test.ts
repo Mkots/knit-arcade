@@ -106,6 +106,10 @@ function createScript(world: World, account: Account) {
       await platform.payAndCancel(player, stake);
       clock.moveBy(MINUTE_MS);
     },
+    /** Takes the refill if hardly anything is left, so that the day can begin with a stake. */
+    refillIfEmpty: async (): Promise<void> => {
+      if (takeRefill(world, account, clock())) await send(player, "/v1/wallet/refill");
+    },
     /** Loses everything, and takes the refill. */
     loseAll: async (): Promise<void> => {
       for (;;) {
@@ -137,6 +141,7 @@ async function playDay(script: ReturnType<typeof createScript>, day: number): Pr
   const isMissed = day % 6 === 2;
   if (!isMissed) await script.claim();
   if (day === 9) await script.buyBack(toDay(new Date(FIRST_DAY + 8 * DAY_MS)));
+  await script.refillIfEmpty();
   if (day % 5 === 0) await script.fail(10);
   if (day === 4) await script.loseAll();
   await script.playSome(day);
