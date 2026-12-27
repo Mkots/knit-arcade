@@ -14,7 +14,7 @@ interface Read {
 }
 
 /** One field of a document: how it is edited, and how its value gets into the document and back. */
-interface DocumentPart {
+export interface DocumentPart {
   fields(name: string): Field[];
   /** Something empty is `null`, and the platform knows whether it may be missing. */
   read(row: Row, name: string): Read;
@@ -142,6 +142,19 @@ export const group = (description: Description, parts: DocumentParts): DocumentP
   },
   keep: (value, name) => ({ [name]: keepParts(parts, rowSchema.parse(value ?? {})) }),
 });
+
+/** The same, but without any value it is left out as a whole. */
+export const optionalGroup = (description: Description, parts: DocumentParts): DocumentPart => {
+  const whole = group(description, parts);
+  return {
+    ...whole,
+    read: (row, name) => {
+      const read = whole.read(row, name);
+      const values = Object.values(rowSchema.parse(read.value));
+      return values.every((value) => value === null) ? { value: null, reasons: [] } : read;
+    },
+  };
+};
 
 /** A list whose entries are all edited in the same way. */
 export const list = (description: Description, entry: DocumentPart): DocumentPart => {

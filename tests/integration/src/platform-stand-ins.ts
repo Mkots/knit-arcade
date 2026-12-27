@@ -12,7 +12,9 @@ import type { AdminOperations, DefinitionKind } from "@knit-arcade/api/administr
 import { createInternalApp } from "@knit-arcade/api/internal-server";
 import { unavailable } from "@knit-arcade/api/refusal";
 import {
+  DEFINITION_KINDS,
   errorEnvelopeSchema,
+  isDefinitionKind,
   type Permission,
   PERMISSIONS,
   pictureSchema,
@@ -176,6 +178,10 @@ export async function startPlatform(options: PlatformOptions) {
 }
 
 /** Sends requests as the CMS does, each with a proof of its own. */
+/** The path of a kind. Those of the lobby are received at an address of their own. */
+export const pathOf = (kind: string): string =>
+  `/internal/v1/${isDefinitionKind(kind) ? DEFINITION_KINDS[kind].path : "definitions"}/${kind}`;
+
 export function createCaller(
   url: string,
   proofs: Proofs,
@@ -206,7 +212,7 @@ export function createCaller(
   return {
     send,
     publish: (kind: string, id: string, version: number, document: unknown) =>
-      send("PUT", `/internal/v1/definitions/${kind}/${id}/versions/${version}`, { document }),
+      send("PUT", `${pathOf(kind)}/${id}/versions/${version}`, { document }),
   };
 }
 

@@ -5,13 +5,14 @@ import { fileURLToPath } from "node:url";
 
 import { serve } from "@hono/node-server";
 import { proofKeysSchema, settingsKind } from "@knit-arcade/api/administration";
+import { createContentKinds } from "@knit-arcade/api/content";
 import { createInternalApp } from "@knit-arcade/api/internal-server";
 import { createActiveAdministrator, migrateCms, readSettings, startCms } from "@knit-arcade/cms";
 import { createDatabase } from "@knit-arcade/database";
 import { createCmsRole, migrate, startPostgres, startStorage } from "@knit-arcade/test-services";
 import { pino } from "pino";
 
-import { CMS, CMS_PLATFORM } from "./addresses.ts";
+import { CMS, CMS_PLATFORM, WEB } from "./addresses.ts";
 import { ADMINISTRATORS, emailOf, passwordOf } from "./cms/administrators.ts";
 import { createOperations } from "./cms/operations.ts";
 
@@ -56,7 +57,10 @@ const app = createInternalApp({
   database,
   logger: pino({ level: "warn" }),
   clock: () => new Date(),
-  kinds: [settingsKind],
+  kinds: [
+    settingsKind,
+    ...createContentKinds({ clock: () => new Date(), random: randomBytes, webOrigin: WEB }),
+  ],
   operations: createOperations(),
   proofKeys: proofKeysSchema.parse(
     JSON.stringify({ "cms-1": toHexadecimal(publicKey.export({ format: "jwk" }).x) }),

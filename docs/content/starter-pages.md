@@ -6,6 +6,9 @@ work. So the pages say what is true in plain words, and name no operator, minimu
 The footer links to these five addresses as soon as their pages are published. Some parts describe features that are designed and not built yet.
 Remove such a part, or wait with the page, until the feature is in production. The number behind each heading names the specification that decides about its content.
 
+In the CMS, "Pages" has a form with the slug as the address, the title, the description and the text. A page has headings, paragraphs, lists, links and pictures, but no
+tables, so enter the table of the privacy page as a list. "Create a preview" shows a saved version without publishing it.
+
 ## About
 
 | | |

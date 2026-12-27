@@ -1,6 +1,6 @@
 # Quickstart: Lobby, Banners, Targeting, Editorial Pages and Search Engines
 
-> The daily block, tournaments, levels and the forms of the CMS for this content come with their features.
+> The daily block, tournaments and levels come with their features.
 
 ## Start
 

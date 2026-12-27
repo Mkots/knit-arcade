@@ -55,6 +55,8 @@ export interface PlatformClient {
     query: { readonly id: string } | { readonly after: string | null },
     actor: Actor,
   ): Promise<DefinitionsInForce | undefined>;
+  /** A page that shows a version of a draft. Each repetition creates another one, and nothing in force changes. */
+  createPreview(request: PublicationRequest, actor: Actor): Promise<AdminAnswer>;
   /** Repeats what has no answer, with a new proof and the same key. */
   ask(request: AdminRequest, actor: Actor): Promise<AdminAnswer>;
 }
@@ -91,6 +93,21 @@ export function createPlatformClient({ url, key, clock }: ClientOptions): Platfo
     return { status: response.status, body };
   };
 
+  const repeat = async (request: SignedRequest, actor: Actor): Promise<AdminAnswer> => {
+    /* oxlint-disable eslint/no-await-in-loop -- one attempt after the other */
+    for (const pause of PAUSES_MS) {
+      await wait(pause);
+      try {
+        const { status, body } = await send(request, actor);
+        if (hasDecided(status)) return { status: "answered", httpStatus: status, body };
+      } catch {
+        // Without an answer, the next attempt has the same key.
+      }
+    }
+    /* oxlint-enable eslint/no-await-in-loop */
+    return { status: "unknown" };
+  };
+
   return {
     async publish({ kind, id, version, document }, actor) {
       const path = `/internal/v1/${DEFINITION_KINDS[kind].path}/${kind}/${id}/versions/${version}`;
@@ -116,21 +133,17 @@ export function createPlatformClient({ url, key, clock }: ClientOptions): Platfo
         return undefined;
       }
     },
-    async ask(request, actor) {
-      const signed = { ...request, path: `/internal/v1/admin${request.path}` };
-      /* oxlint-disable eslint/no-await-in-loop -- one attempt after the other */
-      for (const pause of PAUSES_MS) {
-        await wait(pause);
-        try {
-          const { status, body } = await send(signed, actor);
-          if (hasDecided(status)) return { status: "answered", httpStatus: status, body };
-        } catch {
-          // Without an answer, the next attempt has the same key.
-        }
-      }
-      /* oxlint-enable eslint/no-await-in-loop */
-      return { status: "unknown" };
-    },
+    createPreview: ({ kind, id, version, document }, actor) =>
+      repeat(
+        {
+          method: "POST",
+          path: `/internal/v1/${DEFINITION_KINDS[kind].path}/${kind}/${id}/previews`,
+          body: JSON.stringify({ version, document }),
+        },
+        actor,
+      ),
+    ask: (request, actor) =>
+      repeat({ ...request, path: `/internal/v1/admin${request.path}` }, actor),
   };
 }
 

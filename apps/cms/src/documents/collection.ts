@@ -11,6 +11,7 @@ import { z } from "zod";
 import { actorOf, nobody, requires, signedIn } from "../administrators/permissions.ts";
 import { writeAuditEntry } from "../audit/collection.ts";
 import type { Delivery } from "../publications/deliver.ts";
+import { createPreviewEndpoints, hasPreview } from "../publications/preview.ts";
 import { createPublicationEndpoints } from "../publications/publish.ts";
 import { createScheduleEndpoints } from "../publications/schedule.ts";
 import type { DocumentKind } from "./kind.ts";
@@ -35,7 +36,7 @@ export function createDocumentCollection(kind: DocumentKind, delivery: Delivery)
       group: "Content",
       ...(kind.title === undefined ? {} : { useAsTitle: kind.title }),
       components: { beforeListTable: ["/documents/take-over-button.tsx#TakeOverButton"] },
-      custom: { kind: kind.kind, withdrawable },
+      custom: { kind: kind.kind, withdrawable, hasPreview: hasPreview(kind) },
     },
     access: {
       read: signedIn,
@@ -53,6 +54,7 @@ export function createDocumentCollection(kind: DocumentKind, delivery: Delivery)
     endpoints: [
       ...createPublicationEndpoints(kind, delivery),
       ...createScheduleEndpoints(kind, delivery),
+      ...createPreviewEndpoints(kind, delivery),
       createTakeOverEndpoint(kind, delivery),
     ],
     fields: [

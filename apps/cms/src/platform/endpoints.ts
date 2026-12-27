@@ -1,11 +1,4 @@
-import {
-  adminTransactionsSchema,
-  arcadePartSchema,
-  errorEnvelopeSchema,
-  type Permission,
-  type Reason,
-  reasonSchema,
-} from "@knit-arcade/contracts";
+import { adminTransactionsSchema, arcadePartSchema, type Permission } from "@knit-arcade/contracts";
 import { type Endpoint, Forbidden, type PayloadRequest } from "payload";
 import { z } from "zod";
 
@@ -14,6 +7,7 @@ import { actorOf } from "../administrators/permissions.ts";
 import { writeAuditEntry } from "../audit/collection.ts";
 import type { Delivery } from "../publications/deliver.ts";
 import type { AdminAnswer } from "./client.ts";
+import { refuse, respond } from "./respond.ts";
 
 const TARGET_IDS = { player: z.uuid(), tournament: z.uuid(), part: arcadePartSchema } as const;
 
@@ -137,23 +131,4 @@ async function addNames(req: PayloadRequest, answer: AdminAnswer): Promise<Admin
   });
   const administrators = Object.fromEntries(docs.map(({ id, name }) => [id, name]));
   return { ...answer, body: { ...page, administrators } };
-}
-
-const reasonsSchema = z.object({ reasons: z.array(reasonSchema) });
-
-/** Passes an answer on, and a refusal in the form that Payload uses for its own. */
-function respond(answer: AdminAnswer): Response {
-  if (answer.status === "unknown") return refuse(503, "The platform does not answer");
-  const { httpStatus, body } = answer;
-  if (httpStatus < 300) return Response.json(body);
-  const { message, details } = errorEnvelopeSchema.parse(body).error;
-  const reasons = reasonsSchema.safeParse(details).data?.reasons ?? [];
-  return refuse(httpStatus, [message, ...reasons.map(describeReason)].join(". "));
-}
-
-const describeReason = ({ field, message }: Reason) =>
-  field === "" ? message : `${field}: ${message}`;
-
-function refuse(status: number, message: string): Response {
-  return Response.json({ errors: [{ message }] }, { status });
 }
