@@ -27,7 +27,7 @@ Checked on 2026-12-27 against the documentation and, where named, the source. No
 
 ## Texts
 
-- **Decision**: Typed catalogs, as proposed in ADR-0037.
+- **Decision**: Typed catalogs, as decided in ADR-0037.
 - **Rationale**: One language exists. A missing text or value does not compile.
 - **Alternatives**: Paraglide and i18next, see the record.
 

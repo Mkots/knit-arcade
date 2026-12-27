@@ -34,7 +34,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 [ADR-0011](../../.specify/memory/adr/0011-enforce-architecture-with-fallow-and-quality-with-the-oxc.md),
 [ADR-0013](../../.specify/memory/adr/0013-treat-every-game-as-untrusted-by-the-platform.md),
 [ADR-0014](../../.specify/memory/adr/0014-build-and-deploy-each-game-independently.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md),
 [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md),
 [ADR-0028](../../.specify/memory/adr/0028-authorize-game-sessions-with-signed-tickets-and-settle-them.md),
@@ -44,7 +44,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. Version 2.0.0 is proposed.
+Checked against version 1.0.0, which was in force until 2026-12-27. Version 2.0.0 is in force since then.
 
 | Principle | Result |
 |---|---|

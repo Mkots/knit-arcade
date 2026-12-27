@@ -6,7 +6,7 @@
 
 ## Prerequisites
 
-The owner has to accept the proposed decisions 0031, 0032, 0033, 0034, 0036 and 0037 before the first task, and 0030 before user story 5.
+The owner accepted the decisions 0030 to 0034, 0036 and 0037 on 2026-12-27.
 
 | Feature | What is needed | Kind | Earlier start |
 |---|---|---|---|

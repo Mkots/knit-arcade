@@ -12,7 +12,7 @@ worker, a child process of its own, so that it can be ended whatever its code do
 
 **Language/Version**: TypeScript 7 on Node.js 26
 
-**Primary Dependencies**: `ws` 8 for WebSockets (proposed), Zod, pino, `@sentry/node`, `node:child_process`, `packages/game-tickets` of 007. `fast-check` in tests (proposed)
+**Primary Dependencies**: `ws` 8 for WebSockets, Zod, pino, `@sentry/node`, `node:child_process`, `packages/game-tickets` of 007. `fast-check` in tests
 
 **Storage**: None. Running sessions are in memory and are lost with the process
 
@@ -37,7 +37,7 @@ Accepted: [ADR-0002](../../.specify/memory/adr/0002-run-typescript-7-natively-on
 [ADR-0016](../../.specify/memory/adr/0016-run-production-on-one-server-with-docker-compose.md),
 [ADR-0022](../../.specify/memory/adr/0022-track-errors-with-rustrak.md),
 [ADR-0025](../../.specify/memory/adr/0025-deploy-the-applications-from-tags-through-pier.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md),
 [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md),
 [ADR-0028](../../.specify/memory/adr/0028-authorize-game-sessions-with-signed-tickets-and-settle-them.md),
@@ -47,7 +47,7 @@ Accepted: [ADR-0002](../../.specify/memory/adr/0002-run-typescript-7-natively-on
 
 ## Constitution Check
 
-The version in force is 1.0.0. The Game Server contradicts two of its rules, and the proposed amendment 2.0.0 resolves both. **Nothing of this feature may be implemented before the owner accepts the amendment.**
+The version in force was 1.0.0. The Game Server contradicts two of its rules, and amendment 2.0.0 resolves both. It is in force since 2026-12-27.
 
 | Principle | Result |
 |---|---|

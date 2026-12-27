@@ -61,7 +61,7 @@ Balances change only through rows that are never updated or deleted. A correctio
 unit. The sum of the rows explains each balance.
 
 The [wallet](../../specs/008-wallet/spec.md) keeps one double-entry ledger for beads and stitches, as
-[ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md) proposes:
+[ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md) decides:
 
 - `ledger_transaction` has the key, the kind and the cause, `ledger_posting` both sides of each movement. For each currency they add up to 0.
 - `wallet` has the two balances of a player. Its row is the lock for everything that concerns the value of this player.

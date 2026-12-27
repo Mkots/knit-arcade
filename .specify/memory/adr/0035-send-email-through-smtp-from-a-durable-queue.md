@@ -1,6 +1,6 @@
 # ADR-0035 — Send email through SMTP from a durable queue
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

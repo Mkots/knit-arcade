@@ -15,7 +15,7 @@
 
 | From | What is needed | Kind | Earlier start with |
 |---|---|---|---|
-| Owner | Acceptance of ADR-0037 | Decision | Nothing. User story 6 and all texts wait for it |
+| Owner, accepted on 2026-12-27 | Acceptance of ADR-0037 | Decision | Nothing. User story 6 and all texts wait for it |
 | Owner | Original pictures of Purl and the symbols | Assets | Simple shapes drawn for the tests. The feature is not complete with them |
 | 003 player-identity | Whether a request belongs to a player, sign-in in the browser tests | Runtime, user story 2 | The header of a guest |
 | 008 wallet | `GET /v1/wallet` | Runtime, user story 2 | The unavailable state |

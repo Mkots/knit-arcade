@@ -10,7 +10,7 @@
 
 | Feature | Needed | Kind | Earlier start |
 |---|---|---|---|
-| Owner | Acceptance of ADR-0036. For stories 2 and 3 also of constitution 2.0.0 and ADR-0026, 0028 and 0032 | Decision | None. Phase 1 waits for ADR-0036 |
+| Owner, accepted on 2026-12-27 | Acceptance of ADR-0036. For stories 2 and 3 also of constitution 2.0.0 and ADR-0026, 0028 and 0032 | Decision | None. Phase 1 waits for ADR-0036 |
 | 003 player-identity | Gateway with the address of the sender, accounts and sign-in sessions | Runtime for story 5, development for story 2 | Story 5 can call the Platform API in the process of its tests, with the key and `x-client-address` set by the test. Story 2 has no stand-in |
 | 007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 021, 026 | Exported functions, and pure functions of the rules | Development | Each operation and invariant of story 1 is added when its feature exists. Start with 008 and 007 |
 | 018, 019, 020 | Server module, and three reference players of different skill in `games/<id>/server/src/reference-players.ts` | Development | A tiny module of the shared tests of 022 stands in |

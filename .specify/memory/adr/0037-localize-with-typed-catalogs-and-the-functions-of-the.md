@@ -1,6 +1,6 @@
 # ADR-0037 — Localize with typed catalogs and the functions of the platform
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

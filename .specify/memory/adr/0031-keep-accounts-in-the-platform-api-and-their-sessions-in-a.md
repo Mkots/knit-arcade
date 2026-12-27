@@ -1,6 +1,6 @@
 # ADR-0031 — Keep accounts in the Platform API and their sessions in a host-only cookie
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

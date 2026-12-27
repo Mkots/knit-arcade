@@ -18,7 +18,7 @@ The work has two stages, because 011-progression and 021-tournaments need the se
 
 **Language/Version**: TypeScript 7 on Node.js 26
 
-**Primary Dependencies**: Hono, Kysely, Zod, React with TanStack Start, Router and Query. No new dependency in production. `fast-check` in tests, as ADR-0036 proposes
+**Primary Dependencies**: Hono, Kysely, Zod, React with TanStack Start, Router and Query. No new dependency in production. `fast-check` in tests, as ADR-0036 decides
 
 **Storage**: PostgreSQL, schema `platform`. Nothing in Valkey
 
@@ -42,7 +42,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-postgresql-behind-kysely.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0022](../../.specify/memory/adr/0022-track-errors-with-rustrak.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md),
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
 [ADR-0034](../../.specify/memory/adr/0034-use-utc-and-close-seasons-only-when-nothing-is-open.md),
@@ -51,7 +51,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. The module itself needs nothing of the proposed amendment 2.0.0. Definitions only arrive when 023-content-management exists, which needs it. Until then every
+Checked against version 1.0.0, which was in force until 2026-12-27. The module itself needs nothing of amendment 2.0.0. Definitions only arrive when 023-content-management exists, which needs it. Until then every
 season uses the defaults.
 
 | Principle | Result | How |

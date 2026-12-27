@@ -27,8 +27,7 @@ this transaction comes from an outbox, which this feature provides for all modul
 **Constraints**: At most 120 open paid sessions. One process of the Platform API. No network request inside of a transaction
 
 **Stack and decisions**: [platform](../../.specify/memory/stack.md#platform), [web](../../.specify/memory/stack.md#web), [backend](../../.specify/memory/stack.md#backend),
-[data](../../.specify/memory/stack.md#data), [testing](../../.specify/memory/stack.md#testing), [production](../../.specify/memory/stack.md#production),
-[proposed](../../.specify/memory/stack.md#proposed).
+[data](../../.specify/memory/stack.md#data), [testing](../../.specify/memory/stack.md#testing), [production](../../.specify/memory/stack.md#production).
 Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-modular-monolith.md),
 [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-postgresql-behind-kysely.md),
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
@@ -36,7 +35,7 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 [ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md),
 [ADR-0022](../../.specify/memory/adr/0022-track-errors-with-rustrak.md),
 [ADR-0023](../../.specify/memory/adr/0023-keep-the-credentials-of-production-in-the-environment-of-pier.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md),
 [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md),
 [ADR-0028](../../.specify/memory/adr/0028-authorize-game-sessions-with-signed-tickets-and-settle-them.md),
@@ -54,13 +53,13 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 |---|---|
 | I. Specification First | Pass. Contracts, cases and tasks precede the code |
 | II. Verification Is Evidence | Pass. The new package gets a source of its own in `specknit.toml`. No test runs against an invented result |
-| III. Modular by Capability | Needs the proposed amendment 2.0.0. Version 1.0.0 demands one deployable backend, and a session needs the Game Server of 022. The parts of this feature stay inside the monolith. The package for tickets serves two processes that exist with 022 |
+| III. Modular by Capability | Needs amendment 2.0.0. Version 1.0.0 demands one deployable backend, and a session needs the Game Server of 022. The parts of this feature stay inside the monolith. The package for tickets serves two processes that exist with 022 |
 | IV. Server Authority | Pass, in both versions. The value is computed by the Platform API, in one transaction, with a key for each posting. Valkey is not used |
 | V. Games Are Independent and Untrusted | Pass. No game gets a ticket, and no message of a game reaches a report |
 | VI. Strict and Explicit TypeScript | Pass. Requests, reports, tickets, settings and payloads are validated with Zod |
 | VII. Accessible, Server-Rendered Interfaces | Pass. The pages for results and history are rendered on the server and work with the keyboard and at 320 pixels |
 
-Checked again after the design: no change. The implementation MUST NOT start before the owner accepted the amendment and the proposed records.
+Checked again after the design: no change. The owner accepted the amendment and the records on 2026-12-27.
 
 ## Design
 
@@ -301,5 +300,5 @@ need the same code and neither may import the other.
 
 | Deviation | Why it is needed | Simpler alternative and why not |
 |---|---|---|
-| A second process decides results (principle III, version 1.0.0) | The owner decided on a separate Game Server. The amendment 2.0.0 is proposed | Rules inside the Platform API: contradicts this decision, and a crashing game would stop the platform |
+| A second process decides results (principle III, version 1.0.0) | The owner decided on a separate Game Server. Amendment 2.0.0 allows it | Rules inside the Platform API: contradicts this decision, and a crashing game would stop the platform |
 | An outbox with one row for each delivery | Statistics, quests, achievements and rankings must follow a settlement without being able to stop it | Calling them inside of the settlement: one defect in a ranking would stop all payouts |

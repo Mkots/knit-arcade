@@ -26,7 +26,7 @@ description: "Tasks of loyalty"
 | 011-progression | `levelOf` for the forecast | runtime | A function that returns a level |
 | 010-currency-exchange, 015-shop | An exchange and a purchase for the test of the factors | development of one test | The other parts of this test |
 | 025-app-shell | States of sections, catalog of texts, navigation | development of the page | None. User story 5 waits |
-| Owner | Acceptance of ADR-0031 to ADR-0034, ADR-0036 and ADR-0037 | development | None |
+| Owner, accepted on 2026-12-27 | Acceptance of ADR-0031 to ADR-0034, ADR-0036 and ADR-0037 | development | None |
 
 ## Phase 1: Setup
 

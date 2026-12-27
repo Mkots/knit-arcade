@@ -31,14 +31,14 @@ the platform quality
 
 **Stack and decisions**: [platform](../../.specify/memory/stack.md#platform), [web](../../.specify/memory/stack.md#web),
 [backend](../../.specify/memory/stack.md#backend), [data](../../.specify/memory/stack.md#data),
-[testing](../../.specify/memory/stack.md#testing), [proposed](../../.specify/memory/stack.md#proposed).
+[testing](../../.specify/memory/stack.md#testing).
 Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-with-tanstack-start.md),
 [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-modular-monolith.md),
 [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-postgresql-behind-kysely.md),
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md).
-Also accepted:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) for level tracks,
 [ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md),
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
@@ -50,7 +50,7 @@ Also accepted:
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force, and against the proposed 2.0.0.
+Checked against version 1.0.0, which was in force until 2026-12-27, and against version 2.0.0.
 
 | Principle | Result |
 |---|---|

@@ -85,20 +85,20 @@ This constitution takes precedence over other practices of the repository. A pul
 an updated version: MAJOR for removing or redefining a principle, MINOR for adding or materially extending one, PATCH for
 wording. Reviewers check each change against it, and a plan that deviates MUST justify that under complexity tracking.
 
-### Proposed amendment 2.0.0
+### Amendment 2.0.0
 
-This text contains a proposal. Version 1.0.0 stays in force until the owner merges the pull request with this change, and
-features 022, 023 and those that need them MUST NOT be implemented before.
+In force since 2026-12-27, when the owner merged
+[pull request 9](https://github.com/Mkots/knit-arcade/pull/9), as the proposal had asked for.
 
 - **Changed**: III allows a Game Server and a content management as processes of their own. IV separates the result of a game
   from its value. V describes clients and server modules of games separately.
-- **Reason**: the owner decided on a separate server for the rules of games and on Payload CMS. Version 1.0.0 demands one
-  deployable backend and forbids the platform to import any code of a game.
-- **Why MAJOR**: a rule of principle III and one of principle V are redefined. The Platform API itself stays a modular monolith, and all
+- **Reason**: the owner decided on a separate server for the rules of games and on Payload CMS. Version 1.0.0 demanded one
+  deployable backend and forbade the platform to import any code of a game.
+- **Why MAJOR**: a rule of principle III and one of principle V were redefined. The Platform API itself stays a modular monolith, and all
   other rules are unchanged.
 - **Records**: [ADR-0026](adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md),
   [ADR-0028](adr/0028-authorize-game-sessions-with-signed-tickets-and-settle-them.md),
   [ADR-0029](adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) and
   [ADR-0030](adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md).
 
-**Version**: 2.0.0, proposed on 2026-12-27 (in force: 1.0.0) | **Ratified**: 2026-12-25 | **Last Amended**: 2026-12-25
+**Version**: 2.0.0 | **Ratified**: 2026-12-25 | **Last Amended**: 2026-12-27

@@ -36,7 +36,7 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md),
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
 [ADR-0034](../../.specify/memory/adr/0034-use-utc-and-close-seasons-only-when-nothing-is-open.md),
@@ -47,7 +47,7 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. The proposed amendment 2.0.0 is not needed for the ledger, the refill and the page. The corrections of
+Checked against version 1.0.0, which was in force until 2026-12-27. Amendment 2.0.0 is not needed for the ledger, the refill and the page. The corrections of
 administrators arrive through content management, which needs it.
 
 | Principle | Result |

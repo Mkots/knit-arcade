@@ -255,7 +255,7 @@ decides nothing. `pnpm --filter @knit-arcade/dungeon-run demo` plays it without 
 
 The head of each specification says what is not implemented yet. What is left changes this picture as follows:
 
-| Today | Designed | Record, proposed |
+| Today | Designed | Record |
 |---|---|---|
 | The CMS only runs on the computers of developers and in tests | It is in production at `cms.knit-arcade.win`, in a network that only the API shares | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
 | The browser may call the API | It calls the web application, which passes requests on | [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |

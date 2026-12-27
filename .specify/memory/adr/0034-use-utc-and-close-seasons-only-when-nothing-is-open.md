@@ -1,6 +1,6 @@
 # ADR-0034 — Use UTC and close seasons only when nothing is open
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

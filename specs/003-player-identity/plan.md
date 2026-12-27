@@ -40,7 +40,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 [ADR-0013](../../.specify/memory/adr/0013-treat-every-game-as-untrusted-by-the-platform.md),
 [ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md),
 [ADR-0023](../../.specify/memory/adr/0023-keep-the-credentials-of-production-in-the-environment-of-pier.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md),
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
 [ADR-0035](../../.specify/memory/adr/0035-send-email-through-smtp-from-a-durable-queue.md),
@@ -50,7 +50,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. This feature does not need the proposed amendment 2.0.0.
+Checked against version 1.0.0, which was in force until 2026-12-27. This feature does not need amendment 2.0.0.
 
 | Principle | Result |
 |---|---|

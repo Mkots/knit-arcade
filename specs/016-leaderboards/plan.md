@@ -30,14 +30,14 @@ the first places.
 
 **Stack and decisions**: [platform](../../.specify/memory/stack.md#platform), [web](../../.specify/memory/stack.md#web),
 [backend](../../.specify/memory/stack.md#backend), [data](../../.specify/memory/stack.md#data),
-[testing](../../.specify/memory/stack.md#testing), [proposed](../../.specify/memory/stack.md#proposed).
+[testing](../../.specify/memory/stack.md#testing).
 Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-with-tanstack-start.md),
 [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-modular-monolith.md),
 [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-postgresql-behind-kysely.md),
 [ADR-0006](../../.specify/memory/adr/0006-use-valkey-only-for-ephemeral-data-that-can-be-rebuilt.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
 [ADR-0034](../../.specify/memory/adr/0034-use-utc-and-close-seasons-only-when-nothing-is-open.md),
 [ADR-0036](../../.specify/memory/adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) for `fast-check`,
@@ -47,7 +47,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force, and against the proposed 2.0.0.
+Checked against version 1.0.0, which was in force until 2026-12-27, and against version 2.0.0.
 
 | Principle | Result |
 |---|---|

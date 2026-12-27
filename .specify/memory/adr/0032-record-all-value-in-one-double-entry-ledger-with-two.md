@@ -1,6 +1,6 @@
 # ADR-0032 — Record all value in one double-entry ledger with two currencies
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

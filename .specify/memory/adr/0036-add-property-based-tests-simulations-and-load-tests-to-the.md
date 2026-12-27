@@ -1,6 +1,6 @@
 # ADR-0036 — Add property-based tests, simulations and load tests to the layers
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

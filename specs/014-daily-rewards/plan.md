@@ -11,7 +11,7 @@ player in order, unique keys prevent a second one, and a booster is an interval 
 
 **Language/Version**: TypeScript 7 on Node.js 26
 
-**Primary Dependencies**: Hono, Kysely, Zod, TanStack Start and Query, all present. `fast-check` for properties, proposed
+**Primary Dependencies**: Hono, Kysely, Zod, TanStack Start and Query, all present. `fast-check` for properties
 
 **Storage**: PostgreSQL, schema `platform`. No Valkey
 
@@ -26,14 +26,14 @@ player in order, unique keys prevent a second one, and a booster is an interval 
 **Constraints**: No own transaction inside of `grantBundle` and `effectiveBooster`. No amount outside of the code
 
 **Stack and decisions**: [backend](../../.specify/memory/stack.md#backend), [data](../../.specify/memory/stack.md#data), [web](../../.specify/memory/stack.md#web),
-[testing](../../.specify/memory/stack.md#testing), [proposed](../../.specify/memory/stack.md#proposed).
+[testing](../../.specify/memory/stack.md#testing).
 Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-with-tanstack-start.md),
 [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-modular-monolith.md),
 [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-postgresql-behind-kysely.md),
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) for the theme,
 [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) for accounts,
 [ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md) for the ledger,
@@ -46,7 +46,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 
 ## Constitution Check
 
-Checked against the text in force, version 1.0.0, before and after the design. This feature itself needs nothing of the proposed amendment 2.0.0. The definition of a theme comes from
+Checked against version 1.0.0, which was in force until 2026-12-27, before and after the design. This feature itself needs nothing of amendment 2.0.0. The definition of a theme comes from
 the CMS of 023, which does.
 
 | Principle | Result |

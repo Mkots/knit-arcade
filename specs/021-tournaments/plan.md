@@ -11,7 +11,7 @@ performance of an attempt. A loop closes tournaments when nothing is open, and o
 
 **Language/Version**: TypeScript 7 on Node.js 26
 
-**Primary Dependencies**: Hono, Kysely, Zod, iovalkey, TanStack Start and Query. Nothing new, except `fast-check` in tests, which is proposed with ADR-0036
+**Primary Dependencies**: Hono, Kysely, Zod, iovalkey, TanStack Start and Query. Nothing new, except `fast-check` in tests, which ADR-0036 decides
 
 **Storage**: PostgreSQL for everything that counts. Valkey for a copy of the standings that lives 3 seconds
 
@@ -32,7 +32,7 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 [ADR-0006](../../.specify/memory/adr/0006-use-valkey-only-for-ephemeral-data-that-can-be-rebuilt.md),
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0028](../../.specify/memory/adr/0028-authorize-game-sessions-with-signed-tickets-and-settle-them.md),
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md),
 [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md),
@@ -46,13 +46,13 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force, and against the proposed version 2.0.0.
+Checked against version 1.0.0, which was in force until 2026-12-27, and against version 2.0.0.
 
 | Principle | Result |
 |---|---|
 | I. Specification First | Pass. Edge cases are decided in the specification |
 | II. Verification Is Evidence | Pass. Nothing was run yet, and the documents say so |
-| III. Modular by Capability | Pass. One module, called through its functions. The results it adds come from the Game Server, which needs the proposed amendment 2.0.0 |
+| III. Modular by Capability | Pass. One module, called through its functions. The results it adds come from the Game Server, which needs amendment 2.0.0 |
 | IV. Server Authority | Pass. PostgreSQL alone decides. Every movement has a unique key and commits with its cause |
 | V. Games Are Independent and Untrusted | Pass. No game knows a tournament. Performance comes from the settlement only |
 | VI. Strict and Explicit TypeScript | Pass. Definitions, requests and the copy in Valkey are parsed with Zod |

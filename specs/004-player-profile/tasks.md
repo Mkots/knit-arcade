@@ -17,7 +17,7 @@
 | app-shell | Header, states of sections, themes, catalogs of texts | Runtime for the pages | Plain elements |
 | platform-quality | `fast-check`, builders of test data, clock as an argument | Development | Own seeded generator |
 
-The implementation waits for the acceptance of the proposed decisions that [plan.md](./plan.md) names.
+The owner accepted the decisions that [plan.md](./plan.md) names on 2026-12-27.
 
 `<next>` is the next free number of a migration at the time of the merge. (tag) marks the one task that sets the tag of a requirement in the code, and the one that sets it in the tests.
 

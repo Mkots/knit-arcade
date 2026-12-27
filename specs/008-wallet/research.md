@@ -1,7 +1,7 @@
 # Research: Wallet
 
 What was checked on 2026-12-27, and what is assumed. The choice of a double-entry ledger is in
-[ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md), which is proposed.
+[ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md).
 
 ## Lock the wallet row instead of a stricter isolation
 
@@ -39,7 +39,7 @@ What was checked on 2026-12-27, and what is assumed. The choice of a double-entr
 ## Properties
 
 - **Decision**: `fast-check` 5 with generated lists of operations, run in groups of 8, against a simple model.
-- **Rationale**: [ADR-0036](../../.specify/memory/adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md), proposed. The model only keeps balances and keys.
+- **Rationale**: [ADR-0036](../../.specify/memory/adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md). The model only keeps balances and keys.
 - **Checked**: version 5.0.1 is current, needs Node.js 22.12 or later and has no peer dependency. A failure prints seed and path, with which it can be repeated.
 - **Assumed**: 10 000 operations take less than two minutes in a container. If not, the pull request runs fewer sequences of the same length, and the full number runs at night. That would need a change of SC-001.
 

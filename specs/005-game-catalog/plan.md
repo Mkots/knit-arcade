@@ -33,7 +33,7 @@ for games that the catalog never published.
 [ADR-0005](../../.specify/memory/adr/0005-keep-authoritative-data-in-postgresql-behind-kysely.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0013](../../.specify/memory/adr/0013-treat-every-game-as-untrusted-by-the-platform.md),
-[ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md). **Proposed, needs acceptance by the owner before implementation**:
+[ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md). **Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) for definitions, and
 [ADR-0037](../../.specify/memory/adr/0037-localize-with-typed-catalogs-and-the-functions-of-the.md) for texts.
 
@@ -45,7 +45,7 @@ for games that the catalog never published.
 |---|---|
 | I. Specification First | Pass. Every edge case has a requirement and a result |
 | II. Verification Is Evidence | Pass. All tests are in suites that report already |
-| III. Modular by Capability | Pass. One module with explicit functions, no new process and no new package. Definitions arrive from the CMS, which is a process of its own only under the proposed version 2.0.0. The module itself does not depend on it |
+| III. Modular by Capability | Pass. One module with explicit functions, no new process and no new package. Definitions arrive from the CMS, which is a process of its own only under version 2.0.0. The module itself does not depend on it |
 | IV. Server Authority | Pass. The API decides what is offered and playable. The web application only presents it |
 | V. Games Are Independent and Untrusted | Pass. Only the address of a game is known, never its code. The origin is checked at acceptance, at each read and when the frame is opened |
 | VI. Strict and Explicit TypeScript | Pass. Documents, answers and files are parsed with Zod |

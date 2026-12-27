@@ -33,7 +33,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md).
-**Proposed, needs acceptance by the owner before implementation**:
+**Accepted by the owner on 2026-12-27, after this plan was written**:
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) (definitions),
 [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) (accounts),
 [ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md) (ledger),
@@ -45,7 +45,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. The module itself needs no amendment. Publishing items needs the content management, which needs the proposed amendment 2.0.0. Until then only the 17 items of the platform exist, and the composition root applies them through the same function.
+Checked against version 1.0.0, which was in force until 2026-12-27. The module itself needs no amendment. Publishing items needs the content management, which needs amendment 2.0.0. Until then only the 17 items of the platform exist, and the composition root applies them through the same function.
 
 | Principle | Result |
 |---|---|

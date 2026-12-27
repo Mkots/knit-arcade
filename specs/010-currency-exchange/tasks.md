@@ -6,7 +6,7 @@
 
 ## Prerequisites
 
-The owner accepts ADR-0032, ADR-0033, ADR-0034, ADR-0036 and ADR-0037 before the first task.
+The owner accepted ADR-0032, ADR-0033, ADR-0034, ADR-0036 and ADR-0037 on 2026-12-27.
 
 | Feature | What is needed | Kind | Earlier start with |
 |---|---|---|---|

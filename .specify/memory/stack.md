@@ -38,6 +38,8 @@ What the project uses today. Versions are in the linked files and are not repeat
 | Logs | pino | [`pino`](../../apps/api/package.json) | - |
 | Bundle | tsdown | [`tsdown`](../../apps/api/package.json) | - |
 | Email over SMTP | Nodemailer | [`nodemailer`](../../apps/api/package.json) | [ADR-0035](adr/0035-send-email-through-smtp-from-a-durable-queue.md) |
+| Connection to the Game Server | WebSocket, with ws | [`ws`](../../apps/game-server/package.json) | [ADR-0026](adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
+| Content management | Payload CMS, with TanStack Start, PostgreSQL and S3 | [`payload`](../../apps/cms/package.json) | [ADR-0029](adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
 
 ## Data
 
@@ -66,6 +68,9 @@ What the project uses today. Versions are in the linked files and are not repeat
 | Real services in tests | Testcontainers | [`testcontainers`](../../tests/services/package.json) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
 | Mail server of development and tests | Mailpit | [`mailpit`](../../compose.yaml) | [ADR-0035](adr/0035-send-email-through-smtp-from-a-durable-queue.md) |
 | Browser | Playwright with Google Chrome, and axe | [`playwright`](../../tests/e2e/package.json) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
+| Properties | fast-check | [`fast-check`](../../packages/properties/package.json) | [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) |
+| Laboratory checks of pages, approved and not installed | Lighthouse | [`lighthouse`](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) | [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) |
+| Field measurement of pages, approved and not installed | web-vitals | [`web-vitals`](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) | [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md) |
 | Requirements and evidence | Specknit | [`specknit`](../../package.json), [`gate`](../../specknit.toml) | [ADR-0012](adr/0012-develop-from-specifications-with-specknit.md) |
 
 ## Production
@@ -92,13 +97,3 @@ What the project uses today. Versions are in the linked files and are not repeat
 | Code graph for agents | Gortex | [`gortex`](../../package.json), [`exclude`](../../.gortex.yaml) | [ADR-0015](adr/0015-give-coding-agents-a-code-graph-with-gortex.md) |
 | CI | GitHub Actions | [`jobs`](../../.github/workflows/ci.yml) | [ADR-0012](adr/0012-develop-from-specifications-with-specknit.md) |
 | Dependency updates | Dependabot | [`updates`](../../.github/dependabot.yml) | [ADR-0011](adr/0011-enforce-architecture-with-fallow-and-quality-with-the-oxc.md) |
-
-## Proposed
-
-Not approved, not installed, and not part of the stack until the owner accepts the record. The features that need them wait for that.
-
-- **Connection to games**: `ws`, for 022-game-server. [ADR-0026](adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md), [ADR-0027](adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md)
-- **Content management**: Payload CMS 4 with its adapters for TanStack Start, PostgreSQL and S3 and its editor for formatted text, for 023-content-management. [ADR-0029](adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md)
-- **Properties**: `fast-check`, for 008-wallet and all features with value. [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md)
-- **Laboratory checks of pages**: `lighthouse`, for 028-platform-quality. [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md)
-- **Field measurement of pages**: `web-vitals`, for 028-platform-quality. [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md)

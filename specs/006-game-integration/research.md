@@ -6,7 +6,7 @@ Playwright for `page.routeWebSocket`. Everything marked as assumed was not tried
 ## Relay in the page
 
 - **Decision**: the page holds the connection to the Game Server, and passes commands and views on without understanding them.
-- **Rationale**: no ticket reaches a game, and the frame needs no network access to the platform. This is the proposal of ADR-0027.
+- **Rationale**: no ticket reaches a game, and the frame needs no network access to the platform. This is the decision of ADR-0027.
 - **Alternatives**: a direct connection of the game saves one hop, but needs a ticket in code that is not trusted.
 
 ## Where the logic lives

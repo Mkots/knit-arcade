@@ -51,13 +51,11 @@ The index of everything that is designed and not built yet. It covers the whole 
 Requirements count functional requirements and success criteria. Edge cases are the accepted ones. Scenarios are the lines that apply. The number 027 belongs to another
 piece of work about the speed of the checks.
 
-## What waits for the owner
+## What the owner decided
 
-Nothing below is decided by this design. A feature that needs one of these names it in its plan.
-
-- **The constitution**: [amendment 2.0.0](../../.specify/memory/constitution.md#proposed-amendment-200). It allows the Game Server and the content management as separate
-  processes. Merging the pull request with this design accepts it.
-- **Decision records**, all proposed:
+- **The constitution**: [version 2.0.0](../../.specify/memory/constitution.md#amendment-200) is in force since the owner merged the pull request with this design on
+  2026-12-27. It allows the Game Server and the content management as separate processes.
+- **Decision records**: the owner accepted all of these on 2026-12-27, with "I accept all ADRs" in the chat of the project:
   - [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md): Run game rules in one separate Game Server with a worker for each game
   - [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md): Relay the traffic of games through the page of the platform
   - [ADR-0028](../../.specify/memory/adr/0028-authorize-game-sessions-with-signed-tickets-and-settle-them.md): Authorize game sessions with signed tickets and settle them in the Platform API
@@ -70,9 +68,14 @@ Nothing below is decided by this design. A feature that needs one of these names
   - [ADR-0035](../../.specify/memory/adr/0035-send-email-through-smtp-from-a-durable-queue.md): Send email through SMTP from a durable queue
   - [ADR-0036](../../.specify/memory/adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md): Add property-based tests, simulations and load tests to the layers
   - [ADR-0037](../../.specify/memory/adr/0037-localize-with-typed-catalogs-and-the-functions-of-the.md): Localize with typed catalogs and the functions of the platform
-- **The checks of CI**: `pnpm check`, CI and the gate of a release demand code and tests for every requirement in `specs/`. With this design on `main` they stay red until all of it is built. The
-  design changes no check. The owner decides before the merge how requirements that are only designed are treated.
+- **The checks of CI**: a requirement that is only designed is listed in the head of its specification, and everything else needs code and tests. See
+  [CONTRIBUTING.md](../../CONTRIBUTING.md#take-a-designed-feature-into-implementation).
 - **Payload CMS 4** is a beta. The trial passed, and the owner accepted `4.0.0-beta.15` for production on 2026-12-27. Another beta needs a new decision.
+
+## What waits for the owner
+
+Nothing below is decided by this design. A feature that needs one of these names it in its plan.
+
 - **A provider for email** that speaks SMTP, and the records SPF, DKIM and DMARC of the domain.
 - **Memory of the server**: the limits of all processes add up to 4.8 GB of 5.4 GB. The load test shows whether this is enough.
 - **An environment for the full load test** with 4 processors and 5.4 GB.

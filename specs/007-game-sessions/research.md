@@ -36,7 +36,7 @@ Checked on 2026-12-27. What was not checked is marked as assumed.
 
 ## Generated sequences
 
-- **Decision**: `fast-check` with `fc.commands`, and `scheduledModelRun` or a real parallel start of the commands against PostgreSQL. It is proposed in ADR-0036 and not yet approved.
+- **Decision**: `fast-check` with `fc.commands`, and `scheduledModelRun` or a real parallel start of the commands against PostgreSQL. ADR-0036 decides it.
 - **Rationale**: its documentation has model-based runs with a printed `seed`, `path` and `replayPath`. The registry shows version 5.0.1.
 - **Assumed**: 1000 sequences with up to 20 commands take less than 3 minutes with one container of PostgreSQL. If not, they run in several schemas at the same time. The number is not reduced.
 

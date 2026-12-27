@@ -45,7 +45,7 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 
 ## Constitution Check
 
-Checked against version 1.0.0, which is in force. This feature adds no process and does not depend on the proposed amendment 2.0.0 itself. The
+Checked against version 1.0.0, which was in force until 2026-12-27. This feature adds no process and does not depend on amendment 2.0.0 itself. The
 features that it relies on for definitions and results (022, 023) do.
 
 | Principle | Result |

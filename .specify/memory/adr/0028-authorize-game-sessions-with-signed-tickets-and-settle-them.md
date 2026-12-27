@@ -1,6 +1,6 @@
 # ADR-0028 — Authorize game sessions with signed tickets and settle them in the Platform API
 
-**Status** Proposed
+**Status** Accepted
 
 **Date** 2026-12-27
 

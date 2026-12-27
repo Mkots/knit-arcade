@@ -8,7 +8,7 @@
 
 | From | What | Needed | Earlier start with |
 |---|---|---|---|
-| Owner | Acceptance of ADR-0029, ADR-0030 and the amendment 2.0.0 of the constitution | Before T001 | Nothing. The trial alone may run before, because it changes no code of the repository |
+| Owner, accepted on 2026-12-27 | Acceptance of ADR-0029, ADR-0030 and the amendment 2.0.0 of the constitution | Before T001 | Nothing. The trial alone may run before, because it changes no code of the repository |
 | 003 player-identity | `findAccount`, `blockAccount`, `unblockAccount` | At run time, for user story 3 | Stand-in of `AdminOperations` in the tests |
 | 003 player-identity | `AccountParticipant` | At run time, for the deletion in user story 6 | The test calls the function in a transaction of its own |
 | 007 game-sessions | `sessionsForAdmin`, and its use of `requirePartOpen` | At run time, for user stories 3 and 5 | The same, and a stand-in for an action that asks for a part |
