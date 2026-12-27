@@ -20,8 +20,12 @@ const sandbox = {
   capabilities: ["diagnostics"],
 };
 
+/** Also in the catalog. The play page only knows the file so far, so a demo needs both. */
+export const PLAYED_GAME = "yarn-chase";
+
 const INITIAL_ENTRIES: readonly unknown[] = [
   sandbox,
+  { ...sandbox, id: PLAYED_GAME, title: "Yarn Chase" },
   { id: "incomplete", title: "A manifest without an address" },
   { ...sandbox, id: "stranger", entryUrl: "http://localhost:4999/" },
   { ...sandbox, id: "futuristic", protocolVersions: [99] },

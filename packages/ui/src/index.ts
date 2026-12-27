@@ -1,4 +1,4 @@
-export { Button } from "./button.tsx";
+export { Button, BUTTON_LOOK } from "./button.tsx";
 export { Dialog } from "./dialog.tsx";
 export { KnittedBand } from "./knitted-band.tsx";
 export { Mascot } from "./mascot.tsx";

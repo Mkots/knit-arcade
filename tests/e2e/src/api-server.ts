@@ -6,13 +6,15 @@ import { fileURLToPath } from "node:url";
 import { createTicketKeys } from "@knit-arcade/game-tickets";
 import { getValkeyUrl, migrate, startPostgres, startValkey } from "@knit-arcade/test-services";
 
-import { API_BEHIND_PROXY, GATEWAY_KEY, WEB } from "./addresses.ts";
+import { API_BEHIND_PROXY, GATEWAY_KEY } from "./addresses.ts";
+import { CATALOG_SETTINGS, rememberDatabase } from "./games.ts";
 
 // Runs the built API with a database and an ephemeral store of its own, until Playwright stops it.
 const entry = fileURLToPath(new URL("../../../apps/api/dist/main.mjs", import.meta.url));
 
 const [postgres, valkey] = await Promise.all([startPostgres(), startValkey()]);
 await migrate(postgres.getConnectionUri());
+await rememberDatabase(postgres.getConnectionUri());
 
 const api = spawn(process.execPath, [entry], {
   env: {
@@ -23,7 +25,7 @@ const api = spawn(process.execPath, [entry], {
     TICKET_PRIVATE_KEY: createTicketKeys().privateKey,
     TICKET_KEY_ID: "test",
     GAME_SERVER_CREDENTIAL: randomUUID(),
-    WEB_ORIGIN: WEB,
+    ...CATALOG_SETTINGS,
     GATEWAY_KEY,
     LOG_LEVEL: "warn",
   },
