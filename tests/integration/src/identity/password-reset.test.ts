@@ -59,6 +59,7 @@ const isQueueEmpty = async () => {
   return rows.length === 0;
 };
 
+// [test:player-identity/fr-010#1]
 describe("A reset of the password", () => {
   it("with a link ends all sessions and signs nobody in", async () => {
     const { email, token: session } = await registerPlayer(platform);
@@ -193,6 +194,29 @@ describe("A reset of the password", () => {
   });
 });
 
+it("leaves no session to a sign-in with the old password at the same time", async () => {
+  // Whoever is first at the account, the other one comes too late.
+  for (const isResetFirst of [true, false]) {
+    const { email } = await registerPlayer(platform);
+    await waitForMessage(mailbox, email);
+    const token = await requestToken(email);
+    const requests = [
+      async () => ({ status: (await reset(token)).status }),
+      () => signIn(platform, email),
+    ];
+    if (!isResetFirst) requests.reverse();
+    await startTogether<unknown>(platform.database, email, requests);
+    expect(await signIn(platform, email)).toEqual({ code: "invalid_credentials" });
+    const sessions = await platform.database
+      .selectFrom("platform.sign_in_session")
+      .select("started_at")
+      .where("account_id", "=", await findAccountId(platform.database, email))
+      .execute();
+    expect(sessions).toEqual([]);
+  }
+});
+
+// [test:player-identity/fr-010-race#1]
 it("sets one password when two requests use one link at the same instant", async () => {
   const { email } = await registerPlayer(platform);
   await waitForMessage(mailbox, email);

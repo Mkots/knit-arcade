@@ -34,6 +34,12 @@ export async function sendCredentials(
   await page.locator("form").getByRole("button").click();
 }
 
+/** Makes the browser forget its session. An open page would notice it, and load again while the test goes on. */
+export async function loseSession(page: Page): Promise<void> {
+  await page.goto("about:blank");
+  await page.context().clearCookies();
+}
+
 /** Follows an entry of the menu of the account in the header. */
 export async function followAccountMenu(page: Page, name: string): Promise<void> {
   await page.getByRole("button", { name: "Account", exact: true }).click();

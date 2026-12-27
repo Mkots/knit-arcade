@@ -1,5 +1,5 @@
 import { type Account, accountStateSchema } from "@knit-arcade/contracts";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { type QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { useEffect } from "react";
 
@@ -49,4 +49,19 @@ export function useAccount(initial: Account | null): Account | null {
   const nickname = data?.nickname ?? null;
   useEffect(() => observePlayer(nickname), [nickname]);
   return data;
+}
+
+/** The account in a part of a page that `useAccount` has filled already. */
+export function useKnownAccount(): Account | undefined {
+  return useQuery({ ...accountQuery, enabled: false }).data ?? undefined;
+}
+
+/** Shows an account that the platform has just answered with. */
+export function storeAccount(client: QueryClient, account: Account): void {
+  client.setQueryData(accountQuery.queryKey, account);
+}
+
+/** Asks again who the player is, because something about the account has changed. */
+export async function refreshAccount(client: QueryClient): Promise<void> {
+  await client.invalidateQueries({ queryKey: accountQuery.queryKey });
 }

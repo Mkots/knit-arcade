@@ -1,28 +1,47 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 
 import { createTicketKeys } from "@knit-arcade/game-tickets";
-import { getValkeyUrl, migrate, startPostgres, startValkey } from "@knit-arcade/test-services";
+import {
+  getMailpitUrls,
+  getValkeyUrl,
+  migrate,
+  startMailpit,
+  startPostgres,
+  startValkey,
+} from "@knit-arcade/test-services";
 
 import {
   API_BEHIND_PROXY,
   GAME_SERVER_CREDENTIAL,
   GATEWAY_KEY,
   INTERNAL_API,
+  MAILBOX,
   TICKET_KEYS_FILE,
 } from "./addresses.ts";
 import { CATALOG_SETTINGS, forgetDatabase, rememberDatabase } from "./games.ts";
 
-// Runs the built API with a database and an ephemeral store of its own, until Playwright stops it.
+// Runs the built API with a database, an ephemeral store and a mail server of its own, until Playwright stops it.
 const entry = fileURLToPath(new URL("../../../apps/api/dist/main.mjs", import.meta.url));
 
-const [postgres, valkey] = await Promise.all([startPostgres(), startValkey()]);
+const [postgres, valkey, mailpit] = await Promise.all([
+  startPostgres(),
+  startValkey(),
+  startMailpit(),
+]);
 await migrate(postgres.getConnectionUri());
 await rememberDatabase(postgres.getConnectionUri());
 const ticketKeys = createTicketKeys();
 await writeFile(TICKET_KEYS_FILE, JSON.stringify({ test: ticketKeys.publicKey }));
+
+const { smtp, mailbox } = getMailpitUrls(mailpit);
+// The port of the container changes with each start, and the tests need one that they know.
+const signpost = createServer(({ url = "/" }, response) => {
+  response.writeHead(307, { location: new URL(url, mailbox).href }).end();
+}).listen(Number(new URL(MAILBOX).port));
 
 const api = spawn(process.execPath, [entry], {
   env: {
@@ -35,6 +54,8 @@ const api = spawn(process.execPath, [entry], {
     TICKET_KEY_ID: "test",
     GAME_SERVER_CREDENTIAL,
     ...CATALOG_SETTINGS,
+    SMTP_URL: smtp,
+    MAIL_FROM: "Knit Arcade <arcade@knit-arcade.example>",
     GATEWAY_KEY,
     LOG_LEVEL: "warn",
   },
@@ -51,4 +72,5 @@ process.once("SIGTERM", () => {
   api.kill("SIGTERM");
 });
 await exited;
-await Promise.all([postgres.stop(), valkey.stop(), forgotten ?? forget()]);
+signpost.close();
+await Promise.all([postgres.stop(), valkey.stop(), mailpit.stop(), forgotten ?? forget()]);
