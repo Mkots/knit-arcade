@@ -17,19 +17,20 @@ test("The backend stops, and the catalog stays usable as a copy", async ({ page 
   };
   await using web = await startOwnWeb(answers);
   const main = page.locator("main");
-  await page.goto(`${OWN_WEB}/games`);
-  await page.goto(`${OWN_WEB}/games/yarn-chase`);
+  // Not with the page, whose browser would keep what it got for a minute.
+  for (const path of Object.keys(answers)) await fetch(`${OWN_WEB}${path.slice("/v1".length)}`);
   web.answer(undefined);
 
   await expect(async () => {
-    const response = await page.goto(`${OWN_WEB}/games`);
-    expect(response?.status()).toBe(200);
-    await expect(main).toContainText("playing with beads has to wait", { timeout: 100 });
+    const response = await fetch(`${OWN_WEB}/games`);
+    expect(response.status).toBe(200);
     // So the return of the backend is visible at once.
-    expect(response?.headers()["cache-control"]).toBe("private, no-store");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
   }).toPass({ timeout: FRESH_MS });
+  await page.goto(`${OWN_WEB}/games`);
+  await expect(main).toContainText("playing with beads has to wait");
   await main.getByRole("link", { name: "Yarn Chase" }).click();
-  const panel = page.getByRole("region", { name: "Play" });
+  const panel = page.getByRole("region", { name: "Play", exact: true });
   await expect(panel).toContainText("Playing with beads is not possible at the moment.");
   await panel.getByRole("link", { name: /demo/ }).click();
   await expect(page).toHaveURL(`${OWN_WEB}/play/yarn-chase`);

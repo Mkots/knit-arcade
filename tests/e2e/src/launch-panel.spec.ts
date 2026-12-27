@@ -6,7 +6,7 @@ import { createEmail, expect, PASSWORD, registerPlayer, sendCredentials, test } 
 import { open } from "./shell.ts";
 
 const GAME = "/games/yarn-chase";
-const panel = (page: Page): Locator => page.getByRole("region", { name: "Play" });
+const panel = (page: Page): Locator => page.getByRole("region", { name: "Play", exact: true });
 const demo = (page: Page): Locator => panel(page).getByRole("link", { name: /demo/ });
 const start = (page: Page): Locator =>
   panel(page).getByRole("button", { name: "Play with this stake" });

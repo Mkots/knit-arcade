@@ -5,10 +5,11 @@ import { open } from "./shell.ts";
 /** Moves the focus until it is on this link. */
 async function tabTo(page: Page, name: string): Promise<void> {
   const link = page.locator("main").getByRole("link", { name });
-  await expect(async () => {
+  for (let presses = 0; presses < 50; presses += 1) {
     await page.keyboard.press("Tab");
-    await expect(link).toBeFocused({ timeout: 50 });
-  }).toPass({ timeout: 10_000 });
+    if (await link.evaluate((element) => element === document.activeElement)) return;
+  }
+  throw new Error(`The keyboard does not reach ${name}`);
 }
 
 /** Every activation of a control on the way. */

@@ -12,7 +12,8 @@ import { expect, registerPlayer, test } from "./player.ts";
 import { open } from "./shell.ts";
 
 const GAME = "/games/yarn-chase";
-const region = (page: Page, name: string): Locator => page.getByRole("region", { name });
+const region = (page: Page, name: string): Locator =>
+  page.getByRole("region", { name, exact: true });
 const RANKING = "Best scores of this season";
 const TOURNAMENTS = "Tournaments with this game";
 
