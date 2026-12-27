@@ -16,16 +16,15 @@ const field = (game: FrameLocator, name: string) => game.locator(`[data-field=${
 /** The hero only waits, until the monsters have taken all health. */
 async function waitForDefeat(game: FrameLocator): Promise<void> {
   const wait = game.getByRole("button", { name: "Wait", exact: true });
-  const offer = game.getByRole("heading", { name: "Your hero has no health left" });
   /* oxlint-disable eslint/no-await-in-loop -- one turn after the other */
-  while (!(await offer.isVisible())) {
+  while ((await field(game, "health").innerText()) !== "0 of 10") {
     const before = await field(game, "turns").innerText();
     await wait.click();
-    const next = async (): Promise<string | null> =>
-      (await offer.isVisible()) ? "over" : field(game, "turns").textContent();
-    await expect.poll(next, { intervals: [50] }).not.toBe(before);
+    await expect(field(game, "turns")).not.toHaveText(before);
   }
   /* oxlint-enable eslint/no-await-in-loop */
+  // The offer comes after the state of the last turn.
+  await expect(game.getByRole("heading", { name: "Your hero has no health left" })).toBeVisible();
 }
 
 test("A paid run goes on after a continue, is settled, and another attempt starts in the same frame", async ({

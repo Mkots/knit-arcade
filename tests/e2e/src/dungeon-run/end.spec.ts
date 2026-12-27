@@ -46,7 +46,9 @@ test.describe("The end screen explains the score, and another attempt starts in 
     await game.getByRole("button", { name: "Another attempt" }).click();
     await expect(game.getByText("The platform asks you…")).toBeVisible();
     // The game only asked. The platform starts the new run.
-    expect(host.requests.at(-1)?.payload).toEqual({ kind: "extra_attempt" });
+    await expect
+      .poll(() => host.requests.filter(({ method }) => method === "purchase.request"))
+      .toEqual([{ method: "purchase.request", payload: { kind: "extra_attempt" } }]);
     await host.start({ ...VIEW, floor: 1, score: 0 });
     await expect(game.locator("[data-field=floor] dd")).toHaveText("1 of 5");
     expect(methodsOf(host)).toEqual(["play.ready", "purchase.request"]);
