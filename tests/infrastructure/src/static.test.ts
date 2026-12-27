@@ -91,7 +91,7 @@ describe("Static applications", () => {
 
     expect(await request(SANDBOX, "/")).toMatchObject({ status: 200, body: "page a1" });
     expect(await request(CATALOG, "/")).toMatchObject({ status: 200, body: "page b1" });
-    const unknown = await request("meteor.knit-arcade.win", "/");
+    const unknown = await request("unknown.knit-arcade.win", "/");
     expect(unknown).toMatchObject({ status: 404, body: "" });
     expect((await request(CATALOG, "/assets/index-a1.js")).status).toBe(404);
   });
