@@ -206,6 +206,31 @@ export interface PlatformGameVersion {
   version: number;
 }
 
+export interface PlatformItem {
+  accepted_at: Timestamp;
+  description: Json;
+  id: string;
+  is_default: Generated<boolean>;
+  name: Json;
+  origin: string;
+  picture: Json;
+  rarity: string;
+  sale_ends_at: Timestamp | null;
+  sale_starts_at: Timestamp | null;
+  state: string;
+  type: string;
+}
+
+export interface PlatformItemGrant {
+  account_id: string;
+  granted_at: Timestamp;
+  item_id: string;
+  ledger_transaction_id: string | null;
+  outcome: string;
+  source: string;
+  source_key: string;
+}
+
 export interface PlatformLedgerCheck {
   checked_balances: number;
   day: Timestamp;
@@ -265,6 +290,17 @@ export interface PlatformOutboxEvent {
   version: number;
 }
 
+export interface PlatformOwnedItem {
+  account_id: string;
+  acquired_at: Timestamp;
+  balance_after: number | null;
+  item_id: string;
+  ledger_transaction_id: string | null;
+  operation_id: string | null;
+  price_stitches: number | null;
+  source: string;
+}
+
 export interface PlatformPartSwitch {
   administrator_id: string;
   changed_at: Timestamp;
@@ -322,12 +358,15 @@ export interface DB {
   "platform.game_session_continue": PlatformGameSessionContinue;
   "platform.game_session_report": PlatformGameSessionReport;
   "platform.game_version": PlatformGameVersion;
+  "platform.item": PlatformItem;
+  "platform.item_grant": PlatformItemGrant;
   "platform.ledger_check": PlatformLedgerCheck;
   "platform.ledger_escrow": PlatformLedgerEscrow;
   "platform.ledger_posting": PlatformLedgerPosting;
   "platform.ledger_transaction": PlatformLedgerTransaction;
   "platform.outbox_delivery": PlatformOutboxDelivery;
   "platform.outbox_event": PlatformOutboxEvent;
+  "platform.owned_item": PlatformOwnedItem;
   "platform.part_switch": PlatformPartSwitch;
   "platform.registration_key": PlatformRegistrationKey;
   "platform.sign_in_session": PlatformSignInSession;
