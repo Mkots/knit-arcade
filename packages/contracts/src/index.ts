@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export * from "./identity.ts";
+
 export const livenessSchema = z.object({ status: z.literal("alive") });
 
 export const dependencyStateSchema = z.enum(["up", "down"]);
@@ -31,6 +33,10 @@ export type Readiness = z.infer<typeof readinessSchema>;
 export type Serving = z.infer<typeof servingSchema>;
 export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>;
 
+export * from "./admin-api.ts";
 export * from "./domain-events.ts";
 export * from "./game-sessions.ts";
+export * from "./permissions.ts";
+export * from "./publications.ts";
 export * from "./session-reports.ts";
+export * from "./settings-document.ts";

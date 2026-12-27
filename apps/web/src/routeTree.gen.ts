@@ -10,12 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RankingsRouteImport } from './routes/rankings'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
 import { Route as PlayGameIdRouteImport } from './routes/play.$gameId'
 import { Route as TestDataRouteImport } from './routes/test.data'
@@ -27,6 +31,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -35,6 +44,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const RankingsRoute = RankingsRouteImport.update({
   id: '/rankings',
   path: '/rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RewardsRoute = RewardsRouteImport.update({
@@ -52,9 +66,19 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSplatRoute = ApiSplatRouteImport.update({
+  id: '/api/$',
+  path: '/api/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesIndexRoute = GamesIndexRouteImport.update({
@@ -85,12 +109,16 @@ const TournamentsIndexRoute = TournamentsIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/profile': typeof ProfileRoute
   '/rankings': typeof RankingsRoute
+  '/register': typeof RegisterRoute
   '/rewards': typeof RewardsRoute
   '/settings': typeof SettingsRoute
   '/shop': typeof ShopRoute
+  '/sign-in': typeof SignInRoute
   '/wallet': typeof WalletRoute
+  '/api/$': typeof ApiSplatRoute
   '/play/$gameId': typeof PlayGameIdRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
@@ -99,12 +127,16 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/profile': typeof ProfileRoute
   '/rankings': typeof RankingsRoute
+  '/register': typeof RegisterRoute
   '/rewards': typeof RewardsRoute
   '/settings': typeof SettingsRoute
   '/shop': typeof ShopRoute
+  '/sign-in': typeof SignInRoute
   '/wallet': typeof WalletRoute
+  '/api/$': typeof ApiSplatRoute
   '/play/$gameId': typeof PlayGameIdRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
@@ -114,12 +146,16 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/profile': typeof ProfileRoute
   '/rankings': typeof RankingsRoute
+  '/register': typeof RegisterRoute
   '/rewards': typeof RewardsRoute
   '/settings': typeof SettingsRoute
   '/shop': typeof ShopRoute
+  '/sign-in': typeof SignInRoute
   '/wallet': typeof WalletRoute
+  '/api/$': typeof ApiSplatRoute
   '/play/$gameId': typeof PlayGameIdRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
@@ -130,12 +166,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/profile'
     | '/rankings'
+    | '/register'
     | '/rewards'
     | '/settings'
     | '/shop'
+    | '/sign-in'
     | '/wallet'
+    | '/api/$'
     | '/play/$gameId'
     | '/test/data'
     | '/test/parts'
@@ -144,12 +184,16 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/profile'
     | '/rankings'
+    | '/register'
     | '/rewards'
     | '/settings'
     | '/shop'
+    | '/sign-in'
     | '/wallet'
+    | '/api/$'
     | '/play/$gameId'
     | '/test/data'
     | '/test/parts'
@@ -158,12 +202,16 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/profile'
     | '/rankings'
+    | '/register'
     | '/rewards'
     | '/settings'
     | '/shop'
+    | '/sign-in'
     | '/wallet'
+    | '/api/$'
     | '/play/$gameId'
     | '/test/data'
     | '/test/parts'
@@ -173,12 +221,16 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   ProfileRoute: typeof ProfileRoute
   RankingsRoute: typeof RankingsRoute
+  RegisterRoute: typeof RegisterRoute
   RewardsRoute: typeof RewardsRoute
   SettingsRoute: typeof SettingsRoute
   ShopRoute: typeof ShopRoute
+  SignInRoute: typeof SignInRoute
   WalletRoute: typeof WalletRoute
+  ApiSplatRoute: typeof ApiSplatRoute
   PlayGameIdRoute: typeof PlayGameIdRoute
   TestDataRoute: typeof TestDataRoute
   TestPartsRoute: typeof TestPartsRoute
@@ -195,6 +247,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -207,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: '/rankings'
       fullPath: '/rankings'
       preLoaderRoute: typeof RankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rewards': {
@@ -230,11 +296,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wallet': {
       id: '/wallet'
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/$': {
+      id: '/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/': {
@@ -277,12 +357,16 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   ProfileRoute: ProfileRoute,
   RankingsRoute: RankingsRoute,
+  RegisterRoute: RegisterRoute,
   RewardsRoute: RewardsRoute,
   SettingsRoute: SettingsRoute,
   ShopRoute: ShopRoute,
+  SignInRoute: SignInRoute,
   WalletRoute: WalletRoute,
+  ApiSplatRoute: ApiSplatRoute,
   PlayGameIdRoute: PlayGameIdRoute,
   TestDataRoute: TestDataRoute,
   TestPartsRoute: TestPartsRoute,

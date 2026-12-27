@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: In implementation. Review by a person is open
+
+**Not implemented yet**: FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014, FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, FR-021, SC-001, SC-002
 
 **Input**: The brief of the owner: one server carries 100 people who play at the same time, pages have budgets for Core Web Vitals and
 Lighthouse, and the economy is checked with properties, simulations and load tests.

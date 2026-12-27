@@ -1,13 +1,18 @@
 import { serve } from "@hono/node-server";
-import type { Logger } from "pino";
 
 import { createBaseApp } from "./app.ts";
+import {
+  type AdministrationOptions,
+  createAdministrationRoutes,
+} from "./modules/administration/index.ts";
 
-interface InternalServerOptions {
+interface InternalOptions extends AdministrationOptions {
+  readonly reportError: (error: unknown, requestId: string) => void;
+}
+
+interface InternalServerOptions extends InternalOptions {
   readonly host: string;
   readonly port: number;
-  readonly logger: Logger;
-  readonly reportError: (error: unknown, requestId: string) => void;
 }
 
 interface InternalServer {
@@ -15,19 +20,28 @@ interface InternalServer {
   readonly stop: () => Promise<unknown>;
 }
 
+/** Everything below `/internal/v1`. Each group of routes brings its own proof of who is asking. */
+export function createInternalApp({
+  reportError,
+  ...administration
+}: InternalOptions): ReturnType<typeof createBaseApp> {
+  const app = createBaseApp({ logger: administration.logger, reportError });
+  app.route("/internal/v1", createAdministrationRoutes(administration));
+  return app;
+}
+
 /**
- * Answers `/internal/v1` for the other processes of the platform, on an address without a public route. The public listener does
- * not know these paths. Each group of routes brings its own proof of who is asking.
+ * Answers the other processes of the platform, on an address without a public route. The public listener does not know these
+ * paths.
  */
 export function startInternalServer({
   host,
   port: requested,
-  logger,
-  reportError,
+  ...options
 }: InternalServerOptions): InternalServer {
-  const app = createBaseApp({ logger, reportError });
-  const server = serve({ fetch: app.fetch, hostname: host, port: requested }, ({ port }) => {
-    logger.info({ port }, "listening internally");
+  const { fetch } = createInternalApp(options);
+  const server = serve({ fetch, hostname: host, port: requested }, ({ port }) => {
+    options.logger.info({ port }, "listening internally");
   });
   return { stop: () => new Promise((resolve) => server.close(resolve)) };
 }

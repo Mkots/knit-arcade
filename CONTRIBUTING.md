@@ -81,6 +81,9 @@ graph. They stay on your machine, in `.claude/settings.local.json`.
 |---|---|---|---|
 | `packages/database/src/generated/types.ts` | The migrated database | `pnpm db:codegen` | yes |
 | `apps/web/src/routeTree.gen.ts` | The files in `apps/web/src/routes` | `pnpm --filter @knit-arcade/web build`, or `pnpm dev` | yes |
+| `apps/cms/src/routeTree.gen.ts` | The files in `apps/cms/src/routes` | `pnpm --filter @knit-arcade/cms build` | yes |
+| `apps/cms/src/routes/_payload/importMap.js` | The components that the collections of the CMS name | `pnpm --filter @knit-arcade/cms payload generate:importmap` | yes |
+| `apps/cms/src/migrations/*_initial.*`, and later ones for the collections | The collections of the CMS | `pnpm --filter @knit-arcade/cms payload migrate:create <name>`, then complete the imports with `type` and delete the new `index.ts` | yes |
 | `pnpm-lock.yaml` | The manifests and the catalog | `pnpm install` | yes |
 | The marked overview at the top of `CLAUDE.md` | Gortex | `pnpm graph:overview` | yes |
 | `.claude/skills/spec*`, `.specify/templates`, the marked block in `CLAUDE.md` | Specknit | `specknit init --claude-md` | yes |

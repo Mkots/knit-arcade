@@ -101,7 +101,7 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 ### Tests for User Story 3
 
 - [x] T028 [P] [US3] Test "Texts and controls are readable in the light, the dark and every season theme" as `test:app-shell/fr-001` in packages/ui/src/theme.test.ts. Read the values from theme.css, and calculate every pair of both tables of plan.md (`req:app-shell/fr-001#1` (tag))
-- [ ] T029 [P] [US3] Test "A visitor chooses the dark theme, and the open page changes at once" as `test:app-shell/fr-002`, "Preferences survive a reload, signing in and signing out" as `test:app-shell/fr-020`, "The browser refuses to store preferences" as `test:app-shell/fr-020-refused` in tests/e2e/src/shell-preferences.spec.ts. Read the lifetime of the cookie from the browser. Refuse cookies in the context for the last case. Sign in and out only once 003 exists, and until then the tag of FR-020 stays away (`req:app-shell/fr-002#1` (tag), `req:app-shell/fr-020#1` (tag))
+- [x] T029 [P] [US3] Test "A visitor chooses the dark theme, and the open page changes at once" as `test:app-shell/fr-002`, "Preferences survive a reload, signing in and signing out" as `test:app-shell/fr-020`, "The browser refuses to store preferences" as `test:app-shell/fr-020-refused` in tests/e2e/src/shell-preferences.spec.ts. Read the lifetime of the cookie from the browser. Refuse cookies in the context for the last case. (`req:app-shell/fr-002#1` (tag), `req:app-shell/fr-020#1` (tag))
 
 ### Implementation for User Story 3
 
