@@ -190,7 +190,6 @@ jobs:
           path: reports/
       - run: |
           chmod +x reports/specknit
-          echo '// Changed after the tests.' >> packages/game-protocol/src/messages.ts
           reports/specknit --profile ci gate --html-report reports/gate.html
       - run: rm reports/specknit
         if: ${{ !cancelled() }}

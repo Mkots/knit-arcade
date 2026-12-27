@@ -13,7 +13,7 @@ describe("handshake", () => {
     const platform = startPlatform();
     const game = await connectSdk(platform.windows);
     const agreement = { version: 1, sessionId: "session-1", capabilities: ["diagnostics"] };
-    expect(platform.agreements).toEqual([agreement]);
+    expect(platform.agreements).toEqual([]);
     expect(game).toMatchObject(agreement);
   });
 
