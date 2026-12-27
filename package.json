@@ -20,6 +20,8 @@
     "secrets": "betterleaks . --no-banner --config .betterleaks.toml --redact",
     "secrets:history": "betterleaks git . --no-banner --config .betterleaks.toml --redact",
     "spec": "specknit lint && specknit trace",
+    "spec:lint": "specknit --profile ci lint",
+    "spec:trace": "mkdir -p reports && specknit --profile ci trace --html-report reports/traceability.html",
     "test": "turbo run test:unit test:contract test:tooling test:integration test:infrastructure test:e2e --continue",
     "test:unit": "turbo run test:unit --continue",
     "test:contract": "turbo run test:contract",

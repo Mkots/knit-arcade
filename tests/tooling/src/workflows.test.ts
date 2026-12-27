@@ -1,22 +1,40 @@
-import { glob } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { glob, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
 
-import { read, root } from "./repository.ts";
+import { findPackages, read, root } from "./repository.ts";
 
 const permissionsSchema = z.record(z.string(), z.enum(["read", "write"]));
 const concurrencySchema = z.object({
   group: z.string(),
   "cancel-in-progress": z.union([z.boolean(), z.string()]),
 });
+const stepSchema = z.object({
+  uses: z.string().optional(),
+  run: z.string().optional(),
+  if: z.string().optional(),
+  with: z.record(z.string(), z.unknown()).optional(),
+});
 const jobSchema = z.object({
   needs: z.union([z.string(), z.array(z.string())]).optional(),
   permissions: permissionsSchema.optional(),
   concurrency: concurrencySchema.optional(),
   environment: z.union([z.string(), z.object({ name: z.string() })]).optional(),
-  steps: z.array(z.object({ uses: z.string().optional(), run: z.string().optional() })),
+  if: z.string().optional(),
+  strategy: z
+    .object({
+      matrix: z.object({
+        include: z.array(z.object({ name: z.string(), tasks: z.string() })).optional(),
+      }),
+    })
+    .optional(),
+  steps: z.array(stepSchema),
 });
 const workflowSchema = z.object({
   on: z.record(z.string(), z.unknown()),
@@ -62,10 +80,11 @@ describe("The workflows", () => {
     const { on, permissions, jobs } = await readWorkflow("ci.yml");
     expect(Object.keys(on).toSorted()).toEqual(["pull_request", "push"]);
     expect(permissions).toEqual({ contents: "read" });
-    expect(Object.values(jobs).filter((job) => job.permissions !== undefined)).toEqual([]);
-    const commands = Object.values(jobs).flatMap(({ steps }) => steps.map(({ run }) => run));
-    expect(commands).toContain("pnpm infra:validate");
-    expect(commands).toContain("pnpm exec turbo run ${{ matrix.tasks }} --continue");
+    const rights = Object.values(jobs).flatMap((job) => Object.values(job.permissions ?? {}));
+    expect(new Set(rights)).toEqual(new Set(["read"]));
+    const commands = Object.values(jobs).flatMap(({ steps }) => steps.map(({ run = "" }) => run));
+    expect(commands).toContainEqual(expect.stringMatching(/turbo run .*\binfra:validate\b/s));
+    expect(commands).toContain("pnpm exec turbo run --continue ${{ matrix.tasks }}");
     expect(content).toContain("tasks: test:infrastructure");
   });
 
@@ -91,6 +110,139 @@ describe("The workflows", () => {
       // The matrix only has values of the workflow itself.
       const unsafe = scripts.filter((script) => /\$\{\{(?! matrix\.tasks )/.test(script));
       expect(unsafe, path).toEqual([]);
+    }
+  });
+});
+
+describe("The checks of a pull request", () => {
+  const VERDICT = "specification";
+
+  // [test:fast-verification/fr-001-parts#1]
+  it("run every suite, and all parts of a divided one", async () => {
+    const { jobs } = await readWorkflow("ci.yml");
+    const tasks = (jobs["test"]?.strategy?.matrix.include ?? []).map((entry) => entry.tasks);
+    const parts = tasks.filter((task) => task.startsWith("test:infrastructure"));
+    expect(parts).toEqual(
+      parts.map((_, index) => `test:infrastructure -- --shard=${index + 1}/${parts.length}`),
+    );
+    const suites = new Set(
+      (await findPackages())
+        .flatMap(({ scripts }) => Object.keys(scripts))
+        .filter((name) => name.startsWith("test:")),
+    );
+    const started = [...tasks.filter((task) => !parts.includes(task)), parts[0] ?? "", "test:e2e"]
+      .flatMap((task) => task.split(" "))
+      .filter((word) => word.startsWith("test:"));
+    expect(started.toSorted()).toEqual([...suites].toSorted());
+    expect(jobs["e2e"]?.steps.map(({ run }) => run)).toContain("pnpm test:e2e");
+  });
+
+  // [test:fast-verification/fr-002#1]
+  it("end with a verdict that needs every other job, and fails with each of them", async () => {
+    const { jobs } = await readWorkflow("ci.yml");
+    const { [VERDICT]: verdict, ...others } = jobs;
+    const needs: string[] = [verdict?.needs ?? []].flat();
+    expect(needs.toSorted()).toEqual(Object.keys(others).toSorted());
+    expect(verdict?.if).toBe("${{ !cancelled() }}");
+    const last = verdict?.steps.at(-1);
+    expect(last?.run).toBe("exit 1");
+    for (const result of ["failure", "cancelled", "skipped"]) {
+      expect(last?.if).toContain(`contains(needs.*.result, '${result}')`);
+    }
+  });
+
+  // [test:fast-verification/fr-003#1]
+  it("start at once, except the verdict", async () => {
+    const { jobs } = await readWorkflow("ci.yml");
+    const waiting = Object.keys(jobs).filter((name) => jobs[name]?.needs !== undefined);
+    expect(waiting).toEqual([VERDICT]);
+  });
+
+  // [test:fast-verification/fr-005#1]
+  it("restore only what has no result of a test", async () => {
+    const paths: unknown[] = [];
+    for await (const path of glob(".github/**/*.yml", { cwd: root })) {
+      const { jobs, runs } = z
+        .object({
+          jobs: z.record(z.string(), z.object({ steps: z.array(stepSchema) })).optional(),
+          runs: z.object({ steps: z.array(stepSchema) }).optional(),
+        })
+        .parse(parse(await read(path)));
+      const steps = [...Object.values(jobs ?? {}), ...(runs ? [runs] : [])].flatMap(
+        (job) => job.steps,
+      );
+      const caches = steps.filter(({ uses = "" }) => uses.startsWith("actions/cache"));
+      paths.push(...caches.map((step) => step.with?.["path"]));
+    }
+    const allowed = [
+      "${{ steps.store.outputs.path }}",
+      // Turborepo never stores a test there, see the test of its tasks.
+      ".turbo/cache",
+      "/tmp/pier.tar.zst",
+    ];
+    expect(new Set(paths)).toEqual(new Set(allowed));
+  });
+
+  // [test:fast-verification/fr-006-optional#1]
+  it("show their durations, and do not fail without them", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "knit-arcade-timings-"));
+    const run = (gh: string) =>
+      new Promise<{ code: number | string | null | undefined; summary: string }>((resolve) => {
+        const summary = join(directory, "summary.md");
+        writeFileSync(join(directory, "gh"), `#!/bin/sh\n${gh}\n`, { mode: 0o755 });
+        writeFileSync(summary, "");
+        const env = {
+          PATH: `${directory}:${process.env["PATH"]}`,
+          GITHUB_STEP_SUMMARY: summary,
+          GITHUB_REPOSITORY: "a/b",
+          GITHUB_RUN_ID: "1",
+          GITHUB_RUN_ATTEMPT: "1",
+        };
+        execFile(`${root}.github/scripts/timings.sh`, { env }, (error) => {
+          resolve({
+            code: error === null ? 0 : error.code,
+            summary: readFileSync(summary, "utf8"),
+          });
+        });
+      });
+    const job = {
+      name: "Unit",
+      created_at: "2026-01-01T00:00:00Z",
+      started_at: "2026-01-01T00:00:05Z",
+      completed_at: "2026-01-01T00:00:35Z",
+      conclusion: "success",
+    };
+    const shown = await run(`echo '${JSON.stringify({ jobs: [job] })}'`);
+    expect(shown.code).toBe(0);
+    expect(shown.summary).toContain("From the first job to now: **30**");
+    expect(shown.summary).toContain("| Unit | 5 | 0 | 30 |");
+    expect(await run("exit 1")).toEqual({ code: 0, summary: "" });
+    expect((await run("echo unexpected")).code).toBe(0);
+    await rm(directory, { recursive: true });
+  });
+
+  // [test:fast-verification/fr-007#1]
+  it("are only replaced by a newer run of the same pull request", async () => {
+    const { concurrency } = await readWorkflow("ci.yml");
+    expect(concurrency).toEqual({
+      group: "${{ github.workflow }}-${{ github.ref }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
+    });
+  });
+
+  // [test:fast-verification/fr-008#1]
+  it("say what a change affects, and judge everything nevertheless", async () => {
+    const { jobs } = await readWorkflow("ci.yml");
+    const commands = Object.values(jobs).flatMap(({ steps }) => steps.map(({ run = "" }) => run));
+    expect(commands).toContain(".github/scripts/affected.sh");
+    const gates = commands.filter((command) => /specknit.* gate/.test(command));
+    expect(gates).toHaveLength(1);
+    expect(gates[0]).not.toContain("--base");
+    const all = ["ci.yml", "package.json"].map((name) =>
+      read(name === "ci.yml" ? `${DIRECTORY}/${name}` : name),
+    );
+    for (const content of await Promise.all(all)) {
+      expect(content).not.toMatch(/turbo run[^\n]*--(?:affected|filter)/);
     }
   });
 });

@@ -39,6 +39,14 @@
       "dependsOn": ["topology"],
       "outputs": []
     },
+    "//#lint": { "cache": false },
+    "//#format:check": { "cache": false },
+    "//#analyze": { "cache": false },
+    "//#secrets": { "cache": false },
+    "//#secrets:history": { "cache": false },
+    "//#infra:validate": { "cache": false },
+    "//#spec:lint": { "cache": false },
+    "//#spec:trace": { "cache": false },
     "dev": {
       "cache": false,
       "persistent": true

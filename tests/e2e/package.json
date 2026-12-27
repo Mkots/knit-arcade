@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc",
     "test:e2e": "playwright test",
-    "browsers": "playwright install --with-deps chromium"
+    "browsers": "playwright install --with-deps chrome"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

@@ -43,7 +43,7 @@ describe("The update of a stack", () => {
   let server: Server;
 
   beforeAll(async () => {
-    server = await startServer();
+    server = await startServer({ images: ["alpine:3.22"] });
     await createStack(server.pier, STACK, define("1"));
   });
   afterAll(() => server[Symbol.asyncDispose]());
