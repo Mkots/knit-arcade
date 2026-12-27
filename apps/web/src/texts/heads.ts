@@ -14,6 +14,7 @@ export const headTexts = {
     /** While nobody knows the player. */
     player: "Player",
     season: "Season",
+    loyalty: "Loyalty",
     seasonDescription: (lastDay: string) =>
       `This season of Knit Arcade runs until the end of ${lastDay} in UTC. Then level, XP and ranking start again for everybody, and the rest stays.`,
     lobbyDescription:

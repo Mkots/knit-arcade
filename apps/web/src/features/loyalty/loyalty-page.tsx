@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { headTexts } from "../../texts/heads.ts";
 import { loyaltyTexts } from "../../texts/loyalty.ts";
 import { useTexts } from "../language/texts.ts";
 import { Forecast } from "./forecast.tsx";
@@ -13,7 +14,7 @@ export function LoyaltyPage(): ReactElement {
   const texts = useTexts(loyaltyTexts);
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold">{texts.title}</h1>
+      <h1 className="text-3xl font-bold">{useTexts(headTexts).loyalty}</h1>
       <p className="max-w-[70ch]">{texts.introduction}</p>
       <Overview />
       <Forecast />

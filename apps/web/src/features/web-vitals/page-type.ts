@@ -12,6 +12,7 @@ export const PAGES: readonly { readonly type: PageType; readonly routes: readonl
     routes: [
       "/account",
       "/confirm-email",
+      "/loyalty",
       "/players/$nickname",
       "/profile",
       "/progress",
