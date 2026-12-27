@@ -25,9 +25,10 @@ export function createField(
   now: () => number,
 ): Promise<void> {
   const drawn = Promise.withResolvers<void>();
-  // Sharp on every screen: as many pixels as the element has, within reason.
+  // As many pixels as the element has, up to twice its units. Three times as many look hardly better on a phone, and one without a
+  // fast graphics chip then shows less than half of the frames.
   const pixels = (parent.clientHeight * window.devicePixelRatio) / FIELD.height;
-  const scale = Math.min(3, Math.max(1, Math.ceil(pixels)));
+  const scale = Math.min(2, Math.max(1, Math.ceil(pixels)));
   const scene = new FieldScene(scale, read, now, drawn.resolve);
   const game = new Phaser.Game({
     parent,
