@@ -2,7 +2,14 @@ import { randomUUID } from "node:crypto";
 
 import { findAccessibilityViolations } from "./accessibility.ts";
 import { SANDBOX, WEB } from "./addresses.ts";
-import { createEmail, expect, registerPlayer, sendCredentials, test } from "./player.ts";
+import {
+  createEmail,
+  expect,
+  loseSession,
+  registerPlayer,
+  sendCredentials,
+  test,
+} from "./player.ts";
 
 /** The sandbox under another host, as games have in production. Cookies do not tell ports of one host apart. */
 const GAME = SANDBOX.replace("localhost", "sandbox.localhost");
@@ -52,9 +59,9 @@ test("Scripts and games do not see the sign-in session", async ({ page, context 
 });
 
 // [test:player-identity/fr-006-required#1]
-test("A guest who opens the account page signs in and returns to it", async ({ page, context }) => {
+test("A guest who opens the account page signs in and returns to it", async ({ page }) => {
   const email = await registerPlayer(page);
-  await context.clearCookies();
+  await loseSession(page);
   await page.goto("/account");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.getByText(email)).toHaveCount(0);
@@ -67,9 +74,39 @@ test("A guest who opens the account page signs in and returns to it", async ({ p
   await expect(page.getByText(email)).toBeVisible();
 });
 
+/** What the platform answers to the right password of a blocked account. */
+const blocked = (blockedUntil: string | null) => ({
+  status: 403,
+  json: {
+    error: { code: "account_blocked", message: "", requestId: "1", details: { blockedUntil } },
+  },
+});
+
+test("A sign-in to a blocked account says until when", async ({ page }) => {
+  await page.goto("/sign-in");
+  for (const [end, text] of [
+    ["2027-02-01T12:00:00.000Z", /^This account is blocked until .*Feb.* 2027.*\.$/],
+    [null, /^This account is blocked until further notice\.$/],
+  ] as const) {
+    // Only administrators can block, and the CMS is not part of this test.
+    await page.route("**/api/v1/auth/sign-in", (route) => route.fulfill(blocked(end)), {
+      times: 1,
+    });
+    await sendCredentials(page, { email: createEmail() });
+    await expect(page.locator("form").getByRole("alert")).toHaveText(text);
+  }
+});
+
 test("A page of a player is never stored", async ({ page }) => {
   await registerPlayer(page);
-  for (const path of ["/", "/account", "/sign-in", "/register"]) {
+  for (const path of [
+    "/",
+    "/account",
+    "/sign-in",
+    "/register",
+    "/reset-password",
+    "/confirm-email",
+  ]) {
     const response = await page.goto(path);
     expect(response?.headers()["cache-control"], path).toBe("private, no-store");
   }

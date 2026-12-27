@@ -4,8 +4,6 @@ export const accountTexts = {
     nickname: "Nickname",
     address: "Email address",
     secret: "Password",
-    confirmed: "Confirmed",
-    unconfirmed: "Not confirmed yet. You can play without it.",
     registered: "Player since",
     unavailable: "Your account cannot be shown at the moment. Please try again in a while.",
     retry: "Try again",
@@ -52,6 +50,91 @@ export const signInTexts = {
     busy: "Signing in…",
     other: "Are you new here?",
     otherLink: "Create an account",
+    forgotten: "Did you forget your password?",
+    afterReset: "Your new password is set. Sign in with it.",
+  },
+};
+
+/** Both steps of replacing a password that was forgotten. */
+export const resetPasswordTexts = {
+  en: {
+    title: "Choose a new password",
+    intro: "Enter the address of your account. You get an email with a link.",
+    submit: "Send the link",
+    busy: "Sending the link…",
+    sent: "If this address belongs to an account, an email is on its way. Its link works for 60 minutes.",
+    invalid:
+      "This link does not work any more. It was used already, or it is too old. Ask for a new one here.",
+    choose: "The new password signs you out on all devices.",
+    secret: "New password",
+    set: "Set the new password",
+    setting: "Setting the new password…",
+    back: "Back to the sign-in",
+  },
+};
+
+export const confirmEmailTexts = {
+  en: {
+    title: "Confirm your address",
+    intro: "One press, and this address belongs to your account.",
+    submit: "Confirm the address",
+    confirmed: "Your address is confirmed. Thank you!",
+    already_confirmed: "Your address is confirmed already. There is nothing left to do.",
+    invalid:
+      "This link does not work any more. It was used already, or it is too old. You can get a new one on the page of your account.",
+    taken:
+      "Another account has confirmed this address before you. Your account keeps its old address.",
+    account: "To your account",
+  },
+};
+
+export const emailSectionTexts = {
+  en: {
+    title: "Email address",
+    confirmed: "Confirmed",
+    unconfirmed: "Not confirmed yet. You can play without it.",
+    again: "Send the link for confirmation again",
+    sent: "The email is on its way. Its link works for 24 hours.",
+    pending: (email: string) =>
+      `You asked for ${email}. It takes effect when you open the link that was sent there.`,
+    explanation:
+      "A new address takes effect when you confirm it there. Your present address gets a note.",
+    address: "New email address",
+    submit: "Change the address",
+    busy: "Changing the address…",
+    done: "Look into your new mailbox. The link there works for 24 hours.",
+  },
+};
+
+export const passwordSectionTexts = {
+  en: {
+    title: "Password",
+    explanation: "A new password signs you out on all other devices.",
+    current: "Current password",
+    next: "New password",
+    submit: "Change the password",
+    busy: "Changing the password…",
+    done: "Your new password is set.",
+  },
+};
+
+export const leaveSectionTexts = {
+  en: {
+    title: "Your data",
+    export: "Everything that the arcade knows about you, in one file.",
+    download: "Download my data",
+    downloading: "Collecting your data…",
+    deletion: "You can delete the account for good.",
+    open: "Delete the account",
+    dialog: "Delete the account for good?",
+    losses: "You lose all of this at once, and nobody can bring it back:",
+    lossName: "your nickname and your profile",
+    lossValue: "your beads, stitches and items",
+    lossProgress: "your level, achievements, places and saved games",
+    backups: "Backups of the arcade contain your data until they expire.",
+    submit: "Delete my account",
+    busy: "Deleting the account…",
+    cancel: "Keep the account",
   },
 };
 
@@ -85,11 +168,21 @@ export const passwordFailureTexts = {
   },
 };
 
+export const currentPasswordFailureTexts = {
+  en: {
+    required: "Enter your current password.",
+    too_long: "This is not your current password.",
+    wrong: "This is not your current password.",
+  },
+};
+
 /** What is wrong with a form as a whole. */
 export const formFailureTexts = {
   en: {
     invalid_credentials: "The address or the password is wrong.",
-    account_blocked: "This account is blocked.",
+    account_blocked: "This account is blocked until further notice.",
+    account_blocked_until: (end: string) => `This account is blocked until ${end}.`,
+    open_game_session: "You still have a game with a stake open. Finish it first.",
     part_closed: "No new accounts can be created at the moment. Please try again later.",
     idempotency_conflict: "You may have an account already. Try to sign in.",
     rate_limited: (minutes: number) =>
