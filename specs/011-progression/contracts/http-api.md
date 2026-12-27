@@ -9,6 +9,7 @@ The only parameter is the shared optional `locale`. It decides the language of `
 
 | Field | Type | Rule |
 |---|---|---|
+| `now` | instant | Clock of the platform, from which a browser counts to the end of the season |
 | `season.id` | text | `YYYY-MM` |
 | `season.endsAt` | instant | Start of the next season |
 | `level` | integer | 1 to 60 |
@@ -38,6 +39,7 @@ GET /v1/progression
 
 ```json
 {
+  "now": "2027-01-10T09:30:00.000Z",
   "season": { "id": "2027-01", "endsAt": "2027-02-01T00:00:00.000Z" },
   "level": 5,
   "xp": 1250,
@@ -80,6 +82,8 @@ with the status 401.
 | `xp` | integer | XP of the session |
 | `boosted` | boolean | A booster applied |
 | `activeDayXp` | integer | 50 if it was the first settled one of its day, otherwise 0 |
-| `levels` | list | Entries like `levels` above, for the levels that this settlement reached |
+| `levels` | list | The levels that this settlement reached, in rising order |
+| `levels[].level`, `.beads`, `.booster` | integer, integer, boolean | As above |
+| `levels[].item` | object or null | `name` with one text for each language, because the settlement is stored before anybody reads it, and `compensated` |
 
 Example: `{ "xp": 112, "boosted": true, "activeDayXp": 0, "levels": [] }`. It is stored with the settlement and never changes.

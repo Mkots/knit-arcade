@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 
 import { WEB } from "./addresses.ts";
 import { describeBanner, publishContent } from "./content.ts";
+import { giveXp } from "./experience.ts";
 import { expect, registerPlayer, test } from "./player.ts";
 import { createSharedStore } from "./shared-store.ts";
 import { storePreferences } from "./shell.ts";
@@ -15,6 +16,14 @@ const forPlayers = {
   kind: "banner" as const,
   document: describeBanner("Only for players", { audience: "players" }),
 };
+/** Only players at exactly this level see it. */
+const forLevel = (level: number) => ({
+  kind: "banner" as const,
+  document: describeBanner(`Only for level ${level}`, {
+    audience: "players",
+    levels: { from: level, to: level },
+  }),
+});
 const playersBanner = (page: Page) => page.getByRole("heading", { name: "Only for players" });
 
 /** The page without the instants at which it was made. */
@@ -107,27 +116,31 @@ test("A guest loads the lobby, signs in and goes back within 60 seconds", async 
   await expect(playersBanner(page)).toHaveCount(0);
 });
 
+// [test:lobby-content/sc-001#1]
 test("A guest and two players get only their own lobby from one shared store in 300 requests", async ({
   browser,
 }) => {
   test.setTimeout(90_000);
-  await using _ = await publishContent(forPlayers);
-  const signUp = async () => {
+  // One player is at level 1 and the other one at level 3, and each level has a banner of its own.
+  await using _ = await publishContent(forPlayers, forLevel(1), forLevel(3));
+  const signUp = async (level: 1 | 3) => {
     await using context = await browser.newContext();
     const page = await context.newPage();
-    await registerPlayer(page);
+    const email = await registerPlayer(page);
+    if (level === 3) await giveXp(email, ["session", 450]);
     const nickname = await page.evaluate(async () => {
       const answer: unknown = await (await fetch("/api/v1/account")).json();
       return JSON.stringify(answer);
     });
     const cookies = await context.cookies();
     return {
+      level,
       name: /"nickname":"([^"]+)"/.exec(nickname)?.[1] ?? "",
       headers: { cookie: cookies.map(({ name, value }) => `${name}=${value}`).join("; ") },
     };
   };
-  const players = [await signUp(), await signUp()];
-  const guest = { name: undefined, headers: {} };
+  const players = [await signUp(1), await signUp(3)];
+  const guest = { level: undefined, name: undefined, headers: {} };
   const askStore = createSharedStore();
   let fromStore = 0;
 
@@ -138,7 +151,10 @@ test("A guest and two players get only their own lobby from one shared store in 
     if (isFromStore) fromStore += 1;
     expect(isFromStore && visitor !== guest).toBe(false);
     expect(body.includes("Only for players")).toBe(visitor !== guest);
-    for (const { name } of players) expect(body.includes(name)).toBe(name === visitor.name);
+    for (const { name, level } of players) {
+      expect(body.includes(name)).toBe(name === visitor.name);
+      expect(body.includes(`Only for level ${level}`)).toBe(level === visitor.level);
+    }
   }
   // Otherwise the store would have proved nothing.
   expect(fromStore).toBeGreaterThan(50);

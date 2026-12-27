@@ -13,7 +13,7 @@
 | shop | Starter set with `DEFAULT_ITEMS`, `ownedItems`, `ownsItem`, `itemsById` | Runtime | A stand-in with the 17 items of its data model |
 | game-sessions | Outbox, event `game_session.settled`, `settledSessions` | Runtime | The event contract and a stand-in list of sessions |
 | tournaments | Event `tournament.finalized` with ranked participants | Runtime for story 3 | The event contract |
-| progression, seasons, achievements, game-catalog | `levelOf`, `runningSeason`, `highestTiers`, `gameTitles` | Runtime | Stand-ins in apps/api/src/main.ts that say what is true without these features: level 1 and no achievement |
+| progression, seasons, achievements, game-catalog | `levelOf`, `runningSeason`, `highestTiers`, `gameTitles` | Runtime | Stand-ins in apps/api/src/main.ts that say what is true without these features: no achievement |
 | app-shell | Header, states of sections, themes, catalogs of texts | Runtime for the pages | Plain elements |
 | platform-quality | `fast-check`, builders of test data, clock as an argument | Development | Own seeded generator |
 
@@ -125,7 +125,6 @@ apps/api/src/main.ts passes the real functions to `createPlayerProfile`. The pul
 
 | Requirement | Missing | Place of the tags |
 |---|---|---|
-| FR-005 | `levelOf` of 011 and `runningSeason` of 026 | `impl`: `readLevel` in public-profile.ts. `test` for `fr-005` and `fr-005-season`: "The level on the profile" in player-profile-public.test.ts |
 | FR-012 | `highestTiers` of 012 | `impl`: the part `achievements` in public-profile.ts. `test`: "shows the highest tier of each achievement" in player-profile-public.test.ts |
 
 The history of tournaments (FR-011) already takes the event `tournament.finalized`, which 021 has to publish as packages/contracts/src/domain-events.ts describes it. Rankings and tournaments

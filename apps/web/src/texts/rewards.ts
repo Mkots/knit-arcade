@@ -4,6 +4,7 @@ export const rewardsTexts = {
       "Every day of the month has a small reward. Claim it on its day, or buy it back later in the month with stitches.",
     guest:
       "The calendar belongs to an account. With one, you find stitches in it every day, and four times a month a booster.",
+    progress: "Levels bring rewards as well. Look at your progress",
     signIn: "Sign in",
     register: "Create an account",
     noScript: "Claiming a reward needs JavaScript, which is switched off in this browser.",

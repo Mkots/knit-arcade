@@ -152,6 +152,11 @@ async function createPlayerWithEverything() {
       values (${randomUUID()}, ${accountId}, 'xp', ${now}, ${later}, ${grantId})`,
     sql`insert into platform.calendar_day
       values (${accountId}, '2027-01-04', 'claimed', null, ${randomUUID()}, ${now}, ${grantId})`,
+    sql`insert into platform.season_progress values (${accountId}, '2027-01', 200, ${now})`,
+    sql`insert into platform.xp_award
+      values (${accountId}, 'session', ${session.id}, '2027-01', 200, 1000, 200, 200, ${now}, ${now})`,
+    sql`insert into platform.level_reward
+      values (${accountId}, '2027-01', 2, 'session', ${session.id}, null, false, ${now})`,
     sql`insert into platform.player_game_statistics
       values (${accountId}, 'meteor-rush', 3, 1728, 720)`,
     sql`insert into platform.player_counted_session values (${session.id}, ${accountId})`,
@@ -193,6 +198,11 @@ it("An export has a part for every module with data of the player", async () => 
       calendar: [{ day: "2027-01-04", way: "claimed" }],
       bundles: [{ source: "calendar", stitches: 10 }],
       boosters: [{ kind: "xp" }],
+    },
+    progression: {
+      seasons: [{ season: "2027-01", level: 2, xp: 200 }],
+      awards: [{ source: "session", xp: 200 }],
+      levelRewards: [{ level: 2 }],
     },
     savedGames: [{ gameId: "meteor-rush", revision: 1, document: { journal: expect.any(String) } }],
   });

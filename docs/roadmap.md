@@ -15,7 +15,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [008-wallet](../specs/008-wallet/spec.md) | Ledger and balances of both currencies, daily refill | 003 | designed |
 | [009-loyalty](../specs/009-loyalty/spec.md) | Stitches for spend and activity | 007, 008, 026 | designed |
 | [010-currency-exchange](../specs/010-currency-exchange/spec.md) | From stitches to beads | 008 | built |
-| [011-progression](../specs/011-progression/spec.md) | XP and levels | 007, 014, 026 | designed |
+| [011-progression](../specs/011-progression/spec.md) | XP and levels | 007, 014, 026 | in progress |
 | [012-achievements](../specs/012-achievements/spec.md) | Tiered, seasonal and time-limited achievements | 007, 011, 014 | designed |
 | [013-daily-quests](../specs/013-daily-quests/spec.md) | Personal quests | 007, 011, 014 | designed |
 | [014-daily-rewards](../specs/014-daily-rewards/spec.md) | Calendar, reward bundles, boosters | 008, 015 | built |

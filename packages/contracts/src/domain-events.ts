@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import { refundReasonSchema, stakeSchema } from "./game-sessions.ts";
+import { xpSourceSchema } from "./progression.ts";
+import { seasonIdSchema } from "./season.ts";
 import { sessionOutcomeSchema } from "./session-reports.ts";
 
 // What a module of the Platform API tells others. See specs/007-game-sessions/contracts/domain-events.md.
@@ -66,6 +68,23 @@ export const tournamentFinalizedSchema = z.object({
   ),
 });
 
+/** An award of XP. `seasonXp` is the sum after it, and may be outdated when the event arrives. See specs/011-progression/data-model.md. */
+const xpAwardedSchema = z.object({
+  seasonId: seasonIdSchema,
+  source: xpSourceSchema,
+  sourceId: z.string(),
+  xp: z.int().positive(),
+  seasonXp: z.int().positive(),
+});
+
+/** A level that an award reached. An award of several levels has one event for each. */
+const levelReachedSchema = z.object({
+  seasonId: seasonIdSchema,
+  level: z.int().min(2),
+  source: xpSourceSchema,
+  sourceId: z.string(),
+});
+
 /** The envelope says everything. Nothing about the person is left at this time. */
 const accountClosedSchema = z.object({});
 
@@ -76,7 +95,9 @@ export const domainEventPayloads: Readonly<
   "account.closed": { 1: accountClosedSchema },
   "game_session.settled": { 1: gameSessionSettledSchema },
   "game_session.refunded": { 1: gameSessionRefundedSchema },
+  "level.reached": { 1: levelReachedSchema },
   "tournament.finalized": { 1: tournamentFinalizedSchema },
+  "xp.awarded": { 1: xpAwardedSchema },
 };
 
 export type DomainEvent = z.infer<typeof domainEventSchema>;

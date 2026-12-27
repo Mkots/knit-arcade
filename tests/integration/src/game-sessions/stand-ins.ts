@@ -106,7 +106,13 @@ export function createParticipants(wallet: () => Pick<WalletFunctions, "post">):
         name: "progression",
         settle: async (tx, session) => {
           await grant(tx, "progression", session, session.performance);
-          return { xp: session.performance };
+          // Each session costs something, so a real one never gives 0 XP.
+          return {
+            xp: Math.max(1, session.performance),
+            boosted: false,
+            activeDayXp: 0,
+            levels: [],
+          };
         },
       },
       {

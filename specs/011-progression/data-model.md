@@ -30,6 +30,7 @@ One row for each source that counted. Never updated.
 | `base_xp` | integer | At least 1 |
 | `booster_permille` | integer | 1000, or that of the booster for `session` |
 | `xp` | integer | `floor(base_xp × booster_permille / 1000)`, as a check |
+| `season_xp` | integer | Sum of the season after this award, so that a repetition can answer as the first time |
 | `occurred_at` | timestamptz(3) | Instant of the cause |
 | `awarded_at` | timestamptz(3) | Clock of the platform |
 
@@ -56,7 +57,7 @@ The operation key of the bundle is `level:<season>:<level>`, unique for each acc
 | `version` | integer | Rises with each accepted change |
 | `title` | text | 1 to 80 characters, only for administrators |
 | `items` | jsonb | 12 pairs of level and item, checked with the schema of the [definition](contracts/level-track.md) |
-| `accepted_at`, `accepted_by` | timestamptz(3), text | Administrator from the assertion |
+| `accepted_at` | timestamptz(3) | Clock of the platform. Who accepted it is in the audit of 023 |
 
 Only the latest accepted version is kept here. The history of the documents is in the CMS, and the audit of commands in 023.
 
@@ -79,7 +80,7 @@ Envelope and delivery belong to the [domain events of 007](../007-game-sessions/
 
 ## Rights, retention and deletion
 
-- The role of the API may read, insert and delete in all four tables, and update only `season_progress` and `level_track`.
+- The code of the API updates only `season_progress` and `level_track`. The platform has no database role for each table yet, so nothing else enforces it.
 - Awards and rewards stay as long as the account, because they explain levels and keep repetitions harmless.
 - The export contains `season_progress` with the level, all awards and all level rewards.
-- The deletion of an account removes its rows in `level_reward`, `xp_award` and `season_progress`, in this order. The ledger keeps its postings. Tracks have no personal data except for the name of the administrator.
+- The deletion of an account removes its rows in `level_reward`, `xp_award` and `season_progress`, in this order. The ledger keeps its postings. Tracks have no personal data.
