@@ -64,7 +64,7 @@ What the project uses today. Versions are in the linked files and are not repeat
 | Unit, contract, integration | Vitest | [`vitest`](../../pnpm-workspace.yaml) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
 | Real services in tests | Testcontainers | [`testcontainers`](../../tests/services/package.json) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
 | Mail server of development and tests | Mailpit | [`mailpit`](../../compose.yaml) | [ADR-0035](adr/0035-send-email-through-smtp-from-a-durable-queue.md) |
-| Browser | Playwright, with axe | [`playwright`](../../tests/e2e/package.json) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
+| Browser | Playwright with Google Chrome, and axe | [`playwright`](../../tests/e2e/package.json) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
 | Requirements and evidence | Specknit | [`specknit`](../../package.json), [`gate`](../../specknit.toml) | [ADR-0012](adr/0012-develop-from-specifications-with-specknit.md) |
 
 ## Production

@@ -13,12 +13,13 @@ import {
   TRACKER,
   WEB,
 } from "./src/addresses.ts";
+import { chooseBrowser } from "./src/browser.ts";
 import { REGISTRY_FILE } from "./src/registry.ts";
 
 const CONTAINERS_START_MS = 180_000;
 const gracefulShutdown = { signal: "SIGTERM", timeout: 15_000 } as const;
 const gameBuild = "--outDir node_modules/.e2e";
-const chromium = process.env["CHROMIUM_PATH"];
+const browser = chooseBrowser(process.env);
 
 export default defineConfig({
   testDir: "src",
@@ -35,14 +36,15 @@ export default defineConfig({
   use: {
     baseURL: WEB,
     trace: "retain-on-failure",
+    ...browser,
     launchOptions: {
+      ...browser.launchOptions,
       // Without a camera, a browser would refuse every page for that reason, also one that may use it.
       args: ["--use-fake-device-for-media-stream"],
-      // For machines that have a browser already.
-      ...(chromium === undefined ? {} : { executablePath: chromium }),
     },
   },
-  // Each test runs in both, and has to pass in both. Only administrators use the CMS, and they work on a desktop.
+  // The same browser as two devices. Each test runs in both, and has to pass in both. Only administrators use the CMS, and they work on a
+  // desktop.
   projects: [
     { name: "desktop", use: devices["Desktop Chrome"] },
     { name: "phone", use: devices["Pixel 7"], testIgnore: "cms/**" },

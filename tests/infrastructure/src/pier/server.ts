@@ -1,12 +1,22 @@
 import { randomBytes } from "node:crypto";
-import { fileURLToPath } from "node:url";
+import { setTimeout } from "node:timers/promises";
 
 import { createPier, type Pier } from "@knit-arcade/operations";
-import { GenericContainer, type StartedNetwork, Wait } from "testcontainers";
+import {
+  GenericContainer,
+  type StartedNetwork,
+  type StartedTestContainer,
+  Wait,
+} from "testcontainers";
 import { Agent, fetch } from "undici";
 import { z } from "zod";
 
+import { measure } from "../phases.ts";
+import { nameImage } from "./image.ts";
+
 const PORT = 8443;
+/** The image only exists on this machine. */
+const NEVER = { shouldPull: () => false };
 /** The memory of the server of production. */
 const MEMORY = { memory_total: 8 * 1024 ** 3, memory_used: 1024 ** 3 };
 const tokenSchema = z.object({ token: z.string() });
@@ -30,12 +40,54 @@ export interface Server extends AsyncDisposable {
   readonly restart: () => Promise<void>;
 }
 
-/** Servers in the same network reach what else is in it. */
-export async function startServer(network?: StartedNetwork): Promise<Server> {
-  // Without a name of its own, a build that fails would leave the tests with an earlier image.
-  const image = await GenericContainer.fromDockerfile(
-    fileURLToPath(new URL(".", import.meta.url)),
-  ).build();
+interface ServerOptions {
+  /** Servers in the same network reach what else is in it. */
+  readonly network?: StartedNetwork;
+  /** What the tests need from a registry. */
+  readonly images: readonly string[];
+}
+
+/** Starts an empty server. Only the images are there already, so that no test waits for a registry. */
+export async function startServer({ network, images }: ServerOptions): Promise<Server> {
+  const server = await measure("start a server", async () =>
+    startContainer(await nameImage(), network),
+  );
+  await measure("pull the images of a server", () => pullImages(server, images));
+  return server;
+}
+
+/**
+ * Pulls before anything else uses an image, because Docker refuses a second pull of the same one at the same time. A registry
+ * that does not answer once says nothing about the tests, and the digests make sure that the content is the same.
+ */
+async function pullImages(server: Server, images: readonly string[]): Promise<void> {
+  const pull = async (image: string, attempts = 3): Promise<void> => {
+    try {
+      await server.run(["docker", "pull", "--quiet", image]);
+    } catch (error) {
+      if (attempts === 1) throw error;
+      console.warn(`${image} could not be pulled, and is tried again`);
+      await setTimeout(2000);
+      await pull(image, attempts - 1);
+    }
+  };
+  await Promise.all([...new Set(images)].map((image) => pull(image)));
+}
+
+/** The end of what Pier wrote. It names the reason of a failure, which its interface does not. */
+async function readLog(container: StartedTestContainer): Promise<string> {
+  const log = await container.logs({ tail: 20 });
+  // The log of a container that runs has no end.
+  const timer = globalThis.setTimeout(() => log.destroy(), 2000);
+  const chunks: string[] = [];
+  log.on("data", (chunk) => chunks.push(String(chunk)));
+  await new Promise((resolve) => log.once("close", resolve));
+  clearTimeout(timer);
+  return chunks.join("");
+}
+
+async function startContainer(imageName: string, network?: StartedNetwork): Promise<Server> {
+  const image = new GenericContainer(imageName).withPullPolicy(NEVER);
   if (network) image.withNetwork(network);
   const container = await image
     .withPrivilegedMode()
@@ -70,7 +122,9 @@ export async function startServer(network?: StartedNetwork): Promise<Server> {
           cd ${directory} && timeout 20 docker compose --progress plain pull --policy missing 2>&1 | tail -n 10
           docker ps --all --format '{{.Names}}: {{.Status}}'`;
         const { output } = await container.exec(["sh", "-c", search]);
-        console.warn(`${name} failed. Docker says:\n${output}`);
+        console.warn(
+          `${name} failed. Docker says:\n${output}\nPier says:\n${await readLog(container)}`,
+        );
       }
       return stack;
     };
