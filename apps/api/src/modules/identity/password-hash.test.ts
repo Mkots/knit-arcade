@@ -1,8 +1,11 @@
 import { randomBytes } from "node:crypto";
 
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { createPasswords, isOutdated } from "./password-hash.ts";
+
+// Each hash is hard work by intention, and a busy machine needs seconds for it.
+vi.setConfig({ testTimeout: 60_000 });
 
 const passwords = createPasswords({ random: randomBytes });
 

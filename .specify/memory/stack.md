@@ -37,6 +37,7 @@ What the project uses today. Versions are in the linked files and are not repeat
 | HTTP | Hono | [`hono`](../../apps/api/package.json) | [ADR-0004](adr/0004-build-the-backend-as-a-hono-modular-monolith.md) |
 | Logs | pino | [`pino`](../../apps/api/package.json) | - |
 | Bundle | tsdown | [`tsdown`](../../apps/api/package.json) | - |
+| Email over SMTP | Nodemailer | [`nodemailer`](../../apps/api/package.json) | [ADR-0035](adr/0035-send-email-through-smtp-from-a-durable-queue.md) |
 
 ## Data
 
@@ -63,6 +64,7 @@ What the project uses today. Versions are in the linked files and are not repeat
 |---|---|---|---|
 | Unit, contract, integration | Vitest | [`vitest`](../../pnpm-workspace.yaml) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
 | Real services in tests | Testcontainers | [`testcontainers`](../../tests/services/package.json) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
+| Mail server of development and tests | Mailpit | [`mailpit`](../../compose.yaml) | [ADR-0035](adr/0035-send-email-through-smtp-from-a-durable-queue.md) |
 | Browser | Playwright with Google Chrome, and axe | [`playwright`](../../tests/e2e/package.json) | [ADR-0010](adr/0010-test-in-four-layers-with-real-dependencies.md) |
 | Requirements and evidence | Specknit | [`specknit`](../../package.json), [`gate`](../../specknit.toml) | [ADR-0012](adr/0012-develop-from-specifications-with-specknit.md) |
 
@@ -97,7 +99,6 @@ Not approved, not installed, and not part of the stack until the owner accepts t
 
 - **Connection to games**: `ws`, for 022-game-server. [ADR-0026](adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md), [ADR-0027](adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md)
 - **Content management**: Payload CMS 4 with its adapters for TanStack Start, PostgreSQL and S3 and its editor for formatted text, for 023-content-management. [ADR-0029](adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md)
-- **Email**: `nodemailer`, and Mailpit for development, for 003-player-identity. [ADR-0035](adr/0035-send-email-through-smtp-from-a-durable-queue.md)
 - **Properties**: `fast-check`, for 008-wallet and all features with value. [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md)
 - **Laboratory checks of pages**: `lighthouse`, for 028-platform-quality. [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md)
 - **Field measurement of pages**: `web-vitals`, for 028-platform-quality. [ADR-0036](adr/0036-add-property-based-tests-simulations-and-load-tests-to-the.md)

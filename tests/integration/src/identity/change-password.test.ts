@@ -44,6 +44,7 @@ const change = (
 ) =>
   platform.send("PUT", "/v1/account/password", { token, body: { currentPassword, newPassword } });
 
+// [test:player-identity/fr-011#1]
 describe("A change of the password", () => {
   it("signs out all other browsers, and only the new password works", async () => {
     const { email, token } = await registerPlayer(platform);

@@ -18,8 +18,11 @@ services:
       GAME_SERVER_CREDENTIAL: ${GAME_SERVER_CREDENTIAL}
       DATABASE_URL: postgres://knit_api:${POSTGRES_API_PASSWORD}@10.87.10.2:5432/knit_arcade
       GATEWAY_KEY: ${GATEWAY_KEY}
+      # The owner adds both to the environment of this stack. Without them, emails wait and are given up.
+      MAIL_FROM: ${MAIL_FROM:-}
       SENTRY_DSN: https://${ERRORS_API_KEY}@errors.knit-arcade.win/2
       SENTRY_ENVIRONMENT: production
+      SMTP_URL: ${SMTP_URL:-}
       VALKEY_URL: redis://:${VALKEY_PASSWORD}@10.87.10.3:6379
       WEB_ORIGIN: https://knit-arcade.win
       # The web application checks the origin again before it opens a game, so its list has to change together with this one.
