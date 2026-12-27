@@ -45,12 +45,10 @@ export async function startGameServerProcess(): Promise<GameServerProcess> {
   const keys = createTicketKeys();
   const privateKey = ticketPrivateKeySchema.parse(keys.privateKey);
   const platform = await startPlatformStandIn(credential);
-  const environment = {
-    GAME_SERVER_PORT: "0",
-    PLATFORM_ORIGINS: PLATFORM_ORIGIN,
-    INTERNAL_API_URL: platform.url,
-    GAME_SERVER_CREDENTIAL: credential,
-    TICKET_PUBLIC_KEYS: JSON.stringify({ first: keys.publicKey }),
+  const settings = {
+    platformUrl: platform.url,
+    credential,
+    publicKeys: JSON.stringify({ first: keys.publicKey }),
   };
   const secrets: string[] = [credential];
   const sign = (subject: TicketSubject): string => {
@@ -60,7 +58,7 @@ export async function startGameServerProcess(): Promise<GameServerProcess> {
   };
 
   async function start(): Promise<GameServerProcess> {
-    const { child, logs, exited, port } = await spawnServer(environment);
+    const { child, logs, exited, port } = await spawnGameServer(settings);
     const connect = (): Promise<PlayClient> => connectPage(port);
     return {
       port,
@@ -96,7 +94,23 @@ export async function startGameServerProcess(): Promise<GameServerProcess> {
   return start();
 }
 
-async function spawnServer(environment: Record<string, string>) {
+interface ServerSettings {
+  /** The internal address of the platform. */
+  readonly platformUrl: string;
+  readonly credential: string;
+  /** The public keys of the tickets, as the setting has them. */
+  readonly publicKeys: string;
+}
+
+/** Runs the Game Server with two counter games, and returns when both can be played. */
+export async function spawnGameServer({ platformUrl, credential, publicKeys }: ServerSettings) {
+  const environment = {
+    GAME_SERVER_PORT: "0",
+    PLATFORM_ORIGINS: PLATFORM_ORIGIN,
+    INTERNAL_API_URL: platformUrl,
+    GAME_SERVER_CREDENTIAL: credential,
+    TICKET_PUBLIC_KEYS: publicKeys,
+  };
   const child = spawn(process.execPath, [ENTRY], {
     env: environment,
     stdio: ["ignore", "pipe", "inherit"],

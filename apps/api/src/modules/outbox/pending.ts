@@ -1,4 +1,4 @@
-import type { Transaction } from "@knit-arcade/database";
+import type { Database, Transaction } from "@knit-arcade/database";
 
 /** Says whether any delivery of an event with an earlier cause is still open. */
 export async function hasPendingEvents(
@@ -13,4 +13,23 @@ export async function hasPendingEvents(
     .limit(1)
     .executeTakeFirst();
   return open !== undefined;
+}
+
+/** For the log: how many deliveries are open, and how long the oldest one waits. Null if there is none. */
+export async function readBacklog(
+  database: Database,
+  now: Date,
+): Promise<{ readonly open: number; readonly oldestSeconds: number | null }> {
+  const { open, oldest } = await database
+    .selectFrom("platform.outbox_delivery as delivery")
+    .innerJoin("platform.outbox_event as event", "event.id", "delivery.event_id")
+    .select(({ fn }) => [
+      fn.countAll<string>().as("open"),
+      fn.min<Date | null>("event.stored_at").as("oldest"),
+    ])
+    .where("delivery.consumed_at", "is", null)
+    .executeTakeFirstOrThrow();
+  const oldestSeconds =
+    oldest === null ? null : Math.max(0, Math.round((now.getTime() - oldest.getTime()) / 1000));
+  return { open: Number(open), oldestSeconds };
 }

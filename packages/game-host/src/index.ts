@@ -5,6 +5,12 @@ export {
   type PlatformConnection,
 } from "./connection.ts";
 export type { GameResult, PlaySession, PlaySessionOptions, PlayState } from "./play-session.ts";
+export type {
+  ConfirmPurchase,
+  DeclineReason,
+  PurchaseKind,
+  PurchaseQuestion,
+} from "./purchases.ts";
 export { type OpenSocket, openWebSocket, type Socket, type SocketEvents } from "./play-socket.ts";
 export {
   type Answer,

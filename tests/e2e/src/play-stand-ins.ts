@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type { GameSession } from "@knit-arcade/contracts";
+import { type GameSession, type Wallet, walletSchema } from "@knit-arcade/contracts";
 import {
   BYE_CLOSE_CODES,
   type ByeReason,
@@ -178,10 +178,13 @@ interface PlatformStandIn {
   readonly requests: readonly PlatformRequest[];
   /** The paid session that the platform has, if there is one. A test changes it like the platform would. */
   session: GameSession | undefined;
+  /** The balance of the player. Purchases change it. */
+  beads: number;
   /** How often a stake was charged. */
   readonly charges: () => number;
 }
 
+const attemptSchema = z.object({ extraAttemptOf: z.uuid() });
 const startSchema = z.object({ gameId: z.string(), stake: z.literal([10, 20, 50, 100]) });
 
 /** A paid session of the sandbox. */
@@ -211,6 +214,11 @@ export function paidSession(gameId: string, fields: Partial<GameSession> = {}): 
   };
 }
 
+function describeWallet(beads: number): Wallet {
+  const refill = { state: "balance_sufficient", belowBeads: 10, fillsUpTo: 100, nextAt: null };
+  return walletSchema.parse({ beads, stitches: 0, refill });
+}
+
 function answer(route: Route, status: number, body: unknown): Promise<void> {
   return route.fulfill({ status, json: body });
 }
@@ -229,11 +237,21 @@ export async function standInForPlatform(
 ): Promise<PlatformStandIn> {
   const requests: PlatformRequest[] = [];
   const keys = new Set<string | undefined>();
-  const platform: PlatformStandIn = { requests, session, charges: () => keys.size };
+  const platform: PlatformStandIn = {
+    requests,
+    session,
+    beads: 1000,
+    charges: () => keys.size,
+  };
 
   const start = ({ body, key }: PlatformRequest): object => {
-    const { gameId, stake } = startSchema.parse(body);
+    const ended = platform.session;
+    const { gameId, stake } =
+      attemptSchema.safeParse(body).success && ended !== undefined
+        ? { gameId: ended.game.id, stake: ended.stake }
+        : startSchema.parse(body);
     if (!keys.has(key) || platform.session === undefined) {
+      platform.beads -= stake;
       platform.session = paidSession(gameId, { stake });
       keys.add(key);
     }
@@ -247,13 +265,31 @@ export async function standInForPlatform(
     return answer(route, 200, { sessions: fits ? [known] : [] });
   };
 
-  const answerOne = (route: Route, action: string | undefined): Promise<void> => {
+  /** Takes the offered continue. The game goes on when the Game Server says so. */
+  const sellContinue = (route: Route, key: string | undefined): Promise<void> => {
+    const known = platform.session;
+    if (known === undefined || known.offer === null) return refuse(route, 409, "no_offer");
+    const { number, price } = known.offer;
+    if (!keys.has(key)) {
+      platform.beads -= price;
+      keys.add(key);
+    }
+    platform.session = { ...known, continues: [{ number, price, state: "bought" }] };
+    return answer(route, 201, { session: platform.session, continueTicket: "ticket-continue" });
+  };
+
+  const answerOne = (
+    route: Route,
+    { path, key }: Pick<PlatformRequest, "path" | "key">,
+  ): Promise<void> => {
+    const action = path.split("/")[4];
     const known = platform.session;
     if (known === undefined) return refuse(route, 404, "not_found");
     if (action === undefined) return answer(route, 200, known);
     if (action === "ticket") {
       return answer(route, 200, { ticket: "ticket-again", continueTicket: null });
     }
+    if (action === "continues") return sellContinue(route, key);
     if (action !== "cancel") return refuse(route, 404, "not_found");
     const refund = { reason: "player_cancelled", amount: known.stake } as const;
     platform.session = { ...known, state: "refunded", refund };
@@ -269,9 +305,11 @@ export async function standInForPlatform(
       body: z.unknown().parse(route.request().postDataJSON()),
     };
     requests.push(request);
-    const [, , group, id, action] = request.path.split("/");
+    const [, , group, id] = request.path.split("/");
+    if (group === "wallet" && id === undefined)
+      return answer(route, 200, describeWallet(platform.beads));
     if (group !== "game-sessions") return refuse(route, 404, "not_found");
-    if (id !== undefined) return answerOne(route, action);
+    if (id !== undefined) return answerOne(route, request);
     if (request.method === "GET") return list(route, searchParams.get("state"));
     return answer(route, 201, start(request));
   });

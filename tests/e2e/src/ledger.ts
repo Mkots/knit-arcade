@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 
 import { createWallet, type LedgerEntry } from "@knit-arcade/api/wallet";
 import type { BoosterKind } from "@knit-arcade/contracts";
-import { createDatabase, type Transaction } from "@knit-arcade/database";
+import type { Transaction } from "@knit-arcade/database";
 
-import { DATABASE_FILE } from "./addresses.ts";
+import { openDatabase } from "./past-sessions.ts";
 
 const BOOSTER_MS = 24 * 3_600_000;
 
@@ -16,8 +15,7 @@ export async function changeWallet(
   email: string,
   change: (wallet: Wallet, tx: Transaction, accountId: string) => Promise<unknown>,
 ): Promise<void> {
-  const url = await readFile(DATABASE_FILE, "utf8");
-  await using database = createDatabase({ url, onError: () => {} });
+  await using database = await openDatabase();
   const wallet = createWallet({ clock: () => new Date(), names: {} });
   await database.transaction().execute(async (tx) => {
     const { id } = await tx
@@ -65,10 +63,7 @@ export async function leaveBeads(email: string, beads: number): Promise<void> {
 
 /** Leaves the exchange in this state for every player, as the switch of an administrator does. */
 export async function switchExchange(state: "open" | "closed"): Promise<void> {
-  await using database = createDatabase({
-    url: await readFile(DATABASE_FILE, "utf8"),
-    onError: () => {},
-  });
+  await using database = await openDatabase();
   const values = {
     open: state === "open",
     changed_at: new Date(),

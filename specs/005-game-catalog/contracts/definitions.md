@@ -21,7 +21,7 @@ publications refuses a withdrawal before the module is asked.
 | `entryUrl` | Rule of the [game manifest](../../001-engineering-foundation/contracts/game-manifest.md). If `state` is `published`, its origin is trusted and not that of the platform |
 | `protocolVersions` | Distinct positive integers. The platform supports at least one |
 | `capabilities` | Distinct names that `packages/game-protocol` knows |
-| `module` | `{ "id", "major" }`. Identifier of the rules on the Game Server with the form of `gameId`, and an integer from 1 |
+| `module` | `{ "id", "major" }`. Identifier of the rules on the Game Server, equal to `gameId` as the [play protocol](../../022-game-server/contracts/play-protocol.md) demands, and an integer from 1 |
 | `maxScore` | Integer, 1 to 1 000 000 |
 | `minDurationSeconds` | Integer, 0 to 900. Shortest time from the start of a session to a result `completed`. Results with another outcome have no shortest time. A game with a fixed length leaves a few seconds for corrections of clocks |
 | `inputs` | 1 to 3 distinct values of `keyboard`, `mouse`, `touch` |
@@ -81,6 +81,7 @@ A document with a wrong form is refused with all reasons about its form, which h
 | `origin_of_platform` | `entryUrl` | The game would be on the origin of the platform |
 | `unsupported_protocol` | `protocolVersions` | No version in common |
 | `not_in_list` | `capabilities.0`, the position in the list | Unknown capability |
+| `other_game` | `module.id` | The rules on the Game Server are those of another game. Each paid session would be charged and refunded |
 | `not_unique` | `gameId`, `categoryId` | Another document has this identifier |
 | `not_changeable` | `gameId`, `categoryId` | This document was accepted with another identifier |
 | `not_changeable` | `state` | The game is retired |

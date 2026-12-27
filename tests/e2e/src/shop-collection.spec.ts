@@ -52,6 +52,8 @@ test.describe("The collection", () => {
 
   test("belongs to its player, so a guest has to sign in first", async ({ page, context }) => {
     const email = await registerPlayer(page, createEmail());
+    // The page of a player would notice the change and load itself again, which aborts the way to the shop.
+    await page.goto("about:blank");
     await context.clearCookies();
     await page.goto("/shop?view=collection");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");

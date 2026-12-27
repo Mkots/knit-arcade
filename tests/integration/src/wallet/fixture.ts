@@ -5,7 +5,7 @@ import { createApp } from "@knit-arcade/api/app";
 import { hasOpenSessions } from "@knit-arcade/api/game-sessions";
 import { createIdentity, type Identity } from "@knit-arcade/api/identity";
 import { createLogger } from "@knit-arcade/api/logger";
-import { createOutbox } from "@knit-arcade/api/outbox";
+import { createOutbox, type Outbox } from "@knit-arcade/api/outbox";
 import {
   createWallet,
   createWalletRoutes,
@@ -20,7 +20,7 @@ import { Valkey } from "iovalkey";
 import { sql } from "kysely";
 import { expect } from "vitest";
 
-import { describeCharge } from "../game-sessions/fixture.ts";
+import { describeCharge } from "../game-sessions/charge.ts";
 
 const START = new Date("2027-01-04T18:00:00.000Z");
 /** The tests queue more transactions than a pool has connections, and on a busy machine the last of them wait long. */
@@ -41,10 +41,12 @@ interface RequestSettings {
 /** What a module that uses the wallet gets, as from the composition root. */
 export interface Neighbours {
   readonly database: Database;
-  readonly clock: () => Date;
+  readonly clock: ReturnType<typeof createClock>;
   readonly logger: ReturnType<typeof createLogger>;
   readonly wallet: ReturnType<typeof createWallet>;
   readonly accounts: Identity["accounts"];
+  readonly outbox: Outbox;
+  readonly reportError: (error: unknown, id: string) => void;
 }
 
 type Routes = ReturnType<typeof createWalletRoutes>;
@@ -95,6 +97,9 @@ export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}
   );
   const wallet = createWallet({ clock, names });
 
+  const outbox = createOutbox({ database, logger, now: clock, payloads: domainEventPayloads });
+  stack.defer(outbox.stop);
+
   // Only the limits of a sign-in would use it, and nobody signs in here.
   const valkey = new Valkey({ lazyConnect: true });
   const identity = createIdentity({
@@ -109,9 +114,11 @@ export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}
     participants: [wallet.walletParticipant],
     requirePartOpen: () => Promise.resolve(),
     grantEmailBonus: wallet.grantEmailBonus,
-    publish: createOutbox({ database, logger, now: clock, payloads: domainEventPayloads }).publish,
+    publish: outbox.publish,
   });
   stack.defer(identity.stop);
+  const { accounts } = identity;
+  const neighbours = { database, clock, wallet, accounts, outbox, logger, reportError };
 
   const app = createApp({
     logger,
@@ -137,9 +144,7 @@ export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}
             identity.accounts.requireActiveAccount(tx, accountId),
           hasOpenSessions,
         }),
-        ...(addRoutes === undefined
-          ? []
-          : [addRoutes({ database, clock, logger, wallet, accounts: identity.accounts })]),
+        ...(addRoutes === undefined ? [] : [addRoutes(neighbours)]),
       ],
     },
   });
@@ -160,15 +165,10 @@ export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}
   const owned = stack.move();
   return {
     url,
-    database,
     /** Another pool, by default to the same database. */
     connect,
     migrate,
-    clock,
-    wallet,
-    accounts: identity.accounts,
-    logger,
-    reportError,
+    ...neighbours,
     logs: () => lines.join(""),
     reports,
     /** Stores a paid session that was just charged, as its module does. */

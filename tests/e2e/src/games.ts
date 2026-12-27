@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 
 import type { Page } from "@playwright/test";
 
-import { DATABASE_FILE, SANDBOX, WEB } from "./addresses.ts";
+import { COUNTER, DATABASE_FILE, SANDBOX, WEB } from "./addresses.ts";
 
 const directory = new URL("../.registry/", import.meta.url);
 const command = fileURLToPath(
@@ -16,7 +16,7 @@ const command = fileURLToPath(
 /** What decides about games, for the API and for the command that applies definitions. */
 export const CATALOG_SETTINGS = {
   WEB_ORIGIN: WEB,
-  TRUSTED_GAME_ORIGINS: SANDBOX,
+  TRUSTED_GAME_ORIGINS: [SANDBOX, COUNTER].join(","),
   // Without pictures, unless a test answers with `showPictures`.
   MEDIA_PUBLIC_URL: `${SANDBOX}/media`,
 };

@@ -6,7 +6,7 @@
 
 **Status**: In implementation. Review by a person is open
 
-**Not implemented yet**: FR-007, FR-012, FR-014, FR-015, FR-016, FR-020
+**Not implemented yet**: FR-014, FR-015, FR-016, FR-020
 
 **Input**: The brief of the owner: a catalog of games that administrators manage, and a page for each game with the game, a description, a
 ranking and achievements, also for guests.
@@ -173,7 +173,7 @@ An operator changes to the catalog without an interruption, and developers go on
 
 #### FR-001: Definition of a game
 
-`req:game-catalog/fr-001#1`
+`req:game-catalog/fr-001#2`
 
 The platform MUST accept a game only with a complete definition, which consists of exactly these parts:
 
@@ -188,7 +188,7 @@ The platform MUST accept a game only with a complete definition, which consists 
 | Address | Encrypted, or on the local machine during development. Without credentials |
 | Protocol versions | At least one that the platform supports |
 | Capabilities | Only ones that the platform knows |
-| Rules | The identifier of the rules on the Game Server and their accepted main version |
+| Rules | The identifier of the rules on the Game Server, which MUST be that of the game, and their accepted main version |
 | Limits of results | The highest possible score, from 1 to 1 000 000, and the shortest duration of a completed session, from 0 to 900 seconds. The duration limits no other outcome |
 | Ways of input | At least one of keyboard, mouse and touch |
 | State | Published, hidden or retired |

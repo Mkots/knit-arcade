@@ -13,6 +13,7 @@ import { toManifest } from "./playable-game.ts";
 import type { Presentation } from "./read-catalog.ts";
 
 /** One game for its page. Nothing about a game that was never published, so that a planned one stays unknown. */
+// [impl:game-catalog/fr-012#1]
 export async function readGame(
   database: Database,
   { gameId, locale }: { readonly gameId: string; readonly locale: Locale },

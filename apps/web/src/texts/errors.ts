@@ -23,3 +23,11 @@ export const sectionTexts = {
     retry: "Try again",
   },
 };
+
+/** A list that is read page by page. */
+export const listTexts = {
+  en: {
+    more: "Show more",
+    moreFailed: "More entries cannot be shown at the moment.",
+  },
+};
