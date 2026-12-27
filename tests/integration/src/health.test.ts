@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import { livenessSchema, type Readiness, readinessSchema } from "@knit-arcade/contracts";
+import {
+  livenessSchema,
+  type Readiness,
+  readinessSchema,
+  servingSchema,
+} from "@knit-arcade/contracts";
 import {
   getValkeyUrl,
   startPostgres,
@@ -162,6 +167,24 @@ it("becomes ready again after the store of production lost everything", async ()
   expect(await query("select answer from kept")).toBe("42");
   await secondProxy[Symbol.asyncDispose]();
   await second.stop();
+});
+
+async function readServing(databaseUrl: string, valkeyUrl: string) {
+  await using api = await startApi(databaseUrl, valkeyUrl);
+  const response = await fetch(`${api.url}/health/serving`);
+  return { status: response.status, body: servingSchema.parse(await response.json()) };
+}
+
+it("serves without the ephemeral store, and not without the database", async () => {
+  const nowhere = "127.0.0.1:1";
+  expect(await readServing(postgres.getConnectionUri(), `redis://${nowhere}`)).toEqual({
+    status: 200,
+    body: { status: "serving", dependencies: { database: "up" } },
+  });
+  expect(await readServing(`postgres://knit@${nowhere}/knit`, getValkeyUrl(valkey))).toEqual({
+    status: 503,
+    body: { status: "unavailable", dependencies: { database: "down" } },
+  });
 });
 
 // [test:engineering-foundation/fr-005-hanging#1]

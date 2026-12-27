@@ -17,6 +17,7 @@ Needs Docker and [pnpm](https://pnpm.io/installation) 12. pnpm installs everythi
 ```sh
 pnpm install
 cp .env.example .env
+pnpm tickets:keys  # prints a new pair of keys. Put them into .env, and 32 random characters as GAME_SERVER_CREDENTIAL
 pnpm infra:up      # PostgreSQL and Valkey
 pnpm db:migrate
 pnpm dev

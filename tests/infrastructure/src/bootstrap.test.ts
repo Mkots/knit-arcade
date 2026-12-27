@@ -67,8 +67,8 @@ describe("Provisioning", () => {
     const before = await readAll();
     const values = before.flatMap((environment) => Object.values(environment));
 
-    expect(values).toHaveLength(17);
-    expect(new Set(values).size).toBe(17);
+    expect(values).toHaveLength(21);
+    expect(new Set(values).size).toBe(21);
     for (const value of values) expect(value).toMatch(/^[\da-f]{20,}$/);
     expect([...masked].toSorted()).toEqual(values.toSorted());
     await provision();
@@ -89,6 +89,17 @@ describe("Provisioning", () => {
     await expect(asApi("create schema other")).rejects.toThrow("permission denied");
     const superusers = "select string_agg(rolname, ',') from pg_roles where rolsuper";
     expect(await asApi(superusers)).toBe("postgres");
+  });
+
+  it("gives the content management a role that reaches nothing but its own schema", async () => {
+    await query(...MIGRATIONS, "create schema chess; create table chess.move (id int)");
+
+    const asCms = (sql: string) => query("knit_cms", "POSTGRES_CMS_PASSWORD", sql);
+    await asCms("create table cms.draft (id int); insert into cms.draft values (1)");
+    await expect(asCms("select * from chess.move")).rejects.toThrow("permission denied");
+    await expect(asCms("create schema other")).rejects.toThrow("permission denied");
+    const asApi = query("knit_api", "POSTGRES_API_PASSWORD", "select * from cms.draft");
+    await expect(asApi).rejects.toThrow("permission denied");
   });
 
   // [test:production-infrastructure/fr-006#2]

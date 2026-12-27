@@ -17,6 +17,7 @@ const SECONDS: Readonly<Record<string, number>> = {
   bootstrap: 102,
   "return-untagged": 100,
   "return-web": 98,
+  "without-store": 90,
   static: 50,
   "update-stack": 35,
   errors: 12,

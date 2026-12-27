@@ -9,6 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc",
+    "test:unit": "vitest run",
     "ladle": "ladle serve",
     "build": "ladle build"
   },
@@ -18,12 +19,15 @@
   "devDependencies": {
     "@knit-arcade/typescript-config": "workspace:*",
     "@ladle/react": "catalog:",
+    "@mkots/specknit-vitest": "catalog:",
     "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "react-dom": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

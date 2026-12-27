@@ -7,9 +7,9 @@
 | **Version** | 1, in the path. Unknown fields are ignored, and an unknown `type` is an `invalid_message` |
 | **Owner** | game-server (022) |
 | **Rights** | The header `Origin` must be a configured origin of the platform. A paid session needs a [ticket](../../007-game-sessions/contracts/tickets.md), a demo needs nothing else |
-| **State** | Designed, not built |
+| **State** | Built in `packages/play-protocol` and `apps/game-server`. Not released |
 
-The schemas will live in `packages/play-protocol`, together with the constants of this page. The page and the Game Server both use them. 1 KB is 1024 bytes of UTF-8.
+The schemas are in `packages/play-protocol`, together with the constants of this page. The page and the Game Server both use them. 1 KB is 1024 bytes of UTF-8.
 
 ## Limits
 
@@ -63,7 +63,8 @@ There is no message about a pause, because a session is only paused while it has
 - A number that was handled gets `ack` with the last handled number. A number above `ack + 1` gets `resync`.
 - An applied command gets `ack` and, if the view changed, a `state`. States also come without a command, when the game has steps of time, at most 20 in a second.
 - A slow receiver gets the newest state only. All other messages are kept, and a connection with more than 256 KB waiting is closed as lost.
-- After `ended` only `bye` follows.
+- After `ended` only `bye` follows. If the time of an offer has ended the session, `bye` comes 2 seconds later, and a ticket that was still on its way gets
+  `error` with `continue_expired` in between.
 
 ## Phases of a session
 

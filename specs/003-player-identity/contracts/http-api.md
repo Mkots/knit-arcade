@@ -10,6 +10,7 @@ Schemas will be in `packages/contracts/src/identity.ts`. The [shared rules](../.
 |---|---|
 | `email` | String. Spaces around it are removed. ASCII, one `@`, valid form, at most 254 characters |
 | `password`, `newPassword` | String of 10 to 128 characters, counted as Unicode code points after normalization to NFC |
+| `password` at the sign-in | String of 1 to 128 characters. A shorter one than the rules allow is a wrong password like any other |
 | `currentPassword` | String of 1 to 128 characters |
 | `token` | 43 characters of base64url, from the fragment of a link |
 | Instants | RFC 3339 in UTC with milliseconds |

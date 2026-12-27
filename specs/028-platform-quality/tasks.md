@@ -24,17 +24,17 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the packages packages/properties/package.json, tests/evidence/package.json, tests/simulation/package.json, tests/load/package.json and tests/pages/package.json with their settings for TypeScript and Vitest, and `fast-check`, `lighthouse`, `web-vitals` and `ws` to pnpm-workspace.yaml
-- [ ] T002 Add the zones to fallow.toml, the sources `simulation`, `load` and `pages` to specknit.toml, `test:quality` and the variables `PROPERTY_CASES`, `PROPERTY_SEED` and `PROPERTY_PATH` to turbo.json, and `test:quality` and the commands `quality:*` to package.json (depends on T001)
+- [x] T001 Add the packages packages/properties/package.json and tests/evidence/package.json with their settings for TypeScript, for the first one also for Vitest, and `fast-check` to pnpm-workspace.yaml. Each other package comes with its first phase, because the checks refuse dependencies without a use and suites without a result
+- [x] T002 Add the zone `properties` to fallow.toml, the source `properties` to specknit.toml, the variables `PROPERTY_CASES`, `PROPERTY_SEED` and `PROPERTY_PATH` to turbo.json, and the command `quality:evidence` to package.json (depends on T001)
 
 ## Phase 2: Foundational
 
-- [ ] T003 [P] Test that a printed seed, path and instant repeat a failure in packages/properties/src/check-property.test.ts. Main case: "A failed property is repeated with its seed and instant and fails in the same way" (test:platform-quality/fr-002) (`req:platform-quality/fr-002#1`) (tag)
-- [ ] T004 [P] Test two suites with the same names at the same time, and the refusal of addresses of production, in tests/integration/src/isolation.test.ts. Main case: "Two suites run at the same time with the same names of players and do not see each other" (test:platform-quality/fr-003) (`req:platform-quality/fr-003#1`) (tag)
-- [ ] T005 [P] Write `checkProperty` with cases, seed, path and clock in packages/properties/src/check-property.ts and packages/properties/src/index.ts (depends on T003) (`req:platform-quality/fr-002#1`) (tag)
-- [ ] T006 [P] Give each suite an own database and Valkey, and refuse production, in tests/services/src/own-services.ts, tests/services/src/refuse-production.ts and tests/services/src/index.ts (depends on T004) (`req:platform-quality/fr-003#1`) (tag)
-- [ ] T007 [P] Test a release with all layers passed in tests/tooling/src/evidence.test.ts, and the cases "The nightly simulation stopped without a report" (test:platform-quality/fr-001-missing) and "The Game Server changed after the last full load test" (test:platform-quality/fr-001-outdated). Main case: "Every layer that a release needs has a passed result for the commit" (test:platform-quality/fr-001) (`req:platform-quality/fr-001#1`) (tag)
-- [ ] T008 [P] Write layers, result files as in data-model.md and the command in tests/evidence/src/layers.ts, tests/evidence/src/evidence.ts and tests/evidence/src/main.ts (depends on T007) (`req:platform-quality/fr-001#1`) (tag)
+- [x] T003 [P] Test that a printed seed, path and instant repeat a failure in packages/properties/src/check-property.test.ts. Main case: "A failed property is repeated with its seed and instant and fails in the same way" (test:platform-quality/fr-002) (`req:platform-quality/fr-002#1`) (tag)
+- [x] T004 [P] Test two suites with the same names at the same time, and the refusal of addresses of production, in tests/integration/src/isolation.test.ts. Main case: "Two suites run at the same time with the same names of players and do not see each other" (test:platform-quality/fr-003) (`req:platform-quality/fr-003#1`) (tag)
+- [x] T005 [P] Write `checkProperty` with cases, seed, path and clock in packages/properties/src/check-property.ts, packages/properties/src/clock.ts and packages/properties/src/index.ts (depends on T003) (`req:platform-quality/fr-002#1`) (tag)
+- [x] T006 [P] Give each suite an own database and Valkey, and refuse production, in tests/services/src/own-services.ts, tests/services/src/refuse-production.ts and tests/services/src/index.ts (depends on T004) (`req:platform-quality/fr-003#1`) (tag)
+- [x] T007 [P] Test a release with all layers passed in tests/tooling/src/evidence.test.ts, and the cases "The nightly simulation stopped without a report" (test:platform-quality/fr-001-missing) and "The Game Server changed after the last full load test" (test:platform-quality/fr-001-outdated). Main case: "Every layer that a release needs has a passed result for the commit" (test:platform-quality/fr-001) (`req:platform-quality/fr-001#1`) (tag)
+- [x] T008 [P] Write layers, result files as in data-model.md and the command in tests/evidence/src/layers.ts, tests/evidence/src/result.ts, tests/evidence/src/evidence.ts and tests/evidence/src/main.ts (depends on T007) (`req:platform-quality/fr-001#1`) (tag)
 
 **Checkpoint**: A failure can be repeated, suites are separate, and results can be written and judged.
 
@@ -53,6 +53,7 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 
 **Goal**: One command says if 100 players fit. **Independent test**: run it against an isolated environment and read the report.
 
+- [ ] T064 [US2] Add the package tests/load/package.json with its settings and `ws`, the source `load`, the task `test:quality` in turbo.json and package.json, and the command `quality:load`
 - [ ] T013 [P] [US2] Test a small run of all three games, with rates, waiting times and visitors, in tests/load/src/play.test.ts. Main case: "The players of a small load run play all three games to their end through the interfaces of a browser" (test:platform-quality/fr-006) (`req:platform-quality/fr-006#1`) (tag)
 - [ ] T014 [P] [US2] Test percentiles and each limit with prepared samples in tests/load/src/samples.test.ts. Main case: "The report compares every response time with its limit and fails for a slow one" (test:platform-quality/fr-007) (`req:platform-quality/fr-007#1`) (tag)
 - [ ] T015 [P] [US2] Test errors, processors, memory and restarts in tests/load/src/resources.test.ts, and the case "A player of the load test has 5 beads left and starts a session" (test:platform-quality/fr-008-refusal). Main case: "A service that restarted or used too much memory makes the load run fail" (test:platform-quality/fr-008) (`req:platform-quality/fr-008#1`) (tag)
@@ -69,8 +70,8 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 - [ ] T024 [US2] Compare sessions, ledger and balances in tests/load/src/reconcile.ts (`req:platform-quality/sc-001#1`)
 - [ ] T025 [US2] Write verdict, report and command in tests/load/src/verdict.ts, tests/load/src/report.ts and tests/load/src/main.ts (`req:platform-quality/fr-011#1`) (tag)
 
-- [ ] T061 [P] [US2] Test a deployment, a rollback and a restart of the API without Valkey with stand-ins that answer each health address on its own in tests/infrastructure/src/deploy.test.ts and tests/infrastructure/src/stand-ins.ts, and the case "The database is down during a release of the backend" (test:platform-quality/fr-022-database). Main case: "The backend is released and returned while the ephemeral store is down" (test:platform-quality/fr-022) (`req:platform-quality/fr-022#1`) (tag)
-- [ ] T062 [US2] Add `/health/serving` as in contracts/container-check.md in apps/api/src/modules/health/serving.ts and apps/api/src/modules/health/routes.ts with a test in apps/api/src/modules/health/serving.test.ts, use it in infrastructure/stacks/api.yaml, and describe it in docs/infrastructure/deployment.md (depends on T061) (`req:platform-quality/fr-022#1`) (tag)
+- [x] T061 [P] [US2] Test a deployment, a rollback and a restart of the API without Valkey with stand-ins that answer each health address on its own in tests/infrastructure/src/without-store.test.ts and tests/infrastructure/src/stand-ins.ts, and the case "The database is down during a release of the backend" (test:platform-quality/fr-022-database). Main case: "The backend is released and returned while the ephemeral store is down" (test:platform-quality/fr-022) (`req:platform-quality/fr-022#1`) (tag)
+- [x] T062 [US2] Add `/health/serving` as in contracts/container-check.md in apps/api/src/modules/health/serving.ts and apps/api/src/modules/health/routes.ts with a test in apps/api/src/modules/health/serving.test.ts, use it in infrastructure/stacks/api.yaml, give each container beside the stores a fixed address in infrastructure/stacks/{api,jobs,migrations,task}.yaml, and describe it in docs/infrastructure/deployment.md (depends on T061) (`req:platform-quality/fr-022#1`) (tag)
 
 **Checkpoint**: Small runs pass. The full run waits for the reference environment.
 
@@ -78,6 +79,7 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 
 **Goal**: A report about seasons of thousands of players. **Independent test**: run it twice with one seed and compare.
 
+- [ ] T065 [US3] Add the package tests/simulation/package.json with its settings, the source `simulation`, its part of `test:quality`, and the command `quality:simulation`
 - [ ] T026 [P] [US3] Test shares, habits, achievements and tournaments of the profiles in tests/simulation/src/day.test.ts, and the case "A player with 9 beads and a used refill wants to play" (test:platform-quality/fr-017-broke). Main case: "Simulated players follow the shares and habits of their profiles" (test:platform-quality/fr-017) (`req:platform-quality/fr-017#1`) (tag)
 - [ ] T027 [P] [US3] Test that one scripted player has the same values in the simulation and on the platform after each of 35 days in tests/integration/src/simulation-agreement.test.ts. Main case: "A scripted player has the same values in the simulation and on the platform" (test:platform-quality/fr-018) (`req:platform-quality/fr-018#1`) (tag)
 - [ ] T028 [P] [US3] Test each limit, and a payout that is ten times too high, in tests/simulation/src/measures.test.ts, and the case "Nine of ten seeds meet a limit" (test:platform-quality/fr-019-seed). Main case: "The report shows every measure with its limit, and a far too high payout fails" (test:platform-quality/fr-019) (`req:platform-quality/fr-019#1`) (tag)
@@ -99,6 +101,7 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 
 **Goal**: A page above its budget is noticed before a release. **Independent test**: add a large script and read the failure.
 
+- [ ] T066 [US4] Add the package tests/pages/package.json with its settings and `lighthouse`, the source `pages`, its part of `test:quality`, and the commands `quality:pages` and `quality:scripts`
 - [ ] T038 [P] [US4] Test each budget with prepared results in tests/pages/src/verdict.test.ts, and the case "One of five runs of the lobby takes 6 seconds" (test:platform-quality/fr-012-median). Main case: "A page above one of its budgets fails with page, measure, budget and value" (test:platform-quality/fr-012) (`req:platform-quality/fr-012#1`) (tag)
 - [ ] T039 [P] [US4] Test the case "A new page has no type" (test:platform-quality/fr-012-unassigned) with the generated routes in apps/web/src/features/web-vitals/page-type.test.ts (`req:platform-quality/fr-012#1`)
 - [ ] T040 [P] [US4] Test a page above its script budget with a prepared build in tests/pages/src/scripts.test.ts. Main case: "A page with too many scripts fails with page, budget and size" (test:platform-quality/fr-013) (`req:platform-quality/fr-013#1`) (tag)
@@ -119,14 +122,14 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 - [ ] T048 [US5] Create the table `web_vital_count` as in data-model.md in packages/database/src/migrations/<next>-web-vitals.ts, packages/database/src/migrate.ts and packages/database/src/generated/types.ts
 - [ ] T049 [US5] Count values and delete old ones in apps/api/src/modules/web-vitals/count-values.ts and apps/api/src/modules/web-vitals/delete-old.ts (`req:platform-quality/fr-015#1`) (tag)
 - [ ] T050 [US5] Accept, limit and refuse messages in apps/api/src/modules/web-vitals/routes.ts, and connect the module in apps/api/src/app.ts and apps/api/src/main.ts (`req:platform-quality/fr-014#1`)
-- [ ] T051 [US5] Measure and send in apps/web/src/features/web-vitals/measure.ts, and start it in apps/web/src/client.tsx (depends on T041) (`req:platform-quality/fr-014#1`) (tag)
+- [ ] T051 [US5] Add `web-vitals` to pnpm-workspace.yaml, measure and send in apps/web/src/features/web-vitals/measure.ts, and start it in apps/web/src/client.tsx (depends on T041) (`req:platform-quality/fr-014#1`) (tag)
 - [ ] T052 [US5] Write the report in infrastructure/jobs/src/web-vitals.ts and infrastructure/jobs/src/main.ts, and the operation in infrastructure/operations/src/web-vitals.ts, infrastructure/operations/src/commands.ts and package.json (`req:platform-quality/fr-016#1`) (tag)
 
 **Checkpoint**: Real visits are counted, and an operator can read them.
 
 ## Phase 8: Polish
 
-- [ ] T053 [P] Run everything at night in .github/workflows/nightly.yml, add `test:quality` to .github/workflows/ci.yml, and test triggers, permissions and the missing secrets in tests/tooling/src/workflows.test.ts (`req:platform-quality/fr-001#1`)
+- [ ] T053 [P] Run everything at night in .github/workflows/nightly.yml, write the result `property` of the run with 5000 cases, add `test:quality` to .github/workflows/ci.yml, and test triggers, permissions and the missing secrets in tests/tooling/src/workflows.test.ts (`req:platform-quality/fr-001#1`)
 - [ ] T054 [P] Describe layers, commands, evidence before a release and the correction of the model in docs/quality.md, and link it from AGENTS.md, CONTRIBUTING.md and docs/infrastructure/deployment.md
 - [ ] T055 [P] Add the new technologies to .specify/memory/stack.md, and the packages to docs/architecture/overview.md
 - [ ] T056 Follow quickstart.md, and measure how much longer the checks of a pull request take
@@ -135,7 +138,7 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 
 ## Dependencies
 
-- Phase 1 and 2 come first. The five stories do not wait for each other, except that T051 uses the types of pages from T041.
+- Phase 1 and 2 come first. T064, T065 and T066 come first in their phases. The five stories do not wait for each other, except that T051 uses the types of pages from T041.
 - Story 1 starts with 008 and grows with every feature that moves value. T039 and T041 start with the pages of 005, and each later page adds its type.
 - T061 and T062 need no other feature and can come before the first release with 003. T059 needs the limits of 007 and 022. Story 2 needs the Game Server and three games. Story 3 needs all rules of the economy.
 - T037, T063 and T057 need finished features, T063 also a decision of the owner, and T057 also the reference environment.
@@ -148,3 +151,14 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 ## Smallest useful delivery
 
 Phases 1 and 2 with story 1 for the wallet and the game sessions. After that, each rule of value is checked from its first day.
+
+## Tags that are still to be set
+
+The evidence for a release exists, but nothing runs at night yet, and the layers for load, simulation and pages have no runs. The tags of FR-001 follow with T053:
+
+| Tag | Place |
+|---|---|
+| `impl:platform-quality/fr-001` | `judgeLayers` in tests/evidence/src/evidence.ts |
+| `test:platform-quality/fr-001` | "is complete if each layer has a passed result for the commit" in tests/tooling/src/evidence.test.ts |
+| `test:platform-quality/fr-001-missing` | "fails if a run stopped without a report, or never began" in tests/tooling/src/evidence.test.ts |
+| `test:platform-quality/fr-001-outdated` | "does not count a result after something that it checked has changed" in tests/tooling/src/evidence.test.ts |

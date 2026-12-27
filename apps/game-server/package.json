@@ -1,0 +1,39 @@
+{
+  "name": "@knit-arcade/game-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./run": "./src/run.ts",
+    "./worker": "./src/worker-process.ts"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
+    "build": "tsdown",
+    "start": "node --env-file-if-exists=../../.env dist/main.mjs",
+    "typecheck": "tsc",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@knit-arcade/contracts": "workspace:*",
+    "@knit-arcade/error-reports": "workspace:*",
+    "@knit-arcade/game-module": "workspace:*",
+    "@knit-arcade/game-tickets": "workspace:*",
+    "@knit-arcade/play-protocol": "workspace:*",
+    "@sentry/node": "catalog:",
+    "pino": "catalog:",
+    "ws": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@mkots/specknit-vitest": "catalog:",
+    "@types/node": "catalog:",
+    "@types/ws": "catalog:",
+    "fast-check": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

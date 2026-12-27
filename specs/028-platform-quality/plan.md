@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> Designed, not built. No load test, page measurement or simulation has run.
+> Built: phases 1 and 2 of [tasks.md](tasks.md), and the release without the ephemeral store. The rest is designed. No load test, page measurement or simulation has run.
 
 ## Summary
 
@@ -62,16 +62,17 @@ Checked against version 1.0.0, which is in force. The load test and the simulati
 
 ### Layers and evidence
 
-`tests/evidence/src/layers.ts` has the nine layers with their moments and the paths that each heavy layer checks. `evidence.ts` writes and reads the [result files](data-model.md#file-reportsqualitylayerjson).
+`tests/evidence/src/layers.ts` has the nine layers with the command or the paths that each one checks. `evidence.ts` judges them. `result.ts` writes and reads the [result files](data-model.md#file-reportsqualitylayerjson).
 `main.ts` is `pnpm quality:evidence --commit <commit>`:
 
-1. For unit, property, contract, integration, end to end and script size, it reads the result of the workflow CI for exactly this commit, with `gh`.
-2. For page laboratory, simulation and load, it takes the latest file with `size: full`. If `git diff` between its commit and the asked one names a file below the paths of the layer, the layer is `outdated`, and the file is named.
+1. For unit, contract, integration, end to end and script size, it reads the result of the workflow CI for exactly this commit on `main`, with `gh`. A layer whose command the workflow does not contain yet is `missing`.
+2. For property, page laboratory, simulation and load, it takes the latest file with `size: full`. If `git diff` between its commit and the asked one names a file below the paths of the layer, the layer is `outdated`, and the file is named.
 3. A layer without a file is `missing`. A file that is still `running`, `failed` or `invalid` is `failed`.
 4. It prints a line for each layer and exits with 0 only if all are `passed`.
 
 | Layer | Paths |
 |---|---|
+| Property | `apps/api`, `apps/game-server`, `games/*/server`, `packages`, `tests/integration`, `tests/services`, `pnpm-lock.yaml` |
 | Page laboratory | `apps/web`, `packages`, `tests/pages`, `pnpm-lock.yaml` |
 | Simulation | `apps/api/src/modules`, `apps/api/src/rules.ts`, `games/*/server`, `packages/game-module`, `tests/simulation` |
 | Load | `apps/api`, `apps/web`, `apps/game-server`, `games/*/server`, `packages`, `infrastructure/stacks`, `tests/load`, `pnpm-lock.yaml` |
@@ -84,7 +85,7 @@ failure. It gets no secret of production. GitHub shows a failed run, and nothing
 ### Properties
 
 `packages/properties` exports `checkProperty(name, { arbitrary, instant?, cases? }, check)`. It takes the number of cases from `PROPERTY_CASES` (200 by default), and `PROPERTY_SEED` and `PROPERTY_PATH` for a repetition. `check` gets the value and a clock that stands at a
-generated or given instant. A failure names the property, seed, path, instant and the shrunk value. The seed of a found defect becomes a normal example test beside the property.
+generated or given instant. The clock is a function `() => Date` that moves only when the case moves it. `createClock(instant)` makes the same clock for other tests. A failure names the property, seed, path, instant and the shrunk value. The path does not contain which commands of a model ran, so for `fc.commands` the message also gives the seed and the number of cases, which repeat the whole search. The seed of a found defect becomes a normal example test beside the property.
 
 Pure rules, such as the payout, have their properties next to the code of their owner. Sequences are checked once, for all owners together, in `tests/integration/src/properties`:
 
@@ -213,8 +214,11 @@ follows. The full simulation runs again. This repeats until every limit is met o
 ### Release without the ephemeral store
 
 The container of the API is checked with `/health/ready` today, which needs Valkey. While Valkey is down, a release and a rollback would fail although the API can serve, and an unhealthy container may lose its visitors. The [new check](contracts/container-check.md) `/health/serving` uses the existing check of the database in
-`apps/api/src/modules/health` and does not ask Valkey. Only the health check in `infrastructure/stacks/api.yaml` changes. An older release has its older definition in its tag, so a rollback to one from before this change still needs Valkey. The runbook says so. The check of production after a release fails while Valkey is down,
+`apps/api/src/modules/health` and does not ask Valkey. The health check in `infrastructure/stacks/api.yaml` changes. An older release has its older definition in its tag, so a rollback to one from before this change still needs Valkey. The runbook says so. The check of production after a release fails while Valkey is down,
 which does not return the release.
+
+Docker gives a new container the lowest free address of the network, which is that of Valkey while Valkey is down. The store could then never start again. So every container in the network of the stores gets a fixed address: the API
+`10.87.10.10`, the jobs `.11`, the migrations `.12` and a task on demand `.13`. Pier keeps the form `data: { ipv4_address: … }` on one line, as its source of version 1.10.0 shows.
 
 ### Field measurement
 
@@ -272,7 +276,7 @@ specs/028-platform-quality/
 ### Source Code (repository root)
 
 ```text
-packages/properties/src/{index,check-property}.ts
+packages/properties/src/{index,check-property,clock}.ts
 packages/contracts/src/web-vitals.ts
 packages/database/src/migrations/<next>-web-vitals.ts
 apps/api/src/rules.ts
@@ -283,8 +287,8 @@ apps/api/src/modules/web-vitals/{routes,count-values,delete-old}.ts
 apps/web/src/features/web-vitals/{measure,page-type}.ts
 infrastructure/jobs/src/web-vitals.ts
 infrastructure/operations/src/web-vitals.ts
-tests/evidence/src/{layers,evidence,main}.ts
-tests/services/src/{own-services,refuse-production}.ts
+tests/evidence/src/{index,layers,result,evidence,main}.ts
+tests/services/src/{index,containers,own-services,refuse-production}.ts
 tests/integration/src/properties/{operations,invariants}.ts, economy.property.test.ts
 tests/integration/src/{simultaneously.ts,concurrency.test.ts,isolation.test.ts,web-vitals.test.ts,web-vitals-report.test.ts,simulation-agreement.test.ts}
 tests/simulation/src/{profiles,limits,random,day,season,book,measures,report,variants,reference-games,worker,main}.ts

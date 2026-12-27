@@ -29,7 +29,7 @@
 - [X] T012 Update README.md, CONTRIBUTING.md, AGENTS.md, .specify/memory/stack.md and the decision records
 - [X] T013 Repeat the warm run, and write median and range to research.md
 - [X] T014 Measure three pull requests at the same time
-- [ ] T015 Connect the remote cache of Vercel, if the owner wants it. See ADR-0038
+- [X] T015 Ask the owner about the remote cache of Vercel. Not wanted, see ADR-0038
 
 ## Dependencies
 

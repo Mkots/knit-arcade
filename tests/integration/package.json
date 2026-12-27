@@ -8,17 +8,28 @@
     "test:integration": "vitest run"
   },
   "devDependencies": {
+    "@hono/node-server": "catalog:",
     "@knit-arcade/api": "workspace:*",
+    "@knit-arcade/cms": "workspace:*",
     "@knit-arcade/contracts": "workspace:*",
+    "@knit-arcade/counter-game": "workspace:*",
     "@knit-arcade/database": "workspace:*",
+    "@knit-arcade/game-server": "workspace:*",
+    "@knit-arcade/game-tickets": "workspace:*",
+    "@knit-arcade/play-protocol": "workspace:*",
     "@knit-arcade/test-services": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",
+    "@types/ws": "catalog:",
+    "fast-check": "catalog:",
+    "iovalkey": "catalog:",
     "kysely": "catalog:",
+    "pino": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
+    "ws": "catalog:",
     "zod": "catalog:"
   }
 }

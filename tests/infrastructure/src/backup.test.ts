@@ -69,7 +69,7 @@ describe("Backups", () => {
     const stacks = ["data", "storage", "errors"].map((name) => `knit-arcade-${name}`);
     const environments = await Promise.all(stacks.map(platform.readEnvironment));
     const credentials = environments.flatMap((entries) => Object.values(entries));
-    expect(credentials.length).toBe(17);
+    expect(credentials.length).toBe(21);
 
     // Tokens are stored as a hash, and the keys of the projects as bytes. Both would be useless to find by their value.
     const hashes = credentials.map((value) => createHash("sha256").update(value).digest("hex"));

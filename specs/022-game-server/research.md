@@ -23,7 +23,7 @@ An idle child process needed 39 MB. A child process also keeps the credential aw
 
 ## WebSocket with `ws`
 
-**Decision**: `ws` 8 with `noServer`, `maxPayload` of 8192 bytes and compression off. The HTTP server is `node:http`.
+**Decision**: `ws` 8 with `noServer`, `maxPayload` of twice the largest message and compression off. The server itself refuses more than 8192 bytes, because `ws` closes without a `bye`. The HTTP server is `node:http`.
 
 **Rationale**: It has no dependencies, closes with 1009 above `maxPayload`, and has `bufferedAmount` for slow receivers. Node.js has a WebSocket client, but no server. Version 8.23.4 is the latest in the registry. The types come from `@types/ws`.
 

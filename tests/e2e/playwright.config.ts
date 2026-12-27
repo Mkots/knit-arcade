@@ -1,6 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { API, CATALOG, SANDBOX, TRACKER, WEB } from "./src/addresses.ts";
+import {
+  API,
+  API_BEHIND_PROXY,
+  CATALOG,
+  CMS,
+  GATEWAY_KEY,
+  SANDBOX,
+  TRACKER,
+  WEB,
+} from "./src/addresses.ts";
 import { chooseBrowser } from "./src/browser.ts";
 import { REGISTRY_FILE } from "./src/registry.ts";
 
@@ -25,16 +34,30 @@ export default defineConfig({
     trace: "retain-on-failure",
     ...chooseBrowser(process.env),
   },
-  // The same browser as two devices. Each test runs in both, and has to pass in both.
+  // The same browser as two devices. Each test runs in both, and has to pass in both. Only administrators use the CMS, and they work on a
+  // desktop.
   projects: [
     { name: "desktop", use: devices["Desktop Chrome"] },
-    { name: "phone", use: devices["Pixel 7"] },
+    { name: "phone", use: devices["Pixel 7"], testIgnore: "cms/**" },
   ],
   webServer: [
     {
       name: "api",
       command: "node src/api-server.ts",
-      url: `${API}/health/ready`,
+      url: `${API_BEHIND_PROXY}/health/ready`,
+      timeout: CONTAINERS_START_MS,
+      gracefulShutdown,
+    },
+    {
+      name: "api-proxy",
+      command: "node src/api-proxy-server.ts",
+      url: `${API}/health/live`,
+      gracefulShutdown,
+    },
+    {
+      name: "cms",
+      command: "node src/cms-server.ts",
+      url: `${CMS}/admin/login`,
       timeout: CONTAINERS_START_MS,
       gracefulShutdown,
     },
@@ -45,8 +68,12 @@ export default defineConfig({
       env: {
         PORT: new URL(WEB).port,
         API_URL: API,
+        API_INTERNAL_URL: API,
+        GATEWAY_KEY,
+        WEB_ORIGIN: WEB,
         GAME_MANIFESTS_FILE: REGISTRY_FILE,
         TRUSTED_GAME_ORIGINS: `${SANDBOX},${WEB}`,
+        WEB_TEST_PAGES: "true",
         SENTRY_DSN: TRACKER.replace("//", "//web@") + "/1",
         SENTRY_ENVIRONMENT: "test",
         RELEASE: "4f2a91c",

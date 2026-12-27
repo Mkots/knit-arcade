@@ -63,7 +63,8 @@ interface Login {
 /** Replaces everything in the database of production, or nothing. */
 export async function replacePlatform(dump: string, directory: string, login: Login) {
   const script = join(directory, "platform.sql");
-  await run("pg_restore", ["--no-owner", `--file=${script}`, dump]);
+  // With the owners, because the schema of the content management belongs to a role of its own.
+  await run("pg_restore", [`--file=${script}`, dump]);
   await run(
     "psql",
     [
@@ -72,6 +73,7 @@ export async function replacePlatform(dump: string, directory: string, login: Lo
       "--single-transaction",
       "--set=ON_ERROR_STOP=1",
       "--command=drop owned by current_user cascade",
+      "--command=drop schema if exists cms cascade",
       `--file=${script}`,
     ],
     { PGUSER: login.user, PGPASSWORD: login.password },

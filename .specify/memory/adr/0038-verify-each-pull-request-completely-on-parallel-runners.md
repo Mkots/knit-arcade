@@ -27,7 +27,7 @@ request. The repository is public, so its runners are free, and at most 20 of th
 
 | Option | Measured | Why not |
 |---|---|---|
-| Remote cache of Vercel | All builds take 4 seconds without a cache, all type checks another 4. The cache of GitHub already restores both | Saves at most 3 seconds for each job, and needs an account, a policy for OIDC and `id-token: write`. Useful as soon as builds take longer, or to share results with the machines of developers |
+| Remote cache of Vercel | All builds take 4 seconds without a cache, all type checks another 4. The cache of GitHub already restores both | Saves at most 3 seconds for each job, and needs an account, a policy for OIDC and `id-token: write`. The owner decided against it on 2026-12-27 |
 | Image of Playwright | 17 seconds to pull, and 8 to install Google Chrome, which it does not contain | 25 seconds slower than the runner, which has Chrome |
 | Select affected tests | The preparation for a selection takes 12 to 15 seconds, and the unit tests take 4 | The gate needs all reports. A job that selects first would delay all others |
 | Servers in memory (`tmpfs`) | 12 instead of 14 seconds for one server, 65 instead of 72 for three | Needs up to 9 GB of memory for a gain within the noise |

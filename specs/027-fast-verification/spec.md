@@ -134,4 +134,4 @@ These depend on the runners of GitHub, so they are measured and never decide abo
 
 - The runners of GitHub for public repositories stay the platform of CI. Larger runners cost money and are out of scope.
 - The constitution demands the full verification before a merge, so the affected scope is advice.
-- A remote cache of Vercel needs an account of the owner. Until there is one, the cache of GitHub has its role.
+- The owner decided on 2026-12-27 against the remote cache of Vercel. The cache of GitHub has its role.

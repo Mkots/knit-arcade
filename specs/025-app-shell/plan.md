@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: designed, not implemented.
+> **State**: implemented except for the account area and the notice of the operator. The open tasks are in [tasks.md](./tasks.md).
 
 ## Summary
 
@@ -207,7 +207,8 @@ the code.
 
 ### Lost connection
 
-The shell listens to `online` and `offline` and to requests without an answer. Queries keep the network mode of TanStack Query and load again when the
+The shell follows the events `online` and `offline` of the browser, through the same source as TanStack Query. A request without an answer alone does not prove a lost
+connection, so its section only says that the service is unavailable. Queries keep the network mode of TanStack Query and load again when the
 connection returns. Mutations would be paused and sent later by default. The shell therefore sets `networkMode: "always"` and `retry: false` for them in `router.tsx`, so that
 "The connection is lost after an action was sent and returns 5 seconds later" sends it once. Features that repeat with an `Idempotency-Key` do it explicitly.
 `ActionButton` gets `aria-disabled` and a reason while the connection is lost.

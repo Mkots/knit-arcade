@@ -1,17 +1,31 @@
+import { randomBytes } from "node:crypto";
+
 import { serve } from "@hono/node-server";
+import { domainEventPayloads } from "@knit-arcade/contracts";
 import { createDatabase } from "@knit-arcade/database";
 import { Valkey } from "iovalkey";
 import { sql } from "kysely";
-import { pino } from "pino";
 
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
 import { startErrorReports } from "./error-reports.ts";
+import { startInternalServer } from "./internal-server.ts";
+import { createLogger } from "./logger.ts";
+import { createMailer } from "./mailer.ts";
+import {
+  applyShippedDefinitions,
+  type DefinitionKind,
+  settingsKind,
+} from "./modules/administration/index.ts";
+import { createIdentity } from "./modules/identity/index.ts";
+import { createOutbox } from "./modules/outbox/index.ts";
 import { createShutdown } from "./shutdown.ts";
 
 const config = readConfig(process.env);
-const logger = pino({ level: config.logLevel });
+const logger = createLogger(config.logLevel);
 const errorReports = startErrorReports(config.reports);
+
+const clock = () => new Date();
 
 const database = createDatabase({
   url: config.databaseUrl,
@@ -25,6 +39,32 @@ const valkey = new Valkey(config.valkeyUrl, {
 });
 valkey.on("error", (error: Error) => logger.warn({ err: error }, "valkey connection lost"));
 
+const outbox = createOutbox({
+  database,
+  logger,
+  now: clock,
+  payloads: domainEventPayloads,
+});
+
+if (config.mail === undefined) logger.warn("no mail server is set, so emails wait");
+const identity = createIdentity({
+  database,
+  valkey,
+  clock,
+  random: randomBytes,
+  logger,
+  reportError: errorReports.report,
+  webOrigin: config.webOrigin,
+  mailer: config.mail && createMailer(config.mail),
+  // The modules with data of players follow here.
+  participants: [],
+  // Every part is open until the module for the administration brings `requirePartOpen` (023, T049).
+  requirePartOpen: () => Promise.resolve(),
+});
+
+/** Everything that the CMS can publish. Each module adds its kinds. */
+const kinds: readonly DefinitionKind[] = [settingsKind];
+
 const app = createApp({
   logger,
   webOrigin: config.webOrigin,
@@ -33,11 +73,28 @@ const app = createApp({
     database: () => sql`select 1`.execute(database),
     valkey: () => valkey.ping(),
   },
+  platform: {
+    gatewayKeys: config.gatewayKeys,
+    authenticate: identity.authenticate,
+    routes: [identity.routes],
+  },
 });
 
 const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
   logger.info({ port }, "listening");
 });
+
+const internalServer = startInternalServer({
+  ...config.internal,
+  logger,
+  database,
+  clock,
+  kinds,
+  proofKeys: config.proofKeys,
+  reportError: errorReports.report,
+});
+outbox.start();
+void applyShippedDefinitions({ database, clock, logger }, kinds);
 
 const shutdown = createShutdown({
   logger,
@@ -45,6 +102,10 @@ const shutdown = createShutdown({
   steps: [
     // Waits for the requests in progress.
     () => new Promise((resolve) => server.close(resolve)),
+    internalServer.stop,
+    // Waits for the deliveries in progress.
+    outbox.stop,
+    identity.stop,
     () => database.destroy(),
     () => {
       valkey.disconnect();

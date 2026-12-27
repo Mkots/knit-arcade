@@ -6,7 +6,7 @@
 | **Version** | None. It is an operational address like `/health/live` and `/health/ready` of the [foundation](../../001-engineering-foundation/contracts/http-api.md) |
 | **Owner** | platform-quality (028) |
 | **Rights** | None. It reveals only whether the database answers |
-| **State** | Designed, not built |
+| **State** | Built |
 
 It says whether the backend can serve with what it cannot replace. The ephemeral store is not asked, because every feature works without it.
 
