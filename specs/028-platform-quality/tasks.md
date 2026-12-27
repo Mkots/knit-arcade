@@ -43,14 +43,14 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 **Goal**: Sequences of operations never create, lose or double value. **Independent test**: put a repeated payout into a copy of the settlement and see a short failing sequence.
 
 - [ ] T009 [P] [US1] Test all properties with generated sequences in tests/integration/src/properties/economy.property.test.ts, and the case "A rule pays twice when a result is repeated" (test:platform-quality/fr-004-defect). Main case: "Every property of value holds for all generated sequences" (test:platform-quality/fr-004) (`req:platform-quality/fr-004#1`) (tag)
-- [ ] T010 [P] [US1] Test each operation with 20 simultaneous requests, with one key and with different keys, and compare the list with the routes in tests/integration/src/concurrency.test.ts. Main case: "The same purchase arrives 20 times at once and has one effect" (test:platform-quality/fr-005) (`req:platform-quality/fr-005#1`) (tag)
+- [x] T010 [P] [US1] Test each operation with 20 simultaneous requests, with one key and with different keys, and compare the list with the routes in tests/integration/src/concurrency.test.ts. Main case: "The same purchase arrives 20 times at once and has one effect" (test:platform-quality/fr-005) (`req:platform-quality/fr-005#1`) (tag)
 - [ ] T011 [P] [US1] Write the operations and one invariant for each line of the requirement in tests/integration/src/properties/operations.ts and tests/integration/src/properties/invariants.ts (depends on T009) (`req:platform-quality/fr-004#1`) (tag)
-- [ ] T012 [P] [US1] Write the simultaneous requests and the list of operations in tests/integration/src/simultaneously.ts (depends on T010) (`req:platform-quality/fr-005#1`) (tag)
+- [x] T012 [P] [US1] Write the simultaneous requests and the list of operations in tests/integration/src/simultaneously.ts (depends on T010) (`req:platform-quality/fr-005#1`) (tag)
 
-**State**: The files of T009 to T012 exist with the operations and the invariants of 008. FR-004 and FR-005 stay in the list of what is not implemented until the other owners have
-added theirs. Then these tags are set: `test:platform-quality/fr-004` and `test:platform-quality/fr-004-defect` above the two cases of economy.property.test.ts,
-`impl:platform-quality/fr-004` above `INVARIANTS` in invariants.ts, `test:platform-quality/fr-005` and `impl:platform-quality/fr-005` in concurrency.test.ts. The simultaneous requests are
-in concurrency.test.ts until a second suite needs them. The comparison with the routes that demand `Idempotency-Key` is still missing.
+**State**: FR-005 is complete. The operations and the invariants of all owners exist and hold, and "find a rule that pays twice" fails as it should. Only the line of 026 is missing: no operation closes a
+season, so nothing shows that closing it twice changes nothing, and that a multiplier and its later top-up stay in their range. `startAt` in tests/integration/src/properties/arcade.ts marks the seasons before a case as
+finalized by hand until then. When the closing of 026 is built, replace that, add its operation to operations.ts and its invariant to invariants.ts, take FR-004 out of the list of what is not implemented, and set these tags:
+`test:platform-quality/fr-004` and `test:platform-quality/fr-004-defect` above the two cases of economy.property.test.ts, and `impl:platform-quality/fr-004` above `INVARIANTS` in invariants.ts.
 
 **Checkpoint**: This phase starts with 008 and grows. Every later feature with value adds its operations and its invariant here.
 
@@ -58,22 +58,22 @@ in concurrency.test.ts until a second suite needs them. The comparison with the 
 
 **Goal**: One command says if 100 players fit. **Independent test**: run it against an isolated environment and read the report.
 
-- [ ] T064 [US2] Add the package tests/load/package.json with its settings and `ws`, the source `load`, the task `test:quality` in turbo.json and package.json, and the command `quality:load`
-- [ ] T013 [P] [US2] Test a small run of all three games, with rates, waiting times and visitors, in tests/load/src/play.test.ts. Main case: "The players of a small load run play all three games to their end through the interfaces of a browser" (test:platform-quality/fr-006) (`req:platform-quality/fr-006#1`) (tag)
-- [ ] T014 [P] [US2] Test percentiles and each limit with prepared samples in tests/load/src/samples.test.ts. Main case: "The report compares every response time with its limit and fails for a slow one" (test:platform-quality/fr-007) (`req:platform-quality/fr-007#1`) (tag)
-- [ ] T015 [P] [US2] Test errors, processors, memory and restarts in tests/load/src/resources.test.ts, and the case "A player of the load test has 5 beads left and starts a session" (test:platform-quality/fr-008-refusal). Main case: "A service that restarted or used too much memory makes the load run fail" (test:platform-quality/fr-008) (`req:platform-quality/fr-008#1`) (tag)
-- [ ] T016 [P] [US2] Test a burst of three players in tests/load/src/burst.test.ts. Main case: "All players of a burst are charged once and get their first state" (test:platform-quality/fr-009) (`req:platform-quality/fr-009#1`) (tag)
-- [ ] T017 [P] [US2] Test the return of play after a kill in tests/load/src/recovery.test.ts, the case "The Game Server is killed 2 seconds after 10 stakes were charged" (test:platform-quality/fr-010-charged), and that sessions, ledger and balances agree afterwards. Main case: "After the Game Server was killed, all sessions are closed and play goes on" (test:platform-quality/fr-010). Main case: "After a load run with burst and kill, sessions, ledger and balances agree" (test:platform-quality/sc-001) (`req:platform-quality/fr-010#1`, `req:platform-quality/sc-001#1`) (tag)
-- [ ] T059 [P] [US2] Test refusals without a charge, the time of a refusal and the end of no other session in tests/load/src/overload.test.ts, and the case "A 31st demo asks for a place while 120 paid sessions run" (test:platform-quality/fr-021-demo). Main case: "130 players want a paid session, and those above the limit are refused without a charge" (test:platform-quality/fr-021) (`req:platform-quality/fr-021#1`) (tag)
-- [ ] T018 [P] [US2] Test the content of the report and the limits of the environment in tests/load/src/verdict.test.ts, and the cases "The load test gets https://knit-arcade.win as its target" (test:platform-quality/fr-011-production) and "The load generator sends 97 percent of its commands in time" (test:platform-quality/fr-011-slow). Main case: "A load report names commit, seed, environment, limits, measures and verdict" (test:platform-quality/fr-011) (`req:platform-quality/fr-011#1`) (tag)
-- [ ] T019 [US2] Define the environment with the limits of production and a random `GATEWAY_KEY` for web and API in tests/load/compose.yaml, and its start, its check and the accounts with sign-in sessions in tests/load/src/environment.ts and tests/load/src/prepare.ts
-- [ ] T020 [US2] Write players and visitors, who reach the Platform API only through `/api/v1` of the web application, in tests/load/src/player.ts and tests/load/src/visitors.ts (`req:platform-quality/fr-006#1`) (tag)
-- [ ] T021 [US2] Write samples and limits in tests/load/src/samples.ts and tests/load/src/limits.ts (`req:platform-quality/fr-007#1`) (tag)
-- [ ] T022 [US2] Count errors and refusals, and read use, memory and restarts from Docker in tests/load/src/resources.ts (`req:platform-quality/fr-008#1`) (tag)
-- [ ] T023 [US2] Write ramp, steady time, burst, kill and recovery in tests/load/src/phases.ts (`req:platform-quality/fr-009#1`, `req:platform-quality/fr-010#1`) (tag)
-- [ ] T060 [US2] Write the extra players and the guests with their network addresses in tests/load/src/overload.ts and tests/load/src/phases.ts (`req:platform-quality/fr-021#1`) (tag)
-- [ ] T024 [US2] Compare sessions, ledger and balances in tests/load/src/reconcile.ts (`req:platform-quality/sc-001#1`)
-- [ ] T025 [US2] Write verdict, report and command in tests/load/src/verdict.ts, tests/load/src/report.ts and tests/load/src/main.ts (`req:platform-quality/fr-011#1`) (tag)
+- [x] T064 [US2] Add the package tests/load/package.json with its settings and `ws`, the source `load`, the task `test:quality` in turbo.json and package.json, and the command `quality:load`
+- [x] T013 [P] [US2] Test a small run of all three games, with rates, waiting times and visitors, in tests/load/src/play.test.ts. Main case: "The players of a small load run play all three games to their end through the interfaces of a browser" (test:platform-quality/fr-006) (`req:platform-quality/fr-006#1`) (tag)
+- [x] T014 [P] [US2] Test percentiles and each limit with prepared samples in tests/load/src/samples.test.ts. Main case: "The report compares every response time with its limit and fails for a slow one" (test:platform-quality/fr-007) (`req:platform-quality/fr-007#1`) (tag)
+- [x] T015 [P] [US2] Test errors, processors, memory and restarts in tests/load/src/resources.test.ts, and the case "A player of the load test has 5 beads left and starts a session" (test:platform-quality/fr-008-refusal). Main case: "A service that restarted or used too much memory makes the load run fail" (test:platform-quality/fr-008) (`req:platform-quality/fr-008#1`) (tag)
+- [x] T016 [P] [US2] Test a burst of three players in tests/load/src/burst.test.ts. Main case: "All players of a burst are charged once and get their first state" (test:platform-quality/fr-009) (`req:platform-quality/fr-009#1`) (tag)
+- [x] T017 [P] [US2] Test the return of play after a kill in tests/load/src/recovery.test.ts, the case "The Game Server is killed 2 seconds after 10 stakes were charged" (test:platform-quality/fr-010-charged), and that sessions, ledger and balances agree afterwards. Main case: "After the Game Server was killed, all sessions are closed and play goes on" (test:platform-quality/fr-010). Main case: "After a load run with burst and kill, sessions, ledger and balances agree" (test:platform-quality/sc-001) (`req:platform-quality/fr-010#1`, `req:platform-quality/sc-001#1`) (tag)
+- [x] T059 [P] [US2] Test refusals without a charge, the time of a refusal and the end of no other session in tests/load/src/overload.test.ts, and the case "A 31st demo asks for a place while 120 paid sessions run" (test:platform-quality/fr-021-demo). Main case: "130 players want a paid session, and those above the limit are refused without a charge" (test:platform-quality/fr-021) (`req:platform-quality/fr-021#1`) (tag)
+- [x] T018 [P] [US2] Test the content of the report and the limits of the environment in tests/load/src/verdict.test.ts, and the cases "The load test gets https://knit-arcade.win as its target" (test:platform-quality/fr-011-production) and "The load generator sends 97 percent of its commands in time" (test:platform-quality/fr-011-slow). Main case: "A load report names commit, seed, environment, limits, measures and verdict" (test:platform-quality/fr-011) (`req:platform-quality/fr-011#1`) (tag)
+- [x] T019 [US2] Define the environment with the limits of production and a random `GATEWAY_KEY` for web and API in tests/load/compose.yaml, and its start, its check and the accounts with sign-in sessions in tests/load/src/environment.ts and tests/load/src/prepare.ts
+- [x] T020 [US2] Write players and visitors, who reach the Platform API only through `/api/v1` of the web application, in tests/load/src/player.ts and tests/load/src/visitors.ts (`req:platform-quality/fr-006#1`) (tag)
+- [x] T021 [US2] Write samples and limits in tests/load/src/samples.ts and tests/load/src/limits.ts (`req:platform-quality/fr-007#1`) (tag)
+- [x] T022 [US2] Count errors and refusals, and read use, memory and restarts from Docker in tests/load/src/resources.ts (`req:platform-quality/fr-008#1`) (tag)
+- [x] T023 [US2] Write ramp, steady time, burst, kill and recovery in tests/load/src/phases.ts (`req:platform-quality/fr-009#1`, `req:platform-quality/fr-010#1`) (tag)
+- [x] T060 [US2] Write the extra players and the guests with their network addresses in tests/load/src/overload.ts and tests/load/src/phases.ts (`req:platform-quality/fr-021#1`) (tag)
+- [x] T024 [US2] Compare sessions, ledger and balances in tests/load/src/reconcile.ts (`req:platform-quality/sc-001#1`)
+- [x] T025 [US2] Write verdict, report and command in tests/load/src/verdict.ts, tests/load/src/report.ts and tests/load/src/main.ts (`req:platform-quality/fr-011#1`) (tag)
 
 - [x] T061 [P] [US2] Test a deployment, a rollback and a restart of the API without Valkey with stand-ins that answer each health address on its own in tests/infrastructure/src/without-store.test.ts and tests/infrastructure/src/stand-ins.ts, and the case "The database is down during a release of the backend" (test:platform-quality/fr-022-database). Main case: "The backend is released and returned while the ephemeral store is down" (test:platform-quality/fr-022) (`req:platform-quality/fr-022#1`) (tag)
 - [x] T062 [US2] Add `/health/serving` as in contracts/container-check.md in apps/api/src/modules/health/serving.ts and apps/api/src/modules/health/routes.ts with a test in apps/api/src/modules/health/serving.test.ts, use it in infrastructure/stacks/api.yaml, give each container beside the stores a fixed address in infrastructure/stacks/{api,jobs,migrations,task}.yaml, and describe it in docs/infrastructure/deployment.md (depends on T061) (`req:platform-quality/fr-022#1`) (tag)
@@ -134,9 +134,9 @@ in concurrency.test.ts until a second suite needs them. The comparison with the 
 
 ## Phase 8: Polish
 
-- [ ] T053 [P] Run everything at night in .github/workflows/nightly.yml, write the result `property` of the run with 5000 cases, add `test:quality` to .github/workflows/ci.yml, and test triggers, permissions and the missing secrets in tests/tooling/src/workflows.test.ts (`req:platform-quality/fr-001#1`)
-- [ ] T054 [P] Describe layers, commands, evidence before a release and the correction of the model in docs/quality.md, and link it from AGENTS.md, CONTRIBUTING.md and docs/infrastructure/deployment.md
-- [ ] T055 [P] Add the new technologies to .specify/memory/stack.md, and the packages to docs/architecture/overview.md
+- [x] T053 [P] Run everything at night in .github/workflows/nightly.yml, write the result `property` of the run with 5000 cases, add `test:quality` to .github/workflows/ci.yml, and test triggers, permissions and the missing secrets in tests/tooling/src/workflows.test.ts (`req:platform-quality/fr-001#1`)
+- [x] T054 [P] Describe layers, commands, evidence before a release and the correction of the model in docs/quality.md, and link it from AGENTS.md, CONTRIBUTING.md and docs/infrastructure/deployment.md
+- [x] T055 [P] Add the new technologies to .specify/memory/stack.md, and the packages to docs/architecture/overview.md
 - [ ] T056 Follow quickstart.md, and measure how much longer the checks of a pull request take
 - [ ] T057 Run the full load test on the reference environment, and keep its report with the release
 - [ ] T058 Run `pnpm verify`, `specknit lint` and `specknit trace` until each exits 0
@@ -156,14 +156,3 @@ in concurrency.test.ts until a second suite needs them. The comparison with the 
 ## Smallest useful delivery
 
 Phases 1 and 2 with story 1 for the wallet and the game sessions. After that, each rule of value is checked from its first day.
-
-## Tags that are still to be set
-
-The evidence for a release exists, but nothing runs at night yet, and the layers for load, simulation and pages have no runs. The tags of FR-001 follow with T053:
-
-| Tag | Place |
-|---|---|
-| `impl:platform-quality/fr-001` | `judgeLayers` in tests/evidence/src/evidence.ts |
-| `test:platform-quality/fr-001` | "is complete if each layer has a passed result for the commit" in tests/tooling/src/evidence.test.ts |
-| `test:platform-quality/fr-001-missing` | "fails if a run stopped without a report, or never began" in tests/tooling/src/evidence.test.ts |
-| `test:platform-quality/fr-001-outdated` | "does not count a result after something that it checked has changed" in tests/tooling/src/evidence.test.ts |

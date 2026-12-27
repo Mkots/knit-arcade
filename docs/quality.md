@@ -17,9 +17,9 @@ Every check belongs to one layer. The table in [FR-001](../specs/028-platform-qu
 | Script size | Do scripts stay in their budget? | `pnpm quality:scripts`, after `pnpm build` | `tests/pages` |
 | Page laboratory | Do pages stay in their budget? | `pnpm quality:pages`, after `pnpm build` | `tests/pages` |
 | Simulation | Does the economy stay in balance? | Not built yet | |
-| Load | Do 100 players fit? | Not built yet | |
+| Load | Do 100 players fit? | `pnpm quality:load`, see [its environment](../specs/028-platform-quality/quickstart.md) | `tests/load` |
 
-`pnpm test:quality` checks the tools themselves with small runs. A small run is never evidence for speed, capacity or balance.
+`pnpm test:quality` checks the tools themselves with small runs, also at night. The full load test needs a computer like the one of production, so somebody starts it before a release. A small run is never evidence for speed, capacity or balance.
 
 Every pull request runs [`ci.yml`](../.github/workflows/ci.yml). At 02:17 UTC, and whenever somebody starts it under Actions, [`nightly.yml`](../.github/workflows/nightly.yml) runs the
 long ones. GitHub shows a failed night, and nothing else sends an alarm.
@@ -67,7 +67,7 @@ pnpm quality:evidence --commit <commit>
 |---|---|---|
 | `passed` | A complete run for this commit, or for an earlier one after which nothing changed that it checked | |
 | `failed` | A limit was broken, or the run never ended | Read its reason and repair it |
-| `missing` | No complete run exists. This is so for simulation and load until they are built | Run it |
+| `missing` | No complete run exists. This is so for the simulation until it is built | Run it |
 | `outdated` | A file changed that the run had checked. It is named | Start Nightly on this commit |
 
 A run on files that are not committed never counts. A computer that is too slow for the page laboratory gives the verdict `invalid`, which says nothing about the pages.

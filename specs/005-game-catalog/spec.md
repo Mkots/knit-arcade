@@ -4,9 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation. Review by a person is open
-
-**Not implemented yet**: FR-014, FR-020
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: a catalog of games that administrators manage, and a page for each game with the game, a description, a
 ranking and achievements, also for guests.

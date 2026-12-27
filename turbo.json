@@ -107,6 +107,11 @@
     "test:quality": {
       "cache": false
     },
+    // Its small runs start the built applications.
+    "@knit-arcade/load-tests#test:quality": {
+      "dependsOn": ["^build", "@knit-arcade/game-server#build"],
+      "cache": false
+    },
     "test:integration": {
       "passThroughEnv": ["SHARD"],
       "cache": false

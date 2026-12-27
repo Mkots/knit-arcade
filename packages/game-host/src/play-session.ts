@@ -14,6 +14,7 @@ import {
 import {
   type Answer,
   type GameFunctions,
+  type ListProgress,
   type PaidSession,
   refuse,
   type SavedGames,
@@ -51,6 +52,8 @@ export interface PlaySessionOptions {
   readonly confirmPurchase?: ConfirmPurchase;
   /** For a paid session. A demo keeps its document in the page. */
   readonly savedGames?: SavedGames;
+  /** For a paid session. The lists of a demo are empty. */
+  readonly listProgress?: ListProgress;
   readonly onPlayChange: (state: PlayState) => void;
 }
 
@@ -330,11 +333,14 @@ function canStartAgain(state: PlayState, mode: "demo" | "paid"): boolean {
 function createPlayerFunctions({
   gameId,
   savedGames,
+  listProgress,
 }: PlaySessionOptions): GameFunctions["methods"] {
-  if (savedGames === undefined) return {};
   return {
-    "storage.load": () => savedGames.load(gameId),
-    "storage.save": (save) => savedGames.save(gameId, save),
+    ...(savedGames !== undefined && {
+      "storage.load": () => savedGames.load(gameId),
+      "storage.save": (save) => savedGames.save(gameId, save),
+    }),
+    ...(listProgress !== undefined && { "progress.list": () => listProgress() }),
   };
 }
 
