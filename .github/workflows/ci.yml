@@ -64,17 +64,23 @@ jobs:
         include:
           # The longest ones come first, in case runners are scarce. The gate fails if one of the parts is missing.
           - name: infrastructure 1 of 6
-            tasks: test:infrastructure -- --shard=1/6
+            tasks: test:infrastructure
+            shard: 1/6
           - name: infrastructure 2 of 6
-            tasks: test:infrastructure -- --shard=2/6
+            tasks: test:infrastructure
+            shard: 2/6
           - name: infrastructure 3 of 6
-            tasks: test:infrastructure -- --shard=3/6
+            tasks: test:infrastructure
+            shard: 3/6
           - name: infrastructure 4 of 6
-            tasks: test:infrastructure -- --shard=4/6
+            tasks: test:infrastructure
+            shard: 4/6
           - name: infrastructure 5 of 6
-            tasks: test:infrastructure -- --shard=5/6
+            tasks: test:infrastructure
+            shard: 5/6
           - name: infrastructure 6 of 6
-            tasks: test:infrastructure -- --shard=6/6
+            tasks: test:infrastructure
+            shard: 6/6
           - name: integration
             tasks: test:integration
           - name: contract
@@ -111,6 +117,8 @@ jobs:
         env:
           LOAD: ${{ steps.load.outputs.pid }}
       - run: pnpm exec turbo run --continue ${{ matrix.tasks }}
+        env:
+          SHARD: ${{ matrix.shard }}
       - run: docker images --format '{{.Repository}}:{{.Tag}}' knit-arcade-pier | xargs docker save | zstd -T0 --stdout > /tmp/pier.tar.zst
         if: ${{ !cancelled() && startsWith(matrix.name, 'infrastructure') && steps.pier.outputs.cache-hit != 'true' }}
       # Also after failed tests, because the gate needs to see them.

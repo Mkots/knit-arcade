@@ -30,7 +30,9 @@ const jobSchema = z.object({
   strategy: z
     .object({
       matrix: z.object({
-        include: z.array(z.object({ name: z.string(), tasks: z.string() })).optional(),
+        include: z
+          .array(z.object({ name: z.string(), tasks: z.string(), shard: z.string().optional() }))
+          .optional(),
       }),
     })
     .optional(),
@@ -120,19 +122,20 @@ describe("The checks of a pull request", () => {
   // [test:fast-verification/fr-001-parts#1]
   it("run every suite, and all parts of a divided one", async () => {
     const { jobs } = await readWorkflow("ci.yml");
-    const tasks = (jobs["test"]?.strategy?.matrix.include ?? []).map((entry) => entry.tasks);
-    const parts = tasks.filter((task) => task.startsWith("test:infrastructure"));
-    expect(parts).toEqual(
-      parts.map((_, index) => `test:infrastructure -- --shard=${index + 1}/${parts.length}`),
+    const entries = jobs["test"]?.strategy?.matrix.include ?? [];
+    const parts = entries.filter(({ shard }) => shard !== undefined);
+    expect(parts.map(({ tasks, shard }) => `${tasks} ${shard}`)).toEqual(
+      parts.map((_, index) => `test:infrastructure ${index + 1}/${parts.length}`),
     );
     const suites = new Set(
       (await findPackages())
         .flatMap(({ scripts }) => Object.keys(scripts))
         .filter((name) => name.startsWith("test:")),
     );
-    const started = [...tasks.filter((task) => !parts.includes(task)), parts[0] ?? "", "test:e2e"]
-      .flatMap((task) => task.split(" "))
-      .filter((word) => word.startsWith("test:"));
+    const started = [
+      ...entries.filter((entry) => entry.shard === undefined || entry === parts[0]),
+      { tasks: "test:e2e" },
+    ].flatMap(({ tasks }) => tasks.split(" "));
     expect(started.toSorted()).toEqual([...suites].toSorted());
     expect(jobs["e2e"]?.steps.map(({ run }) => run)).toContain("pnpm test:e2e");
   });

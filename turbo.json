@@ -65,6 +65,7 @@
     },
     "test:infrastructure": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["SHARD"],
       "cache": false
     },
     "test:e2e": {
