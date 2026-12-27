@@ -1,11 +1,14 @@
 import {
   type Capability,
+  type EventName,
+  type EventPayloads,
   type GameManifest,
   HOST_ORIGIN_PARAMETER,
   type SessionEndReason,
 } from "@knit-arcade/game-protocol";
 
 import { connectGame, type PlatformConnection } from "./connection.ts";
+import type { GameFunctions } from "./services.ts";
 
 export type GameFailure =
   | "untrusted_origin"
@@ -29,11 +32,15 @@ export interface OpenGameOptions {
   readonly trustedOrigins: readonly string[];
   /** The element that gets the frame. */
   readonly container: HTMLElement;
+  /** What the methods of the game do. */
+  readonly functions?: GameFunctions;
   readonly onStateChange: (state: GameSessionState) => void;
   readonly handshakeTimeoutMs?: number;
 }
 
 export interface GameSession {
+  /** Tells the game something, if it has the capability for it. After the end this does nothing. */
+  send<E extends EventName>(event: E, payload: EventPayloads[E]): void;
   /**
    * Ends the session. Calling it again does nothing.
    * Resolves when the frame is gone. Keep its container until then, so that the game learns about the end.
@@ -53,7 +60,7 @@ export function openGame(options: OpenGameOptions): GameSession {
   const refusal = findRefusal(entry.origin, options.trustedOrigins);
   if (refusal !== undefined) {
     onStateChange({ status: "failed", reason: refusal });
-    return { close: () => Promise.resolve() };
+    return { send: () => undefined, close: () => Promise.resolve() };
   }
 
   const frame = createFrame(entry, manifest.title);
@@ -85,6 +92,7 @@ export function openGame(options: OpenGameOptions): GameSession {
     gameOrigin: entry.origin,
     platformWindow: window,
     gameWindow: () => frame.contentWindow,
+    ...(options.functions === undefined ? {} : { functions: options.functions }),
     onConnected: ({ version, capabilities }) => {
       clearTimeout(handshakeTimer);
       onStateChange({ status: "connected", version, capabilities });
@@ -99,6 +107,7 @@ export function openGame(options: OpenGameOptions): GameSession {
   container.append(frame);
 
   return {
+    send: (event, payload) => connection?.sendEvent(event, payload),
     close: () => {
       end({ status: "closed" }, "closed");
       return removed.promise;

@@ -13,3 +13,5 @@ export const CATALOG = "http://localhost:61200";
 
 /** The web application proves itself to the API of the tests with it. */
 export const GATEWAY_KEY = "only-for-the-end-to-end-tests-0123456789";
+/** The Game Server for the page. `play-stand-ins.ts` answers here, so nothing listens. */
+export const PLAY = "ws://localhost:3204";

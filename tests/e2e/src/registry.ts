@@ -20,8 +20,16 @@ const sandbox = {
   capabilities: ["diagnostics"],
 };
 
+/** The sandbox with every capability. */
+export const PLAYABLE = "playable";
+
 const INITIAL_ENTRIES: readonly unknown[] = [
   sandbox,
+  {
+    ...sandbox,
+    id: PLAYABLE,
+    capabilities: ["diagnostics", "play", "purchases", "storage", "progress", "preferences"],
+  },
   { id: "incomplete", title: "A manifest without an address" },
   { ...sandbox, id: "stranger", entryUrl: "http://localhost:4999/" },
   { ...sandbox, id: "futuristic", protocolVersions: [99] },

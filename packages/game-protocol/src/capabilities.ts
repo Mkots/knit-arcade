@@ -1,13 +1,16 @@
 import { z } from "zod";
 
-export const capabilitySchema = z.enum(["diagnostics"]);
+/** The rights that a game can ask for. Each one stands for a group of functions. */
+export const capabilitySchema = z.enum([
+  "diagnostics",
+  "play",
+  "purchases",
+  "storage",
+  "progress",
+  "preferences",
+]);
 
 export type Capability = z.infer<typeof capabilitySchema>;
-
-/** The methods that a game can call after the handshake, with the capability that each one needs. */
-export const METHOD_CAPABILITIES: ReadonlyMap<string, Capability> = new Map([
-  ["diagnostics.ping", "diagnostics"],
-]);
 
 /** What a game asked for, limited to what its manifest declares and this version knows. */
 export function grantCapabilities(

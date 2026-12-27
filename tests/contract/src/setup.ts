@@ -1,4 +1,4 @@
-import { connectGame, type PlatformConnection } from "@knit-arcade/game-host";
+import { connectGame, type GameFunctions, type PlatformConnection } from "@knit-arcade/game-host";
 import type { HandshakeResult } from "@knit-arcade/game-protocol";
 import { connectToHost, type ConnectOptions, type GameConnection } from "@knit-arcade/game-sdk";
 
@@ -14,6 +14,7 @@ interface Platform {
 interface PlatformOptions {
   readonly protocolVersions?: number[];
   readonly capabilities?: string[];
+  readonly functions?: GameFunctions;
 }
 
 export function startPlatform(options: PlatformOptions = {}): Platform {
@@ -29,6 +30,7 @@ export function startPlatform(options: PlatformOptions = {}): Platform {
     gameOrigin: GAME_ORIGIN,
     platformWindow: windows.platform,
     gameWindow: () => windows.gameHandle,
+    ...(options.functions === undefined ? {} : { functions: options.functions }),
     onConnected: (agreement) => agreements.push(agreement),
     onUnsupported: () => {
       refusals += 1;

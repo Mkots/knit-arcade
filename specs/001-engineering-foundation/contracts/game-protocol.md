@@ -18,7 +18,7 @@ Every message is a plain object sent with `window.postMessage`:
 |---|---|---|
 | `request` | `method`, `payload` | game to platform |
 | `response` | `correlationId`, `ok: true`, `result` | platform to game |
-| `response` | `correlationId`, `ok: false`, `error: { code, message, supportedVersions? }` | platform to game |
+| `response` | `correlationId`, `ok: false`, `error: { code, message, supportedVersions?, retryAfterMs? }` | platform to game |
 | `event` | `name`, `payload` | platform to game |
 
 `correlationId` is the `id` of the request that is answered.
@@ -30,6 +30,10 @@ Every message is a plain object sent with `window.postMessage`:
 | `handshake` | nothing | `supportedVersions`, `requestedCapabilities` | `version`, `sessionId`, `capabilities` |
 | `diagnostics.ping` | capability `diagnostics` | empty object | empty object |
 | `session.ended` (event) | | `reason`: `"closed"` or `"failed"` | |
+
+The functions for games, with their methods, events, capabilities, codes and limits, are in the
+[methods for games](../../006-game-integration/contracts/game-protocol-methods.md): `play.ready`, `play.command`, `play.exit`, `purchase.request`, `storage.load`,
+`storage.save`, `progress.list`, and the events `play.*`, `progress.updated` and `preferences.changed`. They are additions to this version.
 
 ## Handshake
 

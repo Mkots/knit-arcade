@@ -20,22 +20,22 @@ The owner accepts ADR-0026, ADR-0027 and ADR-0028 and the constitution 2.0.0 bef
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `@knit-arcade/play-protocol` to packages/game-host/package.json and tests/contract/package.json, allow the import from `game-host` and `tests` in fallow.toml, and add it to tests/tooling/src/boundaries.test.ts
-- [ ] T002 Give FR-020 of the foundation the text that plan.md proposes in specs/001-engineering-foundation/spec.md, raise it with `specknit revision bump req:engineering-foundation/fr-020`, name the new methods in specs/001-engineering-foundation/contracts/game-protocol.md, and review and retag packages/game-host/src/connection.ts, tests/contract/src/connection.test.ts and tests/e2e/src/game-connection.spec.ts for the new text
+- [x] T001 Add `@knit-arcade/play-protocol` to packages/game-host/package.json and tests/contract/package.json, allow the import from `game-host` and `tests` in fallow.toml, and add it to tests/tooling/src/boundaries.test.ts
+- [x] T002 Give FR-020 of the foundation the text that plan.md proposes in specs/001-engineering-foundation/spec.md, raise it with `specknit revision bump req:engineering-foundation/fr-020`, name the new methods in specs/001-engineering-foundation/contracts/game-protocol.md, and review and retag packages/game-host/src/connection.ts, tests/contract/src/connection.test.ts and tests/e2e/src/game-connection.spec.ts for the new text
 
 ## Phase 2: Foundational
 
 Messages, rights and limits. Every story needs them.
 
-- [ ] T003 [P] Write capabilities, payloads and codes of contracts/game-protocol-methods.md in packages/game-protocol/src/capabilities.ts, packages/game-protocol/src/functions.ts, packages/game-protocol/src/messages.ts and packages/game-protocol/src/index.ts, with the examples of the contract in packages/game-protocol/src/functions.test.ts
-- [ ] T004 [P] Write the rules for a saved document in packages/game-protocol/src/saved-document.ts, with tests in packages/game-protocol/src/saved-document.test.ts
+- [x] T003 [P] Write capabilities, payloads and codes of contracts/game-protocol-methods.md in packages/game-protocol/src/capabilities.ts, packages/game-protocol/src/functions.ts, packages/game-protocol/src/messages.ts and packages/game-protocol/src/index.ts, with the examples of the contract in packages/game-protocol/src/functions.test.ts
+- [x] T004 [P] Write the rules for a saved document in packages/game-protocol/src/saved-document.ts, with tests in packages/game-protocol/src/saved-document.test.ts
 - [ ] T005 [P] Write stand-ins for the transport, the platform and the dialogs in tests/contract/src/play-stand-ins.ts (depends on T003)
-- [ ] T006 Test in tests/contract/src/functions.test.ts: "A game uses only the groups that were granted to it" (`test:game-integration/fr-002`), "The 31st command within one second" (`test:game-integration/fr-006`), "A message of 65 537 bytes" (`test:game-integration/fr-006-size`) (depends on T005) (`req:game-integration/fr-002#1`, `req:game-integration/fr-006#1`) (tag)
-- [ ] T007 Answer asynchronous requests for each group, send events, and drop answers of an earlier handshake in packages/game-host/src/connection.ts and packages/game-host/src/services.ts (`req:game-integration/fr-002#1`) (tag)
-- [ ] T008 Check the size of messages and the rate of commands in packages/game-host/src/message-limits.ts and packages/game-host/src/connection.ts, with tests in packages/game-host/src/message-limits.test.ts (`req:game-integration/fr-006#1`) (tag)
-- [ ] T009 Offer the five groups to games in packages/game-sdk/src/functions.ts, packages/game-sdk/src/connect.ts and packages/game-sdk/src/index.ts, with 90 seconds for a purchase (`req:game-integration/fr-002#1`)
-- [ ] T010 [P] Let the sandbox use every function, with a button and an output for each, in apps/game-sandbox/src/functions.ts, apps/game-sandbox/src/main.ts and apps/game-sandbox/index.html
-- [ ] T011 [P] Answer HTTP and WebSocket in the browser tests in tests/e2e/src/play-stand-ins.ts with `page.route` and `page.routeWebSocket`, and register the sandbox with all capabilities in tests/e2e/src/registry.ts
+- [x] T006 Test in tests/contract/src/functions.test.ts: "A game uses only the groups that were granted to it" (`test:game-integration/fr-002`), "The 31st command within one second" (`test:game-integration/fr-006`), "A message of 65 537 bytes" (`test:game-integration/fr-006-size`) (depends on T005) (`req:game-integration/fr-002#1`, `req:game-integration/fr-006#1`) (tag)
+- [x] T007 Answer asynchronous requests for each group, send events, and drop answers of an earlier handshake in packages/game-host/src/connection.ts and packages/game-host/src/services.ts (`req:game-integration/fr-002#1`) (tag)
+- [x] T008 Check the size of messages and the rate of commands in packages/game-host/src/message-limits.ts and packages/game-host/src/connection.ts, with tests in packages/game-host/src/message-limits.test.ts (`req:game-integration/fr-006#1`) (tag)
+- [x] T009 Offer the five groups to games in packages/game-sdk/src/functions.ts, packages/game-sdk/src/connect.ts and packages/game-sdk/src/index.ts, with 90 seconds for a purchase (`req:game-integration/fr-002#1`)
+- [x] T010 [P] Let the sandbox use every function, with a button and an output for each, in apps/game-sandbox/src/functions.ts, apps/game-sandbox/src/main.ts and apps/game-sandbox/index.html
+- [x] T011 [P] Answer HTTP and WebSocket in the browser tests in tests/e2e/src/play-stand-ins.ts with `page.route` and `page.routeWebSocket`, and register the sandbox with all capabilities in tests/e2e/src/registry.ts
 
 ## Phase 3: User Story 1 - Play a session inside of the platform (P1)
 
