@@ -31,6 +31,8 @@ jobs:
           # The unit and the integration tests, with 5000 cases of each property.
           - name: property
             tasks: quality:properties
+          - name: simulation
+            tasks: quality:simulation
           - name: pages
             tasks: build quality:pages
     steps:

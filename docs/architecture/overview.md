@@ -61,6 +61,7 @@ beads. Without a ticket, the Game Server offers a demo that nobody else hears of
 | `tests/services` | Containers with the stores of a suite, and the refusal of production | What a suite checks |
 | `tests/evidence` | Results of the long runs, and what a release needs | Running the suites of a pull request |
 | `tests/load` | Players and visitors for a copy of the platform, and the verdict about its capacity | Production |
+| `tests/simulation` | Seasons of simulated players with the rules of the platform, and the verdict about the economy | Changing a number of the economy |
 | `tests/pages` | Budgets of pages and scripts, and their measurement | Measuring real visits |
 
 ## At build time

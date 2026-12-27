@@ -26,6 +26,7 @@
     "./player-profile": "./src/modules/player-profile/index.ts",
     "./progression": "./src/modules/progression/index.ts",
     "./refusal": "./src/refusal.ts",
+    "./rules": "./src/rules.ts",
     "./seasons": "./src/modules/seasons/index.ts",
     "./shop": "./src/modules/shop/index.ts",
     "./tournaments": "./src/modules/tournaments/index.ts",

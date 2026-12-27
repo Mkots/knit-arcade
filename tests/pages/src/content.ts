@@ -23,7 +23,7 @@ const SENTENCE =
 const english = (en: string) => ({ en });
 
 function describeGame({ gameId, title, categoryId }: (typeof GAMES)[number], index: number) {
-  const { landscape, square } = PICTURES;
+  const { landscape, landscapeSmall, square } = PICTURES;
   return {
     gameId,
     title: english(title),
@@ -32,8 +32,11 @@ function describeGame({ gameId, title, categoryId }: (typeof GAMES)[number], ind
     controls: english("Move with the arrow keys, or drag with a finger."),
     categoryId,
     position: 10 * (index + 1),
-    cover: { landscape: describePicture(landscape), square: describePicture(square) },
-    screenshots: Array.from({ length: 3 }, () => describePicture(landscape)),
+    cover: {
+      landscape: describePicture(landscape, landscapeSmall),
+      square: describePicture(square),
+    },
+    screenshots: Array.from({ length: 3 }, () => describePicture(landscape, landscapeSmall)),
     entryUrl: `${MEDIA}/game/`,
     protocolVersions: [1],
     capabilities: ["play", "purchases", "progress", "preferences"],
@@ -110,7 +113,10 @@ export async function prepareContent(databaseUrl: string): Promise<Visitor> {
     ...define("promotion", repeat(6, describeTile)),
     ...define("item", repeat(12, describeItem)),
     ...define("page", [PAGE]),
-    ...define("tournament", describeTournaments([GAME], describePicture(PICTURES.landscape))),
+    ...define(
+      "tournament",
+      describeTournaments([GAME], describePicture(PICTURES.landscape, PICTURES.landscapeSmall)),
+    ),
   ]);
   const { email, nickname, cookie } = await registerPlayer(WEB);
   await using database = createDatabase({ url: databaseUrl, onError: () => {} });

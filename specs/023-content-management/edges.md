@@ -30,6 +30,9 @@ where each one stands. The tests of an accepted case are in `scenarios.md`, on a
 | The cancelling of a tournament is not possible for the moment and is repeated with the same key | FR-015 | accepted | The first answer is 503 `unavailable` and leaves no trace. The repetition cancels the tournament once | spec.md#edge-cases | | | 1-8501a088 |
 | An exchange lies at the border of a page with 50 transactions | FR-017 | accepted | Both movements are on the same page, and no transaction is missing or twice | spec.md#edge-cases | | | 1-094c5f99 |
 | The picture of a withdrawn item is deleted | FR-019 | accepted | The deletion is refused and names the item | spec.md#edge-cases | | | 1-52499297 |
+| A picture is 639 pixels wide | FR-022 | accepted | It is stored without a smaller version | spec.md#edge-cases | | | 1-8784a445 |
+| A picture is cut off behind its header | FR-022 | accepted | The upload is refused, and nothing is stored | spec.md#edge-cases | | | 1-8784a445 |
+| A phone shows a picture without a smaller version | FR-023 | accepted | It loads the picture itself | spec.md#edge-cases | | | 1-b59ac185 |
 | Version 3 arrives after version 4 was accepted and is refused | FR-020 | accepted | The audit has an entry with the result `version_outdated` | spec.md#edge-cases | | | 1-044cde14 |
 
 - **Case**: the input or the sequence of events, such as `Withdraw $9.99 with sufficient funds`. Do not rename it, because

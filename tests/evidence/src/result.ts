@@ -11,8 +11,9 @@ const measureSchema = z.object({
   name: z.string(),
   value: z.number(),
   unit: z.string(),
-  limit: z.number(),
-  met: z.boolean(),
+  /** Missing for what is only shown. */
+  limit: z.number().optional(),
+  met: z.boolean().optional(),
   page: z.string().optional(),
   device: z.string().optional(),
   profile: z.string().optional(),

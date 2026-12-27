@@ -80,6 +80,17 @@ What the trial showed for the implementation:
 - **Rationale**: an entry can be saved together with its effect only where the effect is. A copy could differ.
 - **Alternatives**: everything in the CMS. An effect without an entry would be possible.
 
+### A smaller version of each picture
+
+**Added on 2026-12-27, after the specification was agreed.** It is new behaviour, so a person should confirm it. Without it, the lobby misses its budget on phones.
+
+- **Decision**: the CMS stores a version with a width of 640 pixels at the upload (FR-022), and small windows load it (FR-023).
+- **Reason**: the lobby MUST show its largest content on a phone within 2500 ms (`platform-quality/fr-012`). With the largest pictures that the platform allows, it took 2524 to 2560 ms, because the covers of the games compete with the
+  banner for the slow line. With covers of 640 pixels it took 2409 and 2411 ms.
+- **Memory**: four pictures of 4096 x 4096 pixels at the same time took 0.3 seconds and a peak of 183 MB in the image of production, which has 640 MB.
+- **Not chosen**: stricter limits for covers, because editors would have to prepare two files, and covers would be blurred on wide screens. A service that resizes on request, because it is another process with a cache to run.
+- **To undo it**: remove the transformer in `apps/cms/src/config.ts`. Documents without a smaller version stay valid. The columns in the schema `cms` may stay.
+
 ### Links instead of email for administrators
 
 - **Decision**: the link for a password is created with the reset token of Payload, 24 hours long, and shown once to the inviting administrator.

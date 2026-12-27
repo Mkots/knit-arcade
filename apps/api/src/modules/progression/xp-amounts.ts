@@ -1,5 +1,7 @@
 import type { XpSource } from "@knit-arcade/contracts";
 
+import { PLAIN_PERMILLE } from "../daily-rewards/index.ts";
+
 /** Every fixed amount of XP. A feature that awards one of them takes it from here. */
 // [impl:progression/fr-004#1]
 // [impl:progression/fr-003#1]
@@ -19,6 +21,10 @@ const FIXED_AMOUNTS: Readonly<Record<Exclude<XpSource, "session">, readonly numb
   tournament_participation: [XP_AMOUNTS.tournamentParticipation],
   tournament_place: XP_AMOUNTS.tournamentPlaces,
 };
+
+/** What an amount is worth with a booster, rounded down. */
+export const boostXp = (baseXp: number, boosterPermille: number): number =>
+  Math.floor((baseXp * boosterPermille) / PLAIN_PERMILLE);
 
 /** Only a session is worth as much as was spent on it. */
 export function isPossibleAmount(source: XpSource, amount: number): boolean {

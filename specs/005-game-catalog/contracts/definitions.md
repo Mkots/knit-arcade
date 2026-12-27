@@ -27,7 +27,7 @@ publications refuses a withdrawal before the module is asked.
 | `inputs` | 1 to 3 distinct values of `keyboard`, `mouse`, `touch` |
 | `state` | `published`, `hidden` or `retired` |
 
-A picture has the shared form of the [publications](../../023-content-management/contracts/publications.md#shared-fields-of-documents): `{ path, width, height, type, bytes, alt }`. Its text alternative has 1 to 200 characters, or is `null` for decoration.
+A picture has the shared form of the [publications](../../023-content-management/contracts/publications.md#shared-fields-of-documents): `{ path, width, height, type, bytes, alt, small }`. Its text alternative has 1 to 200 characters, or is `null` for decoration.
 
 ```json
 {

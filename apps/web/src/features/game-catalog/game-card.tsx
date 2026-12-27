@@ -2,6 +2,8 @@ import type { GameList } from "@knit-arcade/contracts";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
+import { Picture } from "../pictures/picture.tsx";
+
 interface GameCardProps {
   readonly game: GameList["games"][number];
   readonly category: string | undefined;
@@ -32,18 +34,10 @@ export function GameCards({
 
 function GameCard({ game, category, heading: Heading = "h2" }: GameCardProps): ReactElement {
   const { id, title, shortDescription, cover } = game;
-  const { url, width, height, alt } = cover.landscape;
   return (
     <li className="group rounded-patch bg-linen shadow-patch relative flex flex-col overflow-hidden">
       <div className="bg-season-soft relative aspect-video overflow-hidden">
-        <img
-          src={url}
-          width={width}
-          height={height}
-          alt={alt ?? ""}
-          loading="lazy"
-          className="cover-drift"
-        />
+        <Picture picture={cover.landscape} loading="lazy" className="cover-drift" />
       </div>
       <div className="flex flex-col gap-2 p-4">
         <Heading className="text-xl font-bold">

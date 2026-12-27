@@ -254,7 +254,11 @@ test("The picture of a banner answers with 404", async ({ page, isMobile }) => {
   });
   await page.goto(LOBBY);
   await expect
-    .poll(() => page.locator("picture img").evaluate((image) => image.clientWidth))
+    .poll(() =>
+      announcements(page)
+        .locator("picture img")
+        .evaluate((image) => image.clientWidth),
+    )
     .toBeGreaterThan(0);
   const withPicture = await readPlaces();
   // Only the one for the layout in use.
@@ -267,6 +271,43 @@ test("The picture of a banner answers with 404", async ({ page, isMobile }) => {
   await expect(announcements(page).getByText("The text of Meteor weekend.")).toBeVisible();
   await expect(link).toBeVisible();
   expect(await readPlaces()).toEqual(withPicture);
+});
+
+/** The names of the pictures that the lobby loads after scrolling through it. */
+async function readLoaded(page: Page) {
+  const loaded = new Set<string>();
+  await showPictures(page);
+  page.on("request", (request) => {
+    const name = /\/public\/cms\/([\w-]+)\.webp$/.exec(request.url())?.[1];
+    if (name !== undefined) loaded.add(name);
+  });
+  await page.goto(LOBBY);
+  for (const name of ["Yarn Chase", "Rewards today"])
+    // oxlint-disable-next-line no-await-in-loop -- one place of the page after the other
+    await page.getByRole("link", { name }).first().scrollIntoViewIfNeeded();
+  await expect.poll(() => loaded.has("tile")).toBe(true);
+  return loaded;
+}
+
+// [test:content-management/fr-023#1]
+test("A phone loads the smaller version of a cover, and a desktop the cover itself", async ({
+  page,
+  isMobile,
+}) => {
+  await using _ = await startOwnWeb(answerLobby(["Meteor weekend"], ["Rewards today"]));
+  const loaded = await readLoaded(page);
+  expect(loaded.has("landscape-640x360")).toBe(isMobile);
+  expect(loaded.has("landscape")).toBe(!isMobile);
+});
+
+// [test:content-management/fr-023-without#1]
+test("A picture without a smaller version is loaded itself", async ({ page }) => {
+  await using _ = await startOwnWeb(answerLobby(["Meteor weekend"], ["Rewards today"]));
+  await readLoaded(page);
+  const tile = page.getByRole("listitem").filter({ hasText: "Rewards today" }).locator("img");
+  await expect
+    .poll(() => tile.evaluate((image: HTMLImageElement) => image.currentSrc))
+    .toMatch(/\/tile\.webp$/);
 });
 
 /** How far the picture and the text are from their places in the banner, while it passes through the window. */
