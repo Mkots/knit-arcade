@@ -1,4 +1,4 @@
-import type { Wallet } from "@knit-arcade/contracts";
+import type { Boosters, Wallet } from "@knit-arcade/contracts";
 import { KnittedBand } from "@knit-arcade/ui";
 import { Link, useMatches } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode, useEffect, useRef } from "react";
@@ -27,12 +27,19 @@ declare module "@tanstack/react-router" {
 interface AppShellProps {
   readonly visitor: Visitor;
   readonly wallet: Wallet | undefined;
+  readonly boosters: Boosters | undefined;
   readonly footer: ReactNode;
   readonly children: ReactNode;
 }
 
 /** The frame that all pages share. The order of the elements is the order of the focus. */
-export function AppShell({ visitor, wallet, footer, children }: AppShellProps): ReactElement {
+export function AppShell({
+  visitor,
+  wallet,
+  boosters,
+  footer,
+  children,
+}: AppShellProps): ReactElement {
   const texts = useTexts(shellTexts);
   const isPlayPage = useMatches({
     select: (matches) => matches.some(({ staticData }) => staticData.playPage === true),
@@ -51,7 +58,7 @@ export function AppShell({ visitor, wallet, footer, children }: AppShellProps): 
             {texts.brand}
           </Link>
           <Menu />
-          <AccountArea visitor={visitor} wallet={wallet} />
+          <AccountArea visitor={visitor} wallet={wallet} boosters={boosters} />
         </header>
         <KnittedBand />
         <OperatorNotice />
