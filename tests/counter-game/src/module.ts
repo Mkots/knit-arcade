@@ -17,6 +17,9 @@ interface CounterState {
   readonly performance: number;
 }
 
+/** What the module keeps outside of the heap. */
+const buffers: Buffer[] = [];
+
 const GOAL = 100;
 const TICK_RATE = 10;
 const MAX_STEPS = 600 * TICK_RATE;
@@ -57,6 +60,9 @@ const counterGame: GameModule<CounterState, CounterCommand, CounterView> = {
         for (;;);
       case "allocate":
         return allocate();
+      case "buffer":
+        buffers.push(Buffer.alloc(200 * 1024 ** 2, 1));
+        return { state };
       default:
         return { rejected: "unknown_command" };
     }

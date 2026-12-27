@@ -6,7 +6,7 @@
 
 `apps/game-server` is one Node.js process that accepts WebSockets, checks tickets, keeps running sessions in memory and reports to the Platform API. Each game runs in a
 worker, a child process of its own, so that it can be ended whatever its code does. Two small packages hold the play protocol and the contract of a module with its shared tests.
-`apps/game-demo` starts the same server with one game and a minimal page. Phases 1 to 7 of the [tasks](./tasks.md) are implemented. The standalone demo, the numbers and production are not.
+`apps/game-demo` starts the same server with one game and a minimal page. All phases of the [tasks](./tasks.md) are implemented. Nothing of it was released.
 
 ## Technical Context
 
@@ -105,13 +105,13 @@ Without being asked, a worker sends `view`, `completed` with the result, `defeat
 
 ### Memory
 
-| Part | Assumption | Greatest value before it is ended |
+| Part | With 150 sessions | Greatest value before it is ended |
 |---|---|---|
-| Server process with 150 connections, each with at most 256 KB waiting | 100 MB | 128 MB, of which 38 MB are waiting messages |
-| Each of 3 workers | 39 MB idle, measured, and about 10 MB for 50 states | 128 MB |
-| Container | about 250 MB | 512 MB, only if all three workers fail in this way at the same moment |
+| Server process with 150 connections, each with at most 256 KB waiting | 101 MB, 80 MB without a session | 128 MB, of which 38 MB are waiting messages |
+| Each of 3 workers | 62 MB, 59 MB without a session | 128 MB |
+| Container | less than 286 MB, the sum of all four | 512 MB, only if all three workers fail in this way at the same moment |
 
-The 39 MB come from the trial on macOS, all other values are assumptions. Task T055 measures them on Linux in the container. A fourth game needs a new calculation. If the kernel ends the whole container, the leases expire and all sessions are refunded.
+These are resident sizes on Linux in the container with the counter game, which tests/infrastructure/src/game-server.test.ts measures. A real game keeps larger states. A fourth game needs a new calculation. If the kernel ends the whole container, the leases expire and all sessions are refunded.
 
 ### A running session
 

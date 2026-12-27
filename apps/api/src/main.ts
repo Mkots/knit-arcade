@@ -8,15 +8,12 @@ import { sql } from "kysely";
 
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
+import { createDefinitionModules } from "./definition-modules.ts";
 import { startErrorReports } from "./error-reports.ts";
 import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
-import {
-  applyShippedDefinitions,
-  type DefinitionKind,
-  settingsKind,
-} from "./modules/administration/index.ts";
+import { applyShippedDefinitions } from "./modules/administration/index.ts";
 import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
@@ -53,8 +50,15 @@ const outbox = createOutbox({
   payloads: domainEventPayloads,
 });
 
-/** What the history of a wallet calls its games (005), tournaments (021) and items (015). Each module adds its line. */
-const names: SubjectNames = {};
+const { gameCatalog, kinds } = createDefinitionModules({ database, logger, clock, config });
+
+/** What the history of a wallet calls its games. Tournaments (021) and items (015) add their lines. */
+const names: SubjectNames = {
+  game: async (tx, ids) => {
+    const games = await gameCatalog.gameTitles(tx, ids);
+    return new Map(Array.from(games, ([id, { title }]) => [id, title]));
+  },
+};
 const wallet = createWallet({ clock, names });
 
 if (config.mail === undefined) logger.warn("no mail server is set, so emails wait");
@@ -90,9 +94,6 @@ const booksCheck = createBooksCheck({
   reportError: errorReports.report,
 });
 
-/** Everything that the CMS can publish. Each module adds its kinds. */
-const kinds: readonly DefinitionKind[] = [settingsKind];
-
 const app = createApp({
   logger,
   webOrigin: config.webOrigin,
@@ -104,7 +105,7 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
-    routes: [identity.routes, walletRoutes],
+    routes: [identity.routes, walletRoutes, gameCatalog.routes],
   },
 });
 
@@ -124,6 +125,7 @@ const internalServer = startInternalServer({
 outbox.start();
 booksCheck.start();
 void applyShippedDefinitions({ database, clock, logger }, kinds);
+void gameCatalog.warnAboutUntrustedGames();
 
 const shutdown = createShutdown({
   logger,

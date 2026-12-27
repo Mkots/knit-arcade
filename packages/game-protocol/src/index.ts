@@ -1,4 +1,16 @@
-export { type Capability, grantCapabilities, METHOD_CAPABILITIES } from "./capabilities.ts";
+export { type Capability, grantCapabilities } from "./capabilities.ts";
+export {
+  type EventName,
+  type EventPayloads,
+  EVENTS,
+  isEventName,
+  isMethodName,
+  type MethodName,
+  type MethodPayloads,
+  type MethodResults,
+  METHODS,
+} from "./functions.ts";
+export { measureJson } from "./json.ts";
 export { type GameManifest, gameManifestSchema } from "./manifest.ts";
 export {
   emptySchema,
@@ -19,5 +31,6 @@ export {
   type SessionEndReason,
   SUPPORTED_VERSIONS,
 } from "./messages.ts";
+export { checkDocument, type SavedDocument } from "./saved-document.ts";
 export type { IncomingMessage, MessageReceiver, MessageTarget } from "./transport.ts";
 export { negotiateVersion } from "./versions.ts";

@@ -5,6 +5,7 @@ export { deploy } from "./deploy.ts";
 export { nameTag, renderDefinitions } from "./deployment-tag.ts";
 export { readChecks } from "./github.ts";
 export {
+  APPLICATION_NAMES,
   type ApplicationName,
   insertConfigHash,
   insertImage,

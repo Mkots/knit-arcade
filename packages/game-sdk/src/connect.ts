@@ -1,12 +1,16 @@
 import {
   type Capability,
-  emptySchema,
+  type EventName,
+  type EventPayloads,
+  EVENTS,
   HANDSHAKE_VERSION,
   handshakeResultSchema,
   HOST_ORIGIN_PARAMETER,
   type IncomingMessage,
+  isEventName,
   type MessageReceiver,
   type MessageTarget,
+  METHODS,
   type PlatformMessage,
   platformMessageSchema,
   PROTOCOL,
@@ -17,6 +21,7 @@ import {
 import type { z } from "zod";
 
 import { GameSdkError } from "./errors.ts";
+import { type FunctionChannel, type GameFunctions, offerFunctions } from "./functions.ts";
 import { PendingRequests } from "./pending-requests.ts";
 
 /** The parts of `window` that the SDK uses. */
@@ -36,7 +41,7 @@ export interface ConnectOptions {
   readonly window?: GameWindow;
 }
 
-export interface GameConnection {
+export interface GameConnection extends GameFunctions {
   readonly version: number;
   readonly sessionId: string;
   readonly capabilities: readonly Capability[];
@@ -66,11 +71,16 @@ export async function connectToHost(options: ConnectOptions): Promise<GameConnec
       options.handshakeTimeoutMs ?? DEFAULT_TIMEOUT_MS,
     );
     channel.version = agreed.version;
+    const functions: FunctionChannel = {
+      call: (method, payload, timeoutMs = options.requestTimeoutMs ?? DEFAULT_TIMEOUT_MS) =>
+        channel.request(method, payload, METHODS[method].result, timeoutMs),
+      listen: (event, listener) => channel.listen(event, listener),
+    };
     return {
       ...agreed,
+      ...offerFunctions(functions, agreed.capabilities),
       ping: async () => {
-        const timeoutMs = options.requestTimeoutMs ?? DEFAULT_TIMEOUT_MS;
-        await channel.request("diagnostics.ping", {}, emptySchema, timeoutMs);
+        await functions.call("diagnostics.ping", {});
       },
       onSessionEnded: (listener) => channel.onEnd(listener),
       close: () => channel.close(),
@@ -100,6 +110,9 @@ class HostChannel {
   readonly #pending = new PendingRequests();
   readonly #window: GameWindow;
   readonly #hostOrigin: string;
+  readonly #listeners = new Map<EventName, Set<(payload: unknown) => void>>();
+  /** The last event of a name that a later listener still has to know. */
+  readonly #kept = new Map<EventName, unknown>();
   #open = true;
 
   constructor(gameWindow: GameWindow, hostOrigin: string) {
@@ -124,6 +137,22 @@ class HostChannel {
     return response;
   }
 
+  listen<E extends EventName>(event: E, listener: (payload: EventPayloads[E]) => void): () => void {
+    const { payload: schema } = EVENTS[event];
+    const receive = (payload: unknown): void => {
+      const parsed = schema.safeParse(payload);
+      if (parsed.success) listener(parsed.data);
+    };
+    const listeners = this.#listeners.get(event) ?? new Set();
+    this.#listeners.set(event, listeners.add(receive));
+    if (this.#kept.has(event)) {
+      queueMicrotask(() => {
+        if (listeners.has(receive)) receive(this.#kept.get(event));
+      });
+    }
+    return () => listeners.delete(receive);
+  }
+
   onEnd(listener: (reason: SessionEndReason) => void): () => void {
     this.#endListeners.add(listener);
     if (this.#endReason !== undefined) queueMicrotask(() => this.#announceEnd());
@@ -144,13 +173,20 @@ class HostChannel {
 
   #handle(message: PlatformMessage): void {
     if (message.kind === "event") {
-      // Other events come from a newer platform. They are ignored.
-      if (message.name === "session.ended") this.#end(message.payload);
+      this.#announce(message.name, message.payload);
     } else if (message.ok) {
       this.#pending.succeed(message.correlationId, message.result);
     } else {
       this.#pending.fail(message.correlationId, message.error);
     }
+  }
+
+  #announce(name: string, payload: unknown): void {
+    if (name === "session.ended") this.#end(payload);
+    // Other events come from a newer platform. They are ignored.
+    if (!isEventName(name)) return;
+    if (name === "preferences.changed") this.#kept.set(name, payload);
+    for (const receive of this.#listeners.get(name) ?? []) receive(payload);
   }
 
   #end(payload: unknown): void {

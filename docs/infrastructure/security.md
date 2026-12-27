@@ -26,8 +26,8 @@ panel.
 | `POSTGRES_BACKUP_PASSWORD` | data | Reads everything | jobs | command |
 | `POSTGRES_CMS_PASSWORD` | data | Owns the schema `cms`, and has no right in another one | | command |
 | `VALKEY_PASSWORD` | data | Ephemeral store | api | command |
-| `TICKET_PRIVATE_KEY` | data | Signs the tickets for the Game Server | api | not yet |
-| `GAME_SERVER_CREDENTIAL` | data | Proves the Game Server to the API | api | command |
+| `TICKET_PRIVATE_KEY` | data | Signs the tickets for the Game Server, which only gets the public key that belongs to it | api | not yet |
+| `GAME_SERVER_CREDENTIAL` | data | Proves the Game Server to the API | api, game-server | command |
 | `GATEWAY_KEY` | data | Lets the web application pass requests on to the API | api, web | command |
 | `STORAGE_ADMIN_USER`, `STORAGE_ADMIN_PASSWORD` | storage | Creates buckets and users | nobody | by hand |
 | `STORAGE_BACKUP_USER` | storage | Name of the user for backups | jobs | not needed |
@@ -37,7 +37,7 @@ panel.
 | `ERRORS_SESSION_SECRET` | errors | Signs sessions of the error tracking | | command |
 | `ERRORS_OWNER_PASSWORD` | errors | First login as `owner@knit-arcade.win` | | by hand |
 | `ERRORS_API_TOKEN` | errors | Retention, upload of source maps | | command |
-| `ERRORS_WEB_KEY`, `ERRORS_API_KEY`, `ERRORS_SANDBOX_KEY` | errors | Sending errors. Not secret: those of web and sandbox are in every browser | web, api, sandbox, jobs | not possible |
+| `ERRORS_WEB_KEY`, `ERRORS_API_KEY`, `ERRORS_SANDBOX_KEY`, `ERRORS_GAME_SERVER_KEY` | errors | Sending errors. Not secret: those of web and sandbox are in every browser | web, api, sandbox, game-server, jobs | not possible |
 | `BACKUP_COPY_*` | jobs | Copy of the backups at another place. Created by the owner | | by hand |
 | `SMTP_URL` | api | Sends emails to players. Created by the owner | | by hand |
 | `PIER_TOKEN` | environment `production` of GitHub | All operations. Created by the owner | | by hand |

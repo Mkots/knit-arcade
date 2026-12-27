@@ -1,11 +1,15 @@
 import { connectToHost, GameSdkError } from "@knit-arcade/game-sdk";
 
 import { startErrorReports } from "./error-reports.ts";
+import { showFunctions } from "./functions.ts";
 
-// A stand-in for a game. It shows the state of the connection and can use the one request that exists.
+// A stand-in for a game. It shows the state of the connection and can use every function that the platform grants it.
 const state = document.querySelector<HTMLElement>("#state");
 const pingButton = document.querySelector<HTMLButtonElement>("#ping");
-if (state === null || pingButton === null) throw new Error("The page is incomplete");
+const functions = document.querySelector<HTMLElement>("#functions");
+if (state === null || pingButton === null || functions === null) {
+  throw new Error("The page is incomplete");
+}
 
 const show = (text: string): void => {
   state.textContent = text;
@@ -21,10 +25,11 @@ const describe = (error: unknown): string =>
 try {
   const connection = await connectToHost({
     trustedHostOrigins: import.meta.env.VITE_TRUSTED_HOST_ORIGINS.split(","),
-    capabilities: ["diagnostics"],
+    capabilities: ["diagnostics", "play", "purchases", "storage", "progress", "preferences"],
   });
   show(`Connected with version ${connection.version}`);
   connection.onSessionEnded((reason) => show(`Session ended: ${reason}`));
+  showFunctions(connection, functions);
   pingButton.disabled = false;
   pingButton.addEventListener("click", () => {
     connection.ping().then(

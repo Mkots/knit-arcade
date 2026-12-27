@@ -1,0 +1,157 @@
+import {
+  type GameSession,
+  type GameSessionState,
+  openGame,
+  openWebSocket,
+  type PlayState,
+} from "@knit-arcade/game-host";
+import type { GameManifest } from "@knit-arcade/game-protocol";
+import { Button } from "@knit-arcade/ui";
+import { useQueryClient } from "@tanstack/react-query";
+import { useBlocker } from "@tanstack/react-router";
+import { type ReactElement, useEffect, useRef, useState } from "react";
+
+import { sessionTexts } from "../../texts/play.ts";
+import { useTexts } from "../language/texts.ts";
+import type { Launch } from "./launch-choice.ts";
+import { LeaveDialog, useLeaveQuestion } from "./leave-dialog.tsx";
+import { createPaidSession } from "./platform-services.ts";
+import { PlayMessage } from "./play-message.tsx";
+import { gameSessionQuery } from "./result-panel.tsx";
+
+interface PlayAreaProps {
+  readonly launch: Exclude<Launch, { kind: "game_page" | "withdrawn" }>;
+  readonly manifest: GameManifest;
+  readonly trustedOrigins: readonly string[];
+  readonly gameServerUrl: string;
+  readonly isGuest: boolean;
+}
+
+/** Keeps its first props, because the choice and the game never change while the page is open. */
+export function PlayArea(initial: PlayAreaProps): ReactElement {
+  const [props] = useState(initial);
+  const [attempt, setAttempt] = useState(1);
+  return <PlayFrame key={attempt} {...props} onReopen={() => setAttempt(attempt + 1)} />;
+}
+
+interface PlayFrameProps extends PlayAreaProps {
+  /** Opens the frame again, from the beginning. */
+  readonly onReopen: () => void;
+}
+
+/** The frame of a game with its sessions, and everything about them that stays outside of the frame. */
+function PlayFrame(props: PlayFrameProps): ReactElement {
+  const { launch, manifest, isGuest, onReopen } = props;
+  const texts = useTexts(sessionTexts);
+  const { area, container, message, session, game, play, sessionId } = usePlay(props);
+  const isPaid = launch.kind !== "demo";
+  const isOpen = game.status === "loading" || game.status === "connected";
+  const isRunning = isOpen && ["active", "paused", "offered"].includes(play.status);
+  const question = useLeaveQuestion(isPaid && isRunning);
+
+  // [impl:game-integration/fr-009#1]
+  const mayLeave = async (): Promise<boolean> => !(isPaid && isRunning) || question.ask();
+  useBlocker({
+    // Leaving the page removes the frame, so the game hears about the end before.
+    shouldBlockFn: async () => {
+      if (!(await mayLeave())) return true;
+      await (isPaid ? session.current?.leave() : session.current?.close());
+      return false;
+    },
+    enableBeforeUnload: () => isPaid && isRunning,
+  });
+
+  return (
+    <>
+      <output className="font-bold">{texts[describeStatus(isOpen, play, isPaid)]}</output>
+      <div ref={area} hidden={!isOpen} className="flex w-full flex-col items-start gap-6">
+        <div
+          ref={container}
+          className="bg-linen sm:rounded-patch shadow-patch -mx-4 h-120 w-[calc(100%+2rem)] overflow-hidden *:size-full sm:mx-0 sm:aspect-video sm:h-auto sm:w-full"
+        />
+        {isOpen && (
+          <Button
+            onClick={async () => {
+              if (await mayLeave()) await session.current?.leave();
+            }}
+          >
+            {texts.leave}
+          </Button>
+        )}
+      </div>
+      <PlayMessage
+        heading={message}
+        game={game}
+        play={play}
+        isPaid={isPaid}
+        sessionId={sessionId}
+        onReopen={onReopen}
+        onStart={() => (isOpen ? session.current?.start() : onReopen())}
+        signInTo={isGuest ? `/play/${manifest.id}` : undefined}
+      />
+      <LeaveDialog {...question} />
+    </>
+  );
+}
+
+/** Opens the game, and follows what happens in its frame. */
+function usePlay({ launch, manifest, trustedOrigins, gameServerUrl }: PlayAreaProps) {
+  const queryClient = useQueryClient();
+  /** The frame and its control, which disappear together. */
+  const area = useRef<HTMLDivElement>(null);
+  const container = useRef<HTMLDivElement>(null);
+  const message = useRef<HTMLHeadingElement>(null);
+  const session = useRef<GameSession>(null);
+  const [isFocusLost, setIsFocusLost] = useState(false);
+  const [game, setGame] = useState<GameSessionState>({ status: "loading" });
+  const [play, setPlay] = useState<PlayState>({ status: "preparing" });
+  const [sessionId, setSessionId] = useState(
+    launch.kind === "resume" ? launch.session.id : undefined,
+  );
+
+  useEffect(() => {
+    if (container.current === null) return;
+    const opened = openGame({
+      manifest,
+      trustedOrigins,
+      container: container.current,
+      play: {
+        openSocket: openWebSocket(gameServerUrl),
+        onPlayChange: setPlay,
+        ...(launch.kind !== "demo" && {
+          paid: createPaidSession({
+            launch,
+            gameId: manifest.id,
+            onSession: (known) => {
+              queryClient.setQueryData(gameSessionQuery(known.id).queryKey, known);
+              setSessionId(known.id);
+            },
+          }),
+        }),
+      },
+      onStateChange: (state) => {
+        const isOver = state.status === "closed" || state.status === "failed";
+        setIsFocusLost(isOver && area.current?.contains(document.activeElement) === true);
+        setGame(state);
+      },
+    });
+    session.current = opened;
+    return () => void opened.close();
+  }, [launch, manifest, trustedOrigins, gameServerUrl, queryClient]);
+
+  // The frame would take the focus with it. The message in its place gets it, and any other focus stays.
+  // [impl:game-integration/fr-021#1]
+  useEffect(() => {
+    if (isFocusLost) message.current?.focus();
+  }, [isFocusLost]);
+
+  return { area, container, message, session, game, play, sessionId };
+}
+
+function describeStatus(isOpen: boolean, play: PlayState, isPaid: boolean) {
+  if (play.status === "ended") return "ended";
+  if (!isOpen || play.status === "closed") return "closed";
+  if (play.status === "preparing") return isPaid ? "loadingPaid" : "loading";
+  if (play.status === "active") return isPaid ? "paid" : "demo";
+  return play.status;
+}

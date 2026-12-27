@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 
@@ -15,7 +14,8 @@ import {
   startValkey,
 } from "@knit-arcade/test-services";
 
-import { API_BEHIND_PROXY, DATABASE_FILE, GATEWAY_KEY, MAILBOX, WEB } from "./addresses.ts";
+import { API_BEHIND_PROXY, GATEWAY_KEY, MAILBOX } from "./addresses.ts";
+import { CATALOG_SETTINGS, forgetDatabase, rememberDatabase } from "./games.ts";
 
 // Runs the built API with a database, an ephemeral store and a mail server of its own, until Playwright stops it.
 const entry = fileURLToPath(new URL("../../../apps/api/dist/main.mjs", import.meta.url));
@@ -26,7 +26,7 @@ const [postgres, valkey, mailpit] = await Promise.all([
   startMailpit(),
 ]);
 await migrate(postgres.getConnectionUri());
-await writeFile(DATABASE_FILE, postgres.getConnectionUri());
+await rememberDatabase(postgres.getConnectionUri());
 
 const { smtp, mailbox } = getMailpitUrls(mailpit);
 // The port of the container changes with each start, and the tests need one that they know.
@@ -43,7 +43,7 @@ const api = spawn(process.execPath, [entry], {
     TICKET_PRIVATE_KEY: createTicketKeys().privateKey,
     TICKET_KEY_ID: "test",
     GAME_SERVER_CREDENTIAL: randomUUID(),
-    WEB_ORIGIN: WEB,
+    ...CATALOG_SETTINGS,
     SMTP_URL: smtp,
     MAIL_FROM: "Knit Arcade <arcade@knit-arcade.example>",
     GATEWAY_KEY,
@@ -56,5 +56,4 @@ const exited = once(api, "exit");
 process.once("SIGTERM", () => api.kill("SIGTERM"));
 await exited;
 signpost.close();
-await rm(DATABASE_FILE);
-await Promise.all([postgres.stop(), valkey.stop(), mailpit.stop()]);
+await Promise.all([postgres.stop(), valkey.stop(), mailpit.stop(), forgetDatabase()]);

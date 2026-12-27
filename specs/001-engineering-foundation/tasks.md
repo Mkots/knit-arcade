@@ -42,7 +42,7 @@
 
 **Goal**: A frame from another origin is connected. **Independent test**: open `/play/sandbox`.
 
-- [X] T019 [US3] Write the contract tests in tests/contract/src/connection.test.ts (`req:engineering-foundation/fr-010#1`, `req:engineering-foundation/fr-011#1`, `req:engineering-foundation/fr-012#1`, `req:engineering-foundation/fr-013#1`, `req:engineering-foundation/fr-014#1`, `req:engineering-foundation/fr-015#1`, `req:engineering-foundation/fr-016#1`, `req:engineering-foundation/fr-017#1`, `req:engineering-foundation/fr-018#1`, `req:engineering-foundation/fr-020#1`) (tag)
+- [X] T019 [US3] Write the contract tests in tests/contract/src/connection.test.ts (`req:engineering-foundation/fr-010#1`, `req:engineering-foundation/fr-011#1`, `req:engineering-foundation/fr-012#1`, `req:engineering-foundation/fr-013#1`, `req:engineering-foundation/fr-014#1`, `req:engineering-foundation/fr-015#1`, `req:engineering-foundation/fr-016#1`, `req:engineering-foundation/fr-017#1`, `req:engineering-foundation/fr-018#1`, `req:engineering-foundation/fr-020#2`) (tag)
 - [X] T020 [P] [US3] Implement the end of the game in packages/game-sdk/src/index.ts (`req:engineering-foundation/fr-015#1`, `req:engineering-foundation/fr-016#1`) (tag)
 - [X] T021 [P] [US3] Implement the end of the platform in packages/game-host/src/connection.ts and packages/game-host/src/session.ts (`req:engineering-foundation/fr-010#1`, `req:engineering-foundation/fr-013#1`, `req:engineering-foundation/fr-018#1`) (tag)
 - [X] T022 [P] [US3] Build the sandbox in apps/game-sandbox/src/main.ts (depends on T020)

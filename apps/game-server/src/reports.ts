@@ -40,6 +40,8 @@ export interface Reports {
   readonly failure: (id: string, reason: FailureReason) => Promise<void>;
   /** The server stops: tries everything that waits again at once, and for a few seconds only. */
   readonly hurry: () => void;
+  /** Whether a result or a failure of this session waits for its answer. */
+  readonly isWaiting: (id: string) => boolean;
   /** Resolves when no result and no failure waits any more. */
   readonly idle: () => Promise<unknown>;
 }
@@ -74,7 +76,7 @@ export function pauseBefore(repetition: number, random: () => number): number {
 export function createReports(options: ReportsOptions): Reports {
   const { clock, random, newId, instanceId, logger } = options;
   const post = createPost(options);
-  const waiting = new Set<Promise<unknown>>();
+  const waiting = new Map<Promise<unknown>, string>();
   const sleepers = new Set<() => void>();
   let hurriedAt: number | undefined;
 
@@ -119,8 +121,8 @@ export function createReports(options: ReportsOptions): Reports {
     }
   }
 
-  function track<Outcome>(delivery: Promise<Outcome>): Promise<Outcome> {
-    waiting.add(delivery);
+  function track<Outcome>(id: string, delivery: Promise<Outcome>): Promise<Outcome> {
+    waiting.set(delivery, id);
     return delivery.finally(() => waiting.delete(delivery));
   }
 
@@ -153,13 +155,14 @@ export function createReports(options: ReportsOptions): Reports {
       ),
     lease: (id, lease) =>
       post(`${id}/lease`, { instanceId, ...lease }, sessionLeaseAnswerSchema, REQUEST_LIMIT_MS),
-    result: (id, result) => track(deliverResult(id, result)),
-    failure: (id, reason) => track(deliverFailure(id, reason)),
+    result: (id, result) => track(id, deliverResult(id, result)),
+    failure: (id, reason) => track(id, deliverFailure(id, reason)),
     hurry: () => {
       hurriedAt ??= clock.now();
       for (const wake of sleepers) wake();
     },
-    idle: () => Promise.all(waiting),
+    isWaiting: (id) => [...waiting.values()].includes(id),
+    idle: () => Promise.all(waiting.keys()),
   };
 }
 

@@ -24,6 +24,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
+import { Route as GamesGameIdRouteImport } from './routes/games.$gameId'
 import { Route as PlayGameIdRouteImport } from './routes/play.$gameId'
 import { Route as TestDataRouteImport } from './routes/test.data'
 import { Route as TestPartsRouteImport } from './routes/test.parts'
@@ -104,6 +105,11 @@ const GamesIndexRoute = GamesIndexRouteImport.update({
   path: '/games/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesGameIdRoute = GamesGameIdRouteImport.update({
+  id: '/games/$gameId',
+  path: '/games/$gameId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlayGameIdRoute = PlayGameIdRouteImport.update({
   id: '/play/$gameId',
   path: '/play/$gameId',
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/wallet': typeof WalletRoute
   '/api/$': typeof ApiSplatRoute
+  '/games/$gameId': typeof GamesGameIdRoute
   '/play/$gameId': typeof PlayGameIdRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/wallet': typeof WalletRoute
   '/api/$': typeof ApiSplatRoute
+  '/games/$gameId': typeof GamesGameIdRoute
   '/play/$gameId': typeof PlayGameIdRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/wallet': typeof WalletRoute
   '/api/$': typeof ApiSplatRoute
+  '/games/$gameId': typeof GamesGameIdRoute
   '/play/$gameId': typeof PlayGameIdRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/wallet'
     | '/api/$'
+    | '/games/$gameId'
     | '/play/$gameId'
     | '/test/data'
     | '/test/parts'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/wallet'
     | '/api/$'
+    | '/games/$gameId'
     | '/play/$gameId'
     | '/test/data'
     | '/test/parts'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/wallet'
     | '/api/$'
+    | '/games/$gameId'
     | '/play/$gameId'
     | '/test/data'
     | '/test/parts'
@@ -270,6 +282,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   WalletRoute: typeof WalletRoute
   ApiSplatRoute: typeof ApiSplatRoute
+  GamesGameIdRoute: typeof GamesGameIdRoute
   PlayGameIdRoute: typeof PlayGameIdRoute
   TestDataRoute: typeof TestDataRoute
   TestPartsRoute: typeof TestPartsRoute
@@ -384,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/$gameId': {
+      id: '/games/$gameId'
+      path: '/games/$gameId'
+      fullPath: '/games/$gameId'
+      preLoaderRoute: typeof GamesGameIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/play/$gameId': {
       id: '/play/$gameId'
       path: '/play/$gameId'
@@ -430,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   WalletRoute: WalletRoute,
   ApiSplatRoute: ApiSplatRoute,
+  GamesGameIdRoute: GamesGameIdRoute,
   PlayGameIdRoute: PlayGameIdRoute,
   TestDataRoute: TestDataRoute,
   TestPartsRoute: TestPartsRoute,
