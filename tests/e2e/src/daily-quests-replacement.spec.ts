@@ -38,7 +38,9 @@ test("A quest is replaced with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(dialog(page)).toContainText(old);
   await expect(dialog(page)).toContainText("You lose its progress: 1 of 2.");
-  expect(await findAccessibilityViolations(page)).toEqual([]);
+  // The dialog appears slowly otherwise, and the page behind it is out of reach.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await findAccessibilityViolations(page, "dialog[open]")).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(dialog(page)).toHaveCount(0);
   await expect(button).toBeFocused();
