@@ -153,8 +153,11 @@ that names the person and their permissions, and the API checks it again. [The c
 |---|---|
 | Accounts, roles, sign-in, and `requires`, the access control of everything | `apps/cms/src/administrators` |
 | Documents of all kinds, their versions, publications and schedules | `apps/cms/src/documents`, `apps/cms/src/publications` |
+| The text of a page: what the editor offers, and its conversion into the blocks of the contract and back | `apps/cms/src/documents/rich-text-field.ts`, `apps/cms/src/documents/rich-text.ts` |
 | Pages for players, tournaments, switches and the audit | `apps/cms/src/views` |
 | Endpoints behind these pages, and the client of the API | `apps/cms/src/platform` |
+
+A kind with a preview has a button for it beside "Publish". The platform stores the saved version for ten minutes and answers with the address, see [the preview of drafts](../../specs/024-lobby-content/contracts/http-api.md).
 
 Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists. In production it is a [command of the operator](../infrastructure/deployment.md#the-first-release-of-the-cms).
 All others are invited in the panel. There are two audits, one in each schema, because an entry is written in the transaction of what it describes. The CMS never writes a reason about a player.

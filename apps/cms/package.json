@@ -20,6 +20,7 @@
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/error-reports": "workspace:*",
     "@payloadcms/db-postgres": "catalog:",
+    "@payloadcms/richtext-lexical": "catalog:",
     "@payloadcms/storage-s3": "catalog:",
     "@payloadcms/tanstack-start": "catalog:",
     "@payloadcms/ui": "catalog:",

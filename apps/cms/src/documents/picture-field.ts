@@ -13,7 +13,13 @@ const pictureRowSchema = z.object({
   width: z.number(),
   height: z.number(),
   decorative: z.boolean().nullish(),
-  alt: z.object({ en: z.string().trim().nullish() }).nullish(),
+  // Inside of a localized text, Payload fills in only the language of this text.
+  alt: z
+    .preprocess(
+      (value) => (typeof value === "string" ? { en: value } : value),
+      z.object({ en: z.string().trim().nullish() }),
+    )
+    .nullish(),
 });
 
 const rowSchema = z.record(z.string(), z.unknown());
