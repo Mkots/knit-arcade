@@ -25,6 +25,8 @@ export const destinationTexts = {
     shop: "Shop",
     wallet: "Wallet",
     settings: "Settings",
+    // No entry of the navigation. The menu of the account leads there.
+    progress: "Progress",
   },
 };
 

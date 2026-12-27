@@ -73,7 +73,8 @@ apps/api/src/modules/<capability>/
 ```
 
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
-functions it exports, not through its tables. `health` is the only module today.
+functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
+`administration` what the CMS publishes, and `game-sessions` so far only the question whether a paid session is open.
 
 ## The frame of the pages
 
@@ -101,7 +102,7 @@ message.
 
 ## Designed and not built
 
-The features 003 to 024, 026 and 028 have specifications, plans and tasks, and no code. Feature 025 is built except for the account area, the notice of the operator
+The features 003 to 024, 026 and 028 have specifications, plans and tasks, and no code. Feature 025 is built except for active boosters in the header, the notice of the operator
 and its contact address. They change this picture as follows:
 
 | Today | Designed | Record, proposed |

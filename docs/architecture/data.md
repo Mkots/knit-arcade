@@ -48,9 +48,17 @@ A request can arrive twice because of a retry, a double click or a game that con
 Balances change only through rows that are never updated or deleted. A correction is another row. Amounts are integers in the smallest
 unit. The sum of the rows explains each balance.
 
-The design of the [wallet](../../specs/008-wallet/spec.md) refines this: one double-entry ledger for both currencies, proposed in
-[ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md). The order of locks, participants and the outbox are in the
-[design foundations](../design/foundations.md#transactions). Nothing of it is built yet.
+The [wallet](../../specs/008-wallet/spec.md) keeps one double-entry ledger for beads and stitches, as
+[ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md) proposes:
+
+- `ledger_transaction` has the key, the kind and the cause, `ledger_posting` both sides of each movement. For each currency they add up to 0.
+- `wallet` has the two balances of a player. Its row is the lock for everything that concerns the value of this player.
+- `post` in `apps/api/src/modules/wallet` is the only way to change a balance. It takes part in the transaction of its caller, so the value and its cause are stored together
+  or not at all. The [contract](../../specs/008-wallet/contracts/ledger.md) has its rules and errors.
+- The database refuses the rest by itself: a changed or removed transaction, one that is not balanced, a balance below 0.
+- Once a day the API compares each balance with its history. [Recovery](../infrastructure/recovery.md#a-balance-differs-from-its-history) says what to do with a difference.
+
+The order of locks, participants and the outbox are in the [design foundations](../design/foundations.md#transactions).
 
 ## Migrations
 

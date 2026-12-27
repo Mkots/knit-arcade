@@ -6,6 +6,7 @@ import {
   createEmail,
   createNetwork,
   expect,
+  followAccountMenu,
   NICKNAME,
   PASSWORD,
   registerPlayer,
@@ -20,7 +21,6 @@ async function expectPlayer(page: Page): Promise<void> {
   await expect(page.getByText(/^Hello, /)).toHaveText(/^Hello, [A-Z][a-z]+[A-Z][a-z]+\d{4}$/);
 }
 
-// [test:player-identity/fr-001#1]
 test("A guest registers with address and password and is a player with a nickname", async ({
   page,
 }) => {
@@ -32,7 +32,7 @@ test("A guest registers with address and password and is a player with a nicknam
   await page.reload();
   await expectPlayer(page);
 
-  await page.getByRole("link", { name: "Your account" }).click();
+  await followAccountMenu(page, "Your account");
   await expect(page.getByText(email)).toBeVisible();
   await expect(page.getByText("Not confirmed yet")).toBeVisible();
   await expect(page.locator("dd").first()).toHaveText(NICKNAME);
@@ -48,7 +48,6 @@ test("A registration returns to the page that asked for it, and never to another
   await expectPlayer(page);
 });
 
-// [test:player-identity/fr-001-pending#1]
 test("The button is busy while a registration runs, and a second press sends nothing", async ({
   page,
 }) => {
@@ -190,7 +189,7 @@ test.describe("From the start page to the lobby as a player with exactly two fie
     await sendCredentials(page, { email: createEmail() });
     await expectPlayer(page);
     await expectToFit();
-    await page.getByRole("link", { name: "Your account" }).click();
+    await followAccountMenu(page, "Your account");
     await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
     await expectToFit();
   });

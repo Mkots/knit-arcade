@@ -24,6 +24,16 @@ test.describe("The mascot has the mood of the state and is hidden from assistive
     await expect(picture(message, "sad")).toBeVisible();
   });
 
+  test("also when the connection is lost before its picture was needed", async ({
+    page,
+    context,
+  }) => {
+    await open(page, "/settings");
+    await context.setOffline(true);
+    const message = page.getByRole("status").filter({ hasText: "connection is lost" });
+    await expect(picture(message, "sad")).toBeVisible();
+  });
+
   test("in all five moods", async ({ page }) => {
     await open(page, PARTS);
     const moods = page.locator("section", { has: page.getByRole("heading", { name: "Moods" }) });

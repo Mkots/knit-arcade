@@ -7,6 +7,7 @@ import * as createOutbox from "./migrations/0002-create-outbox.ts";
 import * as createGameSessions from "./migrations/0003-create-game-sessions.ts";
 import * as createIdentity from "./migrations/0004-create-identity.ts";
 import * as createAdministration from "./migrations/0005-create-administration.ts";
+import * as createLedger from "./migrations/0006-create-ledger.ts";
 
 /** A change of the schema. */
 export interface SchemaChange extends Migration {
@@ -15,12 +16,13 @@ export interface SchemaChange extends Migration {
 }
 
 /** Every migration in its order. An entry never changes after it was merged. */
-const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
+export const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
   "0001-create-platform-schema": createPlatformSchema,
   "0002-create-outbox": createOutbox,
   "0003-create-game-sessions": createGameSessions,
   "0004-create-identity": createIdentity,
   "0005-create-administration": createAdministration,
+  "0006-create-ledger": createLedger,
 };
 
 /**

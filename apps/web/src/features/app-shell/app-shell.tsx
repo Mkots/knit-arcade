@@ -1,12 +1,13 @@
+import type { Wallet } from "@knit-arcade/contracts";
 import { KnittedBand } from "@knit-arcade/ui";
 import { Link, useMatches } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode, useEffect, useRef } from "react";
 
 import { shellTexts } from "../../texts/shell.ts";
-import { AccountLinks } from "../account/account-links.tsx";
 import type { Visitor } from "../account/account-query.ts";
 import { OtherLanguage } from "../language/language-choice.tsx";
 import { useTexts } from "../language/texts.ts";
+import { AccountArea } from "./account-area.tsx";
 import { BottomBar } from "./bottom-bar.tsx";
 import { Connection } from "./connection.tsx";
 import { Menu } from "./menu.tsx";
@@ -24,11 +25,12 @@ declare module "@tanstack/react-router" {
 
 interface AppShellProps {
   readonly visitor: Visitor;
+  readonly wallet: Wallet | undefined;
   readonly children: ReactNode;
 }
 
 /** The frame that all pages share. The order of the elements is the order of the focus. */
-export function AppShell({ visitor, children }: AppShellProps): ReactElement {
+export function AppShell({ visitor, wallet, children }: AppShellProps): ReactElement {
   const texts = useTexts(shellTexts);
   const isPlayPage = useMatches({
     select: (matches) => matches.some(({ staticData }) => staticData.playPage === true),
@@ -47,7 +49,7 @@ export function AppShell({ visitor, children }: AppShellProps): ReactElement {
             {texts.brand}
           </Link>
           <Menu />
-          <AccountLinks visitor={visitor} />
+          <AccountArea visitor={visitor} wallet={wallet} />
         </header>
         <KnittedBand />
         <OtherLanguage />
