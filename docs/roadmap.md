@@ -1,6 +1,6 @@
 # Roadmap
 
-001 and 002 are built. Every other entry is **designed**: it has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
+001, 002 and 027 are built. Every other entry is **designed**: it has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
 everything that blocks it, is in the [implementation graph](design/implementation-graph.md).
 
 | Feature | Subject | Builds on | State |
@@ -31,7 +31,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [024-lobby-content](../specs/024-lobby-content/spec.md) | Lobby, banners, targeting, pages, search engines | 005, 023, 025 | designed |
 | [025-app-shell](../specs/025-app-shell/spec.md) | Design system, navigation, themes, localization | 001 | designed |
 | [026-seasons](../specs/026-seasons/spec.md) | Monthly seasons and their closing | 007, 011, 016, 021 for the closing | designed |
-| 027-fast-verification | Shorter checks of pull requests. Specified in a pull request of its own | 001, 002 | under way |
+| [027-fast-verification](../specs/027-fast-verification/spec.md) | Complete verification of a pull request in 3 minutes | 001, 002 | built |
 | [028-platform-quality](../specs/028-platform-quality/spec.md) | Capacity, budgets for pages, simulation of the economy, layers of tests | all | designed |
 
 **Next**: the owner decides about the [proposed records](design/README.md#what-waits-for-the-owner). The first wave starts after that.

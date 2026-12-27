@@ -20,7 +20,7 @@ For every coding agent in this repository. People read [CONTRIBUTING.md](CONTRIB
 | Index the code for Gortex, once per checkout | `pnpm graph:index` |
 | Local services and schema | `pnpm infra:up`, `pnpm db:migrate`, `pnpm db:codegen` |
 
-Set `CHROMIUM_PATH` to use an installed browser in the end-to-end tests.
+The end-to-end tests use Google Chrome. Outside of CI, `CHROMIUM_PATH` can name another installed browser.
 
 ## Rules that are easy to miss
 

@@ -34,6 +34,7 @@ const clock = () => new Date();
 const database = createDatabase({
   url: config.databaseUrl,
   onError: (error) => logger.warn({ err: error }, "database connection lost"),
+  silenceLimitMs: 30_000,
 });
 
 const valkey = new Valkey(config.valkeyUrl, {

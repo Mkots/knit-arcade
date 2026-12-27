@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
-    "test:e2e": "playwright test",
-    "browsers": "playwright install --with-deps chromium"
+    "test:e2e": "playwright test ${SHARD:+--shard=$SHARD}",
+    "browsers": "playwright install --with-deps chrome"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

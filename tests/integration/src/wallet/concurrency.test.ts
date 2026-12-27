@@ -101,7 +101,7 @@ describe("The key of a stake that arrives twice at the same time", () => {
 it("spends 100 beads once with 100 debits of 10 beads at the same time", async () => {
   const player = await platform.createPlayerWith(100);
   // More connections than one process has, so that many debits really wait at the lock. All of them are open before the lock is
-  // held, because a pool does not wait long for a new one.
+  // held.
   const pools = Array.from({ length: 5 }, () => platform.connect());
   await Promise.all(
     pools.flatMap((pool) =>
