@@ -20,6 +20,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SeasonRouteImport } from './routes/season'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SignInRouteImport } from './routes/sign-in'
@@ -91,6 +92,11 @@ const RewardsRoute = RewardsRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeasonRoute = SeasonRouteImport.update({
+  id: '/season',
+  path: '/season',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/rewards': typeof RewardsRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/season': typeof SeasonRoute
   '/settings': typeof SettingsRoute
   '/shop': typeof ShopRoute
   '/sign-in': typeof SignInRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/rewards': typeof RewardsRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/season': typeof SeasonRoute
   '/settings': typeof SettingsRoute
   '/shop': typeof ShopRoute
   '/sign-in': typeof SignInRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/rewards': typeof RewardsRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/season': typeof SeasonRoute
   '/settings': typeof SettingsRoute
   '/shop': typeof ShopRoute
   '/sign-in': typeof SignInRoute
@@ -284,6 +293,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/rewards'
     | '/robots.txt'
+    | '/season'
     | '/settings'
     | '/shop'
     | '/sign-in'
@@ -314,6 +324,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/rewards'
     | '/robots.txt'
+    | '/season'
     | '/settings'
     | '/shop'
     | '/sign-in'
@@ -344,6 +355,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/rewards'
     | '/robots.txt'
+    | '/season'
     | '/settings'
     | '/shop'
     | '/sign-in'
@@ -375,6 +387,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RewardsRoute: typeof RewardsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SeasonRoute: typeof SeasonRoute
   SettingsRoute: typeof SettingsRoute
   ShopRoute: typeof ShopRoute
   SignInRoute: typeof SignInRoute
@@ -471,6 +484,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/season': {
+      id: '/season'
+      path: '/season'
+      fullPath: '/season'
+      preLoaderRoute: typeof SeasonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -607,6 +627,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RewardsRoute: RewardsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SeasonRoute: SeasonRoute,
   SettingsRoute: SettingsRoute,
   ShopRoute: ShopRoute,
   SignInRoute: SignInRoute,

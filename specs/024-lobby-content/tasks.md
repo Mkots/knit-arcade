@@ -5,7 +5,7 @@
 **Tests**: Every requirement whose `Needs:` line lists `test` has a test task. A case is quoted by its name from [scenarios.md](scenarios.md).
 
 **State**: in implementation. The Platform API and the web application are built with stand-ins, and an open task says what it waits for. The stand-ins are in
-`apps/api/src/definition-modules.ts`: `openTournaments` (021) knows no tournament, `readLevel` (011) answers 1, `runningSeason` (026) is the calendar month. In
+`apps/api/src/definition-modules.ts`: `openTournaments` (021) knows no tournament, and `readLevel` (011) answers 1. In
 the web application, `guestSources` in `load-lobby.server.ts` asks for tournaments on pages for tests only.
 
 ## Prerequisites

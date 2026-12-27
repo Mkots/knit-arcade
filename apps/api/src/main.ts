@@ -26,6 +26,7 @@ import { createGameSessions, hasOpenSessions } from "./modules/game-sessions/ind
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile } from "./modules/player-profile/index.ts";
+import { createSeasonRoutes, ensureSeasons } from "./modules/seasons/index.ts";
 import {
   createShop,
   DEFAULT_ITEMS,
@@ -226,8 +227,14 @@ const app = createApp({
       exchange.routes,
       playerProfile.routes,
       dailyRewards.routes,
+      createSeasonRoutes({ database, clock }),
     ],
   },
+});
+
+// Without the database, the API starts all the same and waits for it.
+await ensureSeasons(database, clock()).catch((error: unknown) => {
+  logger.error({ err: error }, "the seasons were not completed");
 });
 
 const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {

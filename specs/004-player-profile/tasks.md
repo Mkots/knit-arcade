@@ -13,7 +13,7 @@
 | shop | Starter set with `DEFAULT_ITEMS`, `ownedItems`, `ownsItem`, `itemsById` | Runtime | A stand-in with the 17 items of its data model |
 | game-sessions | Outbox, event `game_session.settled`, `settledSessions` | Runtime | The event contract and a stand-in list of sessions |
 | tournaments | Event `tournament.finalized` with ranked participants | Runtime for story 3 | The event contract |
-| progression, seasons, achievements, game-catalog | `levelOf`, `runningSeason`, `highestTiers`, `gameTitles` | Runtime | Stand-ins in apps/api/src/main.ts that say what is true without these features: level 1, the name of the month, and no achievement |
+| progression, seasons, achievements, game-catalog | `levelOf`, `runningSeason`, `highestTiers`, `gameTitles` | Runtime | Stand-ins in apps/api/src/main.ts that say what is true without these features: level 1 and no achievement |
 | app-shell | Header, states of sections, themes, catalogs of texts | Runtime for the pages | Plain elements |
 | platform-quality | `fast-check`, builders of test data, clock as an argument | Development | Own seeded generator |
 

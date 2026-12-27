@@ -151,7 +151,7 @@ because it needs the form.
 - [x] T065 Replace the stand-ins for wallet, outbox, switches and shell in apps/api/src/main.ts and tests/integration/src/identity/start-identity.ts by the real modules. The participants of all modules are in apps/api/src/account-participants.ts, and tests/integration/src/identity/all-modules.test.ts compares them with the tables of the platform
 - [ ] T066 Let a person read both word lists in apps/api/src/modules/identity/nickname-words.ts, and review the assertions of the tests
 - [x] T067 Follow quickstart.md from an empty checkout
-- [ ] T068 Run `pnpm verify`, `specknit lint` and `specknit trace` until each exits 0
+- [x] T068 Run `pnpm verify`, `specknit lint` and `specknit trace` until each exits 0
 
 ## Dependencies
 
