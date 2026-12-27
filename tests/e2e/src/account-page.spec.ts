@@ -15,6 +15,8 @@ test("The page of the deletion says what is lost, asks for the password, and can
   page,
   context,
 }) => {
+  // The check for barriers needs the final colors, and not those of a dialog that appears.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const email = await registerPlayer(page);
   const open = page.getByRole("button", { name: "Delete the account", exact: true });
   await open.click();
