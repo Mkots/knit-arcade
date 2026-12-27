@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: designed, not built.
+> **State**: built, except for the names of games, tournaments and items in the history and the paths of the administrators. [tasks.md](tasks.md) says what is missing.
 
 ## Summary
 
@@ -154,7 +154,7 @@ them. The words for kinds and reasons are in the catalog of the page.
 
 ### Migration and transition
 
-No account and no value exist today, so nothing is converted. One migration creates the tables, the triggers and the rights. It only expands the schema. It takes `update`, `delete` and `truncate` on the ledger from
+No value exists before it, so nothing is converted. One migration creates the tables, the triggers and the rights, and gives every account that exists already its wallet with the starting balance. It only expands the schema. It takes `update`, `delete` and `truncate` on the ledger from
 `knit_api` if this role exists, because the default rights of production include them.
 
 ### Observability
@@ -202,7 +202,7 @@ specs/008-wallet/
 
 ```text
 packages/contracts/src/wallet.ts
-packages/database/src/migrations/<next>-create-ledger.ts
+packages/database/src/migrations/0006-create-ledger.ts
 apps/api/src/modules/wallet/
 ├── index.ts           # the only entrance for other modules
 ├── kinds.ts           # rules of transactions, pure
@@ -218,7 +218,7 @@ apps/api/src/modules/wallet/
 └── routes.ts
 apps/web/src/routes/wallet.tsx
 apps/web/src/features/wallet/
-tests/integration/src/wallet-*.test.ts
+tests/integration/src/wallet/
 tests/e2e/src/wallet*.spec.ts
 ```
 

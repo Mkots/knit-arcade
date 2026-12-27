@@ -7,13 +7,15 @@
     "./administration": "./src/modules/administration/index.ts",
     "./app": "./src/app.ts",
     "./game-catalog": "./src/modules/game-catalog/index.ts",
+    "./game-sessions": "./src/modules/game-sessions/index.ts",
     "./identity": "./src/modules/identity/index.ts",
     "./identity/email-queue": "./src/modules/identity/email-queue.ts",
     "./internal-server": "./src/internal-server.ts",
     "./logger": "./src/logger.ts",
     "./mailer": "./src/mailer.ts",
     "./outbox": "./src/modules/outbox/index.ts",
-    "./refusal": "./src/refusal.ts"
+    "./refusal": "./src/refusal.ts",
+    "./wallet": "./src/modules/wallet/index.ts"
   },
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
@@ -40,9 +42,11 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@knit-arcade/properties": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",
+    "fast-check": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

@@ -39,7 +39,8 @@ test.describe("Five entries at the bottom and a menu lead to every part of the p
         await menuButton(page).click();
         const entry = page.getByRole("link", { name, exact: true });
         await entry.click();
-        await expect(page).toHaveURL(path);
+        // The wallet asks a guest to sign in first.
+        await expect(page).toHaveURL(path === "/wallet" ? "/sign-in?to=%2Fwallet" : path);
         await expect(entry).toBeHidden();
         await expect(navigation(page).locator("[aria-current]")).toHaveCount(0);
       }
@@ -95,7 +96,7 @@ test("A visitor collapses the sidebar, and it stays collapsed on the next page",
   await navigation(page).getByRole("link", { name: "Shop" }).click();
   await expect(page).toHaveURL("/shop");
   expect(await readWidth()).toBeLessThan(100);
-  await open(page, "/wallet");
+  await open(page, "/rankings");
   expect(await readWidth()).toBeLessThan(100);
   await expect(collapse).toHaveAttribute("aria-expanded", "false");
   expect(await readNames(page)).toEqual(Object.keys(ALL));
@@ -157,7 +158,7 @@ test.describe("Every destination is at most two activations away", () => {
       // The menu is the first activation, and its entry the second one.
       await menuButton(page).click();
       expect(await readLinks(page)).toMatchObject(ALL);
-      const [name, path] = start === "/shop" ? ["Wallet", "/wallet"] : ["Shop", "/shop"];
+      const [name, path] = start === "/shop" ? ["Rankings", "/rankings"] : ["Shop", "/shop"];
       await page.getByRole("link", { name }).click();
       await expect(page).toHaveURL(path);
     });

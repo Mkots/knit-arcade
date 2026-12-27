@@ -86,8 +86,13 @@ export function createBaseApp({ logger, reportError }: BaseOptions): Hono<ApiEnv
     ),
   );
   app.onError((error, context) => {
-    if (error instanceof Refusal) return refuse(context, error);
     const requestId = context.get("requestId");
+    if (error instanceof Refusal) {
+      if (error.logged !== undefined) {
+        logger.info({ requestId, code: error.code, ...error.logged }, "operation refused");
+      }
+      return refuse(context, error);
+    }
     logger.error({ requestId, err: error }, "unexpected error");
     // A store that is down is seen by the monitoring, and heals without a change of the code.
     if (isStoreFailure(error)) return refuse(context, unavailable());

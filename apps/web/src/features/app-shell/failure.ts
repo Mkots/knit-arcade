@@ -2,6 +2,7 @@ import { errorEnvelopeSchema } from "@knit-arcade/contracts";
 import type { z } from "zod";
 
 import { failureTexts } from "../../texts/errors.ts";
+import { PlatformError } from "../gateway/ask-platform.ts";
 
 /** No answer in time, or a server between here and the service that says it for it. */
 const UNAVAILABLE = new Set([502, 503, 504]);
@@ -50,11 +51,12 @@ const isKnown = (code: string | undefined): code is KnownCode =>
 export function describeFailure(error: unknown): Failure {
   // `fetch` throws a `TypeError` without an answer, and a `DOMException` at the end of its time.
   if (error instanceof TypeError || error instanceof DOMException) return UNREACHABLE;
-  if (!(error instanceof RefusedError)) {
+  if (!(error instanceof RefusedError || error instanceof PlatformError)) {
     return { kind: "unknown", code: undefined, requestId: undefined };
   }
-  const { status, code, requestId } = error;
+  const { code, requestId } = error;
   if (code === "part_closed") return { kind: "closed", code };
-  if (UNAVAILABLE.has(status)) return UNREACHABLE;
+  if (error instanceof RefusedError && UNAVAILABLE.has(error.status)) return UNREACHABLE;
+  if (code === "unavailable") return UNREACHABLE;
   return isKnown(code) ? { kind: "failed", code } : { kind: "unknown", code, requestId };
 }

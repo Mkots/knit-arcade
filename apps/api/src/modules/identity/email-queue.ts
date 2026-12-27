@@ -57,8 +57,8 @@ export async function queueEmail(tx: Transaction, email: NewEmail): Promise<void
 }
 
 /** Takes messages that are due, so that no other process sends them for the time of the lease. */
-export async function takeEmails(tx: Transaction, now: Date): Promise<QueuedEmail[]> {
-  const due = tx
+export async function takeEmails(database: Database, now: Date): Promise<QueuedEmail[]> {
+  const due = database
     .selectFrom("platform.email_message")
     .select("id")
     .where("state", "=", "waiting")
@@ -68,7 +68,7 @@ export async function takeEmails(tx: Transaction, now: Date): Promise<QueuedEmai
     .limit(BATCH)
     .forUpdate()
     .skipLocked();
-  const rows = await tx
+  const rows = await database
     .updateTable("platform.email_message")
     .set((query) => ({
       attempts: query("attempts", "+", 1),
@@ -92,6 +92,17 @@ export async function takeEmails(tx: Transaction, now: Date): Promise<QueuedEmai
         ]
       : [],
   );
+}
+
+/** Tells whether a message is still wanted. A deletion or a new password may have removed it since it was taken. */
+export async function isWaiting(tx: Transaction, id: string): Promise<boolean> {
+  const row = await tx
+    .selectFrom("platform.email_message")
+    .select("id")
+    .where("id", "=", id)
+    .where("state", "=", "waiting")
+    .executeTakeFirst();
+  return row !== undefined;
 }
 
 export async function removeEmail(database: Database, id: string): Promise<void> {

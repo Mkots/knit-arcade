@@ -41,3 +41,24 @@ export function waitForMessage(
     { timeout: 20_000, interval: 100 },
   );
 }
+
+/** Waits until an address got this many links to a page, and returns their secrets, the latest first. */
+export function waitForTokens(
+  mailbox: string,
+  address: string,
+  page: "/reset-password" | "/confirm-email",
+  count = 1,
+): Promise<string[]> {
+  return vi.waitFor(
+    async () => {
+      const messages = await readMessages(mailbox, address);
+      const tokens = messages.flatMap(({ Text }) => {
+        const [, token] = new RegExp(`${page}#token=([\\w-]{43})`).exec(Text) ?? [];
+        return token === undefined ? [] : [token];
+      });
+      if (tokens.length < count) throw new Error(`${tokens.length} links have arrived`);
+      return tokens;
+    },
+    { timeout: 20_000, interval: 100 },
+  );
+}

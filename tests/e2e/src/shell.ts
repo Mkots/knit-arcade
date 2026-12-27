@@ -5,7 +5,7 @@ import { WEB } from "./addresses.ts";
 /** The page with every shared part. */
 export const PARTS = "/test/parts";
 
-/** Every page of the shell that a visitor can open without an account. */
+/** Every page of the shell that a visitor can open without an account. The wallet needs one, and has tests of its own. */
 export const PAGES = [
   "/",
   "/games",
@@ -14,7 +14,7 @@ export const PAGES = [
   "/profile",
   "/rankings",
   "/shop",
-  "/wallet",
+  "/progress",
   "/settings",
   PARTS,
 ] as const;
@@ -44,5 +44,12 @@ export async function storePreferences(page: Page, preferences: object): Promise
 export async function readOverflow(page: Page): Promise<number> {
   return page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+}
+
+/** The visitor comes back to the page from another one. */
+export async function comeBack(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
   );
 }

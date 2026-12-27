@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as RankingsRouteImport } from './routes/rankings'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RewardsRouteImport } from './routes/rewards'
@@ -40,6 +41,11 @@ const AccountRoute = AccountRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgressRoute = ProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RankingsRoute = RankingsRouteImport.update({
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/profile': typeof ProfileRoute
+  '/progress': typeof ProgressRoute
   '/rankings': typeof RankingsRoute
   '/register': typeof RegisterRoute
   '/rewards': typeof RewardsRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/profile': typeof ProfileRoute
+  '/progress': typeof ProgressRoute
   '/rankings': typeof RankingsRoute
   '/register': typeof RegisterRoute
   '/rewards': typeof RewardsRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/profile': typeof ProfileRoute
+  '/progress': typeof ProgressRoute
   '/rankings': typeof RankingsRoute
   '/register': typeof RegisterRoute
   '/rewards': typeof RewardsRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/profile'
+    | '/progress'
     | '/rankings'
     | '/register'
     | '/rewards'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/profile'
+    | '/progress'
     | '/rankings'
     | '/register'
     | '/rewards'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/profile'
+    | '/progress'
     | '/rankings'
     | '/register'
     | '/rewards'
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   ProfileRoute: typeof ProfileRoute
+  ProgressRoute: typeof ProgressRoute
   RankingsRoute: typeof RankingsRoute
   RegisterRoute: typeof RegisterRoute
   RewardsRoute: typeof RewardsRoute
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/progress': {
+      id: '/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof ProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rankings': {
@@ -379,6 +399,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   ProfileRoute: ProfileRoute,
+  ProgressRoute: ProgressRoute,
   RankingsRoute: RankingsRoute,
   RegisterRoute: RegisterRoute,
   RewardsRoute: RewardsRoute,

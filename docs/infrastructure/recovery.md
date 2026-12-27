@@ -37,6 +37,19 @@ causes are a full disk or an object storage that is down. Then run `pnpm infra:b
 The earlier release is back already, or was never replaced. The workflow names the application and the reason. Applications
 before it have the new release, those after it the old one. Fix the cause and start the workflow again, or go back with `infra:rollback`.
 
+## A balance differs from its history
+
+Every day after 03:00 UTC the API compares all balances with the ledger. A difference is one report in the error tracking, "balances differ from their history", and a line
+in the log of the API for each balance, with side or account, currency, `expected` (what the history says), `found` and `amount`. The table `platform.ledger_check` keeps the report of
+each day. The check never changes anything, and a person decides:
+
+1. Find the cause before you correct anything. The rules of the database exclude a difference, so look for a change past the API: a restored table, a manual statement, a disabled trigger.
+2. If differences go on, stop their cause first, for example with a rollback of the API.
+3. The ledger is right, unless its own sums differ, which the side `all` reports. A correction by an administrator moves balance and history by the same amount and so does not remove the
+   difference. Restore a backup from before the damage, or change the balance with a migration that names the incident.
+
+"The daily check of the books is missing" means that the check could not run until 04:00 UTC. It tries again every minute. Its cause is in the log line, mostly a database that does not answer.
+
 ## Deleted or damaged data
 
 1. If the damage goes on, stop its cause first, for example with a rollback of the API.

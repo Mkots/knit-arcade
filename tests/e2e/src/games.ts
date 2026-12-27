@@ -6,10 +6,9 @@ import { promisify } from "node:util";
 
 import type { Page } from "@playwright/test";
 
-import { SANDBOX, WEB } from "./addresses.ts";
+import { DATABASE_FILE, SANDBOX, WEB } from "./addresses.ts";
 
 const directory = new URL("../.registry/", import.meta.url);
-const databaseFile = new URL("database-url", directory);
 const command = fileURLToPath(
   new URL("../../../apps/api/src/apply-definitions.ts", import.meta.url),
 );
@@ -25,12 +24,12 @@ export const CATALOG_SETTINGS = {
 /** The command runs in the process of the tests, which does not start the database. */
 export async function rememberDatabase(url: string): Promise<void> {
   await mkdir(directory, { recursive: true });
-  await writeFile(databaseFile, url);
+  await writeFile(DATABASE_FILE, url);
 }
 
 /** The address has a password, so it does not stay in the directory of the repository. */
 export async function forgetDatabase(): Promise<void> {
-  await rm(databaseFile, { force: true });
+  await rm(DATABASE_FILE, { force: true });
 }
 
 interface Definition {
@@ -44,7 +43,7 @@ interface Definition {
 export async function publish(...definitions: Definition[]): Promise<void> {
   const file = new URL(`definitions-${randomUUID()}.json`, directory);
   await writeFile(file, JSON.stringify(definitions));
-  const DATABASE_URL = await readFile(databaseFile, "utf8");
+  const DATABASE_URL = await readFile(DATABASE_FILE, "utf8");
   await promisify(execFile)(process.execPath, [command, fileURLToPath(file)], {
     env: { DATABASE_URL, ...CATALOG_SETTINGS },
   });

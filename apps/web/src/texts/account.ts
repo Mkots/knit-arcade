@@ -19,6 +19,9 @@ export const accountLinkTexts = {
     signIn: "Sign in",
     greeting: (nickname: string) => `Hello, ${nickname}`,
     account: "Your account",
+    menu: "Account",
+    balancesPending: "Counting your beads…",
+    balancesUnavailable: "Beads and stitches unavailable",
   },
 };
 

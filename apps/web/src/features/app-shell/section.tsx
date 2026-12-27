@@ -1,6 +1,6 @@
 import { Button, SectionState, Skeleton } from "@knit-arcade/ui";
 import { captureMessage } from "@sentry/react";
-import { type QueryKey, useQuery } from "@tanstack/react-query";
+import { type QueryKey, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type ReactElement, type ReactNode, useEffect, useId, useState } from "react";
 
 import { failureTexts, sectionTexts } from "../../texts/errors.ts";
@@ -10,37 +10,61 @@ import { describeFailure, type Failure } from "./failure.ts";
 const PLACEHOLDER_AFTER_MS = 200;
 const LIMIT_MS = 10_000;
 
-interface SectionProps<T> {
+interface SectionFrame<T> {
   readonly title: string;
-  readonly queryKey: QueryKey;
-  /** Has to pass the signal on to its request, and throws what `describeFailure` understands. */
-  readonly load: (signal: AbortSignal) => Promise<T>;
   /** The size of the content, in lines of text. */
   readonly lines: number;
-  readonly isEmpty: (content: T) => boolean;
-  /** What is missing, and the next step if there is one. A section that nobody misses is left out. */
-  readonly empty: { readonly text: string; readonly step?: ReactNode } | "left_out";
   readonly children: (content: T) => ReactNode;
 }
 
+interface EmptyState<T> {
+  readonly isEmpty: (content: T) => boolean;
+  /** What is missing, and the next step if there is one. A section that nobody misses is left out. */
+  readonly empty: { readonly text: string; readonly step?: ReactNode } | "left_out";
+}
+
+interface SectionProps<T> extends SectionFrame<T>, EmptyState<T> {
+  readonly queryKey: QueryKey;
+  /** Has to pass the signal on to its request, and throws what `describeFailure` understands. */
+  readonly load: (signal: AbortSignal) => Promise<T>;
+}
+
+/** Content that is never empty leaves out both parts of `EmptyState`. */
+type LoadedSectionProps<T> = SectionFrame<T> &
+  Partial<EmptyState<T>> & {
+    readonly query: Pick<UseQueryResult<T>, "data" | "error" | "isFetching" | "refetch">;
+    /** Stays visible in every state, such as a filter. */
+    readonly controls?: ReactNode;
+    /** After a failure, content that was loaded before is not shown any more, because it may be wrong by now. */
+    readonly hidesOutdated?: boolean;
+  };
+
 /** A part of a page that loads its own content. Whatever happens to it, the other parts keep working. */
 // [impl:app-shell/fr-012#1]
-export function Section<T>({
-  title,
-  queryKey,
-  load,
-  lines,
-  isEmpty,
-  empty,
-  children,
-}: SectionProps<T>): ReactElement | null {
-  const headingId = useId();
-  const { data, error, isFetching, refetch } = useQuery({
+export function Section<T>({ queryKey, load, ...props }: SectionProps<T>): ReactElement | null {
+  const query = useQuery({
     queryKey,
     queryFn: ({ signal }) => loadInTime(load, signal),
     // The limit counts for both attempts together.
     retry: false,
   });
+  return <LoadedSection query={query} {...props} />;
+}
+
+/** The same for a query that other parts of the page share, or that has several pages. It has to load with `loadInTime`. */
+export function LoadedSection<T>({
+  title,
+  query,
+  lines,
+  isEmpty,
+  empty,
+  controls,
+  hidesOutdated = false,
+  children,
+}: LoadedSectionProps<T>): ReactElement | null {
+  const headingId = useId();
+  const { error, isFetching, refetch } = query;
+  const data = hidesOutdated && error !== null ? undefined : query.data;
   // While it loads again, an older failure is over.
   const isWaiting = data === undefined && (error === null || isFetching);
 
@@ -48,7 +72,7 @@ export function Section<T>({
   if (isWaiting) content = <Waiting lines={lines} />;
   else if (data === undefined) {
     content = <Failed failure={describeFailure(error)} onRetry={() => void refetch()} />;
-  } else if (isEmpty(data)) {
+  } else if (empty !== undefined && isEmpty?.(data) === true) {
     if (empty === "left_out") return null;
     content = (
       <SectionState mood="sleeping" text={empty.text}>
@@ -62,13 +86,14 @@ export function Section<T>({
       <h2 id={headingId} className="text-xl font-bold">
         {title}
       </h2>
+      {controls}
       {content}
     </section>
   );
 }
 
 /** Ends the request after 10 seconds. Until then, an unavailable service gets a second chance. */
-async function loadInTime<T>(
+export async function loadInTime<T>(
   load: (signal: AbortSignal) => Promise<T>,
   cancelled: AbortSignal,
 ): Promise<T> {

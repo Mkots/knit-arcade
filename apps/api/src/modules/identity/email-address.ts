@@ -1,4 +1,6 @@
-import type { FieldRule } from "@knit-arcade/contracts";
+import type { FieldError, FieldRule } from "@knit-arcade/contracts";
+
+import { checkFields, refuseFields } from "./fields.ts";
 
 const MAX_LENGTH = 254;
 /** What providers offer in practice: ASCII, no quotes, and a domain with a name and an ending. */
@@ -18,4 +20,17 @@ export function checkEmail(text: string): CheckedEmail {
   if (email.length > MAX_LENGTH) return { status: "refused", rule: "too_long", emailKey };
   if (!FORM.test(email)) return { status: "refused", rule: "invalid", emailKey };
   return { status: "valid", email, emailKey };
+}
+
+/** Refuses an address that cannot be one, together with the problems of the other fields. */
+export function requireEmail(
+  text: string,
+  others: readonly FieldError[] = [],
+): { readonly email: string; readonly emailKey: string } {
+  const checked = checkEmail(text);
+  if (checked.status === "refused") {
+    throw refuseFields([{ field: "email", rule: checked.rule }, ...others]);
+  }
+  checkFields(others);
+  return checked;
 }
