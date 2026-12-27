@@ -4,7 +4,14 @@ import type { Page } from "@playwright/test";
 import { findAccessibilityViolations } from "./accessibility.ts";
 import { WEB } from "./addresses.ts";
 import { calm, disturb } from "./api-proxy.ts";
-import { createEmail, expect, registerPlayer, sendCredentials, test } from "./player.ts";
+import {
+  createEmail,
+  expect,
+  loseSession,
+  registerPlayer,
+  sendCredentials,
+  test,
+} from "./player.ts";
 import { readNickname } from "./profiles.ts";
 import { open, readOverflow, showEverything } from "./shell.ts";
 
@@ -138,7 +145,7 @@ test("A selection stays after saving failed, and can be saved again", async ({ p
 
 // [test:player-profile/fr-018#1]
 test.describe("A guest reads what a profile offers, and comes back", () => {
-  test("after creating an account and after signing in", async ({ page, context }) => {
+  test("after creating an account and after signing in", async ({ page }) => {
     await open(page, "/profile");
     await expect(page).toHaveURL("/profile");
     const main = page.locator("main");
@@ -155,7 +162,7 @@ test.describe("A guest reads what a profile offers, and comes back", () => {
     await expect(page).toHaveURL("/profile");
     await expect(choice(page, "Button Fox")).toBeChecked();
 
-    await context.clearCookies();
+    await loseSession(page);
     await open(page, "/profile");
     await main.getByRole("link", { name: "Sign in" }).click();
     await sendCredentials(page, { email });

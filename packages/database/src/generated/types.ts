@@ -190,6 +190,15 @@ export interface PlatformGame {
   version: number;
 }
 
+export interface PlatformGameBestScore {
+  account_id: string;
+  game_id: string;
+  game_session_id: string;
+  score: number;
+  season_id: string;
+  settled_at: Timestamp;
+}
+
 export interface PlatformGameCategory {
   accepted_at: Timestamp;
   accepted_by: string | null;
@@ -198,6 +207,11 @@ export interface PlatformGameCategory {
   id: string;
   position: number;
   version: number;
+}
+
+export interface PlatformGameRankingFill {
+  completed_at: Timestamp;
+  season_id: string;
 }
 
 export interface PlatformGameSession {
@@ -610,7 +624,9 @@ export interface DB {
   "platform.email_link": PlatformEmailLink;
   "platform.email_message": PlatformEmailMessage;
   "platform.game": PlatformGame;
+  "platform.game_best_score": PlatformGameBestScore;
   "platform.game_category": PlatformGameCategory;
+  "platform.game_ranking_fill": PlatformGameRankingFill;
   "platform.game_session": PlatformGameSession;
   "platform.game_session_continue": PlatformGameSessionContinue;
   "platform.game_session_report": PlatformGameSessionReport;

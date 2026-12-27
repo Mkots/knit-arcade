@@ -19,6 +19,7 @@ import * as createProgression from "./migrations/0014-create-progression.ts";
 import * as createSavedGame from "./migrations/0015-create-saved-game.ts";
 import * as createLoyalty from "./migrations/0016-create-loyalty.ts";
 import * as createTournaments from "./migrations/0017-create-tournaments.ts";
+import * as createLeaderboards from "./migrations/0018-create-leaderboards.ts";
 
 /** A change of the schema. */
 export interface SchemaChange extends Migration {
@@ -45,6 +46,7 @@ export const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
   "0015-create-saved-game": createSavedGame,
   "0016-create-loyalty": createLoyalty,
   "0017-create-tournaments": createTournaments,
+  "0018-create-leaderboards": createLeaderboards,
 };
 
 /**

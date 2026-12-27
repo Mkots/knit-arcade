@@ -80,18 +80,19 @@ test("A demo of a hidden game does not open, also if it is still in the file", a
 test("A player sees ranking, own progress in achievements and running tournaments", async ({
   page,
 }) => {
-  await answerRanking(page, "yarn-chase", ranking(12));
+  await answerRanking(page, "yarn-chase", ranking(10));
   await answerAchievements(page, ["Fast Fingers", "Long Thread"], 37);
   const questions = await answerTournaments(page, [
     { name: "Ends first", endsInMinutes: 10 },
     { name: "Ends later", endsInMinutes: 60 },
   ]);
   await open(page, GAME);
-  const places = region(page, RANKING).getByRole("listitem");
-  await expect(places).toHaveCount(10);
-  await expect(places.first()).toHaveText("1. MossyOtter10005,000");
-  await expect(places.nth(1)).toContainText("(You)");
-  await expect(places.nth(2)).toContainText("Former player");
+  const places = region(page, RANKING).getByRole("row");
+  // The first one has the names of the columns.
+  await expect(places).toHaveCount(11);
+  await expect(places.nth(1).getByRole("cell")).toHaveText(["1", "5,000"]);
+  await expect(places.nth(1).getByRole("rowheader")).toHaveText("MossyOtter1000");
+  await expect(places.nth(2)).toContainText("You");
 
   const achievements = region(page, "Achievements");
   await expect(achievements.getByRole("heading", { level: 3 })).toHaveText([
@@ -147,7 +148,7 @@ test("The ranking is still loading while the description is read", async ({ page
   await expect(region(page, "Play").getByRole("link", { name: /demo/ })).toBeVisible();
   await expect(region(page, RANKING)).toContainText("Loading");
   release.resolve();
-  await expect(region(page, RANKING).getByRole("listitem")).toHaveCount(3);
+  await expect(region(page, RANKING).getByRole("row")).toHaveCount(4);
 });
 
 // [test:game-catalog/fr-016#1]
@@ -166,5 +167,5 @@ test("The ranking does not answer for 10 seconds, and only its section says so",
   await expect(page.locator("main").getByRole("button", { name: "Try again" })).toHaveCount(1);
   await answerRanking(page, "yarn-chase", ranking(3));
   await retry.click();
-  await expect(region(page, RANKING).getByRole("listitem")).toHaveCount(3);
+  await expect(region(page, RANKING).getByRole("row")).toHaveCount(4);
 });

@@ -171,6 +171,7 @@ language that exists. The endpoint that answers the browser picks one.
 | `levelTrackInUse(tx, trackId, now)`, `multiplierOfLevel(level)` | 026 | Whether a track is fixed. The multiplier that a level gives, a pure function |
 | `definitionOf(tx, seasonId)` | 026 | Name, texts and theme of a season, with defaults |
 | `runningSeason(tx, instant)` | 026 | Identifier, name, theme and end of the running season |
+| `openSeasons(tx, now)`, `lastPlace(tx, seasonId)` | 026 | Identifiers of all seasons that have begun and are not final. The last place with a result, for the gaps of a final ranking |
 | `seasonOrder` | 016 | A pure function: the order of the season ranking. 026 uses it for the final places |
 | `effectiveBooster(tx, accountId, kind, instant)` | 014 | Permille, `1000` without a booster |
 | `hasOpenTournaments(tx, { endedUntil })` | 021 | Yes while a tournament that ended up to this instant is neither finalized nor cancelled |
@@ -182,7 +183,7 @@ language that exists. The endpoint that answers the browser picks one.
 | `settledSessions(tx, { accountId?, seasonId?, chargedFrom?, chargedBefore?, after })` | 007 | Settled paid sessions in pages, ordered by the charge and the identifier, to rebuild projections and to measure habits. Row: `SettledSession` in the data model of 007 |
 | `publicPlayers(tx, accountIds, locale)` | 004 | Nickname, avatar and frame of up to 100 players that may be shown |
 | `levelOf(tx, accountId, seasonId)` | 011 | Level in this season, 1 without XP |
-| `seasonXp(tx, { seasonId, accountIds?, after?, limit?, exclude? })`, `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 011 | XP with the instant it was reached, in the order of the season ranking, and one place. For 016, which adds them |
+| `seasonXp(tx, { seasonId, accountIds?, offset?, limit?, exclude? })`, `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 011 | XP with the instant it was reached, in the order of the season ranking, and one place. For 016 and the closing of 026 |
 | `highestTiers(tx, accountId)` | 012 | Unlocked achievements with title and highest tier |
 | `ownedItems(tx, accountId)`, `itemsById(tx, itemIds)` | 015 | Owned items with the starter set. Type, name, picture and origin of accepted items, also withdrawn ones |
 | `gameTitles(tx, gameIds)` | 005 | Title, state, capabilities, and whether the game is offered |

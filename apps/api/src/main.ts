@@ -26,9 +26,11 @@ import {
   createGameSessions,
   hasOpenSessions,
   settledSessionCount,
+  settledSessions,
 } from "./modules/game-sessions/index.ts";
 import { createGameStorageRoutes } from "./modules/game-storage/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
+import { createLeaderboards } from "./modules/leaderboards/index.ts";
 import { createLoyalty } from "./modules/loyalty/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile } from "./modules/player-profile/index.ts";
@@ -244,6 +246,17 @@ const operations: AdminOperations = {
   cancelTournament: tournaments.cancelTournament,
   levelOf: (tx, accountId) => levelOf(tx, accountId, seasonOf(clock())),
 };
+const leaderboards = createLeaderboards({
+  database,
+  valkey,
+  clock,
+  logger,
+  accounts: identity.accounts,
+  publicPlayers: playerProfile.publicPlayers,
+  gameTitles: gameCatalog.gameTitles,
+  settledSessions,
+});
+for (const consumer of leaderboards.consumers) outbox.subscribe(consumer);
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -275,6 +288,7 @@ const app = createApp({
       loyalty.routes,
       progression.routes,
       tournaments.routes,
+      leaderboards.routes,
       createSeasonRoutes({ database, clock }),
       createGameStorageRoutes({
         database,
@@ -313,6 +327,7 @@ gameSessions.start();
 loyalty.start();
 tournaments.start();
 content.start();
+leaderboards.start();
 const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
 void gameCatalog.warnAboutUntrustedGames();
@@ -329,6 +344,7 @@ const shutdown = createShutdown({
     tournaments.stop,
     // Waits for the deliveries in progress.
     outbox.stop,
+    leaderboards.stop,
     identity.stop,
     booksCheck.stop,
     () => Promise.resolve(content.stop()),

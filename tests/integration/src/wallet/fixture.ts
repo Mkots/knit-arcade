@@ -49,7 +49,7 @@ export interface Neighbours {
   readonly reportError: (error: unknown, id: string) => void;
 }
 
-type Routes = ReturnType<typeof createWalletRoutes>;
+export type Routes = ReturnType<typeof createWalletRoutes>;
 
 export interface WalletSettings {
   readonly names?: SubjectNames;

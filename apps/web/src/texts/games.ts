@@ -61,9 +61,7 @@ export const launchTexts = {
 export const gameSectionTexts = {
   en: {
     ranking: "Best scores of this season",
-    noScores: "Nobody has a score in this season yet.",
-    formerPlayer: "Former player",
-    you: "You",
+    wholeRanking: "See the whole ranking",
     achievements: "Achievements",
     noAchievements: "This game has no achievements.",
     progress: (value: string, threshold: string) => `${value} of ${threshold}`,

@@ -16,6 +16,7 @@
     "./identity": "./src/modules/identity/index.ts",
     "./identity/email-queue": "./src/modules/identity/email-queue.ts",
     "./internal-server": "./src/internal-server.ts",
+    "./leaderboards": "./src/modules/leaderboards/index.ts",
     "./logger": "./src/logger.ts",
     "./mailer": "./src/mailer.ts",
     "./loyalty": "./src/modules/loyalty/index.ts",

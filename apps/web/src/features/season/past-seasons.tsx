@@ -113,6 +113,14 @@ function Result({ result }: { readonly result: SeasonResults["results"][number] 
           </div>
         ))}
       </dl>
+      <Link
+        to="/rankings"
+        search={{ season: seasonId }}
+        aria-label={`${texts.ranking}: ${name ?? season(seasonId)}`}
+        className="inline-flex min-h-11 items-center self-start underline"
+      >
+        {texts.ranking}
+      </Link>
     </article>
   );
 }

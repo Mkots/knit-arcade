@@ -4,5 +4,5 @@ export { createSeasonKind, definitionOf, levelTrackInUse, runningSeason } from "
 export { ensureSeasons } from "./ensure-seasons.ts";
 export { loyaltyMultiplier } from "./loyalty-multiplier.ts";
 export { MAX_MULTIPLIER, multiplierOfLevel } from "./multiplier-of-level.ts";
-export { isFinalized, seasonResults, seasonState } from "./results.ts";
+export { isFinalized, lastPlace, openSeasons, seasonResults, seasonState } from "./results.ts";
 export { createSeasonRoutes } from "./routes.ts";
