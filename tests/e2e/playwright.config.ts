@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { API, CATALOG, SANDBOX, TRACKER, WEB } from "./src/addresses.ts";
+import { API, CATALOG, CMS, SANDBOX, TRACKER, WEB } from "./src/addresses.ts";
 import { REGISTRY_FILE } from "./src/registry.ts";
 
 const CONTAINERS_START_MS = 180_000;
@@ -26,16 +26,23 @@ export default defineConfig({
     // For machines that have a browser already.
     ...(chromium === undefined ? {} : { launchOptions: { executablePath: chromium } }),
   },
-  // Each test runs in both, and has to pass in both.
+  // Each test runs in both, and has to pass in both. Only administrators use the CMS, and they work on a desktop.
   projects: [
     { name: "desktop", use: devices["Desktop Chrome"] },
-    { name: "phone", use: devices["Pixel 7"] },
+    { name: "phone", use: devices["Pixel 7"], testIgnore: "cms/**" },
   ],
   webServer: [
     {
       name: "api",
       command: "node src/api-server.ts",
       url: `${API}/health/ready`,
+      timeout: CONTAINERS_START_MS,
+      gracefulShutdown,
+    },
+    {
+      name: "cms",
+      command: "node src/cms-server.ts",
+      url: `${CMS}/admin/login`,
       timeout: CONTAINERS_START_MS,
       gracefulShutdown,
     },

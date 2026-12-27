@@ -1,8 +1,11 @@
 "use client";
 
-import { Button, useDocumentInfo, useField } from "@payloadcms/ui";
-import { useState } from "react";
+import { Button, useDocumentInfo, useField, useModal } from "@payloadcms/ui";
+import { useEffect, useState } from "react";
 import { z } from "zod";
+
+/** The name of the dialog in which Payload offers to load the page again. */
+const STALE_DIALOG = "document-stale-data";
 
 const latestSchema = z.object({ version: z.number() });
 
@@ -12,14 +15,30 @@ const latestSchema = z.object({ version: z.number() });
  */
 export function VersionField() {
   const { value, setValue, showError, errorMessage } = useField<number>({ path: "version" });
-  const { id, collectionSlug } = useDocumentInfo();
+  const { id, collectionSlug, isStale, setIsStale } = useDocumentInfo();
+  const { closeModal } = useModal();
+  const [isOutdated, setIsOutdated] = useState(false);
+  const [settled, setSettled] = useState<string>();
   const [hasFailed, setHasFailed] = useState(false);
+
+  // Payload would only offer to load the page again, and the input would be lost.
+  useEffect(() => {
+    if (!isStale) return undefined;
+    const timer = setTimeout(() => {
+      closeModal(STALE_DIALOG);
+      setIsStale(false);
+      setIsOutdated(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [closeModal, isStale, setIsStale]);
 
   const continueFromLatest = async () => {
     try {
       const response = await fetch(`/api/${collectionSlug}/${id}?depth=0`);
       if (!response.ok) throw new Error(`Answer ${response.status}`);
       setValue(latestSchema.parse(await response.json()).version);
+      setSettled(errorMessage);
+      setIsOutdated(false);
       setHasFailed(false);
     } catch {
       setHasFailed(true);
@@ -27,19 +46,21 @@ export function VersionField() {
   };
 
   if (typeof value !== "number") return null;
+  const refusal = showError && errorMessage !== settled ? errorMessage : undefined;
+  const notice = refusal ?? (isOutdated ? "Somebody saved a newer version meanwhile." : undefined);
   return (
     <div className="field-type">
       <p>Based on version {value}</p>
-      {showError && (
+      {notice !== undefined && (
         <div role="alert">
-          <p>{errorMessage}</p>
+          <p>{notice}</p>
           <p>
             <a href={`/admin/collections/${collectionSlug}/${id}`} target="_blank" rel="noreferrer">
               Open the latest version in a new tab
             </a>
           </p>
           <Button buttonStyle="secondary" onClick={() => void continueFromLatest()}>
-            Keep my input and save it as the next version
+            Keep my input for the next version
           </Button>
           {hasFailed && <p>The latest version could not be read. Try again.</p>}
         </div>

@@ -13,10 +13,12 @@ import { UploadDropzoneWidget as UploadDropzoneWidget_ab83ff7e88da8d3530831f296e
 
 import { VersionField as VersionField_a10bd8048078da888bcdb28cb2f73727 } from "../../documents/conflict.tsx";
 import { TakeOverButton as TakeOverButton_0889265ef280c8100b61af68b8800e07 } from "../../documents/take-over-button.tsx";
+import { FieldReasons as FieldReasons_567f65d234dfb99cdf74b738b6b89fe6 } from "../../publications/field-reasons.tsx";
 import { PublicationState as PublicationState_5af2114e463a110213543b9c79c39768 } from "../../publications/state.tsx";
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/publications/field-reasons.tsx#FieldReasons": FieldReasons_567f65d234dfb99cdf74b738b6b89fe6,
   "/documents/conflict.tsx#VersionField": VersionField_a10bd8048078da888bcdb28cb2f73727,
   "/publications/state.tsx#PublicationState": PublicationState_5af2114e463a110213543b9c79c39768,
   "/documents/take-over-button.tsx#TakeOverButton": TakeOverButton_0889265ef280c8100b61af68b8800e07,

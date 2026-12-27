@@ -1,9 +1,10 @@
 "use client";
 
-import { useDocumentInfo, useField, useForm, useFormFields } from "@payloadcms/ui";
+import { useDocumentInfo, useField } from "@payloadcms/ui";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
+import { setFieldReasons } from "./field-reasons.tsx";
 import { PublishButtons } from "./publish-button.tsx";
 
 const PAUSE_MS = 1000;
@@ -30,7 +31,10 @@ export function PublicationState() {
   const { send, isSending, problem } = usePublishing(`/api/${collectionSlug}/${id}`);
   const { history, hasFailed } = useHistory(id, isSending);
   const [latest] = history;
-  useReasonsAtFields(latest);
+  useEffect(() => {
+    setFieldReasons(latest?.state === "refused" ? (latest.reasons ?? []) : []);
+    return setFieldReasons;
+  }, [latest]);
 
   if (id === undefined) return <p>Save the document before you publish it.</p>;
   const inForce = history.find(({ state }) => state === "accepted");
@@ -145,19 +149,4 @@ function Result({ publication }: { readonly publication: Publication }) {
 
 function nameOf({ state, operation }: Publication): string {
   return state === "accepted" && operation === "withdraw" ? "withdrawn" : state;
-}
-
-/** Marks the fields that the platform named, so that nobody has to look for them. */
-function useReasonsAtFields(latest: Publication | undefined): void {
-  const { dispatchFields } = useForm();
-  const names = useFormFields(([fields]) => Object.keys(fields).join("\n"));
-
-  useEffect(() => {
-    if (latest?.state !== "refused") return;
-    const errors = (latest.reasons ?? []).flatMap(({ field, message }) => {
-      const path = names.split("\n").find((name) => field === name || field.startsWith(`${name}.`));
-      return path === undefined ? [] : [{ path, message }];
-    });
-    if (errors.length > 0) dispatchFields({ type: "ADD_SERVER_ERRORS", errors });
-  }, [dispatchFields, latest, names]);
 }

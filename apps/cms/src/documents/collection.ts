@@ -4,6 +4,7 @@ import {
   type CollectionAfterChangeHook,
   type CollectionBeforeOperationHook,
   type CollectionConfig,
+  type Field,
 } from "payload";
 import { z } from "zod";
 
@@ -53,7 +54,7 @@ export function createDocumentCollection(kind: DocumentKind, delivery: Delivery)
       createTakeOverEndpoint(kind, delivery),
     ],
     fields: [
-      ...kind.fields,
+      ...kind.fields.flatMap(showReasons),
       {
         name: "version",
         type: "number",
@@ -78,6 +79,25 @@ export function createDocumentCollection(kind: DocumentKind, delivery: Delivery)
       },
     ],
   };
+}
+
+/** Puts the reasons of a refusal below the field that they are about. */
+function showReasons(field: Field): Field[] {
+  if (!("name" in field) || field.type === "ui") return [field];
+  const { name } = field;
+  return [
+    field,
+    {
+      name: `${name}Reasons`,
+      type: "ui",
+      admin: {
+        disabled: { column: true, bulkEdit: true },
+        components: {
+          Field: { path: "/publications/field-reasons.tsx#FieldReasons", clientProps: { name } },
+        },
+      },
+    },
+  ];
 }
 
 /** An identifier never changes and is not chosen by a person. Only a document that is taken over keeps the one it has. */

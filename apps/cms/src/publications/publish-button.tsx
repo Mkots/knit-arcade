@@ -15,7 +15,8 @@ export function PublishButtons({ canWithdraw, isBusy, onChoose }: PublishButtons
   return (
     <>
       {isModified && <p>Save your changes before you publish.</p>}
-      <Button disabled={isDisabled} onClick={() => onChoose("publish")}>
+      {/* The primary style of Payload has too little contrast for WCAG 2.2 AA. */}
+      <Button buttonStyle="secondary" disabled={isDisabled} onClick={() => onChoose("publish")}>
         Publish
       </Button>
       {canWithdraw && (
