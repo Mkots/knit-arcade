@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { refundReasonSchema, stakeSchema } from "./game-sessions.ts";
+import { seasonIdSchema } from "./season.ts";
 import { sessionOutcomeSchema } from "./session-reports.ts";
 
 // What a module of the Platform API tells others. See specs/007-game-sessions/contracts/domain-events.md.
@@ -66,6 +67,15 @@ export const tournamentFinalizedSchema = z.object({
   ),
 });
 
+/** The results of a season are final. See specs/026-seasons/data-model.md. */
+export const seasonFinalizedSchema = z.object({
+  seasonId: seasonIdSchema,
+  nextSeasonId: seasonIdSchema,
+  finalizedAt: instant,
+  /** How many players have a result. */
+  participants: z.int().nonnegative(),
+});
+
 /** The envelope says everything. Nothing about the person is left at this time. */
 const accountClosedSchema = z.object({});
 
@@ -76,10 +86,12 @@ export const domainEventPayloads: Readonly<
   "account.closed": { 1: accountClosedSchema },
   "game_session.settled": { 1: gameSessionSettledSchema },
   "game_session.refunded": { 1: gameSessionRefundedSchema },
+  "season.finalized": { 1: seasonFinalizedSchema },
   "tournament.finalized": { 1: tournamentFinalizedSchema },
 };
 
 export type DomainEvent = z.infer<typeof domainEventSchema>;
 export type GameSessionSettled = z.infer<typeof gameSessionSettledSchema>;
 export type GameSessionRefunded = z.infer<typeof gameSessionRefundedSchema>;
+export type SeasonFinalized = z.infer<typeof seasonFinalizedSchema>;
 export type TournamentFinalized = z.infer<typeof tournamentFinalizedSchema>;

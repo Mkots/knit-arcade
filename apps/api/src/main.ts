@@ -28,6 +28,7 @@ import {
   sessionsParticipant,
 } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
+import { createLoyalty, loyaltyParticipant } from "./modules/loyalty/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile, createProfileParticipant } from "./modules/player-profile/index.ts";
 import { createSeasonRoutes, ensureSeasons } from "./modules/seasons/index.ts";
@@ -114,6 +115,7 @@ const identity = createIdentity({
     shopParticipant,
     exchangeParticipant,
     rewardsParticipant,
+    loyaltyParticipant,
     createAuditParticipant(clock),
   ],
   requirePartOpen,
@@ -129,6 +131,17 @@ const walletRoutes = createWalletRoutes({
   requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
   hasOpenSessions,
 });
+const loyalty = createLoyalty({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+  lockAccount: (tx, accountId) => identity.accounts.lockAccount(tx, accountId),
+  lockWallets: wallet.lockWallets,
+  post: wallet.post,
+  levelOf: () => Promise.resolve(1), // 011. Without XP, every player has the first level.
+});
+for (const consumer of loyalty.consumers) outbox.subscribe(consumer);
 const gameSessions = createGameSessions({
   database,
   clock,
@@ -144,7 +157,7 @@ const gameSessions = createGameSessions({
     check: () => false,
   },
   // In this order: loyalty (009), progression (011), tournaments (021). Each module adds its own.
-  participants: [],
+  participants: [loyalty.settlementParticipant],
   publish: outbox.publish,
   wake: outbox.wake,
   ticketKey: config.ticketKey,
@@ -241,6 +254,7 @@ const app = createApp({
       exchange.routes,
       playerProfile.routes,
       dailyRewards.routes,
+      loyalty.routes,
       createSeasonRoutes({ database, clock }),
     ],
   },
@@ -269,6 +283,7 @@ const internalServer = startInternalServer({
 outbox.start();
 booksCheck.start();
 gameSessions.start();
+loyalty.start();
 content.start();
 const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
@@ -282,6 +297,7 @@ const shutdown = createShutdown({
     () => new Promise((resolve) => server.close(resolve)),
     internalServer.stop,
     gameSessions.stop,
+    loyalty.stop,
     // Waits for the deliveries in progress.
     outbox.stop,
     identity.stop,

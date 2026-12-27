@@ -157,6 +157,33 @@ const INVARIANTS: readonly Invariant[] = [
       return rows;
     },
   },
+  {
+    owner: "009 loyalty",
+    rule: "each grant and each correction is in the ledger with its amount, and nothing else is",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select * from (
+          select recorded.kind, recorded.reference_id as grant_id, posting.amount
+          from platform.ledger_transaction as recorded
+          join platform.ledger_posting as posting on posting.transaction_id = recorded.id
+          where posting.side = 'player' and recorded.account_id = any(${players}::uuid[])
+            and recorded.kind like 'loyalty\\_%'
+        ) as recorded
+        full join (
+          select id::text as grant_id, amount as expected, case cause
+            when 'session' then 'loyalty_session'
+            when 'active_day' then 'loyalty_activity'
+            else 'loyalty_tournament' end as kind
+          from platform.loyalty_grant where account_id = any(${players}::uuid[])
+          union all
+          select id::text, correction, 'loyalty_season_topup'
+          from platform.loyalty_grant
+          where correction > 0 and account_id = any(${players}::uuid[])
+        ) as granted using (kind, grant_id)
+        where amount is distinct from expected`.execute(database);
+      return rows;
+    },
+  },
 ];
 
 /** Every broken rule with what breaks it. Nothing if all of them hold. */

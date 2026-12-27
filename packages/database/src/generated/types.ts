@@ -329,6 +329,30 @@ export interface PlatformLedgerTransaction {
   sequence: Int8 | null;
 }
 
+export interface PlatformLoyaltyCorrectionRun {
+  completed_at: Timestamp | null;
+  finalized_at: Timestamp;
+  season_id: string;
+}
+
+export interface PlatformLoyaltyGrant {
+  account_id: string;
+  amount: number;
+  base: number;
+  booster: number;
+  cause: string;
+  cause_id: string;
+  correction: number | null;
+  created_at: Timestamp;
+  decided_at: Timestamp;
+  final_multiplier: number | null;
+  id: string;
+  multiplier: number;
+  provisional: boolean;
+  reference_id: string;
+  season_id: string;
+}
+
 export interface PlatformOutboxDelivery {
   account_id: string | null;
   attempts: Generated<number>;
@@ -503,6 +527,8 @@ export interface DB {
   "platform.ledger_escrow": PlatformLedgerEscrow;
   "platform.ledger_posting": PlatformLedgerPosting;
   "platform.ledger_transaction": PlatformLedgerTransaction;
+  "platform.loyalty_correction_run": PlatformLoyaltyCorrectionRun;
+  "platform.loyalty_grant": PlatformLoyaltyGrant;
   "platform.outbox_delivery": PlatformOutboxDelivery;
   "platform.outbox_event": PlatformOutboxEvent;
   "platform.owned_item": PlatformOwnedItem;
