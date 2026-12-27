@@ -10,7 +10,7 @@ const findFiles = async () =>
 
 describe("The runners of these tests", () => {
   // [test:fast-verification/fr-001#1]
-  it.each([1, 5, 20])("have every file exactly once if there are %i", async (count) => {
+  it.each([1, 6, 20])("have every file exactly once if there are %i", async (count) => {
     const files = await findFiles();
     const parts = divide([...files, "unknown.test.ts"], count);
     expect(parts).toHaveLength(count);
@@ -19,7 +19,7 @@ describe("The runners of these tests", () => {
 
   it("agree on the files of each one, in whatever order they find them", async () => {
     const files = await findFiles();
-    expect(divide(files.toReversed(), 5)).toEqual(divide(files, 5));
+    expect(divide(files.toReversed(), 6)).toEqual(divide(files, 6));
   });
 
   it("do not start two of the longest files together", () => {
