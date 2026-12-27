@@ -1,7 +1,7 @@
 import { gameListSchema, type LobbyContent, lobbyContentSchema } from "@knit-arcade/contracts";
 import { Button, SectionState } from "@knit-arcade/ui";
 import { Link } from "@tanstack/react-router";
-import type { ReactElement } from "react";
+import { lazy, type ReactElement, Suspense } from "react";
 
 import { catalogTexts } from "../../texts/games.ts";
 import { lobbyTexts } from "../../texts/lobby.ts";
@@ -16,7 +16,6 @@ import type { LobbyAnswer, Part } from "../public-content/load-lobby.server.ts";
 import { ActiveTournaments } from "./active-tournaments.tsx";
 import { Banners } from "./banners.tsx";
 import { BuiltInBanner } from "./built-in-banner.tsx";
-import { DailyBlock } from "./daily-block.tsx";
 import { Promotions } from "./promotions.tsx";
 import {
   chooseTournaments,
@@ -26,6 +25,12 @@ import {
   tournamentListSchema,
 } from "./tournaments.ts";
 import { type PartQuery, usePart } from "./use-part.ts";
+
+/** Only players have a day. For a guest, its scripts would delay the picture of the banner. */
+const DailyBlock = lazy(async () => {
+  const module = await import("./daily-block.tsx");
+  return { default: module.DailyBlock };
+});
 
 interface LobbyProps {
   readonly apiUrl: string;
@@ -66,7 +71,11 @@ export function Lobby({ apiUrl, lobby }: LobbyProps): ReactElement {
           {({ promotions }) => <Promotions promotions={promotions} />}
         </LoadedSection>
       )}
-      {daily !== undefined && <DailyBlock parts={daily} loadedAt={loadedAt} />}
+      {daily !== undefined && (
+        <Suspense>
+          <DailyBlock parts={daily} loadedAt={loadedAt} />
+        </Suspense>
+      )}
     </div>
   );
 }
