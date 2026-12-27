@@ -2,7 +2,12 @@ import { randomBytes } from "node:crypto";
 import { setTimeout } from "node:timers/promises";
 
 import { createPier, type Pier } from "@knit-arcade/operations";
-import { GenericContainer, type StartedNetwork, Wait } from "testcontainers";
+import {
+  GenericContainer,
+  type StartedNetwork,
+  type StartedTestContainer,
+  Wait,
+} from "testcontainers";
 import { Agent, fetch } from "undici";
 import { z } from "zod";
 
@@ -69,6 +74,18 @@ async function pullImages(server: Server, images: readonly string[]): Promise<vo
   await Promise.all([...new Set(images)].map((image) => pull(image)));
 }
 
+/** The end of what Pier wrote. It names the reason of a failure, which its interface does not. */
+async function readLog(container: StartedTestContainer): Promise<string> {
+  const log = await container.logs({ tail: 20 });
+  // The log of a container that runs has no end.
+  const timer = globalThis.setTimeout(() => log.destroy(), 2000);
+  const chunks: string[] = [];
+  log.on("data", (chunk) => chunks.push(String(chunk)));
+  await new Promise((resolve) => log.once("close", resolve));
+  clearTimeout(timer);
+  return chunks.join("");
+}
+
 async function startContainer(imageName: string, network?: StartedNetwork): Promise<Server> {
   const image = new GenericContainer(imageName).withPullPolicy(NEVER);
   if (network) image.withNetwork(network);
@@ -105,7 +122,9 @@ async function startContainer(imageName: string, network?: StartedNetwork): Prom
           cd ${directory} && timeout 20 docker compose --progress plain pull --policy missing 2>&1 | tail -n 10
           docker ps --all --format '{{.Names}}: {{.Status}}'`;
         const { output } = await container.exec(["sh", "-c", search]);
-        console.warn(`${name} failed. Docker says:\n${output}`);
+        console.warn(
+          `${name} failed. Docker says:\n${output}\nPier says:\n${await readLog(container)}`,
+        );
       }
       return stack;
     };
