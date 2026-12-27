@@ -4,6 +4,8 @@ import { LARGE, menuButton, navigation, open, PARTS, SMALL } from "./shell.ts";
 
 interface Focused {
   readonly name: string;
+  /** Belongs to the page and not to the frame around it. */
+  readonly isContent: boolean;
   readonly top: number;
   readonly left: number;
   readonly outline: number;
@@ -22,6 +24,7 @@ async function walk(page: Page): Promise<Focused[]> {
       const { outlineStyle, outlineWidth } = getComputedStyle(element);
       return {
         name: name === "" ? element.id : name,
+        isContent: element.closest("main") !== null,
         top: top + scrollY,
         left,
         outline: outlineStyle === "none" ? 0 : Number.parseFloat(outlineWidth),
@@ -84,7 +87,7 @@ test.describe("A visitor jumps to the content and reaches every function of the 
     ]) {
       await page.setViewportSize(size);
       await open(page, "/");
-      const [skip, ...others] = await walk(page);
+      const [skip, ...others] = (await walk(page)).filter(({ isContent }) => !isContent);
       expect(skip?.name).toBe("Skip to the content");
       expect(others.map(({ name }) => name)).toEqual(names);
       for (const { name, outline } of others) expect(outline, name).toBeGreaterThanOrEqual(2);

@@ -1,3 +1,8 @@
+import {
+  readReportSettings,
+  type ReportSettings,
+  reportVariables,
+} from "@knit-arcade/error-reports";
 import { z } from "zod";
 
 import { importProofKey, type ProofKey } from "./platform/proof.ts";
@@ -16,6 +21,7 @@ const environmentSchema = z.object({
   ASSETS_ACCESS_KEY: z.string().min(1),
   ASSETS_SECRET_KEY: z.string().min(1),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "silent"]).default("info"),
+  ...reportVariables,
 });
 
 export interface CmsSettings {
@@ -32,6 +38,7 @@ export interface CmsSettings {
     readonly secretKey: string;
   };
   readonly logLevel: string;
+  readonly reports: ReportSettings | undefined;
 }
 
 /** Reads the settings, or throws an error that names every invalid one without its value. */
@@ -56,5 +63,6 @@ export function readSettings(
       secretKey: data.ASSETS_SECRET_KEY,
     },
     logLevel: data.LOG_LEVEL,
+    reports: readReportSettings(data),
   };
 }

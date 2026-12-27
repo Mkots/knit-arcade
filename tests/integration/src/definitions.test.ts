@@ -68,15 +68,15 @@ const readInForce = async (path: string) =>
 // [test:content-management/fr-010#1]
 it("accepts only a higher version, and names the one in force for every other", async () => {
   const id = newId();
-  expect((await caller.publish("item", id, 4, otter)).status).toBe(200);
+  expect((await caller.publish("achievement", id, 4, otter)).status).toBe(200);
 
-  const lower = await caller.publish("item", id, 3, badger);
+  const lower = await caller.publish("achievement", id, 3, badger);
   expect(lower.status).toBe(409);
   expect(readError(lower.body)).toMatchObject({
     code: "version_outdated",
     details: { currentVersion: 4 },
   });
-  const other = await caller.publish("item", id, 4, badger);
+  const other = await caller.publish("achievement", id, 4, badger);
   expect(other.status).toBe(409);
   expect(readError(other.body)).toMatchObject({
     code: "idempotency_conflict",
@@ -84,7 +84,7 @@ it("accepts only a higher version, and names the one in force for every other", 
   });
   expect(await readThings(platform.database)).toEqual(["Otter"]);
 
-  expect((await caller.publish("item", id.toUpperCase(), 9, badger)).status).toBe(200);
+  expect((await caller.publish("achievement", id.toUpperCase(), 9, badger)).status).toBe(200);
   expect(await readThings(platform.database)).toEqual(["Badger"]);
   expect(await readResults()).toEqual([
     ["definition.publish", "done"],
@@ -97,11 +97,11 @@ it("accepts only a higher version, and names the one in force for every other", 
 // [test:content-management/fr-010-repeated#1]
 it("gives a repeated version the first answer, whatever the order of the fields, and changes nothing", async () => {
   const id = newId();
-  const first = await caller.publish("item", id, 4, otter);
+  const first = await caller.publish("achievement", id, 4, otter);
   expect(first.headers.get("idempotent-replay")).toBeNull();
   now = new Date(now.getTime() + 5000);
 
-  const second = await caller.publish("item", id, 4, { rarity: "common", name: "Otter" });
+  const second = await caller.publish("achievement", id, 4, { rarity: "common", name: "Otter" });
   expect(second.status).toBe(200);
   expect(second.body).toEqual(first.body);
   expect(second.headers.get("idempotent-replay")).toBe("true");
@@ -112,7 +112,7 @@ describe("Two requests at once", () => {
   it("have one effect if they are the same", async () => {
     const id = newId();
     const answers = await Promise.all(
-      Array.from({ length: 5 }, () => caller.publish("item", id, 1, otter)),
+      Array.from({ length: 5 }, () => caller.publish("achievement", id, 1, otter)),
     );
     expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 200, 200]);
     const replays = answers.filter(({ headers }) => headers.has("idempotent-replay"));
@@ -136,9 +136,9 @@ describe("Two requests at once", () => {
     });
     await using other = await start(slow);
     const slowCaller = createCaller(other.url, proofs);
-    const first = slowCaller.publish("item", id, 1, otter);
+    const first = slowCaller.publish("achievement", id, 1, otter);
     await reached.promise;
-    const second = slowCaller.publish("item", id, 2, badger);
+    const second = slowCaller.publish("achievement", id, 2, badger);
     await expect
       .poll(async () => {
         const { rows } = await sql`
@@ -157,7 +157,7 @@ describe("Two requests at once", () => {
 describe("A refused version", () => {
   it("leaves nothing of its module behind, names all reasons, and may be sent again", async () => {
     const id = newId();
-    const refused = await caller.publish("item", id, 1, { name: "Taken", rarity: "rare" });
+    const refused = await caller.publish("achievement", id, 1, { name: "Taken", rarity: "rare" });
     expect(refused.status).toBe(422);
     expect(readError(refused.body)).toMatchObject({
       code: "definition_refused",
@@ -165,7 +165,7 @@ describe("A refused version", () => {
     });
     expect(await readThings(platform.database)).toEqual([]);
 
-    expect((await caller.publish("item", id, 1, otter)).status).toBe(200);
+    expect((await caller.publish("achievement", id, 1, otter)).status).toBe(200);
     expect(await readResults()).toEqual([
       ["definition.publish", "definition_refused"],
       ["definition.publish", "done"],
@@ -174,8 +174,12 @@ describe("A refused version", () => {
 
   it("leaves the version before in force", async () => {
     const id = newId();
-    await caller.publish("item", id, 1, otter);
-    const refused = await caller.publish("item", id, 2, { name: "", rarity: "epic", price: 5 });
+    await caller.publish("achievement", id, 1, otter);
+    const refused = await caller.publish("achievement", id, 2, {
+      name: "",
+      rarity: "epic",
+      price: 5,
+    });
     expect(readError(refused.body).details).toMatchObject({
       reasons: [
         { field: "name", code: "too_short" },
@@ -183,7 +187,7 @@ describe("A refused version", () => {
         { field: "price", code: "unknown_field" },
       ],
     });
-    expect(await readInForce(`item?id=${id}`)).toMatchObject({
+    expect(await readInForce(`achievement?id=${id}`)).toMatchObject({
       entries: [{ version: 1, document: otter }],
     });
     expect(await readThings(platform.database)).toEqual(["Otter"]);
@@ -193,11 +197,11 @@ describe("A refused version", () => {
 describe("A withdrawal", () => {
   it("is a version of its own", async () => {
     const id = newId();
-    await caller.publish("item", id, 1, otter);
-    expect((await caller.publish("item", id, 1, null)).status).toBe(409);
-    expect((await caller.publish("item", id, 2, null)).status).toBe(200);
+    await caller.publish("achievement", id, 1, otter);
+    expect((await caller.publish("achievement", id, 1, null)).status).toBe(409);
+    expect((await caller.publish("achievement", id, 2, null)).status).toBe(200);
     expect(await readThings(platform.database)).toEqual([]);
-    expect(await readInForce(`item?id=${id}`)).toMatchObject({
+    expect(await readInForce(`achievement?id=${id}`)).toMatchObject({
       entries: [{ version: 2, document: null }],
     });
     const actions = (await readAudit(platform.database)).map(({ action }) => action);
@@ -218,7 +222,7 @@ describe("A withdrawal", () => {
 
 describe("The permission", () => {
   const id = newId();
-  const publish = `/internal/v1/definitions/item/${id}/versions/1`;
+  const publish = `/internal/v1/definitions/achievement/${id}/versions/1`;
 
   it("to publish the kind is needed, and its lack is in the audit", async () => {
     const editor = createCaller(platform.url, proofs, ["rewards.edit", "catalog.publish"]);
@@ -245,35 +249,47 @@ describe("The permission", () => {
     ["content.publish", 403],
   ] as const)("%s to read what is in force is answered with %i", async (permission, status) => {
     const reader = createCaller(platform.url, proofs, [permission]);
-    expect((await reader.send("GET", "/internal/v1/definitions/item")).status).toBe(status);
+    expect((await reader.send("GET", "/internal/v1/definitions/achievement")).status).toBe(status);
   });
 });
 
 it.each([
   ["an unknown kind", "definitions/hat/ID/versions/1", { document: null }],
-  ["a kind on the path of others", "content/item/ID/versions/1", { document: null }],
-  ["a wrong identifier", "definitions/item/7/versions/1", { document: null }],
-  ["version 0", "definitions/item/ID/versions/0", { document: null }],
-  ["a version that is too high", "definitions/item/ID/versions/2147483648", { document: null }],
-  ["no document", "definitions/item/ID/versions/1", {}],
-  ["another field", "definitions/item/ID/versions/1", { document: null, force: true }],
-  ["a character that cannot be stored", "definitions/item/ID/versions/1", { document: "\0" }],
-  ["more than 256 KB", "definitions/item/ID/versions/1", { document: "x".repeat(256 * 1024) }],
+  ["a kind on the path of others", "content/achievement/ID/versions/1", { document: null }],
+  ["a wrong identifier", "definitions/achievement/7/versions/1", { document: null }],
+  ["version 0", "definitions/achievement/ID/versions/0", { document: null }],
+  [
+    "a version that is too high",
+    "definitions/achievement/ID/versions/2147483648",
+    { document: null },
+  ],
+  ["no document", "definitions/achievement/ID/versions/1", {}],
+  ["another field", "definitions/achievement/ID/versions/1", { document: null, force: true }],
+  [
+    "a character that cannot be stored",
+    "definitions/achievement/ID/versions/1",
+    { document: "\0" },
+  ],
+  [
+    "more than 256 KB",
+    "definitions/achievement/ID/versions/1",
+    { document: "x".repeat(256 * 1024) },
+  ],
 ])("refuses a request with %s", async (_, path, body) => {
   const answer = await caller.send("PUT", `/internal/v1/${path.replace("ID", newId())}`, body);
   expect(answer.status).toBe(400);
   expect(readError(answer.body).code).toBe("invalid_request");
-  expect(await readInForce("item")).toEqual({ entries: [], next: null });
+  expect(await readInForce("achievement")).toEqual({ entries: [], next: null });
 });
 
 it("lists what is in force 50 at a time", async () => {
   const ids = Array.from({ length: 51 }, newId).toSorted();
-  await Promise.all(ids.map((id) => caller.publish("item", id, 1, otter)));
-  const first = await readInForce("item");
+  await Promise.all(ids.map((id) => caller.publish("achievement", id, 1, otter)));
+  const first = await readInForce("achievement");
   expect(first.entries.map(({ id }) => id)).toEqual(ids.slice(0, 50));
-  const second = await readInForce(`item?after=${first.next}`);
+  const second = await readInForce(`achievement?after=${first.next}`);
   expect(second).toMatchObject({ entries: [{ id: ids[50] }], next: null });
-  expect((await readInForce(`item?id=${newId()}`)).entries).toEqual([]);
+  expect((await readInForce(`achievement?id=${newId()}`)).entries).toEqual([]);
 });
 
 const previewPath = (kind: string) => `/internal/v1/content/${kind}/${newId()}/previews`;
@@ -306,9 +322,9 @@ describe("Previews", () => {
     expect((await send("POST", previewPath("page"), { version: 7, document: otter })).status).toBe(
       404,
     );
-    expect((await send("POST", previewPath("item"), { version: 7, document: otter })).status).toBe(
-      404,
-    );
+    expect(
+      (await send("POST", previewPath("achievement"), { version: 7, document: otter })).status,
+    ).toBe(404);
     expect(await readResults()).toEqual([
       ["preview.create", "done"],
       ["preview.create", "definition_refused"],
@@ -352,17 +368,17 @@ describe("Shipped definitions", () => {
     expect(lines).toHaveLength(2);
     expect(lines[0]).toContain("not_unique");
     expect(lines[1]).toContain("required");
-    expect(await readInForce("item")).toMatchObject({
+    expect(await readInForce("achievement")).toMatchObject({
       entries: [{ id: first, version: 1, document: otter }],
     });
     expect(await readThings(platform.database)).toEqual(["Otter"]);
   });
 
   it("never replace what is in force, and a refused one is tried again", async () => {
-    await caller.publish("item", first, 7, badger);
+    await caller.publish("achievement", first, 7, badger);
     await apply(kind);
     expect(await apply(kind)).toHaveLength(2);
-    expect(await readInForce("item")).toMatchObject({ entries: [{ version: 7 }] });
+    expect(await readInForce("achievement")).toMatchObject({ entries: [{ version: 7 }] });
   });
 
   it("come in the order that their references need, and a failure does not stop the others", async () => {

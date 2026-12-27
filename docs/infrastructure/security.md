@@ -24,20 +24,24 @@ panel.
 | `POSTGRES_MIGRATIONS_PASSWORD` | data | Changes the schema, restores | migrations, jobs | command |
 | `POSTGRES_API_PASSWORD` | data | Reads and writes rows | api | command |
 | `POSTGRES_BACKUP_PASSWORD` | data | Reads everything | jobs | command |
-| `POSTGRES_CMS_PASSWORD` | data | Owns the schema `cms`, and has no right in another one | | command |
+| `POSTGRES_CMS_PASSWORD` | data | Owns the schema `cms`, and has no right in another one | cms | command |
 | `VALKEY_PASSWORD` | data | Ephemeral store | api | command |
 | `TICKET_PRIVATE_KEY` | data | Signs the tickets for the Game Server, which only gets the public key that belongs to it | api | not yet |
 | `GAME_SERVER_CREDENTIAL` | data | Proves the Game Server to the API | api, game-server | command |
 | `GATEWAY_KEY` | data | Lets the web application pass requests on to the API | api, web | command |
+| `ADMIN_PROOF_PRIVATE_KEY` | data | Signs what administrators do. The API only gets the public key that belongs to it | cms | by hand |
+| `CMS_SECRET` | data | Signs the sign-in of administrators. A new one signs everybody out | cms | command |
 | `STORAGE_ADMIN_USER`, `STORAGE_ADMIN_PASSWORD` | storage | Creates buckets and users | nobody | by hand |
 | `STORAGE_BACKUP_USER` | storage | Name of the user for backups | jobs | not needed |
 | `STORAGE_BACKUP_PASSWORD` | storage | Writes backups, reads assets | jobs | command |
 | `STORAGE_RESTORE_USER` | storage | Name of the user for restorations | jobs, only for a restoration | not needed |
 | `STORAGE_RESTORE_PASSWORD` | storage | Writes assets | jobs, only for a restoration | command |
+| `STORAGE_CMS_USER` | storage | Name of the user for pictures | cms | not needed |
+| `STORAGE_CMS_PASSWORD` | storage | Reads, writes and deletes below `public/cms/`, which everybody can read | cms | command |
 | `ERRORS_SESSION_SECRET` | errors | Signs sessions of the error tracking | | command |
 | `ERRORS_OWNER_PASSWORD` | errors | First login as `owner@knit-arcade.win` | | by hand |
 | `ERRORS_API_TOKEN` | errors | Retention, upload of source maps | | command |
-| `ERRORS_WEB_KEY`, `ERRORS_API_KEY`, `ERRORS_SANDBOX_KEY`, `ERRORS_GAME_SERVER_KEY` | errors | Sending errors. Not secret: those of web and sandbox are in every browser | web, api, sandbox, game-server, jobs | not possible |
+| `ERRORS_WEB_KEY`, `ERRORS_API_KEY`, `ERRORS_SANDBOX_KEY`, `ERRORS_GAME_SERVER_KEY`, `ERRORS_CMS_KEY` | errors | Sending errors. Not secret: those of web and sandbox are in every browser | web, api, sandbox, game-server, cms, jobs | not possible |
 | `BACKUP_COPY_*` | jobs | Copy of the backups at another place. Created by the owner | | by hand |
 | `PIER_TOKEN` | environment `production` of GitHub | All operations. Created by the owner | | by hand |
 
@@ -54,6 +58,9 @@ By hand:
 
 - **`PIER_TOKEN`**: create a new token in Pier, update the secret on GitHub, run `pnpm infra:status`, then delete the old token.
 - **`ERRORS_OWNER_PASSWORD`**: change it in the error tracking. The value in Pier only matters for a new, empty one. Update it there too.
+- **`ADMIN_PROOF_PRIVATE_KEY`**: write 64 new hexadecimal digits, for example from `openssl rand -hex 32`, into the environment of `knit-arcade-data` in the panel, and run
+  `pnpm infra:deploy <version> api cms` with the version that runs. The API gets the new public key first. Until the CMS follows, a few minutes later, the API refuses what the
+  CMS sends. Publications are sent again by themselves, and commands to players have to be repeated.
 - **`BACKUP_COPY_*`**: as in [recovery](recovery.md#copy-at-another-place).
 - **`POSTGRES_ADMIN_PASSWORD`** and **`STORAGE_ADMIN_*`**: no procedure has been tested. Nobody can use them from outside, because the
   database is private and the console of the storage is off, but the S3 interface accepts the administrator. If one of them leaks, make a

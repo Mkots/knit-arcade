@@ -28,7 +28,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [021-tournaments](../specs/021-tournaments/spec.md) | Daily, weekly and multi-game tournaments | 003, 005, 007, 008 | designed |
 | [022-game-server](../specs/022-game-server/spec.md) | Rules of all games in one process, standalone demo | 001 | designed |
 | [023-content-management](../specs/023-content-management/spec.md) | Payload CMS, roles, audit, commands | 001 | in progress |
-| [024-lobby-content](../specs/024-lobby-content/spec.md) | Lobby, banners, targeting, pages, search engines | 005, 023, 025 | designed |
+| [024-lobby-content](../specs/024-lobby-content/spec.md) | Lobby, banners, targeting, pages, search engines | 005, 023, 025 | in implementation |
 | [025-app-shell](../specs/025-app-shell/spec.md) | Design system, navigation, themes, localization | 001 | designed |
 | [026-seasons](../specs/026-seasons/spec.md) | Monthly seasons and their closing | 007, 011, 016, 021 for the closing | designed |
 | [027-fast-verification](../specs/027-fast-verification/spec.md) | Complete verification of a pull request in 3 minutes | 001, 002 | built |

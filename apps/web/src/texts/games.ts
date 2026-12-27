@@ -1,5 +1,6 @@
 export const catalogTexts = {
   en: {
+    description: "All games of Knit Arcade. Each one has a demo that you can play right away.",
     filter: "Categories",
     all: "All games",
     empty: "There are no games yet. Purl is still knitting the first one.",

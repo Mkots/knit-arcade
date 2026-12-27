@@ -6,7 +6,7 @@ import { z } from "zod";
 import {
   createPng,
   type Environment,
-  itemKind,
+  achievementKind,
   type Person,
   readMessage,
   readPublication,
@@ -26,7 +26,7 @@ let settingsVersion = 0;
 beforeAll(async () => {
   environment = await startEnvironment({
     platformKinds: [settingsKind, createThingKind()],
-    cmsKinds: [itemKind],
+    cmsKinds: [achievementKind],
   });
   await createThings(environment.platform.database);
   mara = await environment.signIn("Owner", "Mara");
@@ -42,7 +42,7 @@ const publishSettings = async (values: object) => {
   return readPublication(await mara.publish("settings", SETTINGS_ID, settingsVersion));
 };
 const createItem = async (picture: string) =>
-  readSaved(await mara.create("items", { name: "Hat", rarity: "rare", picture })).id;
+  readSaved(await mara.create("achievements", { name: "Hat", rarity: "rare", picture })).id;
 describe("a picture", () => {
   // [test:content-management/fr-019#1]
   it("is stored under a name that nobody can guess, and needs its text before a publication", async () => {
@@ -82,7 +82,7 @@ describe("a picture", () => {
   it("can be decoration instead", async () => {
     const picture = readUploaded(await upload(mara, createPng(8, 8), { decorative: true }));
     const id = await createItem(picture.id);
-    expect(readPublication(await mara.publish("items", id, 1)).state).toBe("accepted");
+    expect(readPublication(await mara.publish("achievements", id, 1)).state).toBe("accepted");
   });
 
   // [test:content-management/fr-019-content#1]
@@ -152,36 +152,36 @@ describe("a picture", () => {
     const picture = readUploaded(await upload(mara, createPng(8, 8), { alt: "Yarn" }));
     const id = await createItem(picture.id);
     environment.line.set("silent");
-    await mara.publish("items", id, 1);
+    await mara.publish("achievements", id, 1);
     environment.line.set("open");
     expect((await mara.write("DELETE", `/pictures/${picture.id}`)).status).toBe(409);
   });
 
   // [test:content-management/fr-019-withdrawn#1]
-  it("stays after its item was withdrawn, because owners still see it", async () => {
+  it("stays after its achievement was withdrawn, because owners still see it", async () => {
     const [last, earlier] = [
       readUploaded(await upload(mara, createPng(8, 8), { alt: "New" })),
       readUploaded(await upload(mara, createPng(8, 8), { alt: "Old" })),
     ];
     const id = await createItem(earlier.id);
-    await mara.publish("items", id, 1);
-    await mara.save("items", id, { version: 1, picture: last.id });
-    await mara.publish("items", id, 2);
-    const withdrawn = readPublication(await mara.publish("items", id, 2, "withdraw"));
+    await mara.publish("achievements", id, 1);
+    await mara.save("achievements", id, { version: 1, picture: last.id });
+    await mara.publish("achievements", id, 2);
+    const withdrawn = readPublication(await mara.publish("achievements", id, 2, "withdraw"));
     expect(withdrawn).toMatchObject({ state: "accepted", operation: "withdraw" });
 
     const refused = await mara.write("DELETE", `/pictures/${last.id}`);
     expect(refused.status).toBe(409);
-    expect(readMessage(refused)).toBe(`Players see this picture in: item ${id}`);
+    expect(readMessage(refused)).toBe(`Players see this picture in: achievement ${id}`);
     expect((await mara.write("DELETE", `/pictures/${earlier.id}`)).status).toBe(200);
   });
 
   it("gets another version of its document when its text changes after the publication", async () => {
     const picture = readUploaded(await upload(mara, createPng(8, 8), { alt: "Yarm" }));
     const id = await createItem(picture.id);
-    await mara.publish("items", id, 1);
+    await mara.publish("achievements", id, 1);
     await mara.save("pictures", picture.id, { alt: "Yarn" });
-    const published = readPublication(await mara.publish("items", id, 1));
+    const published = readPublication(await mara.publish("achievements", id, 1));
     expect(published).toMatchObject({ state: "accepted", version: 2 });
   });
 });

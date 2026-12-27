@@ -44,7 +44,10 @@ interface GameCatalog {
   requirePlayableGame(tx: Transaction, gameId: string): Promise<PlayableGame>;
   gameVersion(tx: Database, gameId: string, version: number): Promise<GameVersion | undefined>;
   publishedGames(tx: Database): Promise<PublishedGame[]>;
-  gameTitles(tx: Database, gameIds: readonly string[]): Promise<ReadonlyMap<string, GameTitle>>;
+  readonly gameTitles: (
+    tx: Database,
+    gameIds: readonly string[],
+  ) => Promise<ReadonlyMap<string, GameTitle>>;
   /** Tells the operator about published games that nobody sees. */
   warnAboutUntrustedGames(): Promise<void>;
 }

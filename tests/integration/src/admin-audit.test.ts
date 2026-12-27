@@ -131,19 +131,19 @@ describe("The audit of the platform", () => {
   const publish = async (id: string, version: number, document: object | null) =>
     platform
       .callAs()
-      .send("PUT", `/internal/v1/definitions/item/${id}/versions/${version}`, { document });
+      .send("PUT", `/internal/v1/definitions/achievement/${id}/versions/${version}`, { document });
 
   // [test:content-management/fr-020#1]
   it("has each kind of action, and can be filtered", async () => {
     const jonas = { sub: newId(), name: "Jonas" };
     const { id: player, email } = await platform.createPlayer();
-    const [item, tournament] = [newId(), tournaments.newTournament()];
+    const [achievement, tournament] = [newId(), tournaments.newTournament()];
     const mara = platform.callAs();
     const start = platform.now().toISOString().slice(0, 10);
 
-    await publish(item, 1, { name: "Cap", rarity: "common" });
-    await publish(item, 2, { name: "Taken", rarity: "common" });
-    await publish(item, 3, null);
+    await publish(achievement, 1, { name: "Cap", rarity: "common" });
+    await publish(achievement, 2, { name: "Taken", rarity: "common" });
+    await publish(achievement, 3, null);
     await mara.search("email", email);
     await mara.command(`/players/${player}/block`, { endsAt: null });
     await mara.command(`/players/${player}/unblock`, {});
@@ -248,7 +248,7 @@ describe("The audit of the platform", () => {
       {
         action: "definition.publish",
         administrator: { name: administrator.name },
-        target: { type: "item", id },
+        target: { type: "achievement", id },
         result: "version_outdated",
         details: { version: 3, currentVersion: 4 },
       },

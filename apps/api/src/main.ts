@@ -61,7 +61,12 @@ const outbox = createOutbox({
   payloads: domainEventPayloads,
 });
 
-const { gameCatalog, kinds } = createDefinitionModules({ database, logger, clock, config });
+const { gameCatalog, content, kinds } = createDefinitionModules({
+  database,
+  logger,
+  clock,
+  config,
+});
 
 /** What the history of a wallet calls its games. Tournaments (021) add their line. */
 const names: SubjectNames = {
@@ -175,6 +180,7 @@ const app = createApp({
       identity.routes,
       walletRoutes,
       gameCatalog.routes,
+      content.routes,
       shop.routes,
       exchange.routes,
       dailyRewards.routes,
@@ -198,6 +204,7 @@ const internalServer = startInternalServer({
 });
 outbox.start();
 booksCheck.start();
+content.start();
 const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
 void gameCatalog.warnAboutUntrustedGames();
@@ -213,6 +220,7 @@ const shutdown = createShutdown({
     outbox.stop,
     identity.stop,
     booksCheck.stop,
+    () => Promise.resolve(content.stop()),
     retention.stop,
     () => database.destroy(),
     () => {

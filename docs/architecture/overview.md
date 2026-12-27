@@ -61,6 +61,7 @@ beads. Without a ticket, the Game Server offers a demo that nobody else hears of
 flowchart TD
   web[apps/web] --> contracts & host[game-host] & protocol[game-protocol] & ui & reports[error-reports]
   api[apps/api] --> contracts & database & protocol & reports & tickets[game-tickets]
+  cms[apps/cms] --> contracts & reports
   rules[apps/game-server] --> contracts & reports & tickets & play[play-protocol] & module[game-module] & modules
   demo[apps/game-demo] --> host & rules
   sandbox[apps/game-sandbox] --> sdk[game-sdk] & reports
@@ -90,9 +91,9 @@ apps/api/src/modules/<capability>/
 
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
-`administration` what the CMS publishes and commands, with the switches and the audit, `shop` the items with their prices and owners,
-`exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, and `game-sessions` so far only the question whether a paid
-session is open.
+`administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
+their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, and `game-sessions` so far
+only the question whether a paid session is open.
 
 Only `shop` decides who owns an item. Another module that gives one calls `grantItem` in its own transaction, after it has locked the account and then
 the wallet. Whoever has the item gets stitches instead. The starter set and the rewards of the first levels come with the platform, as definitions in
@@ -121,6 +122,23 @@ connection. A page only renders its content, with one `<h1>`.
 A destination whose feature does not exist yet has a page that says so. With `WEB_TEST_PAGES=true`, `/test/parts` shows every shared part, and `/en-XA`
 shows the pages in a language that marks each text. Both are refused in production. The design is in [the plan of the feature](../../specs/025-app-shell/plan.md).
 
+## Public content and who may keep it
+
+The module `content` decides which banners and promo tiles a visitor gets. The web application asks all sources of a page at the same time, waits at most 2 seconds
+for each, and keeps the answers that are the same for everybody in memory: fresh for 30 seconds, and for one hour as a stand-in while the API is down. What the API says
+about a player is never kept.
+
+| Decision | Where |
+|---|---|
+| `Cache-Control` of every answer. A page is private unless its loader says that it is the same for all guests | `apps/web/src/features/caching/cache-policy.ts`, applied in `server.ts` |
+| What a page for guests may know: its address, and no cookie or language of the browser | The same |
+| Which pages search engines may list. Every other one says `noindex` | `apps/web/src/features/search-engines/listing.ts` |
+| Title, description, canonical address, data for shared links | `describe-page.ts` next to it. A new listed page uses `describeListedPage` |
+| Copies of public answers | `apps/web/src/features/public-content` |
+
+A new page that others may keep calls `describeFreshness` in its loader. `/live` says that the process answers, and nothing about the API.
+The design is in [the plan of the feature](../../specs/024-lobby-content/plan.md).
+
 ## The CMS
 
 `apps/cms` is Payload CMS with a schema of its own. It holds drafts, administrators, roles and schedules, and decides nothing about players or their value.
@@ -134,7 +152,7 @@ that names the person and their permissions, and the API checks it again. [The c
 | Pages for players, tournaments, switches and the audit | `apps/cms/src/views` |
 | Endpoints behind these pages, and the client of the API | `apps/cms/src/platform` |
 
-Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists.
+Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists. In production it is a [command of the operator](../infrastructure/deployment.md#the-first-release-of-the-cms).
 All others are invited in the panel. There are two audits, one in each schema, because an entry is written in the transaction of what it describes. The CMS never writes a reason about a player.
 
 ## Games
@@ -156,7 +174,7 @@ Memory Grid is the first game. Its client in `games/memory-grid` draws the last 
 
 ## Designed and not built
 
-The features 003 to 024, 026 and 028 have specifications, plans and tasks, and no code. Feature 025 is built except for active boosters in the header, the notice of the operator
+The head of each specification says what is not implemented yet. Feature 025 is built except for active boosters in the header, the notice of the operator
 and its contact address. They change this picture as follows:
 
 | Today | Designed | Record, proposed |

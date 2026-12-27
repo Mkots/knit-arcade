@@ -1,6 +1,7 @@
-import type { GameDocument, PublicPicture } from "@knit-arcade/contracts";
+import type { GameDocument, LOCALES, PublicPicture } from "@knit-arcade/contracts";
 
-import type { Locale } from "./read-catalog.ts";
+/** A language of the platform. */
+export type Locale = (typeof LOCALES)[number];
 
 /** Turns a picture of a document into the one that a browser gets. */
 export function createPictures(mediaUrl: string, locale: Locale) {

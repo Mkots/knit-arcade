@@ -13,7 +13,7 @@ import { z } from "zod";
 import {
   createPng,
   type Environment,
-  itemKind,
+  achievementKind,
   type Person,
   readCmsAudit,
   readId,
@@ -34,7 +34,7 @@ beforeAll(async () => {
       .filter(isDefinitionKind)
       .map((kind) => createThingKind({ kind })),
     // The collection of tournaments comes with their feature. Its rights are already there.
-    cmsKinds: [itemKind, { ...itemKind, kind: "tournament", slug: "tournaments" }],
+    cmsKinds: [achievementKind, { ...achievementKind, kind: "tournament", slug: "tournaments" }],
     operations: { transactionsForAdmin: refuse, sessionsForAdmin: refuse },
   });
   await createThings(environment.platform.database);
@@ -152,11 +152,13 @@ const actions: readonly Action[] = [
   ...onDocuments("games", "catalog.edit", "catalog.publish"),
   ...onDocuments("game-categories", "catalog.edit", "catalog.publish"),
   ...onDocuments("items", "rewards.edit", "rewards.publish"),
+  ...onDocuments("achievements", "rewards.edit", "rewards.publish"),
   ...onDocuments("tournaments", "tournaments.edit", "tournaments.publish"),
   {
-    name: "withdraw items",
+    name: "withdraw achievements",
     needs: "rewards.publish",
-    send: async (person) => person.write("POST", `/items/${unknown}/withdraw`, { version: 1 }),
+    send: async (person) =>
+      person.write("POST", `/achievements/${unknown}/withdraw`, { version: 1 }),
   },
   {
     name: "upload a picture",
@@ -252,7 +254,7 @@ it("gives each start role what the table of the specification says", async () =>
     expect(await findAllowed(direct, directActions), role).toEqual(
       expectAllowed(permissions, directActions),
     );
-    expect((await person.read("/items")).status, role).toBe(200);
+    expect((await person.read("/achievements")).status, role).toBe(200);
   }
 });
 
@@ -324,7 +326,7 @@ const answersForAll = (name: string) =>
 const isPreference = (name: string) => name.includes(" /payload-preferences/");
 
 it("has no address that does more without a permission than show documents", async () => {
-  readSaved(await mara.create("items", { name: "Cap", rarity: "common" }));
+  readSaved(await mara.create("achievements", { name: "Cap", rarity: "common" }));
   readSaved(await mara.create("settings", {}));
   readId(await upload(mara, createPng(2, 2), { alt: "A cap" }));
   await mara.create("roles", { name: "Nothing", permissions: [] });
@@ -336,8 +338,9 @@ it("has no address that does more without a permission than show documents", asy
   const documents = [
     "games",
     "game-categories",
-    "settings",
     "items",
+    "settings",
+    "achievements",
     "tournaments",
     "pictures",
     "publications",
@@ -351,11 +354,11 @@ it("has no address that does more without a permission than show documents", asy
   const own = ["get /administrators/", "get /administrators/:id", "get /administrators/count"];
   const known = new Set([...reading, ...own, "get /platform/switches"]);
   const open = await findOpen(noah.cookie);
-  expect(open).toContain("get /items/:id");
+  expect(open).toContain("get /achievements/:id");
   expect(
     open.filter((name) => !isPreference(name) && !answersForAll(name) && !known.has(name)),
   ).toEqual([]);
-  expect((await noah.read("/items")).status).toBe(200);
+  expect((await noah.read("/achievements")).status).toBe(200);
 
   const added = (await readCmsAudit(mara)).slice(before.length);
   expect(added.map(({ action, result }) => `${action} ${result}`)).toEqual([

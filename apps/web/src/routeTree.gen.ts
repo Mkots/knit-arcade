@@ -11,19 +11,24 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as LiveRouteImport } from './routes/live'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as RankingsRouteImport } from './routes/rankings'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RewardsRouteImport } from './routes/rewards'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
 import { Route as GamesGameIdRouteImport } from './routes/games.$gameId'
+import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as PlayGameIdRouteImport } from './routes/play.$gameId'
+import { Route as PreviewTokenRouteImport } from './routes/preview.$token'
 import { Route as TestDataRouteImport } from './routes/test.data'
 import { Route as TestPartsRouteImport } from './routes/test.parts'
 import { Route as TournamentsIndexRouteImport } from './routes/tournaments.index'
@@ -36,6 +41,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveRoute = LiveRouteImport.update({
+  id: '/live',
+  path: '/live',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -63,6 +73,11 @@ const RewardsRoute = RewardsRouteImport.update({
   path: '/rewards',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -76,6 +91,11 @@ const ShopRoute = ShopRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WalletRoute = WalletRouteImport.update({
@@ -98,9 +118,19 @@ const GamesGameIdRoute = GamesGameIdRouteImport.update({
   path: '/games/$gameId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PagesSlugRoute = PagesSlugRouteImport.update({
+  id: '/pages/$slug',
+  path: '/pages/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlayGameIdRoute = PlayGameIdRouteImport.update({
   id: '/play/$gameId',
   path: '/play/$gameId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviewTokenRoute = PreviewTokenRouteImport.update({
+  id: '/preview/$token',
+  path: '/preview/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TestDataRoute = TestDataRouteImport.update({
@@ -122,18 +152,23 @@ const TournamentsIndexRoute = TournamentsIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/live': typeof LiveRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/rankings': typeof RankingsRoute
   '/register': typeof RegisterRoute
   '/rewards': typeof RewardsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/settings': typeof SettingsRoute
   '/shop': typeof ShopRoute
   '/sign-in': typeof SignInRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wallet': typeof WalletRoute
   '/api/$': typeof ApiSplatRoute
   '/games/$gameId': typeof GamesGameIdRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/play/$gameId': typeof PlayGameIdRoute
+  '/preview/$token': typeof PreviewTokenRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
   '/games/': typeof GamesIndexRoute
@@ -142,18 +177,23 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/live': typeof LiveRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/rankings': typeof RankingsRoute
   '/register': typeof RegisterRoute
   '/rewards': typeof RewardsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/settings': typeof SettingsRoute
   '/shop': typeof ShopRoute
   '/sign-in': typeof SignInRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wallet': typeof WalletRoute
   '/api/$': typeof ApiSplatRoute
   '/games/$gameId': typeof GamesGameIdRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/play/$gameId': typeof PlayGameIdRoute
+  '/preview/$token': typeof PreviewTokenRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
   '/games': typeof GamesIndexRoute
@@ -163,18 +203,23 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/live': typeof LiveRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/rankings': typeof RankingsRoute
   '/register': typeof RegisterRoute
   '/rewards': typeof RewardsRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/settings': typeof SettingsRoute
   '/shop': typeof ShopRoute
   '/sign-in': typeof SignInRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/wallet': typeof WalletRoute
   '/api/$': typeof ApiSplatRoute
   '/games/$gameId': typeof GamesGameIdRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/play/$gameId': typeof PlayGameIdRoute
+  '/preview/$token': typeof PreviewTokenRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
   '/games/': typeof GamesIndexRoute
@@ -185,18 +230,23 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/live'
     | '/profile'
     | '/progress'
     | '/rankings'
     | '/register'
     | '/rewards'
+    | '/robots.txt'
     | '/settings'
     | '/shop'
     | '/sign-in'
+    | '/sitemap.xml'
     | '/wallet'
     | '/api/$'
     | '/games/$gameId'
+    | '/pages/$slug'
     | '/play/$gameId'
+    | '/preview/$token'
     | '/test/data'
     | '/test/parts'
     | '/games/'
@@ -205,18 +255,23 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/live'
     | '/profile'
     | '/progress'
     | '/rankings'
     | '/register'
     | '/rewards'
+    | '/robots.txt'
     | '/settings'
     | '/shop'
     | '/sign-in'
+    | '/sitemap.xml'
     | '/wallet'
     | '/api/$'
     | '/games/$gameId'
+    | '/pages/$slug'
     | '/play/$gameId'
+    | '/preview/$token'
     | '/test/data'
     | '/test/parts'
     | '/games'
@@ -225,18 +280,23 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/live'
     | '/profile'
     | '/progress'
     | '/rankings'
     | '/register'
     | '/rewards'
+    | '/robots.txt'
     | '/settings'
     | '/shop'
     | '/sign-in'
+    | '/sitemap.xml'
     | '/wallet'
     | '/api/$'
     | '/games/$gameId'
+    | '/pages/$slug'
     | '/play/$gameId'
+    | '/preview/$token'
     | '/test/data'
     | '/test/parts'
     | '/games/'
@@ -246,18 +306,23 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  LiveRoute: typeof LiveRoute
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
   RankingsRoute: typeof RankingsRoute
   RegisterRoute: typeof RegisterRoute
   RewardsRoute: typeof RewardsRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SettingsRoute: typeof SettingsRoute
   ShopRoute: typeof ShopRoute
   SignInRoute: typeof SignInRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WalletRoute: typeof WalletRoute
   ApiSplatRoute: typeof ApiSplatRoute
   GamesGameIdRoute: typeof GamesGameIdRoute
+  PagesSlugRoute: typeof PagesSlugRoute
   PlayGameIdRoute: typeof PlayGameIdRoute
+  PreviewTokenRoute: typeof PreviewTokenRoute
   TestDataRoute: typeof TestDataRoute
   TestPartsRoute: typeof TestPartsRoute
   GamesIndexRoute: typeof GamesIndexRoute
@@ -278,6 +343,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live': {
+      id: '/live'
+      path: '/live'
+      fullPath: '/live'
+      preLoaderRoute: typeof LiveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -315,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RewardsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -334,6 +413,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wallet': {
@@ -364,11 +450,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pages/$slug': {
+      id: '/pages/$slug'
+      path: '/pages/$slug'
+      fullPath: '/pages/$slug'
+      preLoaderRoute: typeof PagesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/play/$gameId': {
       id: '/play/$gameId'
       path: '/play/$gameId'
       fullPath: '/play/$gameId'
       preLoaderRoute: typeof PlayGameIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preview/$token': {
+      id: '/preview/$token'
+      path: '/preview/$token'
+      fullPath: '/preview/$token'
+      preLoaderRoute: typeof PreviewTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/test/data': {
@@ -398,18 +498,23 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  LiveRoute: LiveRoute,
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,
   RankingsRoute: RankingsRoute,
   RegisterRoute: RegisterRoute,
   RewardsRoute: RewardsRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SettingsRoute: SettingsRoute,
   ShopRoute: ShopRoute,
   SignInRoute: SignInRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   WalletRoute: WalletRoute,
   ApiSplatRoute: ApiSplatRoute,
   GamesGameIdRoute: GamesGameIdRoute,
+  PagesSlugRoute: PagesSlugRoute,
   PlayGameIdRoute: PlayGameIdRoute,
+  PreviewTokenRoute: PreviewTokenRoute,
   TestDataRoute: TestDataRoute,
   TestPartsRoute: TestPartsRoute,
   GamesIndexRoute: GamesIndexRoute,

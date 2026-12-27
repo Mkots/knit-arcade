@@ -1,14 +1,16 @@
 import { settingsKind } from "@knit-arcade/api/administration";
 import { createCatalogKinds } from "@knit-arcade/api/game-catalog";
+import { createItemKind } from "@knit-arcade/api/shop";
 import { documentKinds } from "@knit-arcade/cms";
 import { SETTINGS_ID } from "@knit-arcade/contracts";
+import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import {
   createPng,
   type Environment,
-  itemKind,
+  achievementKind,
   type Person,
   readPublication,
   readPublications,
@@ -25,6 +27,7 @@ import {
   newId,
   readError,
 } from "./platform-stand-ins.ts";
+import { describeItem } from "./shop-support.ts";
 
 const takenOverSchema = z.object({ takenOver: z.number() });
 const entriesSchema = z.object({
@@ -56,10 +59,15 @@ const examples: Readonly<Record<string, Example>> = {
     first: { contactEmail: "help@knit-arcade.test" },
     second: { notice: "Hello" },
   },
-  items: {
+  achievements: {
     inForce: { name: "From before", rarity: "rare" },
     first: { name: "Hat", rarity: "common" },
     second: { name: "Tall hat" },
+  },
+  items: {
+    inForce: describeItem(),
+    first: { name: "Pocket Badger", saleEndsAt: "2027-06-01T10:30:00.000Z" },
+    second: { description: "Keeps a spare thread.", saleEndsAt: null },
   },
   "game-categories": {
     inForce: { categoryId: "arcade", name: { en: "From before" }, position: 10 },
@@ -78,7 +86,7 @@ const readExample = (slug: string): Example => {
   if (example === undefined) throw new Error(`Add an example for ${slug}`);
   return example;
 };
-const kinds = [...documentKinds, itemKind].toSorted(
+const kinds = [...documentKinds, achievementKind].toSorted(
   (one, other) => Number(one.kind === "game") - Number(other.kind === "game"),
 );
 
@@ -91,12 +99,13 @@ beforeAll(async () => {
     platformKinds: [
       settingsKind,
       createThingKind(),
+      createItemKind({ clock: () => new Date(), logger: pino({ level: "silent" }) }),
       ...createCatalogKinds({
         clock: () => new Date(),
         origins: { trusted: [GAME_ORIGIN], platform: PLATFORM_ORIGIN },
       }),
     ],
-    cmsKinds: [itemKind],
+    cmsKinds: [achievementKind],
   });
   await createThings(environment.platform.database);
   mara = await environment.signIn("Owner", "Mara");
@@ -141,71 +150,84 @@ describe("the kinds of documents", () => {
   );
 
   it("can be duplicated into a new draft, unless there is exactly one", async () => {
-    const { id } = readSaved(await mara.create("items", { name: "Hat", rarity: "rare" }));
-    await mara.save("items", id, { version: 1, name: "Tall hat" });
-    const copy = await mara.write("POST", `/items/${id}/duplicate?depth=0`, {});
+    const { id } = readSaved(await mara.create("achievements", { name: "Hat", rarity: "rare" }));
+    await mara.save("achievements", id, { version: 1, name: "Tall hat" });
+    const copy = await mara.write("POST", `/achievements/${id}/duplicate?depth=0`, {});
     const duplicate = readSaved(copy);
     expect(duplicate.version).toBe(1);
     expect(duplicate.id).not.toBe(id);
     expect(copy.body).toMatchObject({ doc: { name: "Tall hat", rarity: "rare" } });
-    expect(readPublication(await mara.publish("items", duplicate.id, 1)).state).toBe("accepted");
+    expect(readPublication(await mara.publish("achievements", duplicate.id, 1)).state).toBe(
+      "accepted",
+    );
 
     const other = await mara.write("POST", `/settings/${SETTINGS_ID}/duplicate`, {});
     expect(other.status).toBeGreaterThanOrEqual(400);
   });
 
-  it("keep the picture of a shipped item until another one is chosen", async () => {
+  it("keep the picture of a shipped document until another one is chosen", async () => {
     const document = { name: "Cap", rarity: "common", picture: shippedPicture };
-    await caller.publish("item", shippedId, 1, document);
-    expect(await takeOver("items")).toBe(1);
+    await caller.publish("achievement", shippedId, 1, document);
+    expect(await takeOver("achievements")).toBe(1);
 
-    readSaved(await mara.save("items", shippedId, { version: 1, name: "Warm cap" }));
-    expect(readPublication(await mara.publish("items", shippedId, 2)).state).toBe("accepted");
-    expect(await readInForce("item", shippedId)).toMatchObject({
+    readSaved(await mara.save("achievements", shippedId, { version: 1, name: "Warm cap" }));
+    expect(readPublication(await mara.publish("achievements", shippedId, 2)).state).toBe(
+      "accepted",
+    );
+    expect(await readInForce("achievement", shippedId)).toMatchObject({
       version: 2,
       document: { name: "Warm cap", rarity: "common", picture: shippedPicture },
     });
 
-    // A copy is another item, to which this picture does not belong.
-    const copy = readSaved(await mara.write("POST", `/items/${shippedId}/duplicate?depth=0`, {}));
-    await mara.publish("items", copy.id, 1);
-    expect(await readInForce("item", copy.id)).toMatchObject({ document: { picture: null } });
+    // A copy is another document, to which this picture does not belong.
+    const copy = readSaved(
+      await mara.write("POST", `/achievements/${shippedId}/duplicate?depth=0`, {}),
+    );
+    await mara.publish("achievements", copy.id, 1);
+    expect(await readInForce("achievement", copy.id)).toMatchObject({
+      document: { picture: null },
+    });
 
     const own = readUploaded(await upload(mara, createPng(8, 8), { alt: "Mine" }));
-    readSaved(await mara.save("items", shippedId, { version: 2, picture: own.id }));
-    await mara.publish("items", shippedId, 3);
-    expect(await readInForce("item", shippedId)).toMatchObject({
+    readSaved(await mara.save("achievements", shippedId, { version: 2, picture: own.id }));
+    await mara.publish("achievements", shippedId, 3);
+    expect(await readInForce("achievement", shippedId)).toMatchObject({
       document: { picture: { path: own.path } },
     });
   });
 
   it("are not overwritten by what is in force", async () => {
-    const { id } = readSaved(await mara.create("items", { name: "Draft", rarity: "rare" }));
-    await caller.publish("item", id, 9, { name: "In force", rarity: "rare" });
+    const { id } = readSaved(await mara.create("achievements", { name: "Draft", rarity: "rare" }));
+    await caller.publish("achievement", id, 9, { name: "In force", rarity: "rare" });
     const withdrawn = newId();
-    await caller.publish("item", withdrawn, 1, { name: "Gone", rarity: "rare" });
-    await caller.publish("item", withdrawn, 2, null);
-    expect(await takeOver("items")).toBe(0);
-    expect((await mara.read(`/items/${id}`)).body).toMatchObject({ version: 1, name: "Draft" });
-    expect((await mara.read(`/items/${withdrawn}`)).status).toBe(404);
+    await caller.publish("achievement", withdrawn, 1, { name: "Gone", rarity: "rare" });
+    await caller.publish("achievement", withdrawn, 2, null);
+    expect(await takeOver("achievements")).toBe(0);
+    expect((await mara.read(`/achievements/${id}`)).body).toMatchObject({
+      version: 1,
+      name: "Draft",
+    });
+    expect((await mara.read(`/achievements/${withdrawn}`)).status).toBe(404);
   });
 
   it("are all taken over, however many there are", async () => {
     const ids = Array.from({ length: 60 }, newId);
     await Promise.all(
       ids.map((id, index) =>
-        caller.publish("item", id, 1, { name: `Shipped ${index}`, rarity: "rare" }),
+        caller.publish("achievement", id, 1, { name: `Shipped ${index}`, rarity: "rare" }),
       ),
     );
-    expect(await takeOver("items")).toBe(60);
+    expect(await takeOver("achievements")).toBe(60);
   });
 
   it("are only taken over with the right to edit, and while the platform answers", async () => {
     const support = await environment.signIn("Support");
-    expect((await support.write("POST", "/items/take-over")).status).toBe(403);
-    expect((await environment.send("/items/take-over", { method: "POST" })).status).toBe(403);
+    expect((await support.write("POST", "/achievements/take-over")).status).toBe(403);
+    expect((await environment.send("/achievements/take-over", { method: "POST" })).status).toBe(
+      403,
+    );
     environment.line.set("silent");
-    expect((await mara.write("POST", "/items/take-over")).status).toBe(503);
+    expect((await mara.write("POST", "/achievements/take-over")).status).toBe(503);
     environment.line.set("open");
   });
 
@@ -229,16 +251,18 @@ describe("the kinds of documents", () => {
 
   it("refuse a value outside of a closed list, and nothing that the form does not have", async () => {
     const outside = { name: "Hat", rarity: "legendary" };
-    const refused = await caller.publish("item", newId(), 1, outside);
+    const refused = await caller.publish("achievement", newId(), 1, outside);
     expect(readError(refused.body).details).toMatchObject({
       reasons: [{ field: "rarity", code: "not_in_list" }],
     });
-    expect((await mara.create("items", outside)).status).toBe(400);
+    expect((await mara.create("achievements", outside)).status).toBe(400);
     const created = readSaved(
-      await mara.create("items", { name: "Hat", rarity: "rare", price: 5 }),
+      await mara.create("achievements", { name: "Hat", rarity: "rare", price: 5 }),
     );
-    expect(readPublication(await mara.publish("items", created.id, 1)).state).toBe("accepted");
-    expect((await readInForce("item", created.id))?.document).not.toHaveProperty("price");
+    expect(readPublication(await mara.publish("achievements", created.id, 1)).state).toBe(
+      "accepted",
+    );
+    expect((await readInForce("achievement", created.id))?.document).not.toHaveProperty("price");
   });
 
   it("can be empty in the settings", async () => {

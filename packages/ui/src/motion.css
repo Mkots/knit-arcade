@@ -32,8 +32,15 @@
 @utility parallax {
   @supports (animation-timeline: view()) {
     animation: drift linear both;
-    animation-timeline: view();
+    animation-timeline: var(--parallax-timeline, view());
   }
+}
+
+/* Around a list that scrolls sideways, whose layers would otherwise follow the list and not the page. */
+@utility parallax-area {
+  --parallax-timeline: --parallax-area;
+
+  view-timeline: --parallax-area block;
 }
 
 /*

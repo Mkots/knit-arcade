@@ -35,7 +35,7 @@ The token of Pier is only there.
 }
 ```
 
-The applications are `api`, `web`, `sandbox`, `ui` and `jobs`. An unaffected one keeps the entry of the release before. Its image carries
+The applications are `api`, `game-server`, `cms` as soon as its version of Payload may run in production, `web`, `memory-grid`, `sandbox`, `ui` and `jobs`. An unaffected one keeps the entry of the release before. Its image carries
 the commit in the label `org.opencontainers.image.revision`.
 
 ## Deployment tag

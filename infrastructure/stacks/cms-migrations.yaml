@@ -1,0 +1,51 @@
+# Brings the schema of the content management up to date, once for each release, for the same reason as migrations.yaml.
+services:
+  migrate:
+    image: "{{image}}"
+    env_file: []
+    command:
+      - node
+      - dist/commands/migrate.js
+    environment:
+      CMS_DATABASE_URL: postgres://knit_cms:${POSTGRES_CMS_PASSWORD}@10.87.10.2:5432/knit_arcade
+      CMS_ORIGIN: https://cms.knit-arcade.win
+      CMS_SECRET: ${CMS_SECRET}
+      INTERNAL_API_URL: http://10.87.11.2:4001
+      ADMIN_PROOF_KEY_ID: cms-1
+      ADMIN_PROOF_PRIVATE_KEY: ${ADMIN_PROOF_PRIVATE_KEY}
+      ASSETS_ENDPOINT: http://pier-knit-arcade-storage-rustfs-1:9000
+      ASSETS_BUCKET: knit-arcade-assets
+      ASSETS_ACCESS_KEY: ${STORAGE_CMS_USER}
+      ASSETS_SECRET_KEY: ${STORAGE_CMS_PASSWORD}
+    # Fixed, see api.yaml.
+    networks:
+      data: { ipv4_address: 10.87.10.15 }
+    read_only: true
+    cap_drop:
+      - ALL
+    mem_limit: 384m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    env_file: []
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+networks:
+  # Pier removes external networks of other stacks, except in this form on one line, here and at the services.
+  data: { name: knit-arcade-data, external: true }
