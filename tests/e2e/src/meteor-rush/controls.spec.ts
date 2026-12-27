@@ -13,7 +13,11 @@ async function measureField(page: Page) {
 // [test:meteor-rush/fr-012#1]
 test.describe("The ship is steered with keys, a mouse and a finger", () => {
   test("with the arrow keys and with A and D", async ({ page }) => {
-    const { commands } = await openInStandIn(page);
+    const { commands, game } = await openInStandIn(page, { isFocused: false });
+    // A key only reaches the game when its frame has the focus, and the game says so.
+    await expect(game.getByText("Click the field, then hold ← → or A D")).toBeVisible();
+    await fieldOf(game).focus();
+    await expect(game.getByText("Hold ← → or A D", { exact: true })).toBeVisible();
     for (const [index, [key, x]] of [
       ["ArrowLeft", 0],
       ["ArrowRight", 360],

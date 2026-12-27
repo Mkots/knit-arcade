@@ -13,6 +13,7 @@ export const en = {
   // The controls, before the first command.
   controls: "How to play",
   controlsKeys: "Hold ← → or A D",
+  controlsKeysFirst: "Click the field, then hold ← → or A D",
   controlsPointer: "Or move the mouse, or drag a finger",
   controlsGoal: "Avoid meteors and collect stars.",
   controlsSight: "You need to see the field to play this game.",

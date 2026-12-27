@@ -124,7 +124,11 @@ function listenToPlayer(): void {
     if (controls.press(event.code)) event.preventDefault();
   });
   window.addEventListener("keyup", ({ code }) => controls.release(code));
-  window.addEventListener("blur", () => controls.loseFocus());
+  window.addEventListener("blur", () => {
+    controls.loseFocus();
+    render();
+  });
+  window.addEventListener("focus", render);
   for (const type of ["pointerdown", "keydown"]) {
     window.addEventListener(type, () => sounds.unlock(), { capture: true });
   }

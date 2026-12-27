@@ -19,10 +19,11 @@ export function createGuide(): Guide {
     show: (isVisible, texts) => {
       // It still describes the field for assistive technology when it is hidden.
       element.hidden = !isVisible;
-      const { controlsKeys, controlsPointer, controlsGoal, controlsSight } = texts;
+      const { controlsPointer, controlsGoal, controlsSight } = texts;
       setText(title, texts.controls);
       for (const [index, text] of [
-        controlsKeys,
+        // Without the focus, no key arrives here.
+        document.hasFocus() ? texts.controlsKeys : texts.controlsKeysFirst,
         controlsPointer,
         controlsGoal,
         controlsSight,

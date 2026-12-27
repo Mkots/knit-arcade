@@ -51,7 +51,7 @@ test.describe("All controls and messages work with a keyboard and a screen reade
     // The explanation belongs to the field, and says what is needed.
     await expect(fieldOf(game)).toHaveRole("application");
     await expect(fieldOf(game)).toHaveAccessibleDescription(
-      /Hold ← → or A D.*You need to see the field to play this game/,
+      /hold ← → or A D.*You need to see the field to play this game/,
     );
 
     await show({ step: 100, lives: 2, hits: 1 });
