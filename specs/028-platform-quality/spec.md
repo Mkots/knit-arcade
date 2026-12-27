@@ -6,12 +6,12 @@
 
 **Status**: In implementation. Review by a person is open
 
-**Not implemented yet**: FR-001, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-017, FR-018, FR-019, FR-020, FR-021, SC-001, SC-002
+**Not implemented yet**: FR-001, FR-004, FR-005, FR-017, FR-018, FR-019, FR-020, SC-002
 
 **Input**: The brief of the owner: one server carries 100 people who play at the same time, pages have budgets for Core Web Vitals and
 Lighthouse, and the economy is checked with properties, simulations and load tests.
 
-> No load test, page measurement or simulation of this specification has run yet. Its limits are targets, and its descriptions of players are hypotheses.
+> No complete load test and no simulation of this specification has run yet. Their limits are targets, and the descriptions of players are hypotheses.
 
 ## Goal and Scope
 

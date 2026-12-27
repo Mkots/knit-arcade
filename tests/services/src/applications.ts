@@ -58,7 +58,7 @@ interface Applications extends AsyncDisposable {
 }
 
 /** What decides about games, for the API and for the command that publishes definitions. */
-export function describeCatalogSettings({ web, media }: Addresses) {
+export function describeCatalogSettings({ web, media }: Pick<Addresses, "web" | "media">) {
   return { WEB_ORIGIN: web, TRUSTED_GAME_ORIGINS: media, MEDIA_PUBLIC_URL: `${media}/media` };
 }
 

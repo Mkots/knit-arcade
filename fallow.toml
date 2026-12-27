@@ -156,6 +156,8 @@ allow = [
   "games/memory-grid/messages",
   "games/meteor-rush/messages",
   "games/dungeon-run/messages",
+  "games/memory-grid/server",
+  "games/meteor-rush/server",
   "games/dungeon-run/server",
   "play-protocol",
   "jobs",

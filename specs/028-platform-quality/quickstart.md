@@ -6,7 +6,7 @@
 |---|---|---|
 | 1. Fast checks | `pnpm check` | Exit 0. Properties ran with 200 cases |
 | 2. Repeat a failed property | `PROPERTY_SEED=<seed> PROPERTY_PATH=<path> pnpm --filter @knit-arcade/api test:unit` | The same failure. Do not use this report for the gate |
-| 3. Small runs of all tools | `pnpm test:quality` | Exit 0. Simulation, pages and load each say `size: small` |
+| 3. Small runs of all tools | `pnpm test:quality` | Exit 0 |
 | 4. Script budgets | `pnpm build && pnpm quality:scripts` | A line for each page with size and budget. Exit 0 |
 | 5. Full simulation | `pnpm quality:simulation` | `reports/quality/simulation.json` with 10 seeds, 22 changed numbers and 3 exploitations. Exit 0 only if every limit is met |
 | 6. Full laboratory of pages | `pnpm quality:pages` | `reports/quality/pages.json` with 5 runs for each page and device |

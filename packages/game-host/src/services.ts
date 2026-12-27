@@ -50,6 +50,9 @@ export interface SavedGames {
   ) => Promise<Answer<MethodResults["storage.save"]>>;
 }
 
+/** The quests and achievements of the signed-in player for the game of the frame. */
+export type ListProgress = () => Promise<Answer<MethodResults["progress.list"]>>;
+
 /** The paid session of one frame, as the platform sees it. The page knows its identifier, and the game never does. */
 export interface PaidSession {
   /** Charges the stake, or finds the session that this choice has charged before. Repeating it charges nothing. */
