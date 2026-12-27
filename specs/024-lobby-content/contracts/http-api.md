@@ -28,7 +28,7 @@ Like every path below `/v1`, they are only answered with the key of the gateway.
 | `promotions` | 0 to 4, in order |
 
 Each entry has `id`, `title`, `text`, for a banner also `button` and `pictures`, for a tile `picture`, and `target`. A target is `{ "kind", "path" }` with a path of the web application. Every picture is
-`{ url, width, height, alt }`, as the [shared rules](../../../docs/design/contracts.md#shared-rules) say. Neither priority, audience, levels nor times are in the answer. Tournaments, games, quests, calendar and refill come from the contracts of their owners.
+`{ url, width, height, alt }`, with `small` if it has a version for small screens, as the [shared rules](../../../docs/design/contracts.md#shared-rules) say. Neither priority, audience, levels nor times are in the answer. Tournaments, games, quests, calendar and refill come from the contracts of their owners.
 
 ```json
 {

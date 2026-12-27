@@ -34,7 +34,7 @@ Exactly the offered games, in the order in which they are shown, and the categor
 
 | Field | Rule |
 |---|---|
-| Picture | `{ url, width, height, alt }` everywhere. `url` is the complete public address: `MEDIA_PUBLIC_URL` and the `path` of the [definition](definitions.md) |
+| Picture | `{ url, width, height, alt }` everywhere. `url` is the complete public address: `MEDIA_PUBLIC_URL` and the `path` of the [definition](definitions.md). `small` with `{ url, width, height }` is there if the picture has a version for small screens |
 | `categories` | Ordered by position, then name in the language of the answer, then identifier. Empty without a game |
 | `games` | Ordered by position, then title in the language of the answer, then identifier. All in one answer |
 | `alt` | Text, or `null` for a decorative picture |

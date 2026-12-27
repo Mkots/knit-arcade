@@ -1,6 +1,7 @@
 import type { Promotion } from "@knit-arcade/contracts";
 import type { ReactElement } from "react";
 
+import { Picture } from "../pictures/picture.tsx";
 import { PlatformLink } from "./platform-link.tsx";
 
 /** Smaller announcements below the games. */
@@ -18,14 +19,7 @@ export function Promotions({
           className="group rounded-patch bg-linen shadow-patch relative flex flex-col overflow-hidden"
         >
           <div className="bg-season-soft relative aspect-3/2 overflow-hidden">
-            <img
-              src={picture.url}
-              width={picture.width}
-              height={picture.height}
-              alt={picture.alt ?? ""}
-              loading="lazy"
-              className="cover-drift"
-            />
+            <Picture picture={picture} loading="lazy" className="cover-drift" />
           </div>
           <div className="flex flex-col gap-2 p-4">
             <h3 className="text-lg font-bold">

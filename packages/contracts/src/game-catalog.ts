@@ -64,6 +64,8 @@ export const publicPictureSchema = z.object({
   url: z.url(),
   width: z.int(),
   height: z.int(),
+  /** For small screens. */
+  small: z.object({ url: z.url(), width: z.int(), height: z.int() }).optional(),
   alt: z.string().nullable(),
 });
 

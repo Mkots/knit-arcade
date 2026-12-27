@@ -4,7 +4,9 @@ import { LOCALES } from "@knit-arcade/contracts";
 import { postgresAdapter, sql } from "@payloadcms/db-postgres";
 import { uniqueIndex } from "@payloadcms/db-postgres/drizzle/pg-core";
 import { s3Storage } from "@payloadcms/storage-s3";
+import { sharpTransformer } from "@payloadcms/transformer-sharp";
 import { buildConfig, type SanitizedConfig } from "payload";
+import sharp from "sharp";
 
 import { ADMINISTRATORS, createAdministrators } from "./administrators/administrators.ts";
 import { createRoles } from "./administrators/roles.ts";
@@ -26,7 +28,7 @@ import { seasons } from "./documents/kinds/seasons.ts";
 import { settings } from "./documents/kinds/settings.ts";
 import { tournaments } from "./documents/kinds/tournaments.ts";
 import { reportFailure } from "./error-reports.ts";
-import { createPictures, MAX_PICTURE_BYTES } from "./pictures/collection.ts";
+import { createPictures, MAX_PICTURE_BYTES, SMALL_PICTURE } from "./pictures/collection.ts";
 import { createPlatformClient } from "./platform/client.ts";
 import { createPlatformEndpoints } from "./platform/endpoints.ts";
 import { publications } from "./publications/collection.ts";
@@ -101,6 +103,9 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
       // The parser counts a file as too large when it reaches the limit, and not when it exceeds it.
       limits: { fileSize: MAX_PICTURE_BYTES + 1 },
       responseOnLimit: "A picture has at most 5 MB",
+      transformers: [
+        sharpTransformer({ sharp, collections: { pictures: { variants: [SMALL_PICTURE] } } }),
+      ],
     },
     db: postgresAdapter({
       // Idle connections do not keep a process alive whose server has stopped.

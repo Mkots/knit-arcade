@@ -182,6 +182,9 @@ read, write and delete below `public/cms/`. A deletion looks for the path in the
 accepted version of every document, and in those that are waiting, scheduled, being sent or failed without a check. For `item` and `achievement` the last accepted document that was not a withdrawal counts, because owners of a withdrawn item and players with a tier still see its picture. `publications`
 keeps these documents. A shipped picture is no file of the CMS and cannot be deleted here.
 
+The transformer of Payload for Sharp makes the smaller version during the upload, as WebP with quality 75, and Payload deletes it together with the picture. The web application chooses by the width of the window and not by
+`srcset` with widths, because a phone with three pixels per point would then load the large picture. [The reasons](research.md#a-smaller-version-of-each-picture) have the measurements.
+
 ### Views of our own
 
 In the panel: "Players" with search, histories and commands, "Tournaments" with cancelling, "Switches", "Audit" with two tabs. They call endpoints of the CMS, which check the permission, sign a proof and pass the answer on. Nothing is stored.
@@ -235,6 +238,9 @@ publication without an answer for 15 minutes. Errors of the CMS go to a project 
 | The cancelling of a tournament is not possible for the moment and is repeated with the same key | The error undoes the transaction with its key |
 | An exchange lies at the border of a page with 50 transactions | A page counts transactions, not entries |
 | The picture of a withdrawn item is deleted | Search in the last accepted documents that were not a withdrawal |
+| A picture is 639 pixels wide | The transformer never enlarges |
+| A picture is cut off behind its header | The transformer reads the whole picture before Payload stores anything |
+| A phone shows a picture without a smaller version | `Picture` in the web application leaves out the `source` |
 | Version 3 arrives after version 4 was accepted and is refused | A conflict writes its entry before the answer |
 | The transaction of an adjustment fails after the ledger was written | Ledger, answer and audit are one transaction |
 

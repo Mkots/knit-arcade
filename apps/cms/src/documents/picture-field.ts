@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { storedPath } from "../pictures/collection.ts";
 
-const pictureRowSchema = z.object({
+const fileShape = {
   prefix: z.string(),
   _objectKey: z.string(),
   filename: z.string(),
@@ -12,7 +12,17 @@ const pictureRowSchema = z.object({
   filesize: z.number(),
   width: z.number(),
   height: z.number(),
+};
+/** All of its columns are empty for a picture without a smaller version. */
+const smallFileSchema = z.object(fileShape);
+
+const pictureRowSchema = z.object({
+  ...fileShape,
   decorative: z.boolean().nullish(),
+  variants: z
+    .object({ small: z.record(z.string(), z.unknown()).nullish() })
+    .nullish()
+    .transform((variants) => smallFileSchema.safeParse(variants?.small).data ?? null),
   // Inside of a localized text, Payload fills in only the language of this text.
   alt: z
     .preprocess(
@@ -50,6 +60,14 @@ export function keepPicture(name: string, picture: JsonValue): Record<string, Js
   return { [keptName(name)]: picture };
 }
 
+const describeFile = (file: z.infer<typeof smallFileSchema>) => ({
+  path: storedPath(file),
+  width: file.width,
+  height: file.height,
+  type: file.mimeType,
+  bytes: file.filesize,
+});
+
 /** The picture as a document carries it, filled from the stored file. */
 export function readPicture(
   row: unknown,
@@ -61,16 +79,15 @@ export function readPicture(
     return { picture: z.json().parse(fields[keptName(name)] ?? null), reasons: [] };
 
   const stored = pictureRowSchema.parse(chosen);
+  const small = stored.variants;
   const text = stored.alt?.en ?? "";
   const alt = stored.decorative === true || text === "" ? null : { en: text };
   const isDescribed = alt !== null || stored.decorative === true;
   return {
     picture: {
-      path: storedPath(stored),
-      width: stored.width,
-      height: stored.height,
-      type: stored.mimeType,
-      bytes: stored.filesize,
+      ...describeFile(stored),
+      // A version that is not lighter helps nobody.
+      ...(small !== null && small.filesize < stored.filesize && { small: describeFile(small) }),
       alt,
     },
     reasons: isDescribed
