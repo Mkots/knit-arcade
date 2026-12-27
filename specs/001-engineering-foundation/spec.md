@@ -339,6 +339,16 @@ A check MUST fail if a file contains a secret, and MUST pass on the examples tha
 
 Needs: impl, test
 
+#### FR-027: Designed requirements
+
+`req:engineering-foundation/fr-027#1`
+
+A specification MAY mark a whole feature, or single requirements by name, as not implemented yet. The checks of links and of evidence MUST NOT
+demand code and tests of a marked requirement. They MUST demand both of every other requirement, and MUST fail if a marked requirement has
+code or a test, if a mark names no requirement, or if a marked requirement has any other defect.
+
+Needs: impl, test, test:engineering-foundation/fr-027-refused
+
 ### Key Entities
 
 - **Game manifest**: Describes a game to the platform: identifier, title, address, protocol versions and capabilities.
