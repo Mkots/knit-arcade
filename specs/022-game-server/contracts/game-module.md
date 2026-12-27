@@ -6,9 +6,9 @@
 | **Version** | 1, as the constant `GAME_MODULE_CONTRACT`. A module names the version that it implements |
 | **Owner** | game-server (022). The rules belong to each game |
 | **Rights** | The module gets the seed, commands and time. It uses no network, clock, randomness, files or settings of its own |
-| **State** | Designed, not built |
+| **State** | Built in `packages/game-module`. Only the counter game of the tests implements it |
 
-`packages/game-module` will have these types, the random numbers and the shared tests. The server part of a game is a package of its own in `games/<id>/server`, for example
+`packages/game-module` has these types, the random numbers and the shared tests. The server part of a game is a package of its own in `games/<id>/server`, for example
 `@knit-arcade/meteor-rush-server`. Its export `.` has the module as default, and its export `./messages` the schemas of its command and its view and the version of the
 module. The client of the game imports `./messages` and nothing else from there. The Game Server lists the modules in `apps/game-server/src/registry.ts`.
 
@@ -98,8 +98,8 @@ There is no repetition: a failed paid session is refunded.
 
 ## Shared tests
 
-`describeGameModule(module, { play, commands })` from `packages/game-module/testing` runs in the unit tests of each game. `play` is a program that plays to an end, and
-`commands` generates arbitrary commands. The tests check:
+`describeGameModule(module, { play, commands })` from `packages/game-module/testing` runs in the unit tests of each game. `play` is a program that plays to an end: it
+gets the view and returns the next command, or `undefined` to let one step of time pass. `commands` is an arbitrary of `fast-check` that generates valid commands, whether they make sense or not. The tests check:
 
 1. The same seed, commands and times give equal views and results, also after `structuredClone` of each state.
 2. No operation changes its arguments, uses `Date`, `Math.random`, `performance`, timers or the network, or returns a promise.

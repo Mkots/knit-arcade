@@ -24,9 +24,14 @@ name = "api"
 patterns = ["apps/api/**"]
 
 [[boundaries.zones]]
+name = "game-server"
+patterns = ["apps/game-server/**"]
+
+[[boundaries.zones]]
 name = "game-sandbox"
 patterns = ["apps/game-sandbox/**"]
 
+# The first matching zone counts. So the zone of games/<id>/server has to stand before the one of games/<id>.
 [[boundaries.zones]]
 name = "games/meteor-rush"
 patterns = ["games/meteor-rush/**"]
@@ -72,6 +77,14 @@ name = "game-tickets"
 patterns = ["packages/game-tickets/**"]
 
 [[boundaries.zones]]
+name = "play-protocol"
+patterns = ["packages/play-protocol/**"]
+
+[[boundaries.zones]]
+name = "game-module"
+patterns = ["packages/game-module/**"]
+
+[[boundaries.zones]]
 name = "ui"
 patterns = ["packages/ui/**"]
 
@@ -97,6 +110,9 @@ allow = [
   "game-sdk",
   "game-host",
   "game-tickets",
+  "game-server",
+  "game-module",
+  "play-protocol",
   "jobs",
   "operations",
   "properties",
@@ -109,6 +125,10 @@ allow = ["contracts", "error-reports", "game-host", "game-protocol", "ui"]
 [[boundaries.rules]]
 from = "api"
 allow = ["contracts", "database", "error-reports", "game-tickets", "properties"]
+
+[[boundaries.rules]]
+from = "game-server"
+allow = ["contracts", "error-reports", "game-module", "game-tickets", "play-protocol"]
 
 [[boundaries.rules]]
 from = "game-sandbox"
@@ -156,6 +176,14 @@ allow = []
 
 [[boundaries.rules]]
 from = "game-tickets"
+allow = []
+
+[[boundaries.rules]]
+from = "play-protocol"
+allow = []
+
+[[boundaries.rules]]
+from = "game-module"
 allow = []
 
 [[boundaries.rules]]
