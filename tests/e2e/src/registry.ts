@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { gameManifestSchema } from "@knit-arcade/game-protocol";
 import { z } from "zod";
 
-import { COUNTER, SANDBOX, WEB } from "./addresses.ts";
+import { COUNTER, MEMORY_GRID, SANDBOX, WEB } from "./addresses.ts";
 
 const directory = new URL("../.registry/", import.meta.url);
 const file = new URL("games.json", directory);
@@ -36,6 +36,13 @@ const INITIAL_ENTRIES: readonly unknown[] = [
     entryUrl: `${COUNTER}/`,
     protocolVersions: [1],
     capabilities: ["play"],
+  },
+  {
+    id: "memory-grid",
+    title: "Memory Grid",
+    entryUrl: `${MEMORY_GRID}/`,
+    protocolVersions: [1],
+    capabilities: ["play", "purchases", "progress", "preferences"],
   },
   { id: "incomplete", title: "A manifest without an address" },
   { ...sandbox, id: "stranger", entryUrl: "http://localhost:4999/" },
