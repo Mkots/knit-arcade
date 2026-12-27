@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { shortenNumber } from "./short-number.ts";
 
+// [test:app-shell/fr-006-short#1]
 describe("A balance on a small screen", () => {
   it.each([
     [0, undefined],

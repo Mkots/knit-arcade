@@ -1,4 +1,4 @@
-import { boostersSchema, calendarSchema } from "@knit-arcade/contracts";
+import { type Boosters, boostersSchema, calendarSchema } from "@knit-arcade/contracts";
 import type { z } from "zod";
 
 import { askForPlayer } from "../gateway/ask-on-server.server.ts";
@@ -11,10 +11,14 @@ const TIMEOUT_MS = 1000;
 export async function readRewardsOnServer(language: Language): Promise<InitialRewards> {
   const [calendar, boosters] = await Promise.all([
     read(`/calendar?locale=${language}`, calendarSchema),
-    read("/boosters", boostersSchema),
+    readBoostersOnServer(),
   ]);
   return { calendar, boosters };
 }
+
+/** The boosters alone, for the header of every page. */
+export const readBoostersOnServer = (): Promise<Boosters | undefined> =>
+  read("/boosters", boostersSchema);
 
 async function read<Schema extends z.ZodType>(
   path: `/${string}`,

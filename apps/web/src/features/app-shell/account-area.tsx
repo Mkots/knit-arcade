@@ -1,8 +1,8 @@
-import type { Account, Currency, Wallet } from "@knit-arcade/contracts";
+import type { Account, Boosters, Currency, Wallet } from "@knit-arcade/contracts";
 import { ProfileSymbol } from "@knit-arcade/ui";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement, useEffect } from "react";
+import type { ReactElement } from "react";
 
 import { accountLinkTexts } from "../../texts/account.ts";
 import { destinationTexts } from "../../texts/shell.ts";
@@ -11,26 +11,27 @@ import { useAccount, type Visitor } from "../account/account-query.ts";
 import { useLanguage, useTexts } from "../language/texts.ts";
 import { describeAmount } from "../wallet/amounts.ts";
 import { refreshWallet, walletQuery } from "../wallet/wallet-query.ts";
+import { ActiveBoosters } from "./active-boosters.tsx";
 import { closeMenu, PopoverMenu } from "./popover-menu.tsx";
 import { shortenNumber } from "./short-number.ts";
+import { useRefreshOnReturn } from "./use-refresh-on-return.ts";
 
 interface AccountAreaProps {
   readonly visitor: Visitor;
   /** What the server could read in time. */
   readonly wallet: Wallet | undefined;
+  readonly boosters: Boosters | undefined;
 }
 
-/**
- * Who the visitor is and what they have, in the header of every page. `impl:app-shell/fr-006` belongs here, as soon as it shows the active
- * boosters of the daily rewards as well.
- */
-export function AccountArea({ visitor, wallet }: AccountAreaProps): ReactElement | null {
+/** Who the visitor is and what they have, in the header of every page. */
+// [impl:app-shell/fr-006#1]
+export function AccountArea({ visitor, wallet, boosters }: AccountAreaProps): ReactElement | null {
   // During a failure, nobody knows whether a guest or a player looks at the page.
   if (visitor.status !== "known") return null;
   return (
     // On small screens, a row of its own below the menu.
     <div className="flex min-h-11 basis-full flex-wrap items-center justify-end gap-x-4 gap-y-1 lg:basis-auto">
-      <KnownVisitor initial={visitor.account} wallet={wallet} />
+      <KnownVisitor initial={visitor.account} wallet={wallet} boosters={boosters} />
     </div>
   );
 }
@@ -38,9 +39,9 @@ export function AccountArea({ visitor, wallet }: AccountAreaProps): ReactElement
 function KnownVisitor({
   initial,
   wallet,
-}: {
+  boosters,
+}: Omit<AccountAreaProps, "visitor"> & {
   readonly initial: Account | null;
-  readonly wallet: Wallet | undefined;
 }): ReactElement {
   const texts = useTexts(accountLinkTexts);
   const account = useAccount(initial);
@@ -49,6 +50,7 @@ function KnownVisitor({
     <>
       <span className="font-bold">{texts.greeting(account.nickname)}</span>
       <HeaderBalances initial={wallet} />
+      <ActiveBoosters initial={boosters} />
       <AccountMenu />
     </>
   );
@@ -92,21 +94,13 @@ function AccountMenu(): ReactElement {
 /** Both balances. After a failed request an older value may be wrong, so it is not shown either. */
 function HeaderBalances({ initial }: { readonly initial: Wallet | undefined }): ReactElement {
   const texts = useTexts(accountLinkTexts);
-  const client = useQueryClient();
   const { data, error } = useQuery({
     ...walletQuery,
     ...(initial !== undefined && { initialData: initial }),
     // The server has just read it. A page that gets the focus again asks again.
     refetchOnMount: false,
   });
-  useEffect(() => {
-    // The browser brought the page back from its memory.
-    const refresh = ({ persisted }: PageTransitionEvent): void => {
-      if (persisted) void refreshWallet(client);
-    };
-    addEventListener("pageshow", refresh);
-    return () => removeEventListener("pageshow", refresh);
-  }, [client]);
+  useRefreshOnReturn(refreshWallet);
 
   if (error !== null) return <span>{texts.balancesUnavailable}</span>;
   if (data === undefined) return <span className="text-bark">{texts.balancesPending}</span>;

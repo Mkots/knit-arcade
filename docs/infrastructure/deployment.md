@@ -156,8 +156,9 @@ It is removed with all other errors after 90 days.
 4. Add its project to [`errors.yaml`](../../infrastructure/stacks/errors.yaml), and its key to the credentials of `knit-arcade-errors`. The jobs
    need the key as well, for a restoration.
 5. Add it to [`production.json`](../../infrastructure/games/production.json) and its origin to `TRUSTED_GAME_ORIGINS` in
-   [`web.yaml`](../../infrastructure/stacks/web.yaml) and [`api.yaml`](../../infrastructure/stacks/api.yaml). The file has no effect on a game that
-   was ever published in the catalog.
+   [`web.yaml`](../../infrastructure/stacks/web.yaml) and [`api.yaml`](../../infrastructure/stacks/api.yaml). Both need the same list: the API refuses to publish a
+   game of another origin and hides one that is published already, and the web application opens no frame of it. The file has no effect on a game that was ever published in the
+   catalog.
 6. Move its name in the [contract](../../specs/002-production-infrastructure/contracts/domains.md) out of the reserved ones, and add it to the
    [check of production](../../infrastructure/operations/src/smoke.ts).
 7. After the merge: `pnpm infra:bootstrap`, then a release.

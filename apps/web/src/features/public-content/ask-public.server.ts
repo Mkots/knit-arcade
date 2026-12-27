@@ -33,9 +33,10 @@ export async function askPublic<Value>(
 /** Keeps the answers of one kind for all visitors. */
 export function keepAnswers<Value>(
   schema: z.ZodType<Value>,
+  timeoutMs?: number,
 ): (address: string) => Promise<PublicAnswer<Value>> {
   return createPublicCopy({
-    read: (address) => askPublic(address, schema),
+    read: (address) => askPublic(address, schema, timeoutMs === undefined ? {} : { timeoutMs }),
     now: Date.now,
     onOutdated: (ageSeconds) => console.warn("public copy used", { ageSeconds }),
   });

@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 
 import { loadVisitor } from "../features/account/account-query.ts";
 import { AppShell } from "../features/app-shell/app-shell.tsx";
+import { loadBoosters } from "../features/calendar/calendar-queries.ts";
 import { FooterLinks } from "../features/editorial-pages/footer-links.tsx";
 import { describeSettings } from "../features/error-reports/browser.ts";
 import { getReportSettings } from "../features/error-reports/get-report-settings.ts";
@@ -29,14 +30,15 @@ interface PageContext {
 
 export const Route = createRootRouteWithContext<PageContext>()({
   loader: async ({ context }) => {
-    const [reports, visitor, wallet, { site, isCurrent }] = await Promise.all([
+    const [reports, visitor, wallet, boosters, { site, isCurrent }] = await Promise.all([
       getReportSettings(),
       loadVisitor(),
       loadWallet(),
+      loadBoosters(),
       getSite({ data: context.language }),
     ]);
     if (!isCurrent) keepPrivate();
-    return { reports, visitor, wallet, site };
+    return { reports, visitor, wallet, boosters, site };
   },
   // The settings do not change while a page is open, and a change of the player loads a new one.
   staleTime: Infinity,
@@ -70,6 +72,7 @@ function RootDocument(): ReactElement {
         <AppShell
           visitor={Route.useLoaderData({ select: ({ visitor }) => visitor })}
           wallet={Route.useLoaderData({ select: ({ wallet }) => wallet })}
+          boosters={Route.useLoaderData({ select: ({ boosters }) => boosters })}
           footer={<Footer />}
         >
           <Outlet />

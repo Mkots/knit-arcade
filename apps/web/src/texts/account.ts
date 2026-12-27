@@ -22,6 +22,10 @@ export const accountLinkTexts = {
     menu: "Account",
     balancesPending: "Counting your beads…",
     balancesUnavailable: "Beads and stitches unavailable",
+    boosters: "Active boosters",
+    boostersUnavailable: "Boosters unavailable",
+    xp: (time: string) => `XP booster: ${time} left`,
+    loyalty: (time: string) => `Stitch booster: ${time} left`,
   },
 };
 

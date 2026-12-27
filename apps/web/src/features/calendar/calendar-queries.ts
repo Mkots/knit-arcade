@@ -12,7 +12,7 @@ import { loadInTime } from "../app-shell/section.tsx";
 import { askPlatform } from "../gateway/ask-platform.ts";
 import type { Language } from "../language/languages.ts";
 import { refreshWallet } from "../wallet/wallet-query.ts";
-import { readRewardsOnServer } from "./read-rewards.server.ts";
+import { readBoostersOnServer, readRewardsOnServer } from "./read-rewards.server.ts";
 
 const CALENDAR = "calendar";
 const BOOSTERS = "boosters";
@@ -38,6 +38,11 @@ export const boostersQuery = queryOptions({
     ),
   retry: false,
 });
+
+/** For the loader of the frame. Only the server has to know them before the page is there. */
+export const loadBoosters = createIsomorphicFn()
+  .server(() => readBoostersOnServer())
+  .client(() => Promise.resolve(undefined));
 
 /** What the server could read in time for the first view of the page. */
 export interface InitialRewards {
@@ -70,11 +75,16 @@ export function showReceived(
   );
 }
 
+/** Reads the boosters again, for the header and for every other part that shows them. */
+export async function refreshBoosters(client: QueryClient): Promise<void> {
+  await client.invalidateQueries({ queryKey: [BOOSTERS] });
+}
+
 /** Reads everything again that a claim or buying back can change. */
 export async function refreshRewards(client: QueryClient): Promise<void> {
   await Promise.all([
     client.invalidateQueries({ queryKey: [CALENDAR] }),
-    client.invalidateQueries({ queryKey: [BOOSTERS] }),
+    refreshBoosters(client),
     refreshWallet(client),
   ]);
 }
