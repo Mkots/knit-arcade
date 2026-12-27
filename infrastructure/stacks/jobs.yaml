@@ -20,8 +20,9 @@ services:
     volumes:
       - errors:/errors:nocopy
       - work:/work
+    # Fixed, see api.yaml.
     networks:
-      data: {}
+      data: { ipv4_address: 10.87.10.11 }
       storage: {}
     healthcheck:
       test:

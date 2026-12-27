@@ -214,8 +214,11 @@ follows. The full simulation runs again. This repeats until every limit is met o
 ### Release without the ephemeral store
 
 The container of the API is checked with `/health/ready` today, which needs Valkey. While Valkey is down, a release and a rollback would fail although the API can serve, and an unhealthy container may lose its visitors. The [new check](contracts/container-check.md) `/health/serving` uses the existing check of the database in
-`apps/api/src/modules/health` and does not ask Valkey. Only the health check in `infrastructure/stacks/api.yaml` changes. An older release has its older definition in its tag, so a rollback to one from before this change still needs Valkey. The runbook says so. The check of production after a release fails while Valkey is down,
+`apps/api/src/modules/health` and does not ask Valkey. The health check in `infrastructure/stacks/api.yaml` changes. An older release has its older definition in its tag, so a rollback to one from before this change still needs Valkey. The runbook says so. The check of production after a release fails while Valkey is down,
 which does not return the release.
+
+Docker gives a new container the lowest free address of the network, which is that of Valkey while Valkey is down. The store could then never start again. So every container in the network of the stores gets a fixed address: the API
+`10.87.10.10`, the jobs `.11`, the migrations `.12` and a task on demand `.13`. Pier keeps the form `data: { ipv4_address: … }` on one line, as its source of version 1.10.0 shows.
 
 ### Field measurement
 

@@ -18,6 +18,7 @@ import { buildStandIn, publishTag } from "./stand-ins.ts";
 const API = "pier-knit-arcade-api-api-1";
 const WEB = "pier-knit-arcade-web-web-1";
 const POSTGRES = "pier-knit-arcade-data-postgres-1";
+const VALKEY = "pier-knit-arcade-data-valkey-1";
 const COMMIT = "0".repeat(40);
 const REPOSITORY = "file:///srv/definitions";
 
@@ -67,6 +68,26 @@ describe("A deployment", () => {
     server.run(["docker", "inspect", "--format", format, container]);
   const readImage = (container: string) => inspect(container, "{{.Config.Image}}");
   const readStart = (container: string) => inspect(container, "{{.State.StartedAt}}");
+  const readHealth = () => inspect(API, "{{.State.Health.Status}}");
+  const waitForHealth = () => expect.poll(readHealth, { timeout: 120_000 }).toBe("healthy");
+  /** What an address of the API answers on the server. */
+  const ask = (path: string) => {
+    const options = ["-s", "--max-time", "10", "-o", "/dev/null", "-w", "%{http_code}"];
+    return server.run(["curl", ...options, `http://127.0.0.1:18082${path}`]);
+  };
+  /** Runs something while a store is down, and waits until the platform is as before. */
+  const runWithout = async (container: string, action: () => Promise<void>) => {
+    await server.run(["docker", "stop", container]);
+    try {
+      await action();
+    } finally {
+      await server.run(["docker", "start", container]);
+      await expect
+        .poll(() => inspect(container, "{{.State.Health.Status}}"), { timeout: 120_000 })
+        .toBe("healthy");
+    }
+    await waitForHealth();
+  };
   const query = (sql: string) => {
     const client = ["psql", "-U", "postgres", "-d", "knit_arcade", "-tAc", sql];
     return server.run(["docker", "exec", POSTGRES, ...client]);
@@ -342,5 +363,52 @@ describe("A deployment", () => {
       .array(z.object({ branch: z.string(), ref_type: z.string(), status: z.string() }))
       .parse(await server.request("GET", `/resources/${id}/deployments`));
     expect(latest).toMatchObject({ branch: "deploy/v1.1.0", ref_type: "tag" });
+  });
+
+  describe("without a store", () => {
+    let serving: Release;
+
+    // [test:platform-quality/fr-022#1]
+    it("releases, returns and restarts the API while the ephemeral store is down", async () => {
+      serving = createRelease("v1.6.0", {
+        api: await buildStandIn(server, { image: "api:serving" }),
+        web: "web:2",
+      });
+      expect(summarize(await start(serving, ["api"]))).toEqual(["api deployed"]);
+      expect(await ask("/health/ready")).toBe("200");
+      const api = await buildStandIn(server, { image: "api:next" });
+      await runWithout(VALKEY, async () => {
+        const next = createRelease("v1.7.0", { api, web: "web:2" });
+        expect(summarize(await start(next, ["api"]))).toEqual(["api deployed"]);
+        expect([await readImage(API), await readHealth()]).toEqual(["api:next", "healthy"]);
+
+        expect(summarize(await start(serving, ["api"]))).toEqual(["api deployed"]);
+        expect([await readImage(API), await readHealth()]).toEqual(["api:serving", "healthy"]);
+
+        const before = await readStart(API);
+        await server.run(["docker", "restart", API]);
+        await waitForHealth();
+        expect(await readStart(API)).not.toBe(before);
+
+        // The readiness goes on naming what is missing.
+        expect([await ask("/health/serving"), await ask("/health/ready")]).toEqual(["200", "503"]);
+      });
+      expect(await ask("/health/ready")).toBe("200");
+    });
+
+    // [test:platform-quality/fr-022-database#1]
+    it("does not release the API while the database is down, and keeps the one before", async () => {
+      const api = await buildStandIn(server, { image: "api:late" });
+      await runWithout(POSTGRES, async () => {
+        const late = createRelease("v1.8.0", { api, web: "web:2" });
+        const [deployment] = await start(late, ["api"]);
+        expect(deployment?.result).not.toBe("deployed");
+        expect(deployment?.reason).toContain("v1.8.0");
+        expect(await readImage(API)).toBe("api:serving");
+        expect(await ask("/health/serving")).toBe("503");
+      });
+      expect(await ask("/health/serving")).toBe("200");
+      expect(await readImage(API)).toBe("api:serving");
+    });
   });
 });

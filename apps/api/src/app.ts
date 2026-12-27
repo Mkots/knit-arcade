@@ -4,14 +4,14 @@ import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import type { Logger } from "pino";
 
-import type { Probe } from "./modules/health/readiness.ts";
+import type { Probes } from "./modules/health/readiness.ts";
 import { createHealthRoutes } from "./modules/health/routes.ts";
 
 interface AppOptions {
   readonly logger: Logger;
   /** The only origin whose pages may read responses. */
   readonly webOrigin: string;
-  readonly probes: Readonly<Record<string, Probe>>;
+  readonly probes: Probes;
   readonly reportError: (error: unknown, requestId: string) => void;
 }
 

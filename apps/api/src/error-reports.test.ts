@@ -52,7 +52,7 @@ function createBrokenApp({ report }: Reports) {
   const app = createApp({
     logger: pino({ level: "silent" }),
     webOrigin: "http://localhost:3000",
-    probes: {},
+    probes: { database: () => Promise.resolve() },
     reportError: report,
   });
   app.post("/broken", async (context) => {

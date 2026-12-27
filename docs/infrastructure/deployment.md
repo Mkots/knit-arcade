@@ -57,6 +57,10 @@ pnpm infra:rollback web v0.1.0
 One application returns to the definition and the image of that release. If a migration since then removed something that the earlier
 API needs, the rollback is refused before anything changes. Then fix the error in a new release.
 
+A release and a return of the API work while the ephemeral store is down. The check of the container belongs to the definition of each release,
+so going back to one from before `/health/serving` existed still needs the store. As long as the store is down, the check from outside
+fails after a release, which returns nothing.
+
 A bad static release goes back the same way. Visitors with an open page keep their files, because files with a hash stay available.
 
 ### In the panel of Pier
@@ -98,6 +102,7 @@ It is removed with all other errors after 90 days.
 | The certificate of a new name is not valid | Traefik orders it at the first visit. If it stays, look at the log of `pier-traefik`: the DNS or a limit of Let's Encrypt |
 | `This release does not work with the schema after …` | See [Go back](#go-back) |
 | The API answers 503 at `/health/ready` | The answer names the store. The API recovers by itself when the store is back |
+| The API answers 503 at `/health/serving` | The database does not answer. Only this decides about the container, so a release or a return works while the ephemeral store is down, and fails while the database is |
 | `The latest backup failed` | See [recovery](recovery.md#a-backup-failed) |
 
 ## Add a game

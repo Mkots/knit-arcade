@@ -22,6 +22,23 @@ case "$1" in
 esac
 `;
 
+/** The database and the ephemeral store of the definitions. Only the API gets their addresses. */
+const DATABASE = 'PGCONNECT_TIMEOUT=2 psql "$DATABASE_URL" --quiet --command="select 1"';
+const EPHEMERAL_STORE = "nc -z -w 2 10.87.10.3 6379";
+
+/** Answers one request. As in the real API, each address of its health asks other stores. */
+const createAnswer = (healthy: boolean): string => `#!/bin/sh
+read -r method path version
+case "$path" in
+  /health/serving) check() { ${DATABASE}; } ;;
+  /health/ready) check() { ${DATABASE} && ${EPHEMERAL_STORE}; } ;;
+  *) check() { true; } ;;
+esac
+status='503 Service Unavailable'
+if ${healthy} && check >/dev/null 2>&1; then status='200 OK'; fi
+printf 'HTTP/1.1 %s\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n' "$status"
+`;
+
 interface StandIn {
   readonly image: string;
   /** What its migration does. */
@@ -30,18 +47,17 @@ interface StandIn {
 }
 
 /**
- * Builds an image that is started like the API or the web application, but only says whether it is healthy. Its migration
+ * Builds an image that is started like the API or the web application, but only answers whether it is healthy. Its migration
  * runs in a real database, with the role that the definition of the stack gives it.
  */
 export async function buildStandIn(
   server: Server,
   { image, sql = "select 1", healthy = true }: StandIn,
 ): Promise<string> {
-  const status = healthy ? "200 OK" : "503 Service Unavailable";
   const files = {
     Dockerfile: DOCKERFILE,
     node: PROGRAM,
-    answer: `#!/bin/sh\nprintf 'HTTP/1.1 ${status}\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n'\n`,
+    answer: createAnswer(healthy),
     "migration.sql": `${sql};\n`,
   };
   const writes = Object.entries(files).map(
