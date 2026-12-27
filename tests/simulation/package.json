@@ -1,0 +1,35 @@
+{
+  "name": "@knit-arcade/simulation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./account": "./src/account.ts",
+    "./achievements": "./src/achievements.ts",
+    "./book": "./src/book.ts",
+    "./rules": "./src/rules.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test:quality": "vitest run",
+    "quality:simulation": "node src/main.ts"
+  },
+  "dependencies": {
+    "@knit-arcade/api": "workspace:*",
+    "@knit-arcade/contracts": "workspace:*",
+    "@knit-arcade/dungeon-run-server": "workspace:*",
+    "@knit-arcade/evidence": "workspace:*",
+    "@knit-arcade/game-module": "workspace:*",
+    "@knit-arcade/memory-grid-server": "workspace:*",
+    "@knit-arcade/meteor-rush-server": "workspace:*",
+    "@knit-arcade/operations": "workspace:*"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@mkots/specknit-vitest": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

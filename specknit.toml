@@ -129,6 +129,11 @@ root = "tests/pages"
 
 [[verify.reports]]
 runner = "specknit"
+source = "simulation"
+root = "tests/simulation"
+
+[[verify.reports]]
+runner = "specknit"
 source = "load"
 root = "tests/load"
 
