@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Email, Mailer } from "../../mailer.ts";
 import {
   giveUpEmails,
+  isWaiting,
   postponeEmail,
   type QueuedEmail,
   removeEmail,
@@ -95,27 +96,18 @@ async function sendBatch(options: SendingOptions): Promise<number> {
   }
   if (mailer === undefined) return 0;
 
-  const { taken, ready } = await database.transaction().execute(async (tx) => {
-    const emails = await takeEmails(tx, clock());
-    const prepared: ReadyEmail[] = [];
-    for (const queued of emails) {
-      // One connection does one thing at a time.
-      // oxlint-disable-next-line eslint/no-await-in-loop
-      const email = await prepare(tx, queued, options);
-      if (email !== undefined) prepared.push({ queued, email });
-      // oxlint-disable-next-line eslint/no-await-in-loop
-      else await removeEmail(tx, queued.id);
-    }
-    return { taken: emails.length, ready: prepared };
-  });
-
-  const rest = ready.values();
+  const taken = await takeEmails(database, clock());
+  const rest = taken.values();
   const sendRest = async (): Promise<void> => {
-    // oxlint-disable-next-line eslint/no-await-in-loop -- each of the lines sends one after the other
-    for (const next of rest) await send(options, mailer, next);
+    for (const queued of rest) {
+      /* oxlint-disable eslint/no-await-in-loop -- each of the lines sends one after the other */
+      const email = await database.transaction().execute((tx) => prepare(tx, queued, options));
+      if (email !== undefined) await send(options, mailer, { queued, email });
+      /* oxlint-enable eslint/no-await-in-loop */
+    }
   };
   await Promise.all(Array.from({ length: MAX_PARALLEL }, sendRest));
-  return taken;
+  return taken.length;
 }
 
 const failureSchema = z.object({
@@ -142,15 +134,22 @@ async function send(
   logger.info(about, "email sent");
 }
 
-/** Writes the message with a fresh link, or returns nothing if there is no reason to send it any more. */
+/**
+ * Writes the message with a fresh link. If there is no reason to send it any more, it removes the message and returns nothing.
+ * The account is locked before anything is read, so a deletion or a new password that commits meanwhile is never passed by.
+ */
 async function prepare(
   tx: Transaction,
-  { kind, accountId, recipient, changeId }: QueuedEmail,
+  queued: QueuedEmail,
   { clock, random, webOrigin }: SendingOptions,
 ): Promise<Email | undefined> {
-  if (kind === "change_notice") return writeEmail(kind, recipient, undefined);
-  const target = await findTarget(tx, { kind, accountId, recipient, changeId });
-  if (target === undefined) return undefined;
+  const { kind } = queued;
+  const target = await findTarget(tx, queued);
+  if (target === undefined || !(await isWaiting(tx, queued.id))) {
+    await removeEmail(tx, queued.id);
+    return undefined;
+  }
+  if (kind === "change_notice") return writeEmail(kind, target.email, undefined);
   const link = await createLink(tx, { ...target, purpose: kind, now: clock(), random, webOrigin });
   return writeEmail(kind, target.email, link);
 }
@@ -164,27 +163,50 @@ interface Target {
 
 async function findTarget(
   tx: Transaction,
-  queued: Pick<QueuedEmail, "accountId" | "recipient" | "changeId"> & {
-    readonly kind: "confirm" | "reset" | "change";
-  },
+  { kind, accountId, recipient, changeId }: QueuedEmail,
 ): Promise<Target | undefined> {
-  if (queued.kind === "change") {
-    const change = await tx
-      .selectFrom("platform.email_change")
-      .select(["account_id as accountId", "email", "email_key as emailKey", "id as changeId"])
-      .where("id", "=", queued.changeId)
-      .executeTakeFirst();
-    return change;
-  }
-  const emailKey = queued.recipient.toLowerCase();
-  let query = tx
+  const recipientKey = recipient.toLowerCase();
+  const account = await tx
     .selectFrom("platform.account")
-    .select(["id", "email"])
-    .where("email_key", "=", emailKey);
-  if (queued.kind === "confirm") {
-    query = query.where("id", "=", queued.accountId).where("email_confirmed_at", "is", null);
-  }
-  const account = await query.executeTakeFirst();
+    .select(["id", "email", "email_key", "email_confirmed_at"])
+    .where((query) =>
+      accountId === null ? query("email_key", "=", recipientKey) : query("id", "=", accountId),
+    )
+    .where("closed_at", "is", null)
+    // Other messages of the account can be written at the same time, but nothing about it can change.
+    .forKeyShare()
+    .executeTakeFirst();
   if (account === undefined || account.email === null) return undefined;
-  return { accountId: account.id, email: account.email, emailKey, changeId: null };
+  const target = {
+    accountId: account.id,
+    email: recipient,
+    emailKey: recipientKey,
+    changeId: null,
+  };
+  switch (kind) {
+    case "change_notice":
+      return target;
+    case "reset":
+      return { ...target, email: account.email };
+    case "confirm":
+      return account.email_key === recipientKey && account.email_confirmed_at === null
+        ? target
+        : undefined;
+    case "change":
+      return (await isPending(tx, account.id, changeId)) ? { ...target, changeId } : undefined;
+  }
+}
+
+async function isPending(
+  tx: Transaction,
+  accountId: string,
+  changeId: string | null,
+): Promise<boolean> {
+  const change = await tx
+    .selectFrom("platform.email_change")
+    .select("id")
+    .where("account_id", "=", accountId)
+    .where("id", "=", changeId)
+    .executeTakeFirst();
+  return change !== undefined;
 }

@@ -2,13 +2,19 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { Writable } from "node:stream";
 
 import { createApp } from "@knit-arcade/api/app";
-import { type AccountParticipant, createIdentity } from "@knit-arcade/api/identity";
+import {
+  type AccountParticipant,
+  createIdentity,
+  type IdentityOptions,
+} from "@knit-arcade/api/identity";
 import { createLogger } from "@knit-arcade/api/logger";
 import { createMailer } from "@knit-arcade/api/mailer";
-import { errorEnvelopeSchema } from "@knit-arcade/contracts";
-import { createDatabase, type Database, type Transaction } from "@knit-arcade/database";
+import { accountStateSchema, errorEnvelopeSchema } from "@knit-arcade/contracts";
+import { createDatabase, type Database } from "@knit-arcade/database";
 import { getValkeyUrl, migrate, startPostgres, startValkey } from "@knit-arcade/test-services";
 import { Valkey } from "iovalkey";
+import { sql } from "kysely";
+import { vi } from "vitest";
 
 const GATEWAY_KEY = "test-gateway-key-".padEnd(32, "x");
 export const WEB_ORIGIN = "https://knit-arcade.example";
@@ -41,7 +47,9 @@ export async function startStores(): Promise<Stores> {
 interface IdentitySettings {
   readonly stores: Pick<Stores, "databaseUrl" | "valkey">;
   readonly participants?: readonly AccountParticipant[];
-  readonly requirePartOpen?: (tx: Transaction, part: "registration") => Promise<void>;
+  readonly requirePartOpen?: IdentityOptions["requirePartOpen"];
+  readonly grantEmailBonus?: IdentityOptions["grantEmailBonus"];
+  readonly publish?: IdentityOptions["publish"];
   readonly random?: (size: number) => Buffer;
   readonly smtpUrl?: string;
   readonly databaseUrl?: string;
@@ -115,6 +123,8 @@ export async function startIdentity(settings: IdentitySettings): Promise<TestIde
         : createMailer({ url: smtpUrl, from: "Knit Arcade <arcade@knit-arcade.example>" }),
     participants,
     requirePartOpen: settings.requirePartOpen ?? (() => Promise.resolve()),
+    grantEmailBonus: settings.grantEmailBonus ?? (() => Promise.resolve()),
+    publish: settings.publish ?? (() => Promise.resolve()),
   });
   const app = createApp({
     logger,
@@ -196,4 +206,80 @@ export async function registerPlayer(
   });
   if (status !== 201 || token === undefined) throw new Error(`The registration answered ${status}`);
   return { email, token };
+}
+
+/** The address of the player to whom a proof belongs, or nothing for a guest. */
+export async function readPlayer(
+  { send }: Pick<TestIdentity, "send">,
+  token: string | undefined,
+): Promise<string | undefined> {
+  const { status, body } = await send("GET", "/v1/account", { token });
+  if (status !== 200) throw new Error(`The account answered ${status}`);
+  return accountStateSchema.parse(body).account?.email;
+}
+
+/** Signs in and returns the proof of the session, or the code of the refusal. */
+export async function signIn(
+  { send }: Pick<TestIdentity, "send">,
+  email: string,
+  password = PASSWORD,
+): Promise<{ readonly token?: string | undefined; readonly code?: string }> {
+  const answer = await send("POST", "/v1/auth/sign-in", { body: { email, password } });
+  return answer.status === 200 ? { token: answer.token } : { code: readCode(answer) };
+}
+
+export async function findAccountId(database: Database, email: string): Promise<string> {
+  const { id } = await database
+    .selectFrom("platform.account")
+    .select("id")
+    .where("email_key", "=", email.toLowerCase())
+    .executeTakeFirstOrThrow();
+  return id;
+}
+
+/** Everything that the tables of the platform hold, as text. A new table is included by itself. */
+export async function readEverything(database: Database): Promise<string> {
+  const { rows: tables } = await sql<{ name: string }>`
+    select table_name as name from information_schema.tables where table_schema = 'platform'
+  `.execute(database);
+  if (tables.length < 7) throw new Error("Tables of the platform are missing");
+  const contents = await Promise.all(
+    tables.map(async ({ name }) => {
+      const { rows } = await sql<{ content: string }>`
+        select t::text as content from ${sql.table(`platform.${name}`)} as t
+      `.execute(database);
+      return rows.map(({ content }) => content);
+    }),
+  );
+  return contents.flat().join("\n");
+}
+
+/** Starts requests while the test holds the lock on their account, and releases it when all of them wait for it. */
+export async function startTogether<Result>(
+  database: Database,
+  email: string,
+  requests: readonly (() => Promise<Result>)[],
+): Promise<Result[]> {
+  const { promise: answers, resolve } = Promise.withResolvers<Result[]>();
+  await database.transaction().execute(async (tx) => {
+    await tx
+      .selectFrom("platform.account")
+      .select("id")
+      .where("email_key", "=", email)
+      .forUpdate()
+      .executeTakeFirstOrThrow();
+    resolve(Promise.all(requests.map((request) => request())));
+    await vi.waitFor(
+      async () => {
+        const { rows } = await sql`
+          select from pg_stat_activity
+          where datname = current_database() and wait_event_type = 'Lock'
+            and query like '%"platform"."account"%for update'
+        `.execute(database);
+        if (rows.length < requests.length) throw new Error("Not all requests wait for the lock");
+      },
+      { timeout: 10_000, interval: 20 },
+    );
+  });
+  return answers;
 }

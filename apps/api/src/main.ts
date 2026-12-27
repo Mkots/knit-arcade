@@ -43,6 +43,9 @@ const identity = createIdentity({
   participants: [],
   // Every part is open until the module for the administration can switch them off.
   requirePartOpen: () => Promise.resolve(),
+  // The wallet does not exist yet.
+  grantEmailBonus: () => Promise.resolve(),
+  publish: () => Promise.resolve(),
 });
 
 const app = createApp({

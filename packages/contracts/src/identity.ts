@@ -69,6 +69,7 @@ export const blockDetailsSchema = z.object({ blockedUntil: instantSchema.nullabl
 
 export type Account = z.infer<typeof accountSchema>;
 export type AccountState = z.infer<typeof accountStateSchema>;
+export type EmailConfirmationResult = z.infer<typeof emailConfirmationResultSchema>;
 export type Credentials = z.infer<typeof credentialsSchema>;
 export type SignOut = z.infer<typeof signOutSchema>;
 export type FieldRule = z.infer<typeof fieldRuleSchema>;
