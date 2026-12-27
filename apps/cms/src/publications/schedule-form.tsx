@@ -3,6 +3,8 @@
 import { Button, useFormModified } from "@payloadcms/ui";
 import { useState } from "react";
 
+import { readTime, TimeInput } from "../panel/time.tsx";
+
 interface Times {
   readonly publishAt: string | null;
   readonly withdrawAt: string | null;
@@ -38,28 +40,4 @@ export function ScheduleForm({ canWithdraw, isBusy, onSchedule }: ScheduleFormPr
       </Button>
     </fieldset>
   );
-}
-
-interface TimeInputProps {
-  readonly label: string;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
-}
-
-function TimeInput({ label, value, onChange }: TimeInputProps) {
-  return (
-    <label style={{ display: "block" }}>
-      {label}{" "}
-      <input
-        type="datetime-local"
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
-      />
-    </label>
-  );
-}
-
-/** The input has no time zone, and its label says that it is UTC. The time zone of the computer plays no role. */
-function readTime(value: string): string | null {
-  return value === "" ? null : new Date(`${value}Z`).toISOString();
 }

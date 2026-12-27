@@ -4,7 +4,9 @@ import { Button, useDocumentInfo, useField } from "@payloadcms/ui";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
+import { Frame } from "../panel/frame.tsx";
 import { type Answer, post } from "../panel/post.ts";
+import { showTime } from "../panel/time.tsx";
 import { setFieldReasons } from "./field-reasons.tsx";
 import { PublishButtons } from "./publish-button.tsx";
 import { ScheduleForm } from "./schedule-form.tsx";
@@ -56,42 +58,46 @@ export function PublicationState() {
   const inForce = history.find(({ state }) => state === "accepted");
   const canWithdraw = docConfig?.admin?.custom?.["withdrawable"] === true;
   return (
-    <section aria-label="Publication">
-      <PublishButtons
-        canWithdraw={canWithdraw}
-        isBusy={isSending}
-        onChoose={(operation) => void send(operation, { version })}
-      />
-      <ScheduleForm
-        canWithdraw={canWithdraw}
-        isBusy={isSending}
-        onSchedule={(times) => void send("schedule", { version, ...times })}
-      />
-      {problem !== undefined && <p role="alert">{problem}</p>}
-      {hasFailed && <p role="alert">The state could not be read. It is tried again.</p>}
-      <output>{latest === undefined ? "Never published" : <Result publication={latest} />}</output>
-      {inForce !== undefined && inForce !== latest && (
-        <div>
-          In force: <Result publication={inForce} />
-        </div>
-      )}
-      {planned.length > 0 && (
-        <ul aria-label="Scheduled">
-          {planned.map((publication) => (
-            <li key={publication.id}>
-              <Result publication={publication} />
-              <Button
-                buttonStyle="secondary"
-                disabled={isSending}
-                onClick={() => void send("cancel", { publication: publication.id })}
-              >
-                {`Cancel version ${publication.version}`}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <Frame>
+      <section aria-label="Publication">
+        <PublishButtons
+          canWithdraw={canWithdraw}
+          isBusy={isSending}
+          onChoose={(operation) => void send(operation, { version })}
+        />
+        <ScheduleForm
+          canWithdraw={canWithdraw}
+          isBusy={isSending}
+          onSchedule={(times) => void send("schedule", { version, ...times })}
+        />
+        {problem !== undefined && <p role="alert">{problem}</p>}
+        {hasFailed && <p role="alert">The state could not be read. It is tried again.</p>}
+        <output>
+          {latest === undefined ? "Never published" : <Result publication={latest} />}
+        </output>
+        {inForce !== undefined && inForce !== latest && (
+          <div>
+            In force: <Result publication={inForce} />
+          </div>
+        )}
+        {planned.length > 0 && (
+          <ul aria-label="Scheduled">
+            {planned.map((publication) => (
+              <li key={publication.id}>
+                <Result publication={publication} />
+                <Button
+                  buttonStyle="secondary"
+                  disabled={isSending}
+                  onClick={() => void send("cancel", { publication: publication.id })}
+                >
+                  {`Cancel version ${publication.version}`}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </Frame>
   );
 }
 
@@ -157,11 +163,10 @@ async function readHistory(id: number | string): Promise<readonly Publication[] 
 
 function Result({ publication }: { readonly publication: Publication }) {
   const { version, answeredAt, dueAt, currentVersion, reasons } = publication;
-  const time = (answeredAt ?? dueAt).slice(0, 16).replace("T", " ");
   return (
     <>
       <span>
-        Version {version}: {nameOf(publication)}, {time} UTC
+        Version {version}: {nameOf(publication)}, {showTime(answeredAt ?? dueAt)}
       </span>
       {typeof currentVersion === "number" && (
         <span> (the platform has version {currentVersion})</span>

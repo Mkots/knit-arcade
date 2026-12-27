@@ -21,7 +21,7 @@ interface CommandRefusal {
   readonly details?: Readonly<Record<string, JsonValue>>;
 }
 
-export interface Command {
+interface Command {
   /** Chosen by the CMS when the dialog opens, and kept for every repetition. */
   readonly key: string;
   /** Method, path and body, which have to be the same in a repetition. */

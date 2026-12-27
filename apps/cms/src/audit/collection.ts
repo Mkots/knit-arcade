@@ -2,31 +2,9 @@ import type { JsonValue } from "@knit-arcade/contracts";
 import type { CollectionConfig, Payload, PayloadRequest } from "payload";
 
 import { nobody, requires } from "../administrators/permissions.ts";
+import { CMS_AUDIT_ACTIONS } from "./actions.ts";
 
-const ACTIONS = [
-  "document.save",
-  "picture.upload",
-  "picture.delete",
-  "publication.refuse",
-  "schedule.create",
-  "schedule.cancel",
-  "schedule.refuse",
-  "command.refused",
-  "sign-in",
-  "sign-out",
-  "administrator.create",
-  "administrator.link",
-  "administrator.password",
-  "administrator.change",
-  "administrator.deactivate",
-  "administrator.reactivate",
-  "administrator.delete",
-  "role.create",
-  "role.change",
-  "role.delete",
-] as const;
-
-export type CmsAuditAction = (typeof ACTIONS)[number];
+export type CmsAuditAction = (typeof CMS_AUDIT_ACTIONS)[number];
 
 export interface CmsAuditEntry {
   readonly at: Date;
@@ -61,7 +39,7 @@ export const auditEntries: CollectionConfig = {
     { name: "administrator", type: "relationship", relationTo: "administrators" },
     // The name at that time.
     { name: "name", type: "text" },
-    { name: "action", type: "select", options: [...ACTIONS], required: true },
+    { name: "action", type: "select", options: [...CMS_AUDIT_ACTIONS], required: true },
     { name: "targetType", type: "text", required: true },
     { name: "targetId", type: "text", index: true },
     { name: "reason", type: "text" },

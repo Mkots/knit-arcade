@@ -33,6 +33,7 @@ export function permissionsOf(role: z.infer<typeof roleSchema>): readonly Permis
   return role.protected === true ? PERMISSIONS : (role.permissions ?? []);
 }
 
+// [impl:content-management/fr-004#1]
 /** The access control of everything that needs a permission. With several, each of them is enough. */
 export function requires(
   ...permissions: readonly [Permission, ...Permission[]]

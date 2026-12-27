@@ -17,6 +17,11 @@ import { VersionField as VersionField_a10bd8048078da888bcdb28cb2f73727 } from ".
 import { TakeOverButton as TakeOverButton_0889265ef280c8100b61af68b8800e07 } from "../../documents/take-over-button.tsx";
 import { FieldReasons as FieldReasons_567f65d234dfb99cdf74b738b6b89fe6 } from "../../publications/field-reasons.tsx";
 import { PublicationState as PublicationState_5af2114e463a110213543b9c79c39768 } from "../../publications/state.tsx";
+import { Navigation as Navigation_627057618d3b6108a9fb9f2f7a20e88b } from "../../views/navigation.tsx";
+import { PlayersPage as PlayersPage_c0aebea7dfec838231c694d1b00a53c6 } from "../../views/pages.tsx";
+import { TournamentsPage as TournamentsPage_c0aebea7dfec838231c694d1b00a53c6 } from "../../views/pages.tsx";
+import { SwitchesPage as SwitchesPage_c0aebea7dfec838231c694d1b00a53c6 } from "../../views/pages.tsx";
+import { AuditPage as AuditPage_c0aebea7dfec838231c694d1b00a53c6 } from "../../views/pages.tsx";
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -27,6 +32,11 @@ export const importMap = {
   "/administrators/administrator-actions.tsx#AdministratorActions":
     AdministratorActions_2819ba5279cd3b226da10d3e889dfb7c,
   "/administrators/invite-form.tsx#InviteForm": InviteForm_19a4ec489fd7114a2ad33894df0ac641,
+  "/views/navigation.tsx#Navigation": Navigation_627057618d3b6108a9fb9f2f7a20e88b,
+  "/views/pages.tsx#PlayersPage": PlayersPage_c0aebea7dfec838231c694d1b00a53c6,
+  "/views/pages.tsx#TournamentsPage": TournamentsPage_c0aebea7dfec838231c694d1b00a53c6,
+  "/views/pages.tsx#SwitchesPage": SwitchesPage_c0aebea7dfec838231c694d1b00a53c6,
+  "/views/pages.tsx#AuditPage": AuditPage_c0aebea7dfec838231c694d1b00a53c6,
   "@payloadcms/ui/rsc#WelcomeWidget": WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionCards": CollectionCards_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionQueryWidget":

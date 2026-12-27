@@ -4,6 +4,7 @@ import { Button, useAuth, useDocumentInfo, useField } from "@payloadcms/ui";
 import { useState } from "react";
 import { z } from "zod";
 
+import { Frame } from "../panel/frame.tsx";
 import { post } from "../panel/post.ts";
 import { linkSchema, PasswordLink } from "./password-link.tsx";
 
@@ -32,31 +33,33 @@ export function AdministratorActions() {
   const mayManage = permissions?.collections?.["administrators"]?.update !== undefined;
   if (id === undefined || !mayManage) return null;
   return (
-    <section aria-label="Access">
-      {state === "deactivated" ? (
-        <Button
-          buttonStyle="secondary"
-          disabled={isSending}
-          onClick={() => void send("reactivate")}
-        >
-          Reactivate
-        </Button>
-      ) : (
-        <>
-          <Button buttonStyle="secondary" disabled={isSending} onClick={() => void send("link")}>
-            Create a new link for the password
-          </Button>
+    <Frame>
+      <section aria-label="Access">
+        {state === "deactivated" ? (
           <Button
             buttonStyle="secondary"
             disabled={isSending}
-            onClick={() => void send("deactivate")}
+            onClick={() => void send("reactivate")}
           >
-            Deactivate
+            Reactivate
           </Button>
-        </>
-      )}
-      {problem !== undefined && <p role="alert">{problem}</p>}
-      {link !== undefined && <PasswordLink link={link} />}
-    </section>
+        ) : (
+          <>
+            <Button buttonStyle="secondary" disabled={isSending} onClick={() => void send("link")}>
+              Create a new link for the password
+            </Button>
+            <Button
+              buttonStyle="secondary"
+              disabled={isSending}
+              onClick={() => void send("deactivate")}
+            >
+              Deactivate
+            </Button>
+          </>
+        )}
+        {problem !== undefined && <p role="alert">{problem}</p>}
+        {link !== undefined && <PasswordLink link={link} />}
+      </section>
+    </Frame>
   );
 }

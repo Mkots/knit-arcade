@@ -1,10 +1,10 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createServer, request as forward, type Server } from "node:http";
 import { buffer } from "node:stream/consumers";
 import { crc32, deflateSync } from "node:zlib";
 
-import type { DefinitionKind } from "@knit-arcade/api/administration";
+import type { AdminOperations, DefinitionKind } from "@knit-arcade/api/administration";
 import {
   createActiveAdministrator,
   type DocumentKind,
@@ -19,7 +19,7 @@ import {
 import { createCmsRole, migrate, startPostgres, startStorage } from "@knit-arcade/test-services";
 import { z } from "zod";
 
-import { createProofs, startPlatform } from "./platform-stand-ins.ts";
+import { createProofs, noOperations, startPlatform } from "./platform-stand-ins.ts";
 
 export const ORIGIN = "https://cms.test";
 export const PASSWORD = randomBytes(12).toString("hex");
@@ -103,11 +103,13 @@ interface EnvironmentOptions {
   /** Kinds of other features, which have no migration. */
   readonly cmsKinds?: readonly DocumentKind[];
   readonly clock?: () => Date;
+  /** What modules of the platform do for administrators. Without it, they do not answer. */
+  readonly operations?: Partial<AdminOperations>;
 }
 
 /** PostgreSQL and the object storage in containers, with the platform and the CMS in the process of the test. */
 export async function startEnvironment(options: EnvironmentOptions) {
-  const { platformKinds, cmsKinds = [], clock = () => new Date() } = options;
+  const { platformKinds, cmsKinds = [], clock = () => new Date(), operations = {} } = options;
   const [postgres, storage] = await Promise.all([startPostgres(), startStorage()]);
   await migrate(postgres.getConnectionUri());
   const databaseUrl = await createCmsRole(postgres);
@@ -117,6 +119,7 @@ export async function startEnvironment(options: EnvironmentOptions) {
     kinds: platformKinds,
     proofs,
     clock,
+    operations: { ...noOperations, ...operations },
   });
   const line = await startLine(platform.url);
   const settings = readSettings({
@@ -144,13 +147,17 @@ export async function startEnvironment(options: EnvironmentOptions) {
   let cms = await start();
 
   /** A request to the CMS as a browser on one of its pages sends it. */
-  const send = async (path: string, { method = "GET", body, cookie = "" }: SendOptions = {}) => {
+  const send = async (
+    path: string,
+    { method = "GET", body, cookie = "", key }: SendOptions = {},
+  ) => {
     const response = await cms.handle(
       new Request(`${ORIGIN}/api${path}`, {
         method,
         headers: {
           origin: ORIGIN,
           cookie,
+          ...(key === undefined ? {} : { "idempotency-key": key }),
           ...(body === undefined || body instanceof FormData
             ? {}
             : { "content-type": "application/json" }),
@@ -176,6 +183,7 @@ export async function startEnvironment(options: EnvironmentOptions) {
       return cms.payload;
     },
     deliverDue: async () => cms.deliverDue(),
+    removeOldEntries: async () => cms.removeOldEntries(),
     /** A process that starts after another one ended. */
     restart: async () => {
       await cms.stop();
@@ -195,6 +203,8 @@ interface SendOptions {
   readonly method?: string;
   readonly body?: object;
   readonly cookie?: string;
+  /** Of a command to the platform. */
+  readonly key?: string;
 }
 
 type Send = (
@@ -254,6 +264,8 @@ export function createPerson(send: Send, { id, name, cookie }: SignedIn) {
     save: (collection: string, documentId: string, body: object) =>
       write("PATCH", `/${collection}/${documentId}?depth=0`, body),
     write,
+    command: (path: string, body: object, key: string = randomUUID()) =>
+      send(`/platform${path}`, { method: "POST", cookie, body, key }),
     publish: (collection: string, documentId: string, version: number, operation = "publish") =>
       write("POST", `/${collection}/${documentId}/${operation}`, { version }),
   };

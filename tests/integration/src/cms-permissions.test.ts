@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
-import { type Permission, PERMISSIONS } from "@knit-arcade/contracts";
+import {
+  DEFINITION_KINDS,
+  isDefinitionKind,
+  type Permission,
+  PERMISSIONS,
+} from "@knit-arcade/contracts";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -16,12 +21,23 @@ import {
   startEnvironment,
   upload,
 } from "./cms-support.ts";
+import { createCaller, createThingKind, createThings } from "./platform-stand-ins.ts";
 
 let environment: Environment;
 let mara: Person;
 
+const refuse = () => Promise.resolve({ status: "refused", code: "not_found" } as const);
+
 beforeAll(async () => {
-  environment = await startEnvironment({ platformKinds: [], cmsKinds: [itemKind] });
+  environment = await startEnvironment({
+    platformKinds: Object.keys(DEFINITION_KINDS)
+      .filter(isDefinitionKind)
+      .map((kind) => createThingKind({ kind })),
+    // The collection of tournaments comes with their feature. Its rights are already there.
+    cmsKinds: [itemKind, { ...itemKind, kind: "tournament", slug: "tournaments" }],
+    operations: { transactionsForAdmin: refuse, sessionsForAdmin: refuse },
+  });
+  await createThings(environment.platform.database);
   mara = await environment.signIn("Owner", "Mara");
 });
 afterAll(async () => environment[Symbol.asyncDispose]());
@@ -49,6 +65,8 @@ async function readTable(): Promise<Map<string, readonly string[]>> {
 interface Action {
   readonly name: string;
   readonly needs: Permission;
+  /** Only the search by email address needs a second one. */
+  readonly also?: Permission;
   readonly send: (person: Person) => Promise<{ readonly status: number }>;
 }
 
@@ -84,11 +102,57 @@ const onAdministrators = (action: string): Action => ({
   send: async (person) => person.write("POST", `/administrators/${unknown}/${action}`),
 });
 
+interface Direct {
+  readonly name: string;
+  readonly needs: Permission;
+  readonly also?: Permission;
+}
+
+type Answered = Promise<{ readonly status: number }>;
+
+/** The same requests at the CMS and at the listener of the platform, which also fail for everybody. */
+function onPlatform<Sender>(
+  get: (sender: Sender, path: string) => Answered,
+  command: (sender: Sender, path: string, body: object) => Answered,
+): (Direct & { readonly send: (sender: Sender) => Answered })[] {
+  const search = (value: object) => async (sender: Sender) =>
+    command(sender, "/players/search", value);
+  const ask = (path: string) => async (sender: Sender) => get(sender, path);
+  const send = (path: string) => async (sender: Sender) => command(sender, path, {});
+  const player = `/players/${unknown}`;
+  return [
+    {
+      name: "find a player",
+      needs: "players.read",
+      send: search({ by: "nickname", value: "Nobody" }),
+    },
+    {
+      name: "find a player by email address",
+      needs: "players.read",
+      also: "players.email",
+      send: search({ by: "email", value: "nobody@knit-arcade.test" }),
+    },
+    { name: "read transactions", needs: "wallets.read", send: ask(`${player}/transactions`) },
+    { name: "read sessions", needs: "sessions.read", send: ask(`${player}/sessions`) },
+    { name: "read the audit of the platform", needs: "audit.read", send: ask("/audit") },
+    { name: "block", needs: "players.block", send: send(`${player}/block`) },
+    { name: "unblock", needs: "players.block", send: send(`${player}/unblock`) },
+    { name: "adjust a balance", needs: "wallets.adjust", send: send(`${player}/adjustments`) },
+    {
+      name: "cancel a tournament",
+      needs: "tournaments.cancel",
+      send: send(`/tournaments/${unknown}/cancel`),
+    },
+    { name: "change a switch", needs: "switches.change", send: send("/switches/shop") },
+  ];
+}
+
 const actions: readonly Action[] = [
   ...onDocuments("settings", "content.edit", "content.publish"),
   ...onDocuments("games", "catalog.edit", "catalog.publish"),
   ...onDocuments("game-categories", "catalog.edit", "catalog.publish"),
   ...onDocuments("items", "rewards.edit", "rewards.publish"),
+  ...onDocuments("tournaments", "tournaments.edit", "tournaments.publish"),
   {
     name: "withdraw items",
     needs: "rewards.publish",
@@ -135,36 +199,78 @@ const actions: readonly Action[] = [
     needs: "roles.manage",
     send: async (person) => person.write("DELETE", `/roles/${unknown}`),
   },
+  ...onPlatform<Person>(
+    async (person, path) => person.read(`/platform${path}`),
+    async (person, path, body) => person.command(path, body),
+  ),
 ];
 
-async function findAllowed(person: Person): Promise<string[]> {
+type Caller = ReturnType<typeof createCaller>;
+/** What the platform itself refuses, whatever the CMS would send. */
+const directActions = [
+  ...Object.entries(DEFINITION_KINDS).map(([kind, { path, publish }]) => ({
+    name: `publish ${kind}`,
+    needs: publish,
+    send: async (caller: Caller) =>
+      caller.send("PUT", `/internal/v1/${path}/${kind}/${unknown}/versions/1`, { document: {} }),
+  })),
+  ...onPlatform<Caller>(
+    async (caller, path) => caller.send("GET", `/internal/v1/admin${path}`),
+    async (caller, path, body) =>
+      caller.send("POST", `/internal/v1/admin${path}`, body, randomUUID()),
+  ),
+];
+
+async function findAllowed<Sender>(
+  sender: Sender,
+  all: readonly (Direct & { readonly send: (sender: Sender) => Answered })[],
+): Promise<string[]> {
   const allowed: string[] = [];
   /* oxlint-disable-next-line eslint/no-await-in-loop -- a failure names one action */
-  for (const { name, send } of actions) if ((await send(person)).status !== 403) allowed.push(name);
+  for (const { name, send } of all) if ((await send(sender)).status !== 403) allowed.push(name);
   return allowed;
 }
-const expectAllowed = (permissions: readonly string[]) =>
-  actions.filter(({ needs }) => permissions.includes(needs)).map(({ name }) => name);
+const expectAllowed = (permissions: readonly string[], all: readonly Direct[] = actions) =>
+  all
+    .filter(
+      ({ needs, also }) =>
+        permissions.includes(needs) && (also === undefined || permissions.includes(also)),
+    )
+    .map(({ name }) => name);
+const callAs = (permissions: readonly Permission[]) =>
+  createCaller(environment.platform.url, environment.proofs, permissions);
 
+// [test:content-management/sc-003#1]
 it("gives each start role what the table of the specification says", async () => {
   const table = await readTable();
   expect(table.get("Owner")).toEqual(PERMISSIONS);
   expect(table.size).toBe(5);
   for (const [role, permissions] of table) {
     const person = await environment.signIn(role, `Some ${role}`);
-    expect(await findAllowed(person), role).toEqual(expectAllowed(permissions));
+    expect(await findAllowed(person, actions), role).toEqual(expectAllowed(permissions));
+    const direct = callAs(PERMISSIONS.filter((permission) => permissions.includes(permission)));
+    expect(await findAllowed(direct, directActions), role).toEqual(
+      expectAllowed(permissions, directActions),
+    );
     expect((await person.read("/items")).status, role).toBe(200);
   }
 });
 
-it("needs exactly one permission for each action, and knows no other", async () => {
+// [test:content-management/fr-004#1]
+it("needs exactly the permission of the table for each action, and knows no other", async () => {
+  const needed = actions.flatMap(({ needs, also }) => (also === undefined ? [needs] : [also]));
+  expect(new Set(needed)).toEqual(new Set(PERMISSIONS));
   const id = readId(await mara.create("roles", { name: "Probe", permissions: [] }));
   const eve = await environment.signIn("Probe", "Eve");
   for (const permission of PERMISSIONS) {
     expect((await mara.save("roles", id, { permissions: [permission] })).status).toBe(200);
-    expect(await findAllowed(eve), permission).toEqual(expectAllowed([permission]));
+    expect(await findAllowed(eve, actions), permission).toEqual(expectAllowed([permission]));
+    expect(await findAllowed(callAs([permission]), directActions), permission).toEqual(
+      expectAllowed([permission], directActions),
+    );
   }
   expect((await mara.save("roles", id, { permissions: ["everything"] })).status).toBe(400);
+  expect(await findAllowed(callAs([]), directActions)).toEqual([]);
 });
 
 const endpointSchema = z.object({ path: z.string(), method: z.string() });
@@ -227,7 +333,15 @@ it("has no address that does more without a permission than show documents", asy
 
   const forGuests = await findOpen("");
   expect(forGuests.filter((name) => !isPreference(name) && !answersForAll(name))).toEqual([]);
-  const documents = ["games", "game-categories", "settings", "items", "pictures", "publications"];
+  const documents = [
+    "games",
+    "game-categories",
+    "settings",
+    "items",
+    "tournaments",
+    "pictures",
+    "publications",
+  ];
   const reading = documents.flatMap((slug) => [
     `get /${slug}/`,
     `get /${slug}/:id`,
@@ -235,7 +349,7 @@ it("has no address that does more without a permission than show documents", asy
     `get /${slug}/versions`,
   ]);
   const own = ["get /administrators/", "get /administrators/:id", "get /administrators/count"];
-  const known = new Set([...reading, ...own]);
+  const known = new Set([...reading, ...own, "get /platform/switches"]);
   const open = await findOpen(noah.cookie);
   expect(open).toContain("get /items/:id");
   expect(
@@ -246,6 +360,8 @@ it("has no address that does more without a permission than show documents", asy
   const added = (await readCmsAudit(mara)).slice(before.length);
   expect(added.map(({ action, result }) => `${action} ${result}`)).toEqual([
     "sign-in unknown_address",
+    // The commands to players, tournaments and switches.
+    ...Array.from({ length: 5 }, () => "command.refused forbidden"),
     "sign-in unknown_address",
   ]);
 });

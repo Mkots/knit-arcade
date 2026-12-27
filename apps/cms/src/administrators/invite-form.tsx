@@ -1,16 +1,16 @@
 "use client";
 
-import { Button, useAuth, useListQuery } from "@payloadcms/ui";
+import { Button, Gutter, useAuth, useListQuery } from "@payloadcms/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import { z } from "zod";
 
+import { readInput } from "../panel/form.ts";
+import { Frame } from "../panel/frame.tsx";
 import { post } from "../panel/post.ts";
 import { linkSchema, PasswordLink } from "./password-link.tsx";
 
 const rolesSchema = z.object({ docs: z.array(z.object({ id: z.string(), name: z.string() })) });
 type Role = z.infer<typeof rolesSchema>["docs"][number];
-
-const textSchema = z.string().catch("");
 
 /** Invites an administrator, and shows the link for the password once. */
 export function InviteForm() {
@@ -22,14 +22,13 @@ export function InviteForm() {
   const [isSending, setIsSending] = useState(false);
 
   const invite = async (form: HTMLFormElement) => {
-    const values = new FormData(form);
     setIsSending(true);
     setProblem(undefined);
     setLink(undefined);
     const answer = await post("/api/administrators/invite", {
-      name: textSchema.parse(values.get("name")),
-      email: textSchema.parse(values.get("email")),
-      roles: values.getAll("roles"),
+      name: readInput(form, "name"),
+      email: readInput(form, "email"),
+      roles: new FormData(form).getAll("roles"),
     });
     setIsSending(false);
     if (answer.status === "failed") {
@@ -47,30 +46,34 @@ export function InviteForm() {
 
   if (permissions?.collections?.["administrators"]?.update === undefined) return null;
   return (
-    <form aria-label="Invite an administrator" onSubmit={submit}>
-      <h2>Invite an administrator</h2>
-      <p>
-        <label>
-          Name <input name="name" required maxLength={80} autoComplete="off" />
-        </label>{" "}
-        <label>
-          Email address <input name="email" type="email" required autoComplete="off" />
-        </label>
-      </p>
-      <fieldset>
-        <legend>Roles</legend>
-        {roles.map(({ id, name }) => (
-          <label key={id} style={{ marginInlineEnd: "1rem" }}>
-            <input type="checkbox" name="roles" value={id} /> {name}
-          </label>
-        ))}
-      </fieldset>
-      <Button buttonStyle="secondary" type="submit" disabled={isSending}>
-        Invite
-      </Button>
-      {problem !== undefined && <p role="alert">{problem}</p>}
-      <output>{link !== undefined && <PasswordLink link={link} />}</output>
-    </form>
+    <Gutter>
+      <Frame>
+        <form aria-label="Invite an administrator" onSubmit={submit}>
+          <h2>Invite an administrator</h2>
+          <div className="arcade__row">
+            <label>
+              Name <input name="name" required maxLength={80} autoComplete="off" />
+            </label>
+            <label>
+              Email address <input name="email" type="email" required autoComplete="off" />
+            </label>
+          </div>
+          <fieldset>
+            <legend>Roles</legend>
+            {roles.map(({ id, name }) => (
+              <label key={id}>
+                <input type="checkbox" name="roles" value={id} /> {name}
+              </label>
+            ))}
+          </fieldset>
+          <Button buttonStyle="secondary" type="submit" disabled={isSending}>
+            Invite
+          </Button>
+          {problem !== undefined && <p role="alert">{problem}</p>}
+          <output>{link !== undefined && <PasswordLink link={link} />}</output>
+        </form>
+      </Frame>
+    </Gutter>
   );
 }
 

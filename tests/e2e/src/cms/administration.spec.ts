@@ -1,26 +1,15 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { findAccessibilityViolations } from "../accessibility.ts";
 import { CMS } from "../addresses.ts";
-import { emailOf, passwordOf } from "./administrators.ts";
+import { sendSignIn, signIn } from "./panel.ts";
 
 const SETTINGS = `${CMS}/admin/collections/settings/00000000-0000-7000-8000-000000000001`;
-
-async function signIn(browser: Browser, email: string, password: string): Promise<Page> {
-  const context = await browser.newContext({ baseURL: CMS });
-  const page = await context.newPage();
-  await page.goto(`${CMS}/admin/login`);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Login" }).click();
-  return page;
-}
 
 test("An owner invites somebody, who sets a password and is deactivated later", async ({
   browser,
 }) => {
-  const mara = await signIn(browser, emailOf("Mara"), passwordOf("Mara"));
-  await mara.waitForURL(/\/admin\/?$/);
+  const mara = await signIn(browser, "Mara");
   await mara.goto(`${CMS}/admin/collections/administrators`);
   const form = mara.getByRole("form", { name: "Invite an administrator" });
   const email = `ada-${Date.now()}@knit-arcade.test`;
@@ -50,14 +39,13 @@ test("An owner invites somebody, who sets a password and is deactivated later", 
   const access = mara.getByRole("region", { name: "Access" });
   await access.getByRole("button", { name: "Deactivate" }).click();
   await expect(access.getByRole("button", { name: "Reactivate" })).toBeVisible();
-  const again = await signIn(browser, email, "Ada knits in tests");
+  const again = await sendSignIn(browser, email, "Ada knits in tests");
   await expect(again.getByText("The email address or the password is wrong")).toBeVisible();
   await Promise.all([mara, ada, again].map(async (page) => page.context().close()));
 });
 
 test("An administrator schedules a publication in UTC, and cancels it", async ({ browser }) => {
-  const page = await signIn(browser, emailOf("Mara"), passwordOf("Mara"));
-  await page.waitForURL(/\/admin\/?$/);
+  const page = await signIn(browser, "Mara");
   await page.request.post(`${CMS}/api/settings`, { headers: { origin: CMS }, data: {} });
   await page.goto(SETTINGS);
   const publication = page.getByRole("region", { name: "Publication" });

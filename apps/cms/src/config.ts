@@ -17,9 +17,11 @@ import { games } from "./documents/kinds/games.ts";
 import { settings } from "./documents/kinds/settings.ts";
 import { createPictures, MAX_PICTURE_BYTES } from "./pictures/collection.ts";
 import { createPlatformClient } from "./platform/client.ts";
+import { createPlatformEndpoints } from "./platform/endpoints.ts";
 import { publications } from "./publications/collection.ts";
 import type { Delivery } from "./publications/deliver.ts";
 import type { CmsSettings } from "./settings.ts";
+import { views } from "./views/paths.ts";
 
 /** Every kind whose document exists. A feature adds its own here. */
 export const documentKinds: readonly DocumentKind[] = [games, gameCategories, settings];
@@ -46,6 +48,7 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
       avatar: "default",
       importMap: { baseDir: directory, importMapFile: `${directory}routes/_payload/importMap.js` },
       meta: { titleSuffix: " - Knit Arcade" },
+      components: { afterNavLinks: ["/views/navigation.tsx#Navigation"], views },
     },
     collections: [
       ...kinds.map((kind) => createDocumentCollection(kind, delivery)),
@@ -55,6 +58,7 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
       createRoles(delivery.clock),
       auditEntries,
     ],
+    endpoints: createPlatformEndpoints(delivery),
     auth: { passwordHashIterations: PASSWORD_ITERATIONS },
     cors: [],
     // A request with the cookie of the sign-in has to come from a page of the CMS.
