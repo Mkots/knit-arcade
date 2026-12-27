@@ -1,10 +1,10 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createServer, request as forward, type Server } from "node:http";
 import { buffer } from "node:stream/consumers";
 import { crc32, deflateSync } from "node:zlib";
 
-import type { DefinitionKind } from "@knit-arcade/api/administration";
+import type { AdminOperations, DefinitionKind } from "@knit-arcade/api/administration";
 import {
   createActiveAdministrator,
   type DocumentKind,
@@ -19,10 +19,10 @@ import {
 import { createCmsRole, migrate, startPostgres, startStorage } from "@knit-arcade/test-services";
 import { z } from "zod";
 
-import { createProofs, startPlatform } from "./platform-stand-ins.ts";
+import { createProofs, noOperations, startPlatform } from "./platform-stand-ins.ts";
 
-const ORIGIN = "https://cms.test";
-const PASSWORD = randomBytes(12).toString("hex");
+export const ORIGIN = "https://cms.test";
+export const PASSWORD = randomBytes(12).toString("hex");
 
 /** The public part of `ADMIN_PROOF_PRIVATE_KEY` belongs to the stand-in for the keys of the platform. */
 function readPrivateKey({ privateKey }: ReturnType<typeof createProofs>): string {
@@ -103,11 +103,13 @@ interface EnvironmentOptions {
   /** Kinds of other features, which have no migration. */
   readonly cmsKinds?: readonly DocumentKind[];
   readonly clock?: () => Date;
+  /** What modules of the platform do for administrators. Without it, they do not answer. */
+  readonly operations?: Partial<AdminOperations>;
 }
 
 /** PostgreSQL and the object storage in containers, with the platform and the CMS in the process of the test. */
 export async function startEnvironment(options: EnvironmentOptions) {
-  const { platformKinds, cmsKinds = [], clock = () => new Date() } = options;
+  const { platformKinds, cmsKinds = [], clock = () => new Date(), operations = {} } = options;
   const [postgres, storage] = await Promise.all([startPostgres(), startStorage()]);
   await migrate(postgres.getConnectionUri());
   const databaseUrl = await createCmsRole(postgres);
@@ -117,6 +119,7 @@ export async function startEnvironment(options: EnvironmentOptions) {
     kinds: platformKinds,
     proofs,
     clock,
+    operations: { ...noOperations, ...operations },
   });
   const line = await startLine(platform.url);
   const settings = readSettings({
@@ -144,13 +147,17 @@ export async function startEnvironment(options: EnvironmentOptions) {
   let cms = await start();
 
   /** A request to the CMS as a browser on one of its pages sends it. */
-  const send = async (path: string, { method = "GET", body, cookie = "" }: SendOptions = {}) => {
+  const send = async (
+    path: string,
+    { method = "GET", body, cookie = "", key }: SendOptions = {},
+  ) => {
     const response = await cms.handle(
       new Request(`${ORIGIN}/api${path}`, {
         method,
         headers: {
           origin: ORIGIN,
           cookie,
+          ...(key === undefined ? {} : { "idempotency-key": key }),
           ...(body === undefined || body instanceof FormData
             ? {}
             : { "content-type": "application/json" }),
@@ -160,7 +167,8 @@ export async function startEnvironment(options: EnvironmentOptions) {
           : { body: body instanceof FormData ? body : JSON.stringify(body) }),
       }),
     );
-    const answer: unknown = await response.json();
+    const text = await response.text();
+    const answer: unknown = text === "" ? null : JSON.parse(text);
     return { status: response.status, headers: response.headers, body: answer };
   };
 
@@ -175,6 +183,7 @@ export async function startEnvironment(options: EnvironmentOptions) {
       return cms.payload;
     },
     deliverDue: async () => cms.deliverDue(),
+    removeOldEntries: async () => cms.removeOldEntries(),
     /** A process that starts after another one ended. */
     restart: async () => {
       await cms.stop();
@@ -194,6 +203,8 @@ interface SendOptions {
   readonly method?: string;
   readonly body?: object;
   readonly cookie?: string;
+  /** Of a command to the platform. */
+  readonly key?: string;
 }
 
 type Send = (
@@ -210,30 +221,57 @@ async function signIn(
 ) {
   const email = `${name.toLowerCase().replaceAll(" ", "-")}@knit-arcade.test`;
   const id = await createActiveAdministrator(payload, { name, email, password: PASSWORD, role });
-  const login = await send("/administrators/login", {
-    method: "POST",
-    body: { email, password: PASSWORD },
-  });
-  const cookie = login.headers.get("set-cookie")?.split(";", 1)[0] ?? "";
-  if (login.status !== 200 || cookie === "") throw new Error(`Not signed in: ${login.status}`);
+  const { status, cookie } = await logIn(send, email);
+  if (status !== 200 || cookie === "") throw new Error(`Not signed in: ${status}`);
+  return createPerson(send, { id, name, cookie });
+}
 
+/** Sends the form of the sign-in, and keeps the cookie of the answer. */
+export async function logIn(send: Send, email: string, password = PASSWORD) {
+  const login = await send("/administrators/login", { method: "POST", body: { email, password } });
+  return { ...login, cookie: readCookie(login.headers) };
+}
+
+/** Opens the link of an invitation, and sets a password. */
+export async function followLink(send: Send, link: string, password = PASSWORD) {
+  const token = new URL(link).pathname.replace("/admin/reset/", "");
+  const answer = await send("/administrators/reset-password", {
+    method: "POST",
+    body: { token, password },
+  });
+  return { ...answer, cookie: readCookie(answer.headers) };
+}
+
+const readCookie = (headers: Headers) => headers.get("set-cookie")?.split(";", 1)[0] ?? "";
+
+interface SignedIn {
+  readonly id: string;
+  readonly name: string;
+  readonly cookie: string;
+}
+
+/** Somebody with the cookie of a sign-in. */
+export function createPerson(send: Send, { id, name, cookie }: SignedIn) {
   const read = (path: string) => send(path, { cookie });
   const write = (method: string, path: string, body?: object) =>
     send(path, { method, cookie, ...(body === undefined ? {} : { body }) });
   return {
     id,
     name,
+    cookie,
     read,
     create: (collection: string, body: object) => write("POST", `/${collection}?depth=0`, body),
     save: (collection: string, documentId: string, body: object) =>
       write("PATCH", `/${collection}/${documentId}?depth=0`, body),
     write,
+    command: (path: string, body: object, key: string = randomUUID()) =>
+      send(`/platform${path}`, { method: "POST", cookie, body, key }),
     publish: (collection: string, documentId: string, version: number, operation = "publish") =>
       write("POST", `/${collection}/${documentId}/${operation}`, { version }),
   };
 }
 
-export type Person = Awaited<ReturnType<typeof signIn>>;
+export type Person = ReturnType<typeof createPerson>;
 export type Environment = Awaited<ReturnType<typeof startEnvironment>>;
 
 const savedSchema = z.object({ doc: z.object({ id: z.string(), version: z.number() }) });
@@ -260,6 +298,31 @@ const publicationSchema = z.object({
 export function readPublication({ status, body }: { status: number; body: unknown }) {
   if (status !== 200) throw new Error(`Not published: ${status} ${JSON.stringify(body)}`);
   return publicationSchema.parse(body);
+}
+
+/** The audit of the CMS, the oldest entry first, as somebody reads it who may. */
+export async function readCmsAudit(person: Person, query = "") {
+  const answer = await person.read(`/audit-entries?sort=at&depth=0&limit=500${query}`);
+  if (answer.status !== 200) throw new Error(`Not read: ${answer.status}`);
+  return z.object({ docs: z.array(auditSchema) }).parse(answer.body).docs;
+}
+
+const auditSchema = z.object({
+  administrator: z.string().nullish(),
+  name: z.string().nullish(),
+  action: z.string(),
+  targetType: z.string(),
+  targetId: z.string().nullish(),
+  result: z.string(),
+  details: z.record(z.string(), z.json()),
+});
+
+const createdSchema = z.object({ doc: z.object({ id: z.string() }) });
+
+/** The identifier of something that has no versions, such as a role. */
+export function readId({ status, body }: { status: number; body: unknown }): string {
+  if (status >= 300) throw new Error(`Not saved: ${status} ${JSON.stringify(body)}`);
+  return createdSchema.parse(body).doc.id;
 }
 
 /** The publications of a document as the panel reads them, the oldest first. */

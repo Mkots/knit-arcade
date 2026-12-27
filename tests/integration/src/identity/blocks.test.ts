@@ -75,6 +75,7 @@ const readRecord = (accountId: string) =>
     .orderBy("starts_at")
     .execute();
 
+// [test:player-identity/fr-019#1]
 describe("A block", () => {
   it("ends all sessions, refuses the right password, and hides the player", async () => {
     const { id, email, token } = await createAccount();
@@ -202,6 +203,7 @@ it("lets administrators find an account by a whole value", async () => {
   expect(await find({ nickname: nickname.slice(0, -1) })).toBeUndefined();
 });
 
+// [test:player-identity/fr-019-end#1]
 it("stops by itself exactly at its end", async () => {
   const { id, email } = await createAccount();
   await block(id, inFuture(HOUR_MS));
@@ -215,6 +217,7 @@ it("stops by itself exactly at its end", async () => {
   expect(await unblock(id)).toEqual({ status: "refused", code: "not_blocked" });
 });
 
+// [test:player-identity/fr-019-past#1]
 it("refuses an end that is not in the future, without any effect", async () => {
   const { id, email, token } = await createAccount();
   for (const endsAt of [platform.now(), inFuture(-1)]) {

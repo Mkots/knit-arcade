@@ -27,7 +27,8 @@ export async function findUsage(req: PayloadRequest, path: string): Promise<stri
           where state = 'accepted' and (operation = 'publish' or kind not in ('item', 'achievement'))
           order by kind, document_id, version desc)
         union all
-        select kind, document_id, document from cms.publications where state in ('waiting', 'sending')
+        select kind, document_id, document from cms.publications
+          where state in ('scheduled', 'waiting', 'sending') or (state = 'failed' and verify_at is not null)
       ) shown
       where position(${path} in document::text) > 0
       order by kind, document_id`,

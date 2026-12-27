@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   platform.clock.moveTo(NOW);
-  platform.switchTo("open");
+  await platform.switchTo("open");
   await platform.database
     .updateTable("platform.item")
     .set({ state: "withdrawn" })

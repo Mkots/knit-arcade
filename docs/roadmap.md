@@ -1,6 +1,6 @@
 # Roadmap
 
-001, 002 and 027 are built. Every other entry is **designed**: it has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
+001, 002, 015 and 027 are built. An entry **in progress** names in its specification what is missing. One that is **designed** has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
 everything that blocks it, is in the [implementation graph](design/implementation-graph.md).
 
 | Feature | Subject | Builds on | State |
@@ -19,7 +19,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [012-achievements](../specs/012-achievements/spec.md) | Tiered, seasonal and time-limited achievements | 007, 011, 014 | designed |
 | [013-daily-quests](../specs/013-daily-quests/spec.md) | Personal quests | 007, 011, 014 | designed |
 | [014-daily-rewards](../specs/014-daily-rewards/spec.md) | Calendar, reward bundles, boosters | 008, 015 | designed |
-| [015-shop](../specs/015-shop/spec.md) | Items, purchases, inventory | 003, 008 | in progress |
+| [015-shop](../specs/015-shop/spec.md) | Items, purchases, inventory | 003, 008 | built |
 | [016-leaderboards](../specs/016-leaderboards/spec.md) | Season ranking and ranking of each game | 007, 011, 026 | designed |
 | [017-game-storage](../specs/017-game-storage/spec.md) | Saved games, separated by game and player | 003, 006 | designed |
 | [018-meteor-rush](../specs/018-meteor-rush/spec.md) | Arcade game with Phaser | 006, 022 | designed |
@@ -27,7 +27,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [020-dungeon-run](../specs/020-dungeon-run/spec.md) | Roguelike with PixiJS | 006, 017, 022 | designed |
 | [021-tournaments](../specs/021-tournaments/spec.md) | Daily, weekly and multi-game tournaments | 003, 005, 007, 008 | designed |
 | [022-game-server](../specs/022-game-server/spec.md) | Rules of all games in one process, standalone demo | 001 | designed |
-| [023-content-management](../specs/023-content-management/spec.md) | Payload CMS, roles, audit, commands | 001 | designed |
+| [023-content-management](../specs/023-content-management/spec.md) | Payload CMS, roles, audit, commands | 001 | in progress |
 | [024-lobby-content](../specs/024-lobby-content/spec.md) | Lobby, banners, targeting, pages, search engines | 005, 023, 025 | in implementation |
 | [025-app-shell](../specs/025-app-shell/spec.md) | Design system, navigation, themes, localization | 001 | designed |
 | [026-seasons](../specs/026-seasons/spec.md) | Monthly seasons and their closing | 007, 011, 016, 021 for the closing | designed |

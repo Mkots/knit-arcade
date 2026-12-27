@@ -90,8 +90,8 @@ apps/api/src/modules/<capability>/
 
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
-`administration` what the CMS publishes, `content` banners, promo tiles and pages, `shop` the items with their prices and owners, and `game-sessions`
-so far only the question whether a paid session is open.
+`administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
+their prices and owners, and `game-sessions` so far only the question whether a paid session is open.
 
 Only `shop` decides who owns an item. Another module that gives one calls `grantItem` in its own transaction, after it has locked the account and then
 the wallet. Whoever has the item gets stitches instead. The starter set and the rewards of the first levels come with the platform, as definitions in
@@ -129,6 +129,22 @@ about a player is never kept.
 A new page that others may keep calls `describeFreshness` in its loader. `/live` says that the process answers, and nothing about the API.
 The design is in [the plan of the feature](../../specs/024-lobby-content/plan.md).
 
+## The CMS
+
+`apps/cms` is Payload CMS with a schema of its own. It holds drafts, administrators, roles and schedules, and decides nothing about players or their value.
+Everything else goes to the internal listener of the API: publications, and below `/internal/v1/admin` what administrators ask and command. Each request has a signed proof
+that names the person and their permissions, and the API checks it again. [The contracts](../../specs/023-content-management/contracts/admin-api.md) have the details.
+
+| Part | Where |
+|---|---|
+| Accounts, roles, sign-in, and `requires`, the access control of everything | `apps/cms/src/administrators` |
+| Documents of all kinds, their versions, publications and schedules | `apps/cms/src/documents`, `apps/cms/src/publications` |
+| Pages for players, tournaments, switches and the audit | `apps/cms/src/views` |
+| Endpoints behind these pages, and the client of the API | `apps/cms/src/platform` |
+
+Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists.
+All others are invited in the panel. There are two audits, one in each schema, because an entry is written in the transaction of what it describes. The CMS never writes a reason about a player.
+
 ## Games
 
 [The life of a frame](../../specs/001-engineering-foundation/contracts/game-protocol.md) is: create, handshake, connected, closed. The
@@ -156,7 +172,7 @@ and its contact address. They change this picture as follows:
 | A game plays through the page | It also saves and asks for purchases | [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md) |
 | The Game Server runs Memory Grid | It runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
 | Manifests are in a file | The catalog is in PostgreSQL, and the CMS publishes into it | [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) |
-| No administration | Payload CMS runs in its own process, with its own schema, and changes the platform only through commands of the API | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
+| The CMS only runs on the computers of developers and in tests | It is in production at `cms.knit-arcade.win`, in a network that only the API shares | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
 | The browser may call the API | It calls the web application, which passes requests on | [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |
 
 [The design](../design/README.md) has the parts, their contracts, the economy and the order of the work.
