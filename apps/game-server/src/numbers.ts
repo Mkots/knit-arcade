@@ -9,7 +9,7 @@ const BORDERS_MS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10_000
 const LONGEST_MS = 10_000;
 
 /** What happened to one game since its last line. */
-export interface GameNumbers {
+interface GameNumbers {
   readonly countRefusal: (reason: ByeReason) => void;
   /** A session ended without a result. */
   readonly countFailure: () => void;

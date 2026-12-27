@@ -37,6 +37,9 @@ import { buildStandIn, publishTag } from "./stand-ins.ts";
 
 const NODE =
   "node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33";
+const MAIN = fileURLToPath(new URL("../../../apps/game-server/src/main.ts", import.meta.url));
+const SERVER = fileURLToPath(new URL("./counter/server.ts", import.meta.url));
+const WORKER = fileURLToPath(new URL("./counter/worker.ts", import.meta.url));
 const MEGABYTE = 1024 ** 2;
 const KEY_ID = "1";
 const keys = createTicketKeys();
@@ -79,10 +82,8 @@ function readSettings(): Record<string, string> {
   );
 }
 
-const locate = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-
 function start(entry: string, environment: Record<string, string>) {
-  const child = spawn(process.execPath, [locate(entry)], {
+  const child = spawn(process.execPath, [entry], {
     env: environment,
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -117,7 +118,7 @@ async function bundle(): Promise<string> {
       ssr: true,
       outDir: directory,
       rolldownOptions: {
-        input: { server: locate("./counter/server.ts"), worker: locate("./counter/worker.ts") },
+        input: { server: SERVER, worker: WORKER },
         output: { entryFileNames: "[name].mjs" },
       },
     },
@@ -257,7 +258,7 @@ describe("A game is added to the server without access to a store or a player", 
     expect(names).toHaveLength(5);
     for (const name of names) {
       const { [name]: _, ...others } = settings;
-      const { output, exited } = start("../../../apps/game-server/src/main.ts", others);
+      const { output, exited } = start(MAIN, others);
       // oxlint-disable-next-line eslint/no-await-in-loop -- one start after the other
       expect(await exited, name).toBe(1);
       // oxlint-disable-next-line eslint/no-await-in-loop -- one start after the other
@@ -271,7 +272,7 @@ describe("A game is added to the server without access to a store or a player", 
   it("and passes on nothing that a ticket or an answer says about a player", async () => {
     await using platform = await startPlatform();
     const port = 4180;
-    const server = start("./counter/server.ts", {
+    const server = start(SERVER, {
       ...readSettings(),
       GAME_SERVER_PORT: String(port),
       INTERNAL_API_URL: `http://127.0.0.1:${platform.port}`,
