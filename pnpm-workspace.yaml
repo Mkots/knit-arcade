@@ -13,8 +13,8 @@ catalog:
   "@axe-core/playwright": 4.14.1
   "@hono/node-server": 2.2.0
   "@ladle/react": 5.1.1
-  "@mkots/specknit-playwright": 0.3.0
-  "@mkots/specknit-vitest": 0.3.0
+  "@mkots/specknit-playwright": 0.6.0
+  "@mkots/specknit-vitest": 0.6.0
   "@playwright/test": 1.66.1
   "@sentry/browser": 11.29.0
   "@sentry/core": 11.29.0
@@ -45,7 +45,7 @@ catalog:
   react: 19.3.1
   react-dom: 19.3.1
   sentry: 0.50.0
-  specknit: 0.3.0
+  specknit: 0.6.0
   srvx: 1.0.11
   tailwindcss: 4.3.5
   testcontainers: 12.2.3
@@ -60,12 +60,12 @@ catalog:
 
 # pnpm refuses releases younger than a day. These are published by the owner of this repository.
 minimumReleaseAgeExclude:
-  - "@mkots/specknit-darwin-arm64@0.3.0"
-  - "@mkots/specknit-darwin-x64@0.3.0"
-  - "@mkots/specknit-linux-x64@0.3.0"
-  - "@mkots/specknit-playwright@0.3.0"
-  - "@mkots/specknit-vitest@0.3.0"
-  - specknit@0.3.0
+  - "@mkots/specknit-darwin-arm64@0.6.0"
+  - "@mkots/specknit-darwin-x64@0.6.0"
+  - "@mkots/specknit-linux-x64@0.6.0"
+  - "@mkots/specknit-playwright@0.6.0"
+  - "@mkots/specknit-vitest@0.6.0"
+  - specknit@0.6.0
 allowBuilds:
   "@swc/core": false
   cpu-features: false
