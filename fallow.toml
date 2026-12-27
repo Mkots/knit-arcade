@@ -33,6 +33,10 @@ patterns = ["apps/game-sandbox/**"]
 
 # The first matching zone counts. So the zone of games/<id>/server has to stand before the one of games/<id>.
 [[boundaries.zones]]
+name = "games/meteor-rush/server"
+patterns = ["games/meteor-rush/server/**"]
+
+[[boundaries.zones]]
 name = "games/meteor-rush"
 patterns = ["games/meteor-rush/**"]
 
@@ -128,15 +132,26 @@ allow = ["contracts", "database", "error-reports", "game-tickets", "properties"]
 
 [[boundaries.rules]]
 from = "game-server"
-allow = ["contracts", "error-reports", "game-module", "game-tickets", "play-protocol"]
+allow = [
+  "contracts",
+  "error-reports",
+  "game-module",
+  "game-tickets",
+  "play-protocol",
+  "games/meteor-rush/server",
+]
 
 [[boundaries.rules]]
 from = "game-sandbox"
 allow = ["error-reports", "game-sdk"]
 
 [[boundaries.rules]]
+from = "games/meteor-rush/server"
+allow = ["game-module", "properties"]
+
+[[boundaries.rules]]
 from = "games/meteor-rush"
-allow = ["game-sdk"]
+allow = ["game-sdk", "games/meteor-rush/server"]
 
 [[boundaries.rules]]
 from = "games/memory-grid"

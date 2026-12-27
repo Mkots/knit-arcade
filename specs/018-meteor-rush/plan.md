@@ -92,8 +92,8 @@ way to the next shared lane is at most 2 lanes long and inside of the next passa
 
 ### Score and what is left (FR-006, FR-008)
 
-`score = 10 × floor(step / 20) + 50 × stars`. `reachable = score + 10 × (120 − floor(step / 20)) + 50 × (stars on the field + stars that did not appear yet)`. The number of future stars follows from `step`, so this
-tells nothing about the random numbers.
+`score = 10 × floor(step / 20) + 50 × stars`. `reachable = score + 10 × (120 − floor(step / 20)) + 50 × (stars on the field that the ship can still reach + stars that did not appear yet)`. A star on the field counts if the
+ship would touch it when it moves there at once, because nobody should pay for a score that is gone. The number of future stars follows from `step`, so this tells nothing about the random numbers.
 
 ### Continue (FR-009)
 
@@ -257,7 +257,8 @@ games/meteor-rush/
     └── src/
         ├── index.ts         # the module for the registry of the Game Server
         ├── messages.ts      # command and view, version of the module
-        ├── run.ts           # state and order of a step
+        ├── state.ts         # state of a run and constants that several parts share
+        ├── run.ts           # start, order of a step, and end
         ├── ship.ts, waves.ts, passage.ts, stars.ts, hits.ts
         ├── score.ts, continue.ts, view.ts
         └── reference-players.ts

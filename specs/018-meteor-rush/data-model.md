@@ -89,11 +89,11 @@ The Game Server adds the outcome.
 
 | Skill | Sees the field late by | Decides every | Misses a decision | Aims beside by up to | Looks ahead |
 |---|---|---|---|---|---|
-| weak | 8 steps | 12 steps | 32 % | 21 units | 220 units |
-| average | 6 steps | 8 steps | 28 % | 17 units | 260 units |
+| weak | 8 steps | 12 steps | 38 % | 23 units | 220 units |
+| average | 6 steps | 8 steps | 33 % | 18 units | 260 units |
 | strong | 5 steps | 7 steps | 20 % | 14 units | 290 units |
 
-These values come from a sketch and are adjusted until FR-021 holds.
+These values were adjusted until FR-021 held. With them, the medians are 341, 533 and 900.
 
 ## State of the client
 

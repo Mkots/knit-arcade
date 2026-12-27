@@ -19,6 +19,7 @@
     "@knit-arcade/error-reports": "workspace:*",
     "@knit-arcade/game-module": "workspace:*",
     "@knit-arcade/game-tickets": "workspace:*",
+    "@knit-arcade/meteor-rush-server": "workspace:*",
     "@knit-arcade/play-protocol": "workspace:*",
     "@sentry/node": "catalog:",
     "pino": "catalog:",
