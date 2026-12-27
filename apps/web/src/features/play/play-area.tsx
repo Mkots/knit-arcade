@@ -12,12 +12,12 @@ import { useBlocker } from "@tanstack/react-router";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 
 import { sessionTexts } from "../../texts/play.ts";
+import { gameSessionQuery } from "../game-sessions/session-queries.ts";
 import { useTexts } from "../language/texts.ts";
 import type { Launch } from "./launch-choice.ts";
 import { LeaveDialog, useLeaveQuestion } from "./leave-dialog.tsx";
 import { createPaidSession } from "./platform-services.ts";
 import { PlayMessage } from "./play-message.tsx";
-import { gameSessionQuery } from "./result-panel.tsx";
 
 interface PlayAreaProps {
   readonly launch: Exclude<Launch, { kind: "game_page" | "withdrawn" }>;

@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 
 import { createWallet, type LedgerEntry } from "@knit-arcade/api/wallet";
-import { createDatabase, type Transaction } from "@knit-arcade/database";
+import type { Transaction } from "@knit-arcade/database";
 
-import { DATABASE_FILE } from "./addresses.ts";
+import { openDatabase } from "./past-sessions.ts";
 
 type Wallet = ReturnType<typeof createWallet>;
 
@@ -13,8 +12,7 @@ export async function changeWallet(
   email: string,
   change: (wallet: Wallet, tx: Transaction, accountId: string) => Promise<unknown>,
 ): Promise<void> {
-  const url = await readFile(DATABASE_FILE, "utf8");
-  await using database = createDatabase({ url, onError: () => {} });
+  await using database = await openDatabase();
   const wallet = createWallet({ clock: () => new Date(), names: {} });
   await database.transaction().execute(async (tx) => {
     const { id } = await tx

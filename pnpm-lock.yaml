@@ -1292,6 +1292,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.10
       pino:
         specifier: 'catalog:'
         version: 10.4.0

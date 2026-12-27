@@ -24,6 +24,8 @@ import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
 import { Route as GamesGameIdRouteImport } from './routes/games.$gameId'
 import { Route as PlayGameIdRouteImport } from './routes/play.$gameId'
+import { Route as SessionsIndexRouteImport } from './routes/sessions.index'
+import { Route as SessionsSessionIdRouteImport } from './routes/sessions.$sessionId'
 import { Route as TestDataRouteImport } from './routes/test.data'
 import { Route as TestPartsRouteImport } from './routes/test.parts'
 import { Route as TournamentsIndexRouteImport } from './routes/tournaments.index'
@@ -103,6 +105,16 @@ const PlayGameIdRoute = PlayGameIdRouteImport.update({
   path: '/play/$gameId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SessionsIndexRoute = SessionsIndexRouteImport.update({
+  id: '/sessions/',
+  path: '/sessions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SessionsSessionIdRoute = SessionsSessionIdRouteImport.update({
+  id: '/sessions/$sessionId',
+  path: '/sessions/$sessionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TestDataRoute = TestDataRouteImport.update({
   id: '/test/data',
   path: '/test/data',
@@ -134,9 +146,11 @@ export interface FileRoutesByFullPath {
   '/api/$': typeof ApiSplatRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/play/$gameId': typeof PlayGameIdRoute
+  '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
   '/games/': typeof GamesIndexRoute
+  '/sessions/': typeof SessionsIndexRoute
   '/tournaments/': typeof TournamentsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -154,9 +168,11 @@ export interface FileRoutesByTo {
   '/api/$': typeof ApiSplatRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/play/$gameId': typeof PlayGameIdRoute
+  '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
   '/games': typeof GamesIndexRoute
+  '/sessions': typeof SessionsIndexRoute
   '/tournaments': typeof TournamentsIndexRoute
 }
 export interface FileRoutesById {
@@ -175,9 +191,11 @@ export interface FileRoutesById {
   '/api/$': typeof ApiSplatRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/play/$gameId': typeof PlayGameIdRoute
+  '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/test/data': typeof TestDataRoute
   '/test/parts': typeof TestPartsRoute
   '/games/': typeof GamesIndexRoute
+  '/sessions/': typeof SessionsIndexRoute
   '/tournaments/': typeof TournamentsIndexRoute
 }
 export interface FileRouteTypes {
@@ -197,9 +215,11 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/games/$gameId'
     | '/play/$gameId'
+    | '/sessions/$sessionId'
     | '/test/data'
     | '/test/parts'
     | '/games/'
+    | '/sessions/'
     | '/tournaments/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -217,9 +237,11 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/games/$gameId'
     | '/play/$gameId'
+    | '/sessions/$sessionId'
     | '/test/data'
     | '/test/parts'
     | '/games'
+    | '/sessions'
     | '/tournaments'
   id:
     | '__root__'
@@ -237,9 +259,11 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/games/$gameId'
     | '/play/$gameId'
+    | '/sessions/$sessionId'
     | '/test/data'
     | '/test/parts'
     | '/games/'
+    | '/sessions/'
     | '/tournaments/'
   fileRoutesById: FileRoutesById
 }
@@ -258,9 +282,11 @@ export interface RootRouteChildren {
   ApiSplatRoute: typeof ApiSplatRoute
   GamesGameIdRoute: typeof GamesGameIdRoute
   PlayGameIdRoute: typeof PlayGameIdRoute
+  SessionsSessionIdRoute: typeof SessionsSessionIdRoute
   TestDataRoute: typeof TestDataRoute
   TestPartsRoute: typeof TestPartsRoute
   GamesIndexRoute: typeof GamesIndexRoute
+  SessionsIndexRoute: typeof SessionsIndexRoute
   TournamentsIndexRoute: typeof TournamentsIndexRoute
 }
 
@@ -371,6 +397,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sessions/': {
+      id: '/sessions/'
+      path: '/sessions'
+      fullPath: '/sessions/'
+      preLoaderRoute: typeof SessionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sessions/$sessionId': {
+      id: '/sessions/$sessionId'
+      path: '/sessions/$sessionId'
+      fullPath: '/sessions/$sessionId'
+      preLoaderRoute: typeof SessionsSessionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/test/data': {
       id: '/test/data'
       path: '/test/data'
@@ -410,9 +450,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSplatRoute: ApiSplatRoute,
   GamesGameIdRoute: GamesGameIdRoute,
   PlayGameIdRoute: PlayGameIdRoute,
+  SessionsSessionIdRoute: SessionsSessionIdRoute,
   TestDataRoute: TestDataRoute,
   TestPartsRoute: TestPartsRoute,
   GamesIndexRoute: GamesIndexRoute,
+  SessionsIndexRoute: SessionsIndexRoute,
   TournamentsIndexRoute: TournamentsIndexRoute,
 }
 export const routeTree = rootRouteImport
