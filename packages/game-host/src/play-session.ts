@@ -11,7 +11,14 @@ import {
   type PurchaseKind,
   type Purchases,
 } from "./purchases.ts";
-import { type Answer, type GameFunctions, type PaidSession, refuse, succeed } from "./services.ts";
+import {
+  type Answer,
+  type GameFunctions,
+  type PaidSession,
+  refuse,
+  type SavedGames,
+  succeed,
+} from "./services.ts";
 
 /** How long a connected game may take until it is ready. */
 const READY_TIMEOUT_MS = 60_000;
@@ -42,6 +49,8 @@ export interface PlaySessionOptions {
   readonly paid?: PaidSession;
   /** Asks the player about a purchase. Without it, a paid frame offers none. */
   readonly confirmPurchase?: ConfirmPurchase;
+  /** For a paid session. A demo keeps its document in the page. */
+  readonly savedGames?: SavedGames;
   readonly onPlayChange: (state: PlayState) => void;
 }
 
@@ -281,7 +290,7 @@ export function createPlaySession(options: PlaySessionOptions, channel: Channel)
     functions: {
       isPlaying: () => is("active"),
       methods: {
-        ...(mode === "demo" ? createDemoFunctions(now) : {}),
+        ...(mode === "demo" ? createDemoFunctions(now) : createPlayerFunctions(options)),
         ...(purchases === undefined
           ? {}
           : { "purchase.request": async ({ kind }) => succeed(await purchases.request(kind)) }),
@@ -314,6 +323,19 @@ const FAILED: GameResult = { outcome: "failed", score: null, performance: null }
 
 function canStartAgain(state: PlayState, mode: "demo" | "paid"): boolean {
   return state.status === "idle" ? state.canRetry : mode === "demo";
+}
+
+/** What the platform keeps for a player. The game cannot say for which game it asks. */
+// [impl:game-integration/fr-015#1]
+function createPlayerFunctions({
+  gameId,
+  savedGames,
+}: PlaySessionOptions): GameFunctions["methods"] {
+  if (savedGames === undefined) return {};
+  return {
+    "storage.load": () => savedGames.load(gameId),
+    "storage.save": (save) => savedGames.save(gameId, save),
+  };
 }
 
 /** What a demo has instead of the platform. */

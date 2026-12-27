@@ -12,6 +12,7 @@
     "./exchange": "./src/modules/exchange/index.ts",
     "./game-catalog": "./src/modules/game-catalog/index.ts",
     "./game-sessions": "./src/modules/game-sessions/index.ts",
+    "./game-storage": "./src/modules/game-storage/index.ts",
     "./identity": "./src/modules/identity/index.ts",
     "./identity/email-queue": "./src/modules/identity/email-queue.ts",
     "./internal-server": "./src/internal-server.ts",

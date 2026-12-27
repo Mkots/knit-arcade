@@ -1,6 +1,6 @@
 # Quickstart: Content Management and Administration
 
-> Seasons, level tracks, achievements, quests and tournaments need their features. Everything else works on the computer of a developer.
+> Level tracks, achievements, quests and tournaments need their features. Everything else works on the computer of a developer.
 
 ## Start
 

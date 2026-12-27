@@ -6,7 +6,7 @@
 
 **Status**: In implementation
 
-**Not implemented yet**: FR-015, FR-016, FR-020
+**Not implemented yet**: FR-016
 
 **Input**: The brief of the owner: games are own builds on own origins in sandboxed frames with a versioned protocol, and their SDK offers
 saving, the lifecycle, quests and achievements, buying an attempt, language, theme and sound.

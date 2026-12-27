@@ -164,6 +164,8 @@ async function createPlayerWithEverything() {
     sql`insert into platform.player_counted_session values (${session.id}, ${accountId})`,
     sql`insert into platform.player_tournament_result
       values (${accountId}, ${tournamentId}, '{"en": "Winter Weekend"}', '{meteor-rush}', 2, 9, ${now})`,
+    sql`insert into platform.saved_game
+      values (${accountId}, 'meteor-rush', 1, 1, ${JSON.stringify({ journal: nickname })}, ${now})`,
     sql`insert into platform.outbox_event (id, name, version, occurred_at, account_id, payload, stored_at)
       values (${eventId}, 'game_session.settled', 1, ${now}, ${accountId}, '{}', ${now})`,
     sql`insert into platform.outbox_delivery
@@ -204,6 +206,7 @@ it("An export has a part for every module with data of the player", async () => 
       awards: [{ source: "session", xp: 200 }],
       levelRewards: [{ level: 2 }],
     },
+    savedGames: [{ gameId: "meteor-rush", revision: 1, document: { journal: expect.any(String) } }],
     leaderboards: { bestScores: [{ season: "2027-01", gameId: "meteor-rush", score: 1728 }] },
   });
   expect(JSON.stringify(body)).not.toContain(accountId);
