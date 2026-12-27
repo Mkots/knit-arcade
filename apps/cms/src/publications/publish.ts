@@ -12,7 +12,7 @@ import { APIError, type Endpoint, Forbidden, type PayloadRequest } from "payload
 import { z } from "zod";
 
 import { actorOf } from "../administrators/permissions.ts";
-import { writeAuditEntry } from "../audit/collection.ts";
+import { type CmsAuditEntry, writeAuditEntry } from "../audit/collection.ts";
 import { executeIn } from "../database.ts";
 import type { DocumentKind } from "../documents/kind.ts";
 import { lockDocument } from "../documents/version.ts";
@@ -21,17 +21,26 @@ import type { Actor } from "../platform/proof.ts";
 import { inTransaction } from "../transaction.ts";
 import { deliver, type Delivery } from "./deliver.ts";
 
-type Operation = "publish" | "withdraw";
+export type Operation = "publish" | "withdraw";
 
 /** What an administrator chose, and saw in the form. */
 interface Choice {
   readonly id: string;
   readonly version: number;
   readonly operation: Operation;
+  /** The time of a schedule. Without it, the publication goes out at once. */
+  readonly dueAt?: Date;
+}
+
+/** One document of a kind, and the person who does something with it. */
+export interface Target {
+  readonly actor: Actor;
+  readonly id: string;
+  readonly at: Date;
 }
 
 const choiceSchema = z.object({ version: definitionVersionSchema });
-const sentSchema = z.array(z.object({ operation: z.string(), document: z.json() })).max(1);
+const sentSchema = z.array(z.object({ operation: z.string(), document: z.json() }));
 
 /** `POST /<collection>/<id>/publish` and `…/withdraw` with the version that the form shows. */
 export function createPublicationEndpoints(kind: DocumentKind, delivery: Delivery): Endpoint[] {
@@ -44,18 +53,12 @@ export function createPublicationEndpoints(kind: DocumentKind, delivery: Deliver
     path: `/:id/${operation}`,
     method: "post",
     handler: async (req) => {
-      const actor = actorOf(req);
-      const id = z.uuid().safeParse(req.routeParams?.["id"]);
-      const body = choiceSchema.safeParse(await req.json?.());
-      if (!id.success || !body.success) throw new APIError("Wrong request", 400, null, true);
-      if (!actor.permissions.includes(rules.publish)) {
-        await auditRefusal(req, kind, { actor, id: id.data, at: delivery.clock() }, "forbidden");
-        throw new Forbidden(req.t);
-      }
-
-      const choice = { id: id.data, version: body.data.version, operation };
-      const publication = await inTransaction(req, async () =>
-        enqueue(req, kind, choice, delivery),
+      const { id, body } = await readRequest(req, kind, delivery, {
+        schema: choiceSchema,
+        refusal: "publication.refuse",
+      });
+      const { publication } = await inTransaction(req, async () =>
+        enqueue(req, kind, { id, version: body.version, operation }, delivery),
       );
       await deliver(req.payload, delivery, publication);
       return Response.json(
@@ -70,13 +73,43 @@ export function createPublicationEndpoints(kind: DocumentKind, delivery: Deliver
   }));
 }
 
-/** Fixes what is sent and puts it into the queue. The lock keeps saves and other publications of the document out. */
-async function enqueue(
+/** The identifier and the content of a request, if the person may publish this kind. */
+export async function readRequest<Body>(
   req: PayloadRequest,
   kind: DocumentKind,
-  { id, version, operation }: Choice,
+  { clock }: Pick<Delivery, "clock">,
+  {
+    schema,
+    refusal,
+  }: {
+    readonly schema: z.ZodType<Body>;
+    /** What the audit says if the right is missing. */
+    readonly refusal: "publication.refuse" | "schedule.refuse";
+  },
+): Promise<{ readonly id: string; readonly body: Body; readonly actor: Actor }> {
+  const actor = actorOf(req);
+  const id = z.uuid().safeParse(req.routeParams?.["id"]);
+  const body = schema.safeParse(await req.json?.());
+  if (!id.success || !body.success) throw new APIError("Wrong request", 400, null, true);
+  if (!actor.permissions.includes(DEFINITION_KINDS[kind.kind].publish)) {
+    const target = { actor, id: id.data, at: clock() };
+    await auditPublication(req, kind, target, { action: refusal, result: "forbidden" });
+    throw new Forbidden(req.t);
+  }
+  return { id: id.data, body: body.data, actor };
+}
+
+/** Fixes what is sent and puts it into the queue. The lock keeps saves and other publications of the document out. */
+export async function enqueue(
+  req: PayloadRequest,
+  kind: DocumentKind,
+  { id, version, operation, dueAt }: Choice,
   { clock }: Delivery,
-): Promise<string> {
+): Promise<{
+  readonly publication: string;
+  readonly version: number;
+  readonly isRefused: boolean;
+}> {
   const latest = await lockDocument(req, kind, id);
   if (latest.version !== version)
     throw new APIError(`Version ${latest.version} is the latest one by now`, 409, null, true);
@@ -87,9 +120,22 @@ async function enqueue(
   const isComplete = reasons.length === 0;
   const now = clock();
   if (!isComplete)
-    await auditRefusal(req, kind, { actor: actorOf(req), id, at: now }, "definition_refused");
-  else await discardWaiting(req, kind, id, now);
+    await auditPublication(
+      req,
+      kind,
+      { actor: actorOf(req), id, at: now },
+      {
+        action: dueAt === undefined ? "publication.refuse" : "schedule.refuse",
+        result: "definition_refused",
+      },
+    );
+  else if (dueAt === undefined) await discardWaiting(req, kind, id, now);
 
+  const sentVersion =
+    isComplete && (await isTaken(req, kind, { id, version, operation }, document))
+      ? await raise(req, kind, id, version)
+      : version;
+  const due = (dueAt ?? now).toISOString();
   const created = await req.payload.create({
     overrideAccess: true,
     collection: "publications",
@@ -97,21 +143,24 @@ async function enqueue(
       kind: kind.kind,
       documentId: id,
       operation,
-      version:
-        isComplete && (await isTaken(req, kind, { id, version, operation }, document))
-          ? await raise(req, kind, id, version)
-          : version,
+      version: sentVersion,
       document: isComplete ? document : null,
-      state: isComplete ? "waiting" : "refused",
-      dueAt: now.toISOString(),
-      nextAttemptAt: now.toISOString(),
+      state: isComplete ? firstState(dueAt) : "refused",
+      dueAt: due,
+      nextAttemptAt: due,
+      isScheduled: dueAt !== undefined,
       administrator: actorOf(req).id,
       ...(isComplete ? {} : { reasons, answeredAt: now.toISOString() }),
     },
     depth: 0,
     req,
   });
-  return z.uuid().parse(created.id);
+  const publication = z.uuid().parse(created.id);
+  return { publication, version: sentVersion, isRefused: !isComplete };
+}
+
+function firstState(dueAt: Date | undefined): "waiting" | "scheduled" {
+  return dueAt === undefined ? "waiting" : "scheduled";
 }
 
 async function readDraft(
@@ -147,8 +196,8 @@ async function discardWaiting(req: PayloadRequest, { kind }: DocumentKind, id: s
 }
 
 /**
- * The platform knows this number with another content: it was withdrawn, or the text of a picture was changed since.
- * It would refuse the number, so the publication needs a version of its own. A withdrawal always does.
+ * This number stands for another content, in the platform or in a schedule: a withdrawal, or the text of a picture before it was changed.
+ * The platform would refuse the number, so the publication needs a version of its own. A withdrawal always does.
  */
 async function isTaken(
   req: PayloadRequest,
@@ -161,12 +210,12 @@ async function isTaken(
     req,
     sql`
       select operation, document from cms.publications
-      where kind = ${kind} and document_id = ${id} and version = ${version} and attempts > 0
-      order by created_at desc limit 1`,
+      where kind = ${kind} and document_id = ${id} and version = ${version}
+        and (attempts > 0 or state = 'scheduled')`,
   );
-  const [sent] = sentSchema.parse(rows);
-  if (sent === undefined) return false;
-  return sent.operation !== operation || !isDeepStrictEqual(sent.document, document);
+  return sentSchema
+    .parse(rows)
+    .some((sent) => sent.operation !== operation || !isDeepStrictEqual(sent.document, document));
 }
 
 async function raise(req: PayloadRequest, { slug }: DocumentKind, id: string, version: number) {
@@ -181,21 +230,14 @@ async function raise(req: PayloadRequest, { slug }: DocumentKind, id: string, ve
   return choiceSchema.parse(saved).version;
 }
 
-async function auditRefusal(
+export async function auditPublication(
   req: PayloadRequest,
   kind: DocumentKind,
-  { actor, id, at }: { readonly actor: Actor; readonly id: string; readonly at: Date },
-  result: string,
+  { actor, id, at }: Target,
+  entry: Pick<CmsAuditEntry, "action" | "result" | "details">,
 ): Promise<void> {
   await writeAuditEntry(
     { payload: req.payload, req },
-    {
-      at,
-      administrator: actor,
-      action: "publication.refuse",
-      targetType: kind.kind,
-      targetId: id,
-      result,
-    },
+    { at, administrator: actor, targetType: kind.kind, targetId: id, ...entry },
   );
 }

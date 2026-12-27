@@ -1,19 +1,32 @@
 "use client";
 
-import { useDocumentInfo, useField } from "@payloadcms/ui";
+import { Button, useDocumentInfo, useField } from "@payloadcms/ui";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
+import { type Answer, post } from "../panel/post.ts";
 import { setFieldReasons } from "./field-reasons.tsx";
 import { PublishButtons } from "./publish-button.tsx";
+import { ScheduleForm } from "./schedule-form.tsx";
 
 const PAUSE_MS = 1000;
+/** A schedule can start at any time while the page is open. */
+const LONG_PAUSE_MS = 15_000;
 
 const publicationSchema = z.object({
   id: z.string(),
   version: z.number(),
   operation: z.enum(["publish", "withdraw"]),
-  state: z.enum(["waiting", "sending", "accepted", "refused", "outdated"]),
+  state: z.enum([
+    "scheduled",
+    "waiting",
+    "sending",
+    "accepted",
+    "refused",
+    "outdated",
+    "failed",
+    "cancelled",
+  ]),
   dueAt: z.string(),
   answeredAt: z.string().nullish(),
   currentVersion: z.number().nullish(),
@@ -22,15 +35,18 @@ const publicationSchema = z.object({
 type Publication = z.infer<typeof publicationSchema>;
 
 const listSchema = z.object({ docs: z.array(publicationSchema) });
-const errorSchema = z.object({ errors: z.array(z.object({ message: z.string() })).min(1) });
+const versionSchema = z.object({ version: z.number() });
 
-/** Shows whether players see this document, and sends the saved version. */
+/** Shows whether players see this document, and sends the saved version now or later. */
 export function PublicationState() {
   const { id, collectionSlug, docConfig } = useDocumentInfo();
-  const { value: version } = useField<number>({ path: "version" });
-  const { send, isSending, problem } = usePublishing(`/api/${collectionSlug}/${id}`);
+  const { value: version, setValue: setVersion } = useField<number>({ path: "version" });
+  const { send, isSending, problem } = useSending(`/api/${collectionSlug}/${id}`, (latest) =>
+    setVersion(latest, true),
+  );
   const { history, hasFailed } = useHistory(id, isSending);
-  const [latest] = history;
+  const planned = history.filter(({ state }) => state === "scheduled");
+  const latest = history.find(({ state }) => state !== "scheduled");
   useEffect(() => {
     setFieldReasons(latest?.state === "refused" ? (latest.reasons ?? []) : []);
     return setFieldReasons;
@@ -38,12 +54,18 @@ export function PublicationState() {
 
   if (id === undefined) return <p>Save the document before you publish it.</p>;
   const inForce = history.find(({ state }) => state === "accepted");
+  const canWithdraw = docConfig?.admin?.custom?.["withdrawable"] === true;
   return (
     <section aria-label="Publication">
       <PublishButtons
-        canWithdraw={docConfig?.admin?.custom?.["withdrawable"] === true}
+        canWithdraw={canWithdraw}
         isBusy={isSending}
-        onChoose={(operation) => void send(operation, version)}
+        onChoose={(operation) => void send(operation, { version })}
+      />
+      <ScheduleForm
+        canWithdraw={canWithdraw}
+        isBusy={isSending}
+        onSchedule={(times) => void send("schedule", { version, ...times })}
       />
       {problem !== undefined && <p role="alert">{problem}</p>}
       {hasFailed && <p role="alert">The state could not be read. It is tried again.</p>}
@@ -53,45 +75,53 @@ export function PublicationState() {
           In force: <Result publication={inForce} />
         </div>
       )}
+      {planned.length > 0 && (
+        <ul aria-label="Scheduled">
+          {planned.map((publication) => (
+            <li key={publication.id}>
+              <Result publication={publication} />
+              <Button
+                buttonStyle="secondary"
+                disabled={isSending}
+                onClick={() => void send("cancel", { publication: publication.id })}
+              >
+                {`Cancel version ${publication.version}`}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
 
-/** Asks the CMS to publish or withdraw. */
-function usePublishing(address: string) {
+/** Asks the CMS to do something with this document. A withdrawal raises its version, which the form has to know. */
+function useSending(address: string, onVersion: (version: number) => void) {
   const [problem, setProblem] = useState<string>();
   const [isSending, setIsSending] = useState(false);
 
-  const send = async (operation: "publish" | "withdraw", version: number) => {
+  const send = async (action: string, content: object) => {
     setIsSending(true);
     setProblem(undefined);
-    try {
-      const response = await fetch(`${address}/${operation}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ version }),
-      });
-      if (!response.ok) setProblem(readProblem(await response.json()));
-    } catch {
-      setProblem("The result is not known. Look at the state below.");
-    } finally {
-      setIsSending(false);
+    const answer: Answer = await post(`${address}/${action}`, content);
+    if (answer.status === "failed") setProblem(answer.problem);
+    else {
+      const { data } = versionSchema.safeParse(answer.body);
+      if (data !== undefined) onVersion(data.version);
     }
+    setIsSending(false);
   };
   return { send, isSending, problem };
 }
 
-function readProblem(answer: unknown): string {
-  const [error] = errorSchema.safeParse(answer).data?.errors ?? [];
-  return error?.message ?? "The document could not be published.";
-}
-
-/** The latest publications of a document, read again while one of them has no result. */
+/** The latest publications of a document, read again and again, and more often while one of them has no result. */
 function useHistory(id: number | string | undefined, isSending: boolean) {
   const [history, setHistory] = useState<readonly Publication[]>([]);
   const [hasFailed, setHasFailed] = useState(false);
-  const state = history[0]?.state;
-  const isOpen = isSending || hasFailed || state === "waiting" || state === "sending";
+  const isOpen =
+    isSending ||
+    hasFailed ||
+    history.some(({ state }) => state === "waiting" || state === "sending");
 
   useEffect(() => {
     if (id === undefined) return undefined;
@@ -101,7 +131,7 @@ function useHistory(id: number | string | undefined, isSending: boolean) {
       if (publications !== undefined) setHistory(publications);
     };
     const first = setTimeout(() => void refresh(), 0);
-    const others = isOpen ? setInterval(() => void refresh(), PAUSE_MS) : undefined;
+    const others = setInterval(() => void refresh(), isOpen ? PAUSE_MS : LONG_PAUSE_MS);
     return () => {
       clearTimeout(first);
       clearInterval(others);
@@ -148,5 +178,6 @@ function Result({ publication }: { readonly publication: Publication }) {
 }
 
 function nameOf({ state, operation }: Publication): string {
-  return state === "accepted" && operation === "withdraw" ? "withdrawn" : state;
+  if (operation === "publish") return state;
+  return state === "accepted" ? "withdrawn" : `withdrawal ${state}`;
 }
