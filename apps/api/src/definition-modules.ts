@@ -6,6 +6,7 @@ import type { Logger } from "pino";
 import type { readDefinitionsConfig } from "./config.ts";
 import { type DefinitionKind, settingsKind } from "./modules/administration/index.ts";
 import { createContent } from "./modules/content/index.ts";
+import { createCalendarKind } from "./modules/daily-rewards/index.ts";
 import { createGameCatalog } from "./modules/game-catalog/index.ts";
 import { createItemKind } from "./modules/shop/index.ts";
 
@@ -51,6 +52,7 @@ export function createDefinitionModules({
   const kinds: readonly DefinitionKind[] = [
     settingsKind,
     createItemKind({ clock, logger }),
+    createCalendarKind({ clock }),
     ...gameCatalog.kinds,
     ...content.kinds,
   ];
