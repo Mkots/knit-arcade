@@ -146,7 +146,7 @@ because it needs the form.
 
 - [x] T061 [P] Remove expired rows every hour in apps/api/src/modules/identity/clean-up.ts, by the table of [data-model.md](data-model.md#deletion-and-retention), with a test in tests/integration/src/identity/clean-up.test.ts
 - [ ] T062 [P] Add the settings to infrastructure/stacks/api.yaml and infrastructure/stacks/web.yaml, and the credentials to infrastructure/operations/src/inventory.ts and infrastructure/operations/src/credentials.ts, with the tests in tests/infrastructure/src/definitions.test.ts. The stack of the API takes `SMTP_URL` and `MAIL_FROM` from its environment in Pier, see docs/infrastructure/security.md. Open: the owner chooses the mail provider and sets both
-- [ ] T063 [P] Check all five pages with axe in both themes in tests/e2e/src/account-page.spec.ts
+- [x] T063 [P] Check all five pages with axe in both themes in tests/e2e/src/account-page.spec.ts
 - [x] T064 [P] Update docs/architecture/overview.md, docs/architecture/data.md, docs/infrastructure/security.md, SECURITY.md and .specify/memory/stack.md
 - [ ] T065 Replace the stand-ins for wallet, outbox, switches and shell in apps/api/src/main.ts and tests/integration/src/identity/start-identity.ts by the real modules. Open: the switches, which wait for 023. The tests use the real wallet and outbox, and the pages are in the shell
 - [ ] T066 Let a person read both word lists in apps/api/src/modules/identity/nickname-words.ts, and review the assertions of the tests

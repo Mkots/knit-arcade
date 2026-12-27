@@ -15,7 +15,7 @@ interface FormField {
   readonly hint?: string | undefined;
 }
 
-export type FormValues = Readonly<Record<FormField["name"], string>>;
+type FormValues = Readonly<Record<FormField["name"], string>>;
 
 interface AccountFormProps {
   readonly fields: readonly FormField[];

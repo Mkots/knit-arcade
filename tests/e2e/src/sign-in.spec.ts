@@ -54,6 +54,8 @@ test("Scripts and games do not see the sign-in session", async ({ page, context 
 // [test:player-identity/fr-006-required#1]
 test("A guest who opens the account page signs in and returns to it", async ({ page, context }) => {
   const email = await registerPlayer(page);
+  // The open page would notice the end of its session, and load again while the test goes on.
+  await page.goto("about:blank");
   await context.clearCookies();
   await page.goto("/account");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();

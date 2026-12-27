@@ -105,6 +105,8 @@ test("A mail scanner opens a confirmation link and never presses the button", as
   await button.click();
   const status = scanner.getByRole("main").getByRole("status");
   await expect(status).toHaveText("Your address is confirmed. Thank you!");
+  // Only the fragment differs from the open page, so the browser would load nothing.
+  await scanner.goto("about:blank");
   await scanner.goto(link);
   await button.click();
   await expect(status).toContainText("confirmed already");
