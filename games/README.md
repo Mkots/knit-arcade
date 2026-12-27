@@ -22,6 +22,27 @@ its rules, and on nothing else of this repository. Its rules are a module in `ga
 Only the Game Server imports it, and the platform imports neither part. [ADR-0014](../.specify/memory/adr/0014-build-and-deploy-each-game-independently.md) has the
 reasons, and `pnpm analyze` enforces it.
 
+## What a game can use
+
+The connection offers a group of functions for each capability that the manifest declares, the game asks for and the platform grants. A group that was
+not granted is `undefined`, so a game has to work without it.
+
+| Capability | Group | Use |
+|---|---|---|
+| `play` | `connection.play` | `ready(version)` when everything is loaded, `command(intent)`, `exit()`, and `on(event, listener)` for the view, pauses, offers and the end |
+| `purchases` | `connection.purchases` | `request(kind)` asks the visitor for a continue or an extra attempt, outside of the game |
+| `storage` | `connection.storage` | `load()` and `save(request)` for one document of the game. Another device may have saved first |
+| `progress` | `connection.progress` | `list()` and `onUpdated(listener)` for the quests and achievements of this game |
+| `preferences` | `connection.preferences` | `onChanged(listener)` for theme, language, sound and reduced motion |
+| `diagnostics` | `connection.ping()` | A sign of life |
+
+- The stake is charged when the game says `ready`, not before. Say it only when the visitor can play.
+- A game sends intents and draws views. It never sends a result, and it never gets a price, a balance or an identity.
+- After `paused`, wait for `resumed` before sending the next command.
+- Ask for a purchase only after an action of the visitor, and never repeat the request alone.
+
+The [methods](../specs/006-game-integration/contracts/game-protocol-methods.md) have every field, limit and error.
+
 ## Add a game
 
 1. Write its specification with `/specknit-specify`. See [CONTRIBUTING.md](../CONTRIBUTING.md).

@@ -95,8 +95,8 @@ Messages, rights and limits. Every story needs them.
 
 ## Phase 8: Polish
 
-- [ ] T043 [P] Describe the functions for developers of games in games/README.md, and the relay in docs/architecture/overview.md
-- [ ] T044 [P] Add the dependency of `game-host` on `play-protocol` and the evidence to .specify/memory/stack.md
+- [x] T043 [P] Describe the functions for developers of games in games/README.md, and the relay in docs/architecture/overview.md
+- [x] T044 [P] Add the dependency of `game-host` on `play-protocol` and the evidence to .specify/memory/stack.md
 - [ ] T045 Go through specs/006-game-integration/quickstart.md with the real Game Server and platform, and correct what differs
 - [ ] T046 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace`, and expect exit code 0 from each
 

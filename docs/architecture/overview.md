@@ -119,7 +119,9 @@ platform refuses a game before it loads anything if its origin is not trusted or
 message.
 
 A game with the capability `play` has a session: a demo, or a paid one that begins when the game says that it is ready. The frame, the session and its
-result belong to `packages/game-host`, and the page around them to `apps/web/src/features/play`. A lost connection has 60 seconds to return. The
+result belong to `packages/game-host`, and the page around them to `apps/web/src/features/play`. The game never connects to the Game Server: the
+page relays its commands and the views, adds the ticket, which the game never sees, and drops whatever does not have the shape of the protocol. A
+lost connection has 60 seconds to return. The
 [play protocol](../../specs/022-game-server/contracts/play-protocol.md) and the [methods for games](../../specs/006-game-integration/contracts/game-protocol-methods.md)
 have the details.
 
