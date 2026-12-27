@@ -20,6 +20,7 @@ interface LaunchPanelProps {
 }
 
 /** Where a visitor chooses between a demo and a stake. It decides nothing: the platform charges after the game has loaded. */
+// [impl:game-catalog/fr-014#1]
 export function LaunchPanel({
   game,
   tournamentId,
@@ -53,6 +54,11 @@ export function LaunchPanel({
         <PlayerPart gameId={id} tournamentId={tournamentId} />
       )}
       {!isOutdated && visitor === "unknown" && <p>{texts.unreadable}</p>}
+      {visitor === "player" && (
+        <Link to="/sessions" className={LINK}>
+          {texts.sessions}
+        </Link>
+      )}
     </section>
   );
 }

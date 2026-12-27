@@ -115,6 +115,7 @@ export async function startCatalog() {
     ...api,
     start,
     database,
+    databaseUrl,
     setNow: (instant: string) => {
       now = new Date(instant);
     },
