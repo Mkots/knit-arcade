@@ -54,18 +54,7 @@ export function createGameCatalog(options: GameCatalogOptions): GameCatalog {
   const { database, logger, clock, origins, mediaUrl } = options;
   return {
     routes: createCatalogRoutes(database, { origins, mediaUrl }),
-    kinds: [
-      createPermanentKind({
-        kind: "game-category",
-        schema: gameCategoryDocumentSchema,
-        apply: (tx, definition) => applyCategory(tx, definition, { clock }),
-      }),
-      createPermanentKind({
-        kind: "game",
-        schema: gameSchema,
-        apply: (tx, definition) => applyGame(tx, definition, { clock, origins }),
-      }),
-    ],
+    kinds: createCatalogKinds({ clock, origins }),
     requirePlayableGame: (tx, gameId) => requirePlayableGame(tx, gameId, origins),
     gameVersion: (tx, gameId, version) => readGameVersion(tx, { gameId, version }, origins),
     publishedGames: (tx) => readPublishedGames(tx, origins),
@@ -80,4 +69,23 @@ export function createGameCatalog(options: GameCatalogOptions): GameCatalog {
       }
     },
   };
+}
+
+/** The kinds of documents that this module accepts. They only use the transaction that they get. */
+export function createCatalogKinds({
+  clock,
+  origins,
+}: Pick<GameCatalogOptions, "clock" | "origins">): readonly DefinitionKind[] {
+  return [
+    createPermanentKind({
+      kind: "game-category",
+      schema: gameCategoryDocumentSchema,
+      apply: (tx, definition) => applyCategory(tx, definition, { clock }),
+    }),
+    createPermanentKind({
+      kind: "game",
+      schema: gameSchema,
+      apply: (tx, definition) => applyGame(tx, definition, { clock, origins }),
+    }),
+  ];
 }

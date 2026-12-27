@@ -11,6 +11,8 @@ import { roles } from "./administrators/roles.ts";
 import { auditEntries } from "./audit/collection.ts";
 import { createDocumentCollection } from "./documents/collection.ts";
 import type { DocumentKind } from "./documents/kind.ts";
+import { gameCategories } from "./documents/kinds/game-categories.ts";
+import { games } from "./documents/kinds/games.ts";
 import { settings } from "./documents/kinds/settings.ts";
 import { createPictures, MAX_PICTURE_BYTES } from "./pictures/collection.ts";
 import { createPlatformClient } from "./platform/client.ts";
@@ -19,7 +21,7 @@ import type { Delivery } from "./publications/deliver.ts";
 import type { CmsSettings } from "./settings.ts";
 
 /** Every kind whose document exists. A feature adds its own here. */
-export const documentKinds: readonly DocumentKind[] = [settings];
+export const documentKinds: readonly DocumentKind[] = [games, gameCategories, settings];
 
 export interface CmsOptions {
   readonly settings: CmsSettings;
