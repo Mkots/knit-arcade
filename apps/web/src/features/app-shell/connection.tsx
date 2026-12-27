@@ -1,0 +1,34 @@
+import { Mascot } from "@knit-arcade/ui";
+import { onlineManager } from "@tanstack/react-query";
+import { type ReactElement, useSyncExternalStore } from "react";
+
+import { shellTexts } from "../../texts/shell.ts";
+import { useTexts } from "../language/texts.ts";
+
+export const CONNECTION_ID = "connection";
+
+/** Whether the browser has a connection. The queries follow the same source, and load again when it is back. */
+export function useIsOnline(): boolean {
+  return useSyncExternalStore(
+    (listener) => onlineManager.subscribe(listener),
+    () => onlineManager.isOnline(),
+    () => true,
+  );
+}
+
+/** Says that the connection is lost. The content of the page stays. */
+// [impl:app-shell/fr-014#1]
+export function Connection(): ReactElement {
+  const texts = useTexts(shellTexts);
+  const isOnline = useIsOnline();
+  return (
+    <output id={CONNECTION_ID} className="sticky top-0 z-20 block">
+      {isOnline ? null : (
+        <span className="bg-linen border-seam flex items-center gap-4 border-b px-4 py-1">
+          <Mascot mood="sad" />
+          <span className="min-w-0 flex-1 wrap-anywhere">{texts.offline}</span>
+        </span>
+      )}
+    </output>
+  );
+}

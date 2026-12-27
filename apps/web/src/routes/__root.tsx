@@ -1,36 +1,57 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
+import { AppShell } from "../features/app-shell/app-shell.tsx";
 import { describeSettings } from "../features/error-reports/browser.ts";
 import { getReportSettings } from "../features/error-reports/get-report-settings.ts";
+import type { Language } from "../features/language/languages.ts";
+import { textsIn, useLanguage } from "../features/language/texts.ts";
+import { FirstFrame } from "../features/preferences/first-frame.tsx";
+import { TEST_PAGES } from "../page-settings.ts";
+import { shellTexts } from "../texts/shell.ts";
 
 import styles from "../styles.css?url";
 
-export const Route = createRootRoute({
+interface PageContext {
+  /** The language of the address. */
+  readonly language: Language;
+  /** Whether the pages and the language for tests exist. */
+  readonly testPages: boolean;
+}
+
+export const Route = createRootRouteWithContext<PageContext>()({
   loader: () => getReportSettings(),
   // The settings do not change while a page is open.
   staleTime: Infinity,
-  head: ({ loaderData }) => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Knit Arcade" },
-      { name: "description", content: "A cozy arcade of small games, knitted by hand." },
-      ...describeSettings(loaderData),
-    ],
-    links: [{ rel: "stylesheet", href: styles }],
-  }),
+  head: ({ loaderData, match: { context } }) => {
+    const texts = textsIn(shellTexts, context.language);
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: texts.brand },
+        { name: "description", content: texts.description },
+        ...describeSettings(loaderData),
+        ...(context.testPages ? [{ name: TEST_PAGES, content: "true" }] : []),
+      ],
+      links: [{ rel: "stylesheet", href: styles }],
+    };
+  },
   component: RootDocument,
 });
 
 function RootDocument(): ReactElement {
   return (
-    <html lang="en">
+    // The script for the first frame adds attributes that the server does not know.
+    <html lang={useLanguage()} suppressHydrationWarning>
       <head>
+        <FirstFrame />
         <HeadContent />
       </head>
       <body>
-        <Outlet />
+        <AppShell>
+          <Outlet />
+        </AppShell>
         <Scripts />
       </body>
     </html>

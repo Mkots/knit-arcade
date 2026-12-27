@@ -48,6 +48,7 @@ export default defineConfig({
         API_URL: API,
         GAME_MANIFESTS_FILE: REGISTRY_FILE,
         TRUSTED_GAME_ORIGINS: `${SANDBOX},${WEB}`,
+        WEB_TEST_PAGES: "true",
         SENTRY_DSN: TRACKER.replace("//", "//web@") + "/1",
         SENTRY_ENVIRONMENT: "test",
         RELEASE: "4f2a91c",
