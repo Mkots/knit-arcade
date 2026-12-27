@@ -25,7 +25,7 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 ## Phase 1: Setup
 
 - [x] T001 Add the packages packages/properties/package.json and tests/evidence/package.json with their settings for TypeScript, for the first one also for Vitest, and `fast-check` to pnpm-workspace.yaml. Each other package comes with its first phase, because the checks refuse dependencies without a use and suites without a result
-- [ ] T002 Add the zone `properties` to fallow.toml, the source `properties` to specknit.toml, the variables `PROPERTY_CASES`, `PROPERTY_SEED` and `PROPERTY_PATH` to turbo.json, and the command `quality:evidence` to package.json (depends on T001)
+- [x] T002 Add the zone `properties` to fallow.toml, the source `properties` to specknit.toml, the variables `PROPERTY_CASES`, `PROPERTY_SEED` and `PROPERTY_PATH` to turbo.json, and the command `quality:evidence` to package.json (depends on T001)
 
 ## Phase 2: Foundational
 
@@ -33,8 +33,8 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 - [x] T004 [P] Test two suites with the same names at the same time, and the refusal of addresses of production, in tests/integration/src/isolation.test.ts. Main case: "Two suites run at the same time with the same names of players and do not see each other" (test:platform-quality/fr-003) (`req:platform-quality/fr-003#1`) (tag)
 - [x] T005 [P] Write `checkProperty` with cases, seed, path and clock in packages/properties/src/check-property.ts, packages/properties/src/clock.ts and packages/properties/src/index.ts (depends on T003) (`req:platform-quality/fr-002#1`) (tag)
 - [x] T006 [P] Give each suite an own database and Valkey, and refuse production, in tests/services/src/own-services.ts, tests/services/src/refuse-production.ts and tests/services/src/index.ts (depends on T004) (`req:platform-quality/fr-003#1`) (tag)
-- [ ] T007 [P] Test a release with all layers passed in tests/tooling/src/evidence.test.ts, and the cases "The nightly simulation stopped without a report" (test:platform-quality/fr-001-missing) and "The Game Server changed after the last full load test" (test:platform-quality/fr-001-outdated). Main case: "Every layer that a release needs has a passed result for the commit" (test:platform-quality/fr-001) (`req:platform-quality/fr-001#1`) (tag)
-- [ ] T008 [P] Write layers, result files as in data-model.md and the command in tests/evidence/src/layers.ts, tests/evidence/src/evidence.ts and tests/evidence/src/main.ts (depends on T007) (`req:platform-quality/fr-001#1`) (tag)
+- [x] T007 [P] Test a release with all layers passed in tests/tooling/src/evidence.test.ts, and the cases "The nightly simulation stopped without a report" (test:platform-quality/fr-001-missing) and "The Game Server changed after the last full load test" (test:platform-quality/fr-001-outdated). Main case: "Every layer that a release needs has a passed result for the commit" (test:platform-quality/fr-001) (`req:platform-quality/fr-001#1`) (tag)
+- [x] T008 [P] Write layers, result files as in data-model.md and the command in tests/evidence/src/layers.ts, tests/evidence/src/result.ts, tests/evidence/src/evidence.ts and tests/evidence/src/main.ts (depends on T007) (`req:platform-quality/fr-001#1`) (tag)
 
 **Checkpoint**: A failure can be repeated, suites are separate, and results can be written and judged.
 
@@ -129,7 +129,7 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 
 ## Phase 8: Polish
 
-- [ ] T053 [P] Run everything at night in .github/workflows/nightly.yml, add `test:quality` to .github/workflows/ci.yml, and test triggers, permissions and the missing secrets in tests/tooling/src/workflows.test.ts (`req:platform-quality/fr-001#1`)
+- [ ] T053 [P] Run everything at night in .github/workflows/nightly.yml, write the result `property` of the run with 5000 cases, add `test:quality` to .github/workflows/ci.yml, and test triggers, permissions and the missing secrets in tests/tooling/src/workflows.test.ts (`req:platform-quality/fr-001#1`)
 - [ ] T054 [P] Describe layers, commands, evidence before a release and the correction of the model in docs/quality.md, and link it from AGENTS.md, CONTRIBUTING.md and docs/infrastructure/deployment.md
 - [ ] T055 [P] Add the new technologies to .specify/memory/stack.md, and the packages to docs/architecture/overview.md
 - [ ] T056 Follow quickstart.md, and measure how much longer the checks of a pull request take

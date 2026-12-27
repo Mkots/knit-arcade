@@ -62,16 +62,17 @@ Checked against version 1.0.0, which is in force. The load test and the simulati
 
 ### Layers and evidence
 
-`tests/evidence/src/layers.ts` has the nine layers with their moments and the paths that each heavy layer checks. `evidence.ts` writes and reads the [result files](data-model.md#file-reportsqualitylayerjson).
+`tests/evidence/src/layers.ts` has the nine layers with the command or the paths that each one checks. `evidence.ts` judges them. `result.ts` writes and reads the [result files](data-model.md#file-reportsqualitylayerjson).
 `main.ts` is `pnpm quality:evidence --commit <commit>`:
 
-1. For unit, property, contract, integration, end to end and script size, it reads the result of the workflow CI for exactly this commit, with `gh`.
-2. For page laboratory, simulation and load, it takes the latest file with `size: full`. If `git diff` between its commit and the asked one names a file below the paths of the layer, the layer is `outdated`, and the file is named.
+1. For unit, contract, integration, end to end and script size, it reads the result of the workflow CI for exactly this commit on `main`, with `gh`. A layer whose command the workflow does not contain yet is `missing`.
+2. For property, page laboratory, simulation and load, it takes the latest file with `size: full`. If `git diff` between its commit and the asked one names a file below the paths of the layer, the layer is `outdated`, and the file is named.
 3. A layer without a file is `missing`. A file that is still `running`, `failed` or `invalid` is `failed`.
 4. It prints a line for each layer and exits with 0 only if all are `passed`.
 
 | Layer | Paths |
 |---|---|
+| Property | `apps/api`, `apps/game-server`, `games/*/server`, `packages`, `tests/integration`, `tests/services`, `pnpm-lock.yaml` |
 | Page laboratory | `apps/web`, `packages`, `tests/pages`, `pnpm-lock.yaml` |
 | Simulation | `apps/api/src/modules`, `apps/api/src/rules.ts`, `games/*/server`, `packages/game-module`, `tests/simulation` |
 | Load | `apps/api`, `apps/web`, `apps/game-server`, `games/*/server`, `packages`, `infrastructure/stacks`, `tests/load`, `pnpm-lock.yaml` |
@@ -272,7 +273,7 @@ specs/028-platform-quality/
 ### Source Code (repository root)
 
 ```text
-packages/properties/src/{index,check-property}.ts
+packages/properties/src/{index,check-property,clock}.ts
 packages/contracts/src/web-vitals.ts
 packages/database/src/migrations/<next>-web-vitals.ts
 apps/api/src/rules.ts
@@ -283,8 +284,8 @@ apps/api/src/modules/web-vitals/{routes,count-values,delete-old}.ts
 apps/web/src/features/web-vitals/{measure,page-type}.ts
 infrastructure/jobs/src/web-vitals.ts
 infrastructure/operations/src/web-vitals.ts
-tests/evidence/src/{layers,evidence,main}.ts
-tests/services/src/{own-services,refuse-production}.ts
+tests/evidence/src/{index,layers,result,evidence,main}.ts
+tests/services/src/{index,containers,own-services,refuse-production}.ts
 tests/integration/src/properties/{operations,invariants}.ts, economy.property.test.ts
 tests/integration/src/{simultaneously.ts,concurrency.test.ts,isolation.test.ts,web-vitals.test.ts,web-vitals-report.test.ts,simulation-agreement.test.ts}
 tests/simulation/src/{profiles,limits,random,day,season,book,measures,report,variants,reference-games,worker,main}.ts
