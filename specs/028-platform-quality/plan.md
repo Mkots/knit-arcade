@@ -84,7 +84,7 @@ failure. It gets no secret of production. GitHub shows a failed run, and nothing
 ### Properties
 
 `packages/properties` exports `checkProperty(name, { arbitrary, instant?, cases? }, check)`. It takes the number of cases from `PROPERTY_CASES` (200 by default), and `PROPERTY_SEED` and `PROPERTY_PATH` for a repetition. `check` gets the value and a clock that stands at a
-generated or given instant. A failure names the property, seed, path, instant and the shrunk value. The seed of a found defect becomes a normal example test beside the property.
+generated or given instant. The clock is a function `() => Date` that moves only when the case moves it. `createClock(instant)` makes the same clock for other tests. A failure names the property, seed, path, instant and the shrunk value. The path does not contain which commands of a model ran, so for `fc.commands` the message also gives the seed and the number of cases, which repeat the whole search. The seed of a found defect becomes a normal example test beside the property.
 
 Pure rules, such as the payout, have their properties next to the code of their owner. Sequences are checked once, for all owners together, in `tests/integration/src/properties`:
 

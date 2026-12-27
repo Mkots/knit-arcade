@@ -19,6 +19,11 @@ root = "packages/error-reports"
 
 [[verify.reports]]
 runner = "specknit"
+source = "properties"
+root = "packages/properties"
+
+[[verify.reports]]
+runner = "specknit"
 source = "api"
 root = "apps/api"
 
