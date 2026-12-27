@@ -69,7 +69,7 @@ decisions](.specify/memory/stack.md).
 | `packages/game-protocol`, `packages/game-sdk`, `packages/game-host` | The language between platform and games, and its two ends |
 | `tests/` | Contract, integration, end-to-end and tooling tests |
 | `infrastructure/` | Images, [production](docs/infrastructure/architecture.md) and its operations, and the list of games |
-| `specs/` | Specifications, plans and tasks. Built are the [foundation](specs/001-engineering-foundation/spec.md) and [production](specs/002-production-infrastructure/spec.md) |
+| `specs/` | Specifications, plans and tasks. Built are the [foundation](specs/001-engineering-foundation/spec.md), [production](specs/002-production-infrastructure/spec.md) and the [verification](specs/027-fast-verification/spec.md) |
 | `.specify/memory/` | [Constitution](.specify/memory/constitution.md), [stack](.specify/memory/stack.md) and [decision records](.specify/memory/adr/) |
 | `docs/` | [Product](docs/product-brief.md), [roadmap](docs/roadmap.md), [design](docs/design/README.md) of what is not built yet, architecture and [conventions](docs/conventions.md) |
 

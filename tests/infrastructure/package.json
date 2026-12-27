@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
-    "test:infrastructure": "vitest run"
+    "test:infrastructure": "vitest run ${SHARD:+--shard=$SHARD}"
   },
   "devDependencies": {
     "@knit-arcade/game-sandbox": "workspace:*",
