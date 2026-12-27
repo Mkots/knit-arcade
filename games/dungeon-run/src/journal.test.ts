@@ -62,6 +62,7 @@ class StandIn {
   }
 }
 
+// [test:dungeon-run/fr-016#1]
 it("is there again after the next start", async () => {
   const platform = new StandIn();
   const first = await platform.open();
@@ -81,12 +82,14 @@ it("is there again after the next start", async () => {
   expect(second.hasFailed()).toBe(false);
 });
 
+// [test:dungeon-run/fr-016-empty#1]
 it("has its defaults for a player without a journal", async () => {
   const keeper = await new StandIn().open();
   expect(keeper.journal()).toEqual(DEFAULTS);
   expect(keeper.hasFailed()).toBe(false);
 });
 
+// [test:dungeon-run/fr-016-invalid#1]
 it.each<[Record<string, unknown>, Partial<Journal>]>([
   [
     { runs: 4, deepestFloor: 5, tutorialClosed: true, heroColour: "tartan" },
@@ -103,6 +106,7 @@ it.each<[Record<string, unknown>, Partial<Journal>]>([
   expect((await platform.open()).journal()).toEqual({ ...DEFAULTS, ...expected });
 });
 
+// [test:dungeon-run/fr-017#1]
 it("keeps the game playable if the journal cannot be loaded or saved, and says so", async () => {
   const platform = new StandIn();
   platform.isBroken = true;
@@ -127,6 +131,7 @@ it("keeps the game playable if the journal cannot be loaded or saved, and says s
   expect(platform.saved.document).toMatchObject({ runs: 2, deepestFloor: 4 });
 });
 
+// [test:dungeon-run/fr-017-newer#1]
 it("never saves over a journal in a format that it does not know", async () => {
   const platform = new StandIn();
   const newer = save({ runs: 9, badge: "gold" }, 7, 2);
@@ -148,6 +153,7 @@ it("never saves over a journal in a format that it does not know", async () => {
   expect(older.hasFailed()).toBe(true);
 });
 
+// [test:dungeon-run/fr-017-conflict#1]
 it("joins its own run with 3 runs that another device saved in between", async () => {
   const platform = new StandIn();
   platform.saved = save({ runs: 5, deepestFloor: 2, tutorialClosed: false, heroColour: "berry" });

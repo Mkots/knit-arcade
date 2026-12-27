@@ -9,6 +9,7 @@ export const HERO_COLOURS = ["berry", "moss", "honey", "sky"] as const;
 const heroColourSchema = z.enum(HERO_COLOURS);
 export type HeroColour = z.infer<typeof heroColourSchema>;
 
+// [impl:dungeon-run/fr-016#1]
 /** Every field that is missing or invalid gets its default, and the others stay. */
 const journalSchema = z.object({
   runs: z.int().min(0).max(MAX_RUNS).catch(0),

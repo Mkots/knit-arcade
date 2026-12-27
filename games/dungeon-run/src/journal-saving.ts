@@ -27,6 +27,7 @@ interface JournalKeeperOptions {
   readonly onChange: () => void;
 }
 
+// [impl:dungeon-run/fr-017#1]
 /** Keeps the unsaved changes apart from the last known journal, so that they fit to whatever another device saved. */
 export function createJournalKeeper({ storage, onChange }: JournalKeeperOptions): JournalKeeper {
   let stored = readJournal({});

@@ -37,6 +37,11 @@ export function sellGame(
 /** A new player pays the stake and gets the frame of the game. */
 export async function payStake(page: Page, gameId: string, title: string): Promise<FrameLocator> {
   await registerPlayer(page);
+  return payAgain(page, gameId, title);
+}
+
+/** The signed-in player pays a stake on the page of the game. */
+export async function payAgain(page: Page, gameId: string, title: string): Promise<FrameLocator> {
   await open(page, `/games/${gameId}`);
   await page.getByRole("radio", { name: `${STAKE} beads`, exact: true }).check();
   await page.getByRole("button", { name: "Play with this stake" }).click();

@@ -1,7 +1,5 @@
 # Quickstart: Dungeon Run
 
-The part "On the platform" needs paid sessions and saved games, and does not work yet.
-
 ## Rules
 
 ```sh
