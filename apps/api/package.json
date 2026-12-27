@@ -15,6 +15,7 @@
     "./mailer": "./src/mailer.ts",
     "./outbox": "./src/modules/outbox/index.ts",
     "./refusal": "./src/refusal.ts",
+    "./shop": "./src/modules/shop/index.ts",
     "./wallet": "./src/modules/wallet/index.ts"
   },
   "scripts": {

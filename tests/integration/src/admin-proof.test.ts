@@ -34,10 +34,20 @@ afterAll(async () => {
 const adjust = (amount: number) =>
   JSON.stringify({ currency: "beads", amount, reason: "Lost prize after the failure" });
 
-const count = async (table: "definition" | "admin_audit_entry" | "admin_command") => {
+const count = async (table: "admin_audit_entry" | "admin_command") => {
   const { rows } = await sql<{ count: string }>`
     select count(*) from ${sql.table(`platform.${table}`)}`.execute(database);
   return Number(rows[0]?.count);
+};
+
+/** The process under test adds the definitions of the platform by itself, so only settings count. */
+const countSettings = async () => {
+  const found = await database
+    .selectFrom("platform.definition")
+    .select("id")
+    .where("kind", "=", "settings")
+    .execute();
+  return found.length;
 };
 
 const send = (url: string, authorization?: string) =>
@@ -62,10 +72,10 @@ it("carries out a request with a valid proof, and none without one or through th
     const outside = await send(api.url, proof);
     expect(outside.status).toBe(404);
     expect(readError(await outside.json()).code).toBe("not_found");
-    expect(await count("definition")).toBe(0);
+    expect(await countSettings()).toBe(0);
 
     expect((await send(api.internalUrl, proof)).status).toBe(200);
-    expect(await count("definition")).toBe(1);
+    expect(await countSettings()).toBe(1);
   } finally {
     await valkey.stop();
   }
