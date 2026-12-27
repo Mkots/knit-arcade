@@ -38,6 +38,7 @@ async function readSite() {
   return siteSchema.strict().parse(body);
 }
 
+// [test:lobby-content/fr-002#1]
 describe("The lobby has what is announced to its visitor", () => {
   it("separates guests from players of each level, and from players without a known one", async () => {
     await arcade.add("banner", describeBanner("Everybody", { priority: 90 }));

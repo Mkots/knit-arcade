@@ -329,6 +329,25 @@ export interface PlatformLedgerTransaction {
   sequence: Int8 | null;
 }
 
+export interface PlatformLevelReward {
+  account_id: string;
+  award_source: string;
+  award_source_id: string;
+  granted_at: Timestamp;
+  item_compensated: boolean;
+  item_id: string | null;
+  level: number;
+  season_id: string;
+}
+
+export interface PlatformLevelTrack {
+  accepted_at: Timestamp;
+  id: string;
+  items: Json;
+  title: string;
+  version: number;
+}
+
 export interface PlatformOutboxDelivery {
   account_id: string | null;
   attempts: Generated<number>;
@@ -440,6 +459,13 @@ export interface PlatformSeasonDefinition {
   version: number;
 }
 
+export interface PlatformSeasonProgress {
+  account_id: string;
+  season_id: string;
+  xp: number;
+  xp_reached_at: Timestamp;
+}
+
 export interface PlatformSeasonResult {
   account_id: string;
   level: number;
@@ -476,6 +502,19 @@ export interface PlatformWalletRefill {
   transaction_id: string;
 }
 
+export interface PlatformXpAward {
+  account_id: string;
+  awarded_at: Timestamp;
+  base_xp: number;
+  booster_permille: number;
+  occurred_at: Timestamp;
+  season_id: string;
+  season_xp: number;
+  source: string;
+  source_id: string;
+  xp: number;
+}
+
 export interface DB {
   "platform.account": PlatformAccount;
   "platform.account_block": PlatformAccountBlock;
@@ -503,6 +542,8 @@ export interface DB {
   "platform.ledger_escrow": PlatformLedgerEscrow;
   "platform.ledger_posting": PlatformLedgerPosting;
   "platform.ledger_transaction": PlatformLedgerTransaction;
+  "platform.level_reward": PlatformLevelReward;
+  "platform.level_track": PlatformLevelTrack;
   "platform.outbox_delivery": PlatformOutboxDelivery;
   "platform.outbox_event": PlatformOutboxEvent;
   "platform.owned_item": PlatformOwnedItem;
@@ -515,9 +556,11 @@ export interface DB {
   "platform.reward_grant": PlatformRewardGrant;
   "platform.season": PlatformSeason;
   "platform.season_definition": PlatformSeasonDefinition;
+  "platform.season_progress": PlatformSeasonProgress;
   "platform.season_result": PlatformSeasonResult;
   "platform.sign_in_session": PlatformSignInSession;
   "platform.wallet": PlatformWallet;
   "platform.wallet_correction": PlatformWalletCorrection;
   "platform.wallet_refill": PlatformWalletRefill;
+  "platform.xp_award": PlatformXpAward;
 }

@@ -96,6 +96,7 @@ async function describeAppearance(
 }
 
 /** The level in the season of this moment, so that everybody starts at 1 again with a new one. */
+// [impl:player-profile/fr-005#1]
 async function describeLevel(
   tx: Transaction,
   { clock, runningSeason, levelOf }: PlayerProfileOptions,

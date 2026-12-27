@@ -20,7 +20,7 @@ const details = (page: Page) => page.getByRole("region", { name: "How it went" }
 /** What the features behind the settlement store in a session. */
 const effects = (loyalty: object) => ({
   loyalty,
-  progression: { xp: 86 },
+  progression: { xp: 86, boosted: false, activeDayXp: 0, levels: [] },
   tournament: null,
 });
 
@@ -58,7 +58,7 @@ test("A settled and a refunded session explain what they cost and returned", asy
     "Paid75 beads",
     "Won54 beads",
     "Stitches75",
-    "Experience86",
+    "You gained 86 XP.",
   ]) {
     await expect(details(page)).toContainText(text);
   }
@@ -110,7 +110,11 @@ function settle(session: GameSession): GameSession {
       payout: 4,
       returned: 0,
     },
-    effects: { loyalty: { stitches: 10 }, progression: { xp: 13 }, tournament: null },
+    effects: {
+      loyalty: { stitches: 10 },
+      progression: { xp: 13, boosted: false, activeDayXp: 0, levels: [] },
+      tournament: null,
+    },
   };
 }
 
@@ -132,7 +136,7 @@ test("The result waits for the settlement and shows the numbers of the game mean
   platform.session = settle(platform.session);
   await expect(main).toContainText("Won4 beads");
   await expect(main).toContainText("Stitches10");
-  await expect(main).toContainText("Experience13");
+  await expect(main).toContainText("You gained 13 XP.");
   await expect(main).toContainText("Score120");
 });
 

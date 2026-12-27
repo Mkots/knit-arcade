@@ -30,7 +30,8 @@ import {
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile, createProfileParticipant } from "./modules/player-profile/index.ts";
-import { createSeasonRoutes, ensureSeasons } from "./modules/seasons/index.ts";
+import { createProgression, levelOf, progressionParticipant } from "./modules/progression/index.ts";
+import { createSeasonRoutes, ensureSeasons, seasonOf } from "./modules/seasons/index.ts";
 import {
   createShop,
   DEFAULT_ITEMS,
@@ -114,6 +115,7 @@ const identity = createIdentity({
     shopParticipant,
     exchangeParticipant,
     rewardsParticipant,
+    progressionParticipant,
     createAuditParticipant(clock),
   ],
   requirePartOpen,
@@ -128,27 +130,6 @@ const walletRoutes = createWalletRoutes({
   names,
   requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
   hasOpenSessions,
-});
-const gameSessions = createGameSessions({
-  database,
-  clock,
-  logger,
-  reportError: errorReports.report,
-  accounts: identity.accounts,
-  wallet,
-  catalog: gameCatalog,
-  requirePartOpen,
-  // There are no tournaments yet (021), so none of them is running.
-  guard: {
-    hold: () => Promise.resolve({ status: "refused", reason: "not_running" }),
-    check: () => false,
-  },
-  // In this order: loyalty (009), progression (011), tournaments (021). Each module adds its own.
-  participants: [],
-  publish: outbox.publish,
-  wake: outbox.wake,
-  ticketKey: config.ticketKey,
-  gameServerCredential: config.gameServerCredential,
 });
 const shop = createShop({
   database,
@@ -174,6 +155,39 @@ const dailyRewards = createDailyRewards({
   post: wallet.post,
   grantItem: shop.grantItem,
 });
+const progression = createProgression({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+  lockAccount: (tx, accountId) => identity.accounts.lockAccount(tx, accountId),
+  lockWallets: wallet.lockWallets,
+  publish: outbox.publish,
+  grantBundle: dailyRewards.grantBundle,
+  presentItem: (item, locale) => presentItem(item, config, locale),
+});
+for (const consumer of progression.consumers) outbox.subscribe(consumer);
+const gameSessions = createGameSessions({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+  accounts: identity.accounts,
+  wallet,
+  catalog: gameCatalog,
+  requirePartOpen,
+  // There are no tournaments yet (021), so none of them is running.
+  guard: {
+    hold: () => Promise.resolve({ status: "refused", reason: "not_running" }),
+    check: () => false,
+  },
+  // In this order: loyalty (009), progression, tournaments (021). Each module adds its own.
+  participants: [progression.settlementParticipant],
+  publish: outbox.publish,
+  wake: outbox.wake,
+  ticketKey: config.ticketKey,
+  gameServerCredential: config.gameServerCredential,
+});
 const exchange = createExchange({
   database,
   clock,
@@ -193,7 +207,7 @@ const operations: AdminOperations = {
   transactionsForAdmin: wallet.transactionsForAdmin,
   sessionsForAdmin: gameSessions.sessionsForAdmin,
   cancelTournament: notYet, // 021
-  levelOf: () => Promise.resolve(undefined), // 011
+  levelOf: (tx, accountId) => levelOf(tx, accountId, seasonOf(clock())),
 };
 const playerProfile = createPlayerProfile({
   database,
@@ -209,7 +223,7 @@ const playerProfile = createPlayerProfile({
   },
   gameTitles: gameCatalog.gameTitles,
   runningSeason,
-  levelOf: () => Promise.resolve(1), // 011. Without XP, every player has the first level.
+  levelOf,
   highestTiers: () => Promise.resolve([]), // 012. Without achievements, nobody has unlocked one.
 });
 for (const consumer of playerProfile.consumers) outbox.subscribe(consumer);
@@ -241,6 +255,7 @@ const app = createApp({
       exchange.routes,
       playerProfile.routes,
       dailyRewards.routes,
+      progression.routes,
       createSeasonRoutes({ database, clock }),
     ],
   },
