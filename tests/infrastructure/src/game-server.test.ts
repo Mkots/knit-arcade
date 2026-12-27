@@ -4,7 +4,6 @@ import { once } from "node:events";
 import { chmod, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -24,7 +23,7 @@ import {
 } from "@knit-arcade/operations";
 import { GenericContainer, type StartedTestContainer, Wait } from "testcontainers";
 import { build } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
 
@@ -87,11 +86,23 @@ function start(entry: string, environment: Record<string, string>) {
     env: environment,
     stdio: ["ignore", "pipe", "pipe"],
   });
-  const output = Promise.all([text(child.stdout), text(child.stderr)]).then((parts) =>
-    parts.join("\n"),
-  );
+  const logs: string[] = [];
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.setEncoding("utf8").on("data", (part) => void logs.push(String(part)));
+  }
+  const output = once(child, "close").then(() => logs.join(""));
   const exited = once(child, "exit").then(([code]) => z.number().nullable().parse(code));
-  return { child, output, exited };
+  return { child, logs, output, exited };
+}
+
+/** Waits for the worker of each game, because the server is ready as soon as one game can be played. */
+async function waitForGames(logs: readonly string[]): Promise<void> {
+  await vi.waitFor(() => {
+    const lines = logs.join("").split("\n");
+    const ready = lines.filter((line) => line.includes("worker ready"));
+    const missing = GAMES.filter((game) => !ready.some((line) => line.includes(`"${game}"`)));
+    if (missing.length > 0) throw new Error(`No worker is ready for ${missing.join(", ")}`);
+  }, 30_000);
 }
 
 /** A ticket for a paid session that says more about the player than it may. */
@@ -301,6 +312,7 @@ describe("A game is added to the server without access to a store or a player", 
           },
         )
         .toBe(true);
+      await waitForGames(server.logs);
       const page = await openPage(`ws://127.0.0.1:${port}`, {
         gameId: "counter",
         mode: "paid",
@@ -347,6 +359,7 @@ describe("The memory of the server in its container", () => {
       .withLogConsumer((stream) => stream.on("data", (line) => void logs.push(String(line))))
       .withWaitStrategy(Wait.forHttp("/health/ready", 4100))
       .start();
+    await waitForGames(logs);
   });
   afterAll(async () => {
     await container?.stop();
