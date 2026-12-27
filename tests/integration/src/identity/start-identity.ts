@@ -9,7 +9,12 @@ import {
 } from "@knit-arcade/api/identity";
 import { createLogger } from "@knit-arcade/api/logger";
 import { createMailer } from "@knit-arcade/api/mailer";
-import { accountStateSchema, errorEnvelopeSchema } from "@knit-arcade/contracts";
+import { createOutbox } from "@knit-arcade/api/outbox";
+import {
+  accountStateSchema,
+  domainEventPayloads,
+  errorEnvelopeSchema,
+} from "@knit-arcade/contracts";
 import { createDatabase, type Database } from "@knit-arcade/database";
 import { getValkeyUrl, migrate, startPostgres, startValkey } from "@knit-arcade/test-services";
 import { Valkey } from "iovalkey";
@@ -49,7 +54,6 @@ interface IdentitySettings {
   readonly participants?: readonly AccountParticipant[];
   readonly requirePartOpen?: IdentityOptions["requirePartOpen"];
   readonly grantEmailBonus?: IdentityOptions["grantEmailBonus"];
-  readonly publish?: IdentityOptions["publish"];
   readonly random?: (size: number) => Buffer;
   readonly smtpUrl?: string;
   readonly databaseUrl?: string;
@@ -124,7 +128,8 @@ export async function startIdentity(settings: IdentitySettings): Promise<TestIde
     participants,
     requirePartOpen: settings.requirePartOpen ?? (() => Promise.resolve()),
     grantEmailBonus: settings.grantEmailBonus ?? (() => Promise.resolve()),
-    publish: settings.publish ?? (() => Promise.resolve()),
+    publish: createOutbox({ database, logger, now: () => now, payloads: domainEventPayloads })
+      .publish,
   });
   const app = createApp({
     logger,

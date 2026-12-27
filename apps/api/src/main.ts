@@ -60,9 +60,9 @@ const identity = createIdentity({
   participants: [],
   // Every part is open until the module for the administration brings `requirePartOpen` (023, T049).
   requirePartOpen: () => Promise.resolve(),
-  // The wallet does not exist yet.
+  // The wallet brings this function and its participant (003, T065).
   grantEmailBonus: () => Promise.resolve(),
-  publish: () => Promise.resolve(),
+  publish: outbox.publish,
 });
 
 /** Everything that the CMS can publish. Each module adds its kinds. */
