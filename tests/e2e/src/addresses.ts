@@ -8,6 +8,8 @@ export const TRACKER = "http://localhost:3202";
 export const CMS = "http://localhost:3205";
 /** The platform as the CMS reaches it. A test can make it wait here. */
 export const CMS_PLATFORM = "http://localhost:3204";
+/** Leads to the interface of the mail server of the tests, which shows what was sent. */
+export const MAILBOX = "http://localhost:3206";
 export const SANDBOX = "http://localhost:4200";
 export const CATALOG = "http://localhost:61200";
 
