@@ -6,7 +6,7 @@ import type { Posting } from "./kinds.ts";
 import { postTransaction } from "./post.ts";
 import { balances, createWalletRow, lockWallet } from "./wallets.ts";
 
-const STARTING_BEADS = 1000;
+export const STARTING_BEADS = 1000;
 
 /** Creates, closes and exports the wallet together with its account. */
 export function createWalletParticipant(

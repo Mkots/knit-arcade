@@ -7,7 +7,7 @@ import { isFinalized, seasonOf } from "../seasons/index.ts";
 import type { ProgressionOptions } from "./dependencies.ts";
 import { grantLevels, type LevelReward } from "./level-rewards.ts";
 import { levelForXp } from "./levels.ts";
-import { isPossibleAmount } from "./xp-amounts.ts";
+import { boostXp, isPossibleAmount } from "./xp-amounts.ts";
 
 type AwardDependencies = Pick<
   ProgressionOptions,
@@ -85,7 +85,7 @@ export async function awardXp(
 
   const boosterPermille =
     source === "session" ? await effectiveBooster(tx, accountId, "xp", occurredAt) : PLAIN_PERMILLE;
-  const xp = Math.floor((baseXp * boosterPermille) / PLAIN_PERMILLE);
+  const xp = boostXp(baseXp, boosterPermille);
   const seasonXp = await raiseProgress(tx, { accountId, seasonId, xp, now });
   await tx
     .insertInto("platform.xp_award")
