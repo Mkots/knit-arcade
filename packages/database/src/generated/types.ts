@@ -420,6 +420,40 @@ export interface PlatformPlayerTournamentResult {
   tournament_id: string;
 }
 
+export interface PlatformQuest {
+  account_id: string;
+  completed_at: Timestamp | null;
+  completed_by: string | null;
+  counts_from: Timestamp;
+  day: Timestamp;
+  difficulty: string;
+  game_id: string | null;
+  id: string;
+  kind: string;
+  progress: Generated<number>;
+  reason: string;
+  state: Generated<string>;
+  target: number;
+}
+
+export interface PlatformQuestDay {
+  account_id: string;
+  created_at: Timestamp;
+  day: Timestamp;
+  new_quest_id: string | null;
+  replaced_quest_id: string | null;
+  replacement_key: string | null;
+}
+
+export interface PlatformQuestTemplate {
+  enabled: boolean;
+  id: string;
+  kind: string;
+  text: Json;
+  updated_at: Timestamp;
+  version: number;
+}
+
 export interface PlatformRegistrationKey {
   account_id: string | null;
   created_at: Timestamp;
@@ -552,6 +586,9 @@ export interface DB {
   "platform.player_game_statistics": PlatformPlayerGameStatistics;
   "platform.player_profile": PlatformPlayerProfile;
   "platform.player_tournament_result": PlatformPlayerTournamentResult;
+  "platform.quest": PlatformQuest;
+  "platform.quest_day": PlatformQuestDay;
+  "platform.quest_template": PlatformQuestTemplate;
   "platform.registration_key": PlatformRegistrationKey;
   "platform.reward_grant": PlatformRewardGrant;
   "platform.season": PlatformSeason;
