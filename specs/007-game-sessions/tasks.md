@@ -24,17 +24,17 @@ Numbers of migrations are given when a task starts, because features share the l
 
 ## Phase 1: Setup
 
-- [ ] T001 Add the package packages/game-tickets with packages/game-tickets/package.json, packages/game-tickets/tsconfig.json, packages/game-tickets/vitest.config.ts and an empty packages/game-tickets/src/index.ts, and its source `game-tickets` in specknit.toml
+- [x] T001 Add the package packages/game-tickets with packages/game-tickets/package.json, packages/game-tickets/tsconfig.json, packages/game-tickets/vitest.config.ts and an empty packages/game-tickets/src/index.ts, and its source `game-tickets` in specknit.toml
 - [ ] T002 [P] Add `fast-check`, after the owner accepted ADR-0036, to pnpm-workspace.yaml and tests/integration/package.json
-- [ ] T003 [P] Add the zone of packages/game-tickets, which only the API, the Game Server and tests may import, to fallow.toml
+- [x] T003 [P] Add the zone of packages/game-tickets, which only the API, the Game Server and tests may import, to fallow.toml
 
 ## Phase 2: Foundational
 
 **Purpose**: Schemas, tables and events that every story uses. The outbox can be released alone, and other features wait for it. 022 needs the package of tickets, so its two tasks come early.
 
 - [ ] T004 Write the schemas of the four contracts, with their inferred types, in packages/contracts/src/game-sessions.ts, packages/contracts/src/session-reports.ts and packages/contracts/src/domain-events.ts, and export them in packages/contracts/src/index.ts
-- [ ] T005 [P] Test "A ticket is used 60 seconds after it was issued" as `test:game-sessions/fr-007-expired`, and forged, changed and wrongly addressed tickets, in packages/game-tickets/src/ticket.test.ts (`req:game-sessions/fr-007#1`)
-- [ ] T006 [P] Write `signTicket` and `verifyTicket` in packages/game-tickets/src/ticket.ts, export them in packages/game-tickets/src/index.ts, and add the command `tickets:keys` with packages/game-tickets/scripts/create-keys.ts to package.json (depends on T005) (`req:game-sessions/fr-007#1`)
+- [x] T005 [P] Test "A ticket is used 60 seconds after it was issued" as `test:game-sessions/fr-007-expired`, and forged, changed and wrongly addressed tickets, in packages/game-tickets/src/ticket.test.ts (`req:game-sessions/fr-007#1`)
+- [x] T006 [P] Write `signTicket` and `verifyTicket` in packages/game-tickets/src/ticket.ts, export them in packages/game-tickets/src/index.ts, and add the command `tickets:keys` with packages/game-tickets/scripts/create-keys.ts to package.json (depends on T005) (`req:game-sessions/fr-007#1`)
 - [ ] T007 Create `outbox_event` and `outbox_delivery` as in data-model.md in packages/database/src/migrations/<next>-create-outbox.ts, and update packages/database/src/migrate.ts and packages/database/src/generated/types.ts
 - [ ] T008 Create `game_session`, `game_session_continue` and `game_session_report` with the constraints, indexes and the trigger of data-model.md in packages/database/src/migrations/<next>-create-game-sessions.ts, and update packages/database/src/migrate.ts and packages/database/src/generated/types.ts
 - [ ] T009 Test "A settlement is delivered to each consumer once" as `test:game-sessions/fr-019`, "One of two consumers fails ten times" as `test:game-sessions/fr-019-consumer`, "An event ends the process each time a consumer handles it" as `test:game-sessions/fr-019-crash`, "A session is charged at 23:59:59.999 on 31 January and settled on 1 February" as `test:game-sessions/fr-019-boundary` with two consumers of the test, repeated deliveries, `accountsOf` and `hasPendingEvents` in tests/integration/src/outbox/outbox.test.ts (`req:game-sessions/fr-019#1`) (tag)

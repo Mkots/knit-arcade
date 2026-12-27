@@ -8,6 +8,7 @@
     "test:contract": "vitest run"
   },
   "devDependencies": {
+    "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/game-host": "workspace:*",
     "@knit-arcade/game-protocol": "workspace:*",
     "@knit-arcade/game-sdk": "workspace:*",

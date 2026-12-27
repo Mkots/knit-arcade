@@ -5,7 +5,7 @@
 entry = ["packages/ui/src/**/*.stories.tsx", "packages/ui/.ladle/*"]
 # Hidden directories are skipped otherwise.
 ignorePatterns = ["!packages/ui/.ladle/**"]
-supportEntry = ["packages/database/scripts/*.ts"]
+supportEntry = ["packages/database/scripts/*.ts", "packages/game-tickets/scripts/*.ts"]
 # Test suites start built applications. The dependencies order the tasks of Turborepo and are never imported.
 ignoreDependencies = ["@knit-arcade/api", "@knit-arcade/web", "@knit-arcade/game-sandbox"]
 rulePacks = ["tools/fallow-rules.jsonc"]
@@ -64,6 +64,10 @@ name = "game-host"
 patterns = ["packages/game-host/**"]
 
 [[boundaries.zones]]
+name = "game-tickets"
+patterns = ["packages/game-tickets/**"]
+
+[[boundaries.zones]]
 name = "ui"
 patterns = ["packages/ui/**"]
 
@@ -88,6 +92,7 @@ allow = [
   "game-protocol",
   "game-sdk",
   "game-host",
+  "game-tickets",
   "jobs",
   "operations",
 ]
@@ -98,7 +103,7 @@ allow = ["contracts", "error-reports", "game-host", "game-protocol", "ui"]
 
 [[boundaries.rules]]
 from = "api"
-allow = ["contracts", "database", "error-reports"]
+allow = ["contracts", "database", "error-reports", "game-tickets"]
 
 [[boundaries.rules]]
 from = "game-sandbox"
@@ -139,6 +144,10 @@ allow = ["game-protocol"]
 [[boundaries.rules]]
 from = "game-host"
 allow = ["game-protocol"]
+
+[[boundaries.rules]]
+from = "game-tickets"
+allow = []
 
 [[boundaries.rules]]
 from = "ui"
