@@ -57,7 +57,7 @@ Exported by `./messages`. At most about 2 KB as JSON.
 |---|---|
 | `floor`, `health`, `score`, `chests` | As in the run |
 | `turnsLeft`, `secondsLeft` | `300 − turn`, `600 − playedMs / 1000` |
-| `walls`, `stairs`, `chest`, `chestOpen`, `hero` | The current floor |
+| `walls`, `entrance`, `stairs`, `chest`, `chestOpen`, `hero` | The current floor |
 | `monsters` | `number`, `kind`, `at`, `health`, `actsNext` |
 | `lastTurn` | List of Event |
 | `turn` | Tells the client that a turn is new |

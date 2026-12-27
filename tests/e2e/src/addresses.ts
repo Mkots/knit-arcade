@@ -16,6 +16,7 @@ export const DATABASE_FILE = new URL("../node_modules/.e2e-database", import.met
 export const SANDBOX = "http://localhost:4200";
 export const MEMORY_GRID = "http://localhost:4202";
 export const METEOR_RUSH = "http://localhost:4203";
+export const DUNGEON_RUN = "http://localhost:4204";
 /** The game of the tests. Only the test that plays it starts it. */
 export const COUNTER = "http://localhost:4104";
 export const CATALOG = "http://localhost:61200";

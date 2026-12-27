@@ -20,7 +20,9 @@ import { WEB } from "./addresses.ts";
 type Preferences = EventPayloads["preferences.changed"];
 type Mode = EventPayloads["play.started"]["mode"];
 type Answer<M extends MethodName> = MethodResults[M] | { readonly refusal: ProtocolErrorCode };
-type Answers = { readonly [M in MethodName]?: () => Answer<M> | Promise<Answer<M>> };
+type Answers = {
+  readonly [M in MethodName]?: (payload: unknown) => Answer<M> | Promise<Answer<M>>;
+};
 
 const EMPTY_PROGRESS: MethodResults["progress.list"] = { quests: [], achievements: [] };
 
@@ -41,10 +43,13 @@ interface GameOptions<View> {
 
 export interface StandInOptions<View> {
   readonly mode?: Mode;
-  readonly preferences?: Preferences;
+  /** The platform says nothing with `null`. */
+  readonly preferences?: Preferences | null;
   readonly answers?: Answers;
   /** What the page does when the game is ready for an attempt. By default, a new one starts. */
   readonly onReady?: (host: GameHost<View>) => Promise<void>;
+  /** What happens after a command was accepted, if the test does not say it later. */
+  readonly onCommand?: (command: unknown, host: GameHost<View>) => Promise<void>;
 }
 
 /** The page of the platform around the game, with written answers. */
@@ -91,8 +96,9 @@ const writePage = ({
 export async function openGame<View extends object>(
   page: Page,
   game: GameOptions<View>,
-  { mode = "demo", preferences = PREFERENCES, answers = {}, onReady }: StandInOptions<View> = {},
+  options: StandInOptions<View> = {},
 ): Promise<GameHost<View>> {
+  const { mode = "demo", preferences = PREFERENCES, answers = {}, onReady, onCommand } = options;
   const requests: { method: string; payload: unknown }[] = [];
   const prepared = Promise.withResolvers<undefined>();
   let lastMessage = 0;
@@ -150,12 +156,14 @@ export async function openGame<View extends object>(
         sessionId: "session-of-the-test",
         capabilities: game.capabilities,
       });
-      return host.emit("preferences.changed", preferences);
+      if (preferences !== null) await host.emit("preferences.changed", preferences);
+      return;
     }
     requests.push({ method, payload });
     if (!isMethodName(method)) throw new Error(`The game called ${method}`);
     METHODS[method].payload.parse(payload);
-    await respond(id, await (answers[method] ?? defaults[method])());
+    await respond(id, await (answers[method] ?? defaults[method])(payload));
+    if (method === "play.command") await onCommand?.(host.commands().at(-1), host);
     if (method !== "play.ready") return;
     await (onReady?.(host) ?? host.start());
     prepared.resolve(undefined);

@@ -3,10 +3,13 @@ import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { z } from "zod";
 
 const HOST = "http://127.0.0.1:4110";
 export const DEMO_PAGE = `${HOST}/`;
+
+const messageSchema = z.looseObject({ view: z.unknown().optional() });
 
 /** Runs the command `demo` of a game, which knows nothing about the platform: no address, no key. Returns how to stop it. */
 export async function startDemoCommand(game: string): Promise<() => Promise<void>> {
@@ -41,4 +44,16 @@ export async function startDemoServer(game: string): Promise<() => Promise<void>
     child.kill();
     await exited;
   };
+}
+
+/** Every view that the Game Server sends from now on, as a curious visitor finds it in the developer tools. */
+export function collectViews(page: Page): readonly unknown[] {
+  const views: unknown[] = [];
+  page.on("websocket", (socket) =>
+    socket.on("framereceived", ({ payload }) => {
+      const { view } = messageSchema.parse(JSON.parse(payload.toString()));
+      if (view !== undefined) views.push(view);
+    }),
+  );
+  return views;
 }

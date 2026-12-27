@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { gameManifestSchema } from "@knit-arcade/game-protocol";
 import { z } from "zod";
 
-import { COUNTER, MEMORY_GRID, METEOR_RUSH, SANDBOX, WEB } from "./addresses.ts";
+import { COUNTER, DUNGEON_RUN, MEMORY_GRID, METEOR_RUSH, SANDBOX, WEB } from "./addresses.ts";
 
 const directory = new URL("../.registry/", import.meta.url);
 const file = new URL("games.json", directory);
@@ -50,6 +50,13 @@ const INITIAL_ENTRIES: readonly unknown[] = [
     entryUrl: `${METEOR_RUSH}/`,
     protocolVersions: [1],
     capabilities: ["play", "purchases", "preferences"],
+  },
+  {
+    id: "dungeon-run",
+    title: "Dungeon Run",
+    entryUrl: `${DUNGEON_RUN}/`,
+    protocolVersions: [1],
+    capabilities: ["play", "purchases", "storage", "progress", "preferences"],
   },
   { id: "incomplete", title: "A manifest without an address" },
   { ...sandbox, id: "stranger", entryUrl: "http://localhost:4999/" },

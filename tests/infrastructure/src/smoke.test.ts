@@ -37,6 +37,10 @@ const answers: Readonly<Record<string, RequestListener>> = {
     response
       .setHeader("content-security-policy", `frame-ancestors ${PLATFORM}`)
       .end("<title>Meteor Rush</title>"),
+  "dungeon.knit-arcade.win": (_, response) =>
+    response
+      .setHeader("content-security-policy", `frame-ancestors ${PLATFORM}`)
+      .end("<title>Dungeon Run</title>"),
   "ui.knit-arcade.win": (_, response) =>
     response.setHeader("content-security-policy", "frame-ancestors 'none'").end(),
 };
@@ -142,6 +146,7 @@ describe("The check of production", () => {
       "sandbox.knit-arcade.win": (_, response) => response.end(),
       "memory.knit-arcade.win": (_, response) => response.end(),
       "meteor.knit-arcade.win": (_, response) => response.end(),
+      "dungeon.knit-arcade.win": (_, response) => response.end(),
       "ui.knit-arcade.win": (_, response) => response.end(),
     };
     const failed = await check({ isPortOpen: async (_, port) => port === 5432 });
@@ -157,6 +162,7 @@ describe("The check of production", () => {
       "game sandbox",
       "Memory Grid",
       "Meteor Rush",
+      "Dungeon Run",
       "component catalog",
       "private ports",
     ]);

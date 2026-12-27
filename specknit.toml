@@ -72,6 +72,14 @@ runner = "specknit"
 source = "meteor-rush"
 root = "games/meteor-rush"
 
+source = "dungeon-run"
+root = "games/dungeon-run"
+
+[[verify.reports]]
+runner = "specknit"
+source = "dungeon-run-server"
+root = "games/dungeon-run/server"
+
 [[verify.reports]]
 runner = "specknit"
 source = "api"

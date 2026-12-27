@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: In implementation. Review by a person is open
+
+**Not implemented yet**: FR-016, FR-017, FR-019
 
 **Input**: From the brief of the owner: a small roguelike as one of three original games, with rules on the Game Server, playable with
 keyboard, mouse and touch, on the platform and alone in demo mode.

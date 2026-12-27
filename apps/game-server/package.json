@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@knit-arcade/contracts": "workspace:*",
+    "@knit-arcade/dungeon-run-server": "workspace:*",
     "@knit-arcade/error-reports": "workspace:*",
     "@knit-arcade/game-module": "workspace:*",
     "@knit-arcade/game-tickets": "workspace:*",

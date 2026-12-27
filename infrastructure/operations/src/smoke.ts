@@ -154,6 +154,13 @@ const ANSWERS: readonly Answer[] = [
     headers: { "content-security-policy": `frame-ancestors ${PLATFORM}` },
   },
   {
+    name: "Dungeon Run",
+    address: "https://dungeon.knit-arcade.win/",
+    status: 200,
+    body: /<title>Dungeon Run</,
+    headers: { "content-security-policy": `frame-ancestors ${PLATFORM}` },
+  },
+  {
     name: "component catalog",
     address: "https://ui.knit-arcade.win/",
     status: 200,

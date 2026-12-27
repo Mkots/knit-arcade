@@ -126,5 +126,57 @@
       "inputs": ["keyboard", "mouse", "touch"],
       "state": "published"
     }
+  },
+  {
+    "kind": "game",
+    "id": "0199d2b0-0000-7000-8000-000000000020",
+    "version": 1,
+    "document": {
+      "gameId": "dungeon-run",
+      "title": {
+        "en": "Dungeon Run"
+      },
+      "shortDescription": {
+        "en": "Lead a knitted hero down through five small floors."
+      },
+      "description": {
+        "en": "Every step is a decision: open the chest or save health, fight or walk around, take the stairs or wait.\n\nMoths act every turn, button beetles every second one. The health that is left at the end is worth points."
+      },
+      "controls": {
+        "en": "Press the arrow keys, tap a neighbouring cell, or use the buttons. The floor is also described in words."
+      },
+      "categoryId": "puzzles",
+      "position": 30,
+      "cover": {
+        "landscape": {
+          "path": "public/cms/dungeon-run.webp",
+          "width": 1200,
+          "height": 675,
+          "type": "image/webp",
+          "bytes": 1000,
+          "alt": null
+        },
+        "square": {
+          "path": "public/cms/dungeon-run-square.webp",
+          "width": 600,
+          "height": 600,
+          "type": "image/webp",
+          "bytes": 1000,
+          "alt": null
+        }
+      },
+      "screenshots": [],
+      "entryUrl": "http://localhost:4103/",
+      "protocolVersions": [1],
+      "capabilities": ["play", "purchases", "storage", "progress", "preferences"],
+      "module": {
+        "id": "dungeon-run",
+        "major": 1
+      },
+      "maxScore": 1000,
+      "minDurationSeconds": 3,
+      "inputs": ["keyboard", "mouse", "touch"],
+      "state": "published"
+    }
   }
 ]

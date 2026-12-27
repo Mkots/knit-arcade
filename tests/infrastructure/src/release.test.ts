@@ -23,6 +23,7 @@ const release: Release = {
     sandbox: entry("3"),
     "memory-grid": entry("7"),
     "meteor-rush": entry("8"),
+    "dungeon-run": entry("9"),
     ui: entry("4"),
     jobs: entry("5"),
   },
@@ -48,13 +49,25 @@ describe("The affected applications", () => {
       "sandbox 3",
       "memory-grid 7",
       "meteor-rush 8",
+      "dungeon-run 9",
       "ui 4",
       "jobs 5",
     ]);
   });
 
   it("are all of them if the release before or one answer is unknown", async () => {
-    const all = ["api", "game-server", "cms", "web", "sandbox", "memory-grid", "meteor-rush", "ui", "jobs"];
+    const all = [
+      "api",
+      "game-server",
+      "cms",
+      "web",
+      "sandbox",
+      "memory-grid",
+      "meteor-rush",
+      "dungeon-run",
+      "ui",
+      "jobs",
+    ];
     expect(await findAffected({ before: undefined, hasChanged: async () => false })).toEqual(all);
     expect(
       await findAffected({

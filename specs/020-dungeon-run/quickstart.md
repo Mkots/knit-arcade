@@ -1,6 +1,6 @@
 # Quickstart: Dungeon Run
 
-**After the implementation.** None of these commands works yet.
+The part "On the platform" needs paid sessions and saved games, and does not work yet.
 
 ## Rules
 

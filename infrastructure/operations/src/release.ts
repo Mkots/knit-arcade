@@ -21,6 +21,7 @@ const releaseSchema = z.object({
     sandbox: applicationSchema,
     "memory-grid": applicationSchema.optional(),
     "meteor-rush": applicationSchema.optional(),
+    "dungeon-run": applicationSchema.optional(),
     ui: applicationSchema,
     jobs: applicationSchema,
   } satisfies Record<ApplicationName, z.ZodType>),

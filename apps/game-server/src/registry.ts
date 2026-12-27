@@ -12,4 +12,5 @@ export const games: GameRegistry = {
   // The demo alone and the platform get the rules from here, so they are the same.
   // [impl:memory-grid/fr-019#1]
   "memory-grid": () => import("@knit-arcade/memory-grid-server"),
+  "dungeon-run": () => import("@knit-arcade/dungeon-run-server"),
 };
