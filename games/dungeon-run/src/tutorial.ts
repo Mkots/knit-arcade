@@ -56,7 +56,8 @@ export function createTutorial(onClosed: () => void): Tutorial {
       if (dialog.open) return;
       goTo(0);
       dialog.showModal();
-      title.focus();
+      // The page would have to allow it otherwise.
+      if (document.hasFocus()) title.focus();
     },
     show: ({ language }: Model) => {
       if (texts === language.texts) return;

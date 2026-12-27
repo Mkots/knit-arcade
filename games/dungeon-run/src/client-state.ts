@@ -37,6 +37,8 @@ export interface ClientState {
 
 export type ClientEvent =
   | { readonly type: "requested" }
+  /** From the end of a run back to the start screen. */
+  | { readonly type: "left" }
   | ({ readonly type: "started" } & Pick<PlayEventPayload<"started">, "mode">)
   | { readonly type: "state"; readonly view: unknown }
   | { readonly type: "refused"; readonly reason: string }
@@ -73,6 +75,8 @@ export function reduce(state: ClientState, event: ClientEvent): ClientState {
   switch (event.type) {
     case "requested":
       return { ...START, stage: "loading", mode: state.mode };
+    case "left":
+      return { ...START, mode: state.mode };
     case "started":
       return { ...START, stage: "loading", mode: event.mode };
     case "state":

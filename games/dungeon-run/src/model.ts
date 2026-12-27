@@ -1,18 +1,19 @@
-import type { GameProgress } from "@knit-arcade/game-sdk";
+import type { GamePreferences, GameProgress } from "@knit-arcade/game-sdk";
 
 import type { ClientState } from "./client-state.ts";
 import type { Journal } from "./journal.ts";
-import type { Theme } from "./pictures.ts";
 import type { Language } from "./texts/index.ts";
 
 /** Everything that the parts of the page show. */
 export interface Model {
   readonly state: ClientState;
+  /** Until the start screen can be shown. */
+  readonly isPreparing: boolean;
   readonly journal: Journal;
   readonly isJournalFailed: boolean;
   readonly progress: GameProgress | undefined;
   readonly language: Language;
-  readonly theme: Theme;
+  readonly preferences: GamePreferences;
   /** Whether the platform offers purchases. */
   readonly hasPurchases: boolean;
   /** False if the browser cannot draw the floor. */

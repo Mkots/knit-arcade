@@ -74,6 +74,7 @@ export const en = {
     fewTurns: "Only 30 turns left.",
     littleTime: "Only 60 seconds left.",
   },
+  screen: (floor: number): string => `Floor ${floor} of 5`,
   loading: "The dungeon is loading…",
   controls: {
     label: "What the hero does",
@@ -169,7 +170,7 @@ export const en = {
       },
       {
         title: "Attack",
-        text: "Move towards a monster to hit it. A moth takes 1 hit and acts every turn. A button beetle takes 2 hits, hurts more, and acts every second turn. The sign ! says who acts next.",
+        text: "Move towards a monster to hit it. A moth takes 1 hit and acts every turn. A button beetle takes 2 hits, hurts more, and acts every second turn. The sign ! says who acts next, and z who rests.",
       },
       {
         title: "Chest",
