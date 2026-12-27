@@ -8,7 +8,7 @@ Every outcome that matters, and the test that shows it. Nobody reviewed the line
 |---|---|---|---|---|---|---|---|
 | Spend of 75 with multiplier 1100 and booster 1500 grants 123 stitches | success | yes | FR-001 |  | test:loyalty/fr-001 |  | no |
 | Settlement and stitches appear together | success | yes | FR-002 |  | test:loyalty/fr-002 |  | no |
-| Settlement fails after the stitches were posted | failure | yes | FR-002 |  | test:loyalty/fr-002 |  | no |
+| Settlement fails after the stitches were posted | failure | yes | FR-002 |  | test:loyalty/fr-002-failure |  | no |
 | Refunded session, demo session and cancelled tournament grant nothing | boundary | yes | FR-003 |  | test:loyalty/fr-003 |  | no |
 | Unused continue of 25 with a stake of 50 | boundary | yes | FR-003 |  | test:loyalty/fr-003-continue |  | no |
 | Session charged at 23:59:59 on 31 January and settled at 00:10 on 1 February | boundary | yes | FR-004 |  | test:loyalty/fr-004 |  | no |
@@ -37,7 +37,7 @@ Every outcome that matters, and the test that shows it. Nobody reviewed the line
 | Level cannot be read | failure | yes | FR-016 | contracts/http-api.md | test:loyalty/fr-016-partial |  | no |
 | Player without a grant is led to the games | empty | yes | FR-016 | contracts/http-api.md | test:loyalty/fr-016-empty |  | no |
 | Sections show placeholders while they wait | loading | yes | FR-016 | contracts/http-api.md | test:loyalty/fr-016-loading |  | no |
-| Damaged cursor of the list is refused | validation | yes | FR-014 | contracts/http-api.md | test:loyalty/fr-014-paging |  | no |
+| Damaged cursor of the list is refused | validation | yes | FR-014 | contracts/http-api.md | test:loyalty/fr-014-cursor |  | no |
 | Guest is asked to sign in, and nobody reads the grants of another player | authorization | yes | FR-017 | contracts/http-api.md | test:loyalty/fr-017 |  | no |
 | Page works with the keyboard alone, and a provisional grant is named in words | keyboard | yes | FR-018 |  | test:loyalty/fr-018 |  | no |
 | Page fits a phone and a width of 320 pixels | mobile | yes | FR-018 |  | test:loyalty/fr-018-phone | phone | no |

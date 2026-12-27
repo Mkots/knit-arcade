@@ -53,7 +53,7 @@ Calculation and grants. Every story needs them.
 
 **Independent Test**: settle sessions with known factors and compare ledger and formula.
 
-- [x] T010 [US1] Test "Settlement and stitches appear together" and "Settlement fails after the stitches were posted" as `test:loyalty/fr-002` in tests/integration/src/loyalty-settlement.test.ts. A participant that throws after the posting, and the form of `effects.loyalty` (`req:loyalty/fr-002#1` (tag))
+- [x] T010 [US1] Test "Settlement and stitches appear together" as `test:loyalty/fr-002` and "Settlement fails after the stitches were posted" as `test:loyalty/fr-002-failure` in tests/integration/src/loyalty-settlement.test.ts. A participant that throws after the posting, and the form of `effects.loyalty` (`req:loyalty/fr-002#1` (tag))
 - [x] T011 [US1] Test "Refunded session, demo session and cancelled tournament grant nothing" as `test:loyalty/fr-003`, "Unused continue of 25 with a stake of 50" as `test:loyalty/fr-003-continue` in tests/integration/src/loyalty-settlement.test.ts (`req:loyalty/fr-003#1` (tag))
 - [x] T012 [US1] Test "Session charged at 23:59:59 on 31 January and settled at 00:10 on 1 February" as `test:loyalty/fr-004`, "Loyalty booster ends at the instant of the charge" as `test:loyalty/fr-004-end` in tests/integration/src/loyalty-settlement.test.ts (`req:loyalty/fr-004#1` (tag))
 - [x] T013 [P] [US1] Test "Booster and multiplier do not change active days, entries, quests, prices or exchanges" as `test:loyalty/fr-010` in tests/integration/src/loyalty-factors.test.ts. The part about bundles, prices and exchanges needs 010, 014 and 015 (`req:loyalty/fr-010#1` (tag))
@@ -105,7 +105,7 @@ Calculation and grants. Every story needs them.
 
 **Independent Test**: create grants of each kind and compare the page with them.
 
-- [x] T030 [US5] Test "Player sees each grant with its calculation, 20 at a time" as `test:loyalty/fr-014`, "New grant between the first and the second page" and "Damaged cursor of the list is refused" as `test:loyalty/fr-014-paging` in tests/integration/src/loyalty-api.test.ts (`req:loyalty/fr-014#1` (tag))
+- [x] T030 [US5] Test "Player sees each grant with its calculation, 20 at a time" as `test:loyalty/fr-014`, "New grant between the first and the second page" as `test:loyalty/fr-014-paging`, "Damaged cursor of the list is refused" as `test:loyalty/fr-014-cursor` in tests/integration/src/loyalty-api.test.ts (`req:loyalty/fr-014#1` (tag))
 - [x] T031 [US5] Test "Level 60 in the running season" as `test:loyalty/fr-013-largest`, "Level cannot be read" as `test:loyalty/fr-016-partial` in tests/integration/src/loyalty-api.test.ts (`req:loyalty/fr-013#1`, `req:loyalty/fr-016#1`)
 - [x] T032 [US5] Test "Guest is asked to sign in, and nobody reads the grants of another player" as `test:loyalty/fr-017` in tests/integration/src/loyalty-api.test.ts (`req:loyalty/fr-017#1` (tag))
 - [x] T033 [US5] Test "Export has all grants, deletion removes them, and none comes later" as `test:loyalty/fr-019` in tests/integration/src/loyalty-account.test.ts (`req:loyalty/fr-019#1` (tag))

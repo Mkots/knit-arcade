@@ -43,6 +43,7 @@ describe("A settlement", () => {
     expect((await platform.balances(player)).stitches).toBe(178);
   });
 
+  // [test:loyalty/fr-002-failure#1]
   it("leaves neither stitches nor a result behind if a later part fails", async () => {
     const player = await platform.createPlayer();
     const { id, server } = await platform.begin(player);

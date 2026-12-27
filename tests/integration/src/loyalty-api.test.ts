@@ -46,8 +46,8 @@ it("lists the grants with their calculation, the newest first and 20 at a time",
   });
 });
 
-// [test:loyalty/fr-014-paging#1]
 describe("The next page of the list", () => {
+  // [test:loyalty/fr-014-paging#1]
   it("starts right after the last entry of the one before, also if something new arrived", async () => {
     const player = await platform.createPlayer();
     await settleMany(player, 1, 30);
@@ -61,6 +61,7 @@ describe("The next page of the list", () => {
     expect(second.nextAfter).toBeNull();
   });
 
+  // [test:loyalty/fr-014-cursor#1]
   it.each(["1", "", "not-a-uuid", "0197f2a0-0000-7000-8000"])(
     "is refused for the cursor %j",
     async (after) => {

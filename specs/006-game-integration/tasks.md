@@ -79,9 +79,9 @@ Messages, rights and limits. Every story needs them.
 
 **Goal**: The game of the frame loads and saves for the signed-in player. **Independent test**: the stand-in for the platform compares the game in the request with the frame.
 
-- [ ] T035 [P] [US4] Test in tests/contract/src/saved-games.test.ts: "A saved game is loaded and saved for the game of the frame" (`test:game-integration/fr-015`), "Another device saved first, and the game gets the current document" (`test:game-integration/fr-015-conflict`), "Saved games are unavailable and the game goes on" (`test:game-integration/fr-020`), "The sign-in session ends while a game is running" (`test:game-integration/fr-020-signed-out`) (depends on T005) (`req:game-integration/fr-015#1`, `req:game-integration/fr-020#1`) (tag)
-- [ ] T036 [US4] Answer `storage.load` and `storage.save` in packages/game-host/src/connection.ts, and turn a failure of one function into its code (depends on T007) (`req:game-integration/fr-020#1`) (tag)
-- [ ] T037 [US4] Load and save through the gateway with the identifier of the opened frame in apps/web/src/features/play/platform-services.ts (depends on T021) (`req:game-integration/fr-015#1`) (tag)
+- [x] T035 [P] [US4] Test in tests/contract/src/saved-games.test.ts: "A saved game is loaded and saved for the game of the frame" (`test:game-integration/fr-015`), "Another device saved first, and the game gets the current document" (`test:game-integration/fr-015-conflict`), "Saved games are unavailable and the game goes on" (`test:game-integration/fr-020`), "The sign-in session ends while a game is running" (`test:game-integration/fr-020-signed-out`) (depends on T005) (`req:game-integration/fr-015#1`, `req:game-integration/fr-020#1`) (tag)
+- [x] T036 [US4] Answer `storage.load` and `storage.save` in packages/game-host/src/connection.ts, and turn a failure of one function into its code (depends on T007) (`req:game-integration/fr-020#1`) (tag)
+- [x] T037 [US4] Load and save with the identifier of the opened frame in packages/game-host/src/play-session.ts, through the gateway with apps/web/src/features/play/saved-games.ts (depends on T021) (`req:game-integration/fr-015#1`) (tag)
 
 ## Phase 7: User Story 5 - Feel at home in the platform (P2)
 

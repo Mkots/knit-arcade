@@ -463,6 +463,15 @@ export interface PlatformRewardGrant {
   stitches: number;
 }
 
+export interface PlatformSavedGame {
+  account_id: string;
+  content: string | null;
+  format_version: number | null;
+  game_id: string;
+  revision: number;
+  saved_at: Timestamp | null;
+}
+
 export interface PlatformSeason {
   alarmed_at: Timestamp | null;
   ends_at: Timestamp;
@@ -580,6 +589,7 @@ export interface DB {
   "platform.player_tournament_result": PlatformPlayerTournamentResult;
   "platform.registration_key": PlatformRegistrationKey;
   "platform.reward_grant": PlatformRewardGrant;
+  "platform.saved_game": PlatformSavedGame;
   "platform.season": PlatformSeason;
   "platform.season_definition": PlatformSeasonDefinition;
   "platform.season_progress": PlatformSeasonProgress;
