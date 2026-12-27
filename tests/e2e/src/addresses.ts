@@ -12,7 +12,7 @@ export const CMS_PLATFORM = "http://localhost:3204";
 export const OWN_WEB = "http://localhost:3206";
 export const OWN_API = "http://localhost:3207";
 /** Leads to the interface of the mail server of the tests, which shows what was sent. */
-export const MAILBOX = "http://localhost:3208";
+export const MAILBOX = "http://localhost:3209";
 /** Where the API of the tests writes the address of its database, whose port changes with each start. */
 export const DATABASE_FILE = new URL("../node_modules/.e2e-database", import.meta.url);
 /** The internal listener of the API, for the Game Server that a test starts. */
