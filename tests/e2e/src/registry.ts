@@ -21,7 +21,7 @@ const sandbox = {
 };
 
 /** Also in the catalog. The play page only knows the file so far, so a demo needs both. */
-export const PLAYED_GAME = "yarn-chase";
+const PLAYED_GAME = "yarn-chase";
 
 const INITIAL_ENTRIES: readonly unknown[] = [
   sandbox,

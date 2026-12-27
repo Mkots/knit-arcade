@@ -46,7 +46,7 @@ export async function publish(...definitions: Definition[]): Promise<void> {
 }
 
 const picture = {
-  path: "public/cms/landscape.svg",
+  path: "public/cms/landscape.webp",
   width: 1200,
   height: 675,
   type: "image/webp",
@@ -72,7 +72,7 @@ export function createGame(gameId: string, title: string, first: object = {}) {
       position: 100,
       cover: {
         landscape: picture,
-        square: { ...picture, path: "public/cms/square.svg", width: 600, height: 600, alt: null },
+        square: { ...picture, path: "public/cms/square.webp", width: 600, height: 600, alt: null },
       },
       screenshots: [],
       entryUrl: `${SANDBOX}/`,
