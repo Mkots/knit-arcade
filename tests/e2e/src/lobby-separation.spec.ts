@@ -43,7 +43,8 @@ test.describe("Guest pages may be stored and contain no preference, and pages of
     await expect(async () => {
       const plain = await load({});
       expect(plain.response.headers.get("cache-control")).toBe("public, max-age=60");
-      expect(plain.response.headers.get("vary")).toBe("Cookie");
+      // By the visitor, and by what the browser can decompress.
+      expect(plain.response.headers.get("vary")).toBe("Cookie, Accept-Encoding");
       expect(plain.response.headers.get("x-shared-seconds")).toBeNull();
       expect(plain.response.headers.get("set-cookie")).toBeNull();
       for (const theme of ["dark", "light"]) {

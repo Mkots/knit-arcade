@@ -6,10 +6,20 @@
   "scripts": {
     "typecheck": "tsc",
     "test:quality": "vitest run",
-    "quality:scripts": "node src/check-scripts.ts"
+    "quality:scripts": "node src/check-scripts.ts",
+    "quality:pages": "node src/main.ts"
   },
   "dependencies": {
+    "@knit-arcade/api": "workspace:*",
+    "@knit-arcade/database": "workspace:*",
+    "@knit-arcade/evidence": "workspace:*",
+    "@knit-arcade/game-tickets": "workspace:*",
+    "@knit-arcade/operations": "workspace:*",
+    "@knit-arcade/test-services": "workspace:*",
     "@knit-arcade/web": "workspace:*",
+    "@playwright/test": "catalog:",
+    "kysely": "catalog:",
+    "lighthouse": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

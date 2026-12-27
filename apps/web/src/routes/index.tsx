@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { textsIn } from "../features/language/texts.ts";
+import { DayOfPlayer } from "../features/lobby/day-of-player.ts";
 import { Lobby } from "../features/lobby/lobby.tsx";
 import { getApiUrl } from "../features/platform-status/get-api-url.ts";
 import { getLobby } from "../features/public-content/get-content.ts";
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/")({
       getLobby({ data: context.language }),
     ]);
     describeFreshness(status);
+    if (lobby.daily !== undefined) await DayOfPlayer.preload?.();
     return { apiUrl, lobby };
   },
   // An open page keeps its announcements, and everybody who comes back gets those of that moment.

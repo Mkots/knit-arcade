@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./listing": "./src/features/search-engines/listing.ts",
     "./page-type": "./src/features/web-vitals/page-type.ts"
   },
   "scripts": {

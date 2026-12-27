@@ -106,12 +106,12 @@ in concurrency.test.ts until a second suite needs them. The comparison with the 
 
 **Goal**: A page above its budget is noticed before a release. **Independent test**: add a large script and read the failure.
 
-- [ ] T066 [US4] Add the package tests/pages/package.json with its settings and `lighthouse`, the source `pages`, its part of `test:quality`, and the commands `quality:pages` and `quality:scripts`
-- [ ] T038 [P] [US4] Test each budget with prepared results in tests/pages/src/verdict.test.ts, and the case "One of five runs of the lobby takes 6 seconds" (test:platform-quality/fr-012-median). Main case: "A page above one of its budgets fails with page, measure, budget and value" (test:platform-quality/fr-012) (`req:platform-quality/fr-012#1`) (tag)
-- [ ] T039 [P] [US4] Test the case "A new page has no type" (test:platform-quality/fr-012-unassigned) with the generated routes in apps/web/src/features/web-vitals/page-type.test.ts (`req:platform-quality/fr-012#1`)
+- [x] T066 [US4] Add the package tests/pages/package.json with its settings and `lighthouse`, the source `pages`, its part of `test:quality`, and the commands `quality:pages` and `quality:scripts`
+- [x] T038 [P] [US4] Test each budget with prepared results in tests/pages/src/verdict.test.ts, and the case "One of five runs of the lobby takes 6 seconds" (test:platform-quality/fr-012-median). Main case: "A page above one of its budgets fails with page, measure, budget and value" (test:platform-quality/fr-012) (`req:platform-quality/fr-012#1`) (tag)
+- [x] T039 [P] [US4] Test the case "A new page has no type" (test:platform-quality/fr-012-unassigned) with the generated routes in apps/web/src/features/web-vitals/page-type.test.ts (`req:platform-quality/fr-012#1`)
 - [x] T040 [P] [US4] Test a page above its script budget with a prepared build in tests/pages/src/scripts.test.ts. Main case: "A page with too many scripts fails with page, budget and size" (test:platform-quality/fr-013) (`req:platform-quality/fr-013#1`) (tag)
 - [x] T041 [P] [US4] Give each route its type in apps/web/src/features/web-vitals/page-type.ts (depends on T039)
-- [ ] T042 [US4] Prepare content, measure five times and judge in tests/pages/src/content.ts, tests/pages/src/measure.ts, tests/pages/src/budgets.ts, tests/pages/src/verdict.ts and tests/pages/src/main.ts (`req:platform-quality/fr-012#1`) (tag)
+- [x] T042 [US4] Prepare content, measure five times and judge in tests/pages/src/content.ts, tests/pages/src/measure.ts, tests/pages/src/budgets.ts, tests/pages/src/verdict.ts and tests/pages/src/main.ts (`req:platform-quality/fr-012#1`) (tag)
 - [x] T043 [US4] Add up the scripts of each page in tests/pages/src/scripts.ts, and run it after the build in .github/workflows/ci.yml (`req:platform-quality/fr-013#1`) (tag)
 
 **Checkpoint**: Script budgets stop a pull request, and the laboratory runs on demand.

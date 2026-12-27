@@ -1,7 +1,7 @@
 {
   "extends": "@knit-arcade/typescript-config/base.json",
   "compilerOptions": {
-    "lib": ["ES2026"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
   "include": ["src", "vitest.config.ts"]

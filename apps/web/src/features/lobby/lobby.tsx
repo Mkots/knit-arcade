@@ -1,7 +1,7 @@
 import { gameListSchema, type LobbyContent, lobbyContentSchema } from "@knit-arcade/contracts";
 import { Button, SectionState } from "@knit-arcade/ui";
 import { Link } from "@tanstack/react-router";
-import type { ReactElement } from "react";
+import { type ReactElement, Suspense } from "react";
 
 import { catalogTexts } from "../../texts/games.ts";
 import { lobbyTexts } from "../../texts/lobby.ts";
@@ -16,7 +16,7 @@ import type { LobbyAnswer, Part } from "../public-content/load-lobby.server.ts";
 import { ActiveTournaments } from "./active-tournaments.tsx";
 import { Banners } from "./banners.tsx";
 import { BuiltInBanner } from "./built-in-banner.tsx";
-import { DailyBlock } from "./daily-block.tsx";
+import { DayOfPlayer } from "./day-of-player.ts";
 import { Promotions } from "./promotions.tsx";
 import {
   chooseTournaments,
@@ -66,7 +66,11 @@ export function Lobby({ apiUrl, lobby }: LobbyProps): ReactElement {
           {({ promotions }) => <Promotions promotions={promotions} />}
         </LoadedSection>
       )}
-      {daily !== undefined && <DailyBlock parts={daily} loadedAt={loadedAt} />}
+      {daily !== undefined && (
+        <Suspense>
+          <DayOfPlayer parts={daily} loadedAt={loadedAt} />
+        </Suspense>
+      )}
     </div>
   );
 }
