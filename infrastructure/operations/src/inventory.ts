@@ -30,6 +30,9 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       POSTGRES_API_PASSWORD: 32,
       POSTGRES_BACKUP_PASSWORD: 32,
       VALKEY_PASSWORD: 32,
+      // No store uses these. They are here because only a stack that exists before the applications can own a credential.
+      TICKET_PRIVATE_KEY: 32,
+      GAME_SERVER_CREDENTIAL: 32,
     },
   },
   {
@@ -119,7 +122,12 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
       name: "knit-arcade-api",
       file: "api.yaml",
       borrowed: {
-        "knit-arcade-data": ["POSTGRES_API_PASSWORD", "VALKEY_PASSWORD"],
+        "knit-arcade-data": [
+          "POSTGRES_API_PASSWORD",
+          "VALKEY_PASSWORD",
+          "TICKET_PRIVATE_KEY",
+          "GAME_SERVER_CREDENTIAL",
+        ],
         "knit-arcade-errors": ["ERRORS_API_KEY"],
       },
       route: { service: "api", names: ["api.knit-arcade.win"] },

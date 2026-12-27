@@ -1,4 +1,4 @@
-/** What the log says about a failed migration. It can become public, so it has no value of a row, as `detail` would. */
+/** What the log says about a failed migration or delivery. It can become public, so it has no value of a row, as `detail` would. */
 export function describeFailure(error: unknown): Readonly<Record<string, unknown>> {
   if (!(error instanceof Error)) return { message: "Unknown error" };
   const [code, table, constraint] = ["code", "table", "constraint"].map((name): unknown =>

@@ -249,6 +249,9 @@ catalogs:
     fallow:
       specifier: 4.0.0
       version: 4.0.0
+    fast-check:
+      specifier: 5.0.1
+      version: 5.0.1
     hono:
       specifier: 5.0.5
       version: 5.0.5
@@ -401,6 +404,9 @@ importers:
       '@knit-arcade/error-reports':
         specifier: workspace:*
         version: link:../../packages/error-reports
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
       '@sentry/node':
         specifier: 'catalog:'
         version: 11.29.0(rollup@4.71.1)
@@ -818,6 +824,9 @@ importers:
       '@knit-arcade/game-sandbox':
         specifier: workspace:*
         version: link:../../apps/game-sandbox
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
       '@knit-arcade/test-services':
         specifier: workspace:*
         version: link:../services
@@ -899,6 +908,9 @@ importers:
       '@knit-arcade/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
       '@knit-arcade/test-services':
         specifier: workspace:*
         version: link:../services
@@ -911,9 +923,15 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      fast-check:
+        specifier: 'catalog:'
+        version: 5.0.1
       kysely:
         specifier: 'catalog:'
         version: 0.29.10
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -3473,6 +3491,10 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
+  fast-check@5.0.1:
+    resolution: {integrity: sha512-QhqzI5HwDBlYie0+RelgFvb/M8vadSaq23nAGsVU8KDYrVAog+2xMJ7OOLLhQEsCR4hjQ+UMSNMXaBBnKjZ7fA==}
+    engines: {node: '>=22.12.0'}
+
   fast-fifo@1.3.2:
     resolution: {integrity: sha512-/d9sfos4yxzpwkDkuN7k2SqFKtYNmCTzgfEpz82x34IM9/zc8KGxQoXg1liNC/izpRM/MBdt44Nmx41ZWqk+FQ==}
 
@@ -4672,6 +4694,9 @@ packages:
 
   pump@3.0.4:
     resolution: {integrity: sha512-VS7sjc6KR7e1ukRFhQSY5LM2uBWAUPiOPa/A3mkKmiMwSmRFUITt0xuj+/lesgnCv+dPIEYlkzrcyXgquIHMcA==}
+
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
 
   quansync@1.0.0:
     resolution: {integrity: sha512-5xZacEEufv3HSTPQuchrvV6soaiACMFnq1H8wkVioctoH3TRha9Sz66lOxRwPK/qZj7HPiSveih9yAyh98gvqA==}
@@ -7542,6 +7567,10 @@ snapshots:
       '@fallow-cli/win32-arm64-msvc': 4.0.0
       '@fallow-cli/win32-x64-msvc': 4.0.0
 
+  fast-check@5.0.1:
+    dependencies:
+      pure-rand: 8.4.2
+
   fast-fifo@1.3.2: {}
 
   fast-glob@3.3.3:
@@ -8897,6 +8926,8 @@ snapshots:
     dependencies:
       end-of-stream: 1.4.5
       once: 1.4.0
+
+  pure-rand@8.4.2: {}
 
   quansync@1.0.0: {}
 

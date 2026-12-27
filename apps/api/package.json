@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./outbox": "./src/modules/outbox/index.ts"
+  },
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
     "build": "tsdown",
@@ -15,6 +18,7 @@
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/database": "workspace:*",
     "@knit-arcade/error-reports": "workspace:*",
+    "@knit-arcade/game-tickets": "workspace:*",
     "@sentry/node": "catalog:",
     "hono": "catalog:",
     "iovalkey": "catalog:",

@@ -1,4 +1,5 @@
 import { serve } from "@hono/node-server";
+import { domainEventPayloads } from "@knit-arcade/contracts";
 import { createDatabase } from "@knit-arcade/database";
 import { Valkey } from "iovalkey";
 import { sql } from "kysely";
@@ -7,6 +8,8 @@ import { pino } from "pino";
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
 import { startErrorReports } from "./error-reports.ts";
+import { startInternalServer } from "./internal-server.ts";
+import { createOutbox } from "./modules/outbox/index.ts";
 import { createShutdown } from "./shutdown.ts";
 
 const config = readConfig(process.env);
@@ -25,6 +28,13 @@ const valkey = new Valkey(config.valkeyUrl, {
 });
 valkey.on("error", (error: Error) => logger.warn({ err: error }, "valkey connection lost"));
 
+const outbox = createOutbox({
+  database,
+  logger,
+  now: () => new Date(),
+  payloads: domainEventPayloads,
+});
+
 const app = createApp({
   logger,
   webOrigin: config.webOrigin,
@@ -39,12 +49,22 @@ const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
   logger.info({ port }, "listening");
 });
 
+const internalServer = startInternalServer({
+  ...config.internal,
+  logger,
+  reportError: errorReports.report,
+});
+outbox.start();
+
 const shutdown = createShutdown({
   logger,
   exit: (code) => process.exit(code),
   steps: [
     // Waits for the requests in progress.
     () => new Promise((resolve) => server.close(resolve)),
+    internalServer.stop,
+    // Waits for the deliveries in progress.
+    outbox.stop,
     () => database.destroy(),
     () => {
       valkey.disconnect();

@@ -14,6 +14,8 @@ export const errorEnvelopeSchema = z.object({
     code: z.string(),
     message: z.string(),
     requestId: z.string(),
+    /** Described by the owner of the code. */
+    details: z.record(z.string(), z.unknown()).optional(),
   }),
 });
 
@@ -22,4 +24,6 @@ export type DependencyState = z.infer<typeof dependencyStateSchema>;
 export type Readiness = z.infer<typeof readinessSchema>;
 export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>;
 
+export * from "./domain-events.ts";
+export * from "./game-sessions.ts";
 export * from "./session-reports.ts";

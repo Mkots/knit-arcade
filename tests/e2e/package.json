@@ -13,6 +13,7 @@
     "@knit-arcade/api": "workspace:*",
     "@knit-arcade/game-protocol": "workspace:*",
     "@knit-arcade/game-sandbox": "workspace:*",
+    "@knit-arcade/game-tickets": "workspace:*",
     "@knit-arcade/test-services": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
     "@knit-arcade/ui": "workspace:*",
