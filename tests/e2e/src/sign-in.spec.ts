@@ -2,7 +2,15 @@ import { randomUUID } from "node:crypto";
 
 import { findAccessibilityViolations } from "./accessibility.ts";
 import { SANDBOX, WEB } from "./addresses.ts";
-import { createEmail, expect, registerPlayer, sendCredentials, test } from "./player.ts";
+import {
+  createEmail,
+  expect,
+  loseSession,
+  registerPlayer,
+  sendCredentials,
+  test,
+} from "./player.ts";
+import { showEverything } from "./shell.ts";
 
 /** The sandbox under another host, as games have in production. Cookies do not tell ports of one host apart. */
 const GAME = SANDBOX.replace("localhost", "sandbox.localhost");
@@ -52,9 +60,9 @@ test("Scripts and games do not see the sign-in session", async ({ page, context 
 });
 
 // [test:player-identity/fr-006-required#1]
-test("A guest who opens the account page signs in and returns to it", async ({ page, context }) => {
+test("A guest who opens the account page signs in and returns to it", async ({ page }) => {
   const email = await registerPlayer(page);
-  await context.clearCookies();
+  await loseSession(page);
   await page.goto("/account");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.getByText(email)).toHaveCount(0);
@@ -83,5 +91,6 @@ test("The pages of accounts have no known barrier", async ({ page }) => {
   await expect(page.getByRole("alert")).toBeFocused();
   expect(await findAccessibilityViolations(page)).toEqual([]);
   await registerPlayer(page);
+  await showEverything(page);
   expect(await findAccessibilityViolations(page)).toEqual([]);
 });
