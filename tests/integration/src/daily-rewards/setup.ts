@@ -44,7 +44,7 @@ interface GrantSettings {
   readonly sourceKey?: string;
 }
 
-function createModule({ wallet, accounts, ...common }: Neighbours) {
+export function createRewards({ wallet, accounts, ...common }: Neighbours) {
   const requireActiveAccount = (tx: Transaction, accountId: string) =>
     accounts.requireActiveAccount(tx, accountId);
   const shop = createShop({
@@ -72,10 +72,10 @@ function createModule({ wallet, accounts, ...common }: Neighbours) {
 /** The calendar, bundles and boosters with real accounts, wallet and shop, and a clock that only the test moves. */
 export async function startRewards() {
   const platform = await startWallet({
-    addRoutes: (neighbours) => createModule(neighbours).routes,
+    addRoutes: (neighbours) => createRewards(neighbours).routes,
   });
   const { database, clock, logger, run, request } = platform;
-  const rewards = createModule(platform);
+  const rewards = createRewards(platform);
   await applyShippedDefinitions({ database, clock, logger }, [createItemKind({ clock, logger })]);
   const calendarKind = createCalendarKind({ clock });
 

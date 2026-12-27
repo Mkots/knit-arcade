@@ -19,6 +19,7 @@ import { games } from "./documents/kinds/games.ts";
 import { items } from "./documents/kinds/items.ts";
 import { pages } from "./documents/kinds/pages.ts";
 import { promotions } from "./documents/kinds/promotions.ts";
+import { seasons } from "./documents/kinds/seasons.ts";
 import { settings } from "./documents/kinds/settings.ts";
 import { reportFailure } from "./error-reports.ts";
 import { createPictures, MAX_PICTURE_BYTES } from "./pictures/collection.ts";
@@ -37,6 +38,7 @@ export const documentKinds: readonly DocumentKind[] = [
   banners,
   promotions,
   pages,
+  seasons,
   calendars,
   settings,
 ];

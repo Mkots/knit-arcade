@@ -1,6 +1,6 @@
 # Quickstart: Seasons
 
-> Stage A works. The closing, its interruptions and the 10 000 players follow with stage B, and the form in the CMS with 023.
+> Stage A works. The closing, its interruptions and the 10 000 players follow with stage B, and level tracks with 011.
 
 ## Automated
 

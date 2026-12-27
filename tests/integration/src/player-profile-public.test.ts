@@ -126,6 +126,7 @@ describe("The public profile", () => {
 });
 
 describe("The level on the profile", () => {
+  // [test:player-profile/fr-005#1]
   it("is the one of the current season, with its name", async () => {
     const player = await platform.createPlayer();
     platform.setLevel(player, "2027-01", 7);
@@ -134,6 +135,7 @@ describe("The level on the profile", () => {
     expect(dataOf(level)).toEqual({ season: { id: "2027-01", name: "Frosty Wool" }, level: 7 });
   });
 
+  // [test:player-profile/fr-005-season#1]
   it("starts again in the first minute of a new season, and nothing else changes", async () => {
     const player = await platform.createPlayer();
     platform.setLevel(player, "2027-01", 7);
