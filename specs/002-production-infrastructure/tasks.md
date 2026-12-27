@@ -38,7 +38,7 @@
 - [X] T017 [P] [US3] Define the stacks of the API and the web application in infrastructure/stacks/migrations.yaml, infrastructure/stacks/api.yaml and infrastructure/stacks/web.yaml (`req:production-infrastructure/fr-008#1`) (tag)
 - [X] T018 [US3] Write the manifest and the selection of affected applications in infrastructure/operations/src/release.ts, with tests beside it (`req:production-infrastructure/fr-024#2`, `req:production-infrastructure/fr-025#2`) (tag)
 - [X] T019 [US3] Deploy and roll back in infrastructure/operations/src/deploy.ts (`req:production-infrastructure/fr-023#1`, `req:production-infrastructure/fr-029#1`) (tag)
-- [X] T020 [US3] Test deployment, failed migration, failed release, registry, rollback and independence in tests/infrastructure/src/deploy.test.ts (`req:production-infrastructure/fr-012#1`, `req:production-infrastructure/fr-023#1`, `req:production-infrastructure/fr-027#1`, `req:production-infrastructure/fr-028#1`, `req:production-infrastructure/fr-029#1`) (tag)
+- [X] T020 [US3] Test deployment, failed migration, failed release, registry, rollback and independence in tests/infrastructure/src/deploy.test.ts, rollback.test.ts and return-api.test.ts (`req:production-infrastructure/fr-012#1`, `req:production-infrastructure/fr-023#1`, `req:production-infrastructure/fr-027#1`, `req:production-infrastructure/fr-028#1`, `req:production-infrastructure/fr-029#1`) (tag)
 - [X] T021 [US3] Build, test, publish and deploy in .github/workflows/release.yml, and start all other operations in .github/workflows/operations.yml (`req:production-infrastructure/fr-026#2`) (tag)
 - [X] T022 [US3] Validate Dockerfiles, stacks and workflows in .github/workflows/ci.yml, and test triggers, permissions and concurrency in tests/tooling/src/workflows.test.ts (`req:production-infrastructure/fr-025#2`, `req:production-infrastructure/fr-026#2`, `req:production-infrastructure/fr-038#1`) (tag)
 
@@ -57,7 +57,7 @@
 - [X] T026 [US5] Create, verify and copy backups, and enforce the retention, in infrastructure/jobs/src/backup.ts and infrastructure/jobs/src/retention.ts (`req:production-infrastructure/fr-030#2`, `req:production-infrastructure/fr-031#1`, `req:production-infrastructure/fr-032#1`, `req:production-infrastructure/fr-035#1`) (tag)
 - [X] T027 [US5] Restore into an isolated database or into production in infrastructure/jobs/src/restore.ts (`req:production-infrastructure/fr-034#1`) (tag)
 - [X] T028 [US5] Define the schedule and its health in infrastructure/stacks/jobs.yaml and infrastructure/jobs/src/schedule.ts (`req:production-infrastructure/fr-033#1`) (tag)
-- [X] T029 [US5] Test backup, damage, retention, failure, restoration and recovery in tests/infrastructure/src/backup.test.ts and tests/infrastructure/src/retention.test.ts (`req:production-infrastructure/fr-030#2`, `req:production-infrastructure/fr-031#1`, `req:production-infrastructure/fr-032#1`, `req:production-infrastructure/fr-033#1`, `req:production-infrastructure/fr-034#1`, `req:production-infrastructure/fr-035#1`, `req:production-infrastructure/sc-002#1`) (tag)
+- [X] T029 [US5] Test backup, damage, retention, failure, restoration and recovery in tests/infrastructure/src/backup.test.ts, restore.test.ts, recovery.test.ts and retention.test.ts (`req:production-infrastructure/fr-030#2`, `req:production-infrastructure/fr-031#1`, `req:production-infrastructure/fr-032#1`, `req:production-infrastructure/fr-033#1`, `req:production-infrastructure/fr-034#1`, `req:production-infrastructure/fr-035#1`, `req:production-infrastructure/sc-002#1`) (tag)
 
 ## Phase 7: User Story 6 - Notice and explain a failure (P2)
 
@@ -89,7 +89,7 @@
 - [x] T040 [US3] Record the decision in .specify/memory/adr/0025-deploy-the-applications-from-tags-through-pier.md, and get the answer of the owner
 - [X] T041 [US3] Create the deployment tag in infrastructure/operations/src/deployment-tag.ts, and keep credentials away from services that do not need them in infrastructure/stacks/ (`req:production-infrastructure/fr-041#1`) (tag)
 - [X] T042 [US3] Deploy, return and roll back by tag in infrastructure/operations/src/deploy.ts and infrastructure/operations/src/pier.ts (`req:production-infrastructure/fr-041#1`)
-- [X] T043 [US3] Test tags, a pushed tag, a missing tag and the panel in tests/infrastructure/src/deploy.test.ts and tests/infrastructure/src/commands.test.ts (`req:production-infrastructure/fr-041#1`) (tag)
+- [X] T043 [US3] Test tags, a pushed tag, a missing tag and the panel in tests/infrastructure/src/deploy.test.ts, rollback.test.ts and tests/infrastructure/src/commands.test.ts (`req:production-infrastructure/fr-041#1`) (tag)
 - [X] T044 [US3] Describe tags in docs/infrastructure/, and show the deployed tag in the status
 - [ ] T045 [US3] Deploy production from a tag, and deploy an earlier tag again
 

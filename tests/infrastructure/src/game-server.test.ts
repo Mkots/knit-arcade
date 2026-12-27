@@ -17,7 +17,6 @@ import {
 } from "@knit-arcade/game-tickets";
 import {
   type ApplicationName,
-  bootstrap,
   createPier,
   deploy,
   readDefinition,
@@ -33,7 +32,8 @@ import { GAMES } from "./counter/games.ts";
 import { openPage } from "./counter/page.ts";
 import { PLAYER, startPlatform } from "./counter/platform.ts";
 import { type Server, startServer } from "./pier/server.ts";
-import { buildStandIn, publishTag } from "./stand-ins.ts";
+import { createOperator, createRelease, findImages, provideStacks } from "./platform.ts";
+import { buildStandIn } from "./stand-ins.ts";
 
 const NODE =
   "node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33";
@@ -435,21 +435,17 @@ const PROBE = `
   };
 `;
 
-const ignore = (): void => {};
-const createEntry = (image: string) => ({ commit: "0".repeat(40), image });
-
 describe("The server behind the proxy of Pier", () => {
   let server: Server;
   let directory: string;
 
   beforeAll(async () => {
     directory = await bundle();
-    server = await startServer();
-    await bootstrap({
-      pier: server.pier,
-      resolve: async () => ["192.0.2.1"],
-      mask: ignore,
-      report: ignore,
+    const images = await findImages("placeholder.yaml", "data.yaml");
+    server = await startServer({ images: [...images, NODE] });
+    await provideStacks(server, {
+      "knit-arcade-data": "running",
+      "knit-arcade-errors": "credentials",
     });
     // What both entries share is in a directory of its own.
     const entries = await readdir(directory, { recursive: true, withFileTypes: true });
@@ -476,28 +472,14 @@ describe("The server behind the proxy of Pier", () => {
   });
 
   const release = async (version: string, image: string, applications: ApplicationName[]) => {
-    const unused = createEntry("unused");
-    const content: Release = {
-      version,
-      commit: "0".repeat(40),
-      applications: {
-        api: createEntry("api:1"),
-        "game-server": createEntry(image),
-        web: unused,
-        sandbox: unused,
-        ui: unused,
-        jobs: unused,
-      },
-    };
-    const repository = await publishTag(server, content);
-    const options = { pier: server.pier, release: content, applications, repository, mask: ignore };
+    const content = createRelease(version, { api: "api:1", "game-server": image });
+    const deployments = await createOperator(server).start(content, applications);
     // The reason says more than the result if one of them fails.
-    return (await deploy(options)).map(({ result, reason }) => reason ?? result);
+    return deployments.map(({ result, reason }) => reason ?? result);
   };
-  const inspect = (name: string, format: string) =>
-    server.run(["docker", "inspect", "--format", format, `pier-knit-arcade-${name}-1`]);
 
   it("is released alone, and keeps a connection for more than 60 seconds", async () => {
+    const { readStart, readImage } = createOperator(server);
     await buildStandIn(server, { image: "api:1" });
     expect(await release("v1.0.0", "games:1", ["api", "game-server"])).toEqual([
       "deployed",
@@ -505,10 +487,10 @@ describe("The server behind the proxy of Pier", () => {
     ]);
     const others = ["api-api", "data-postgres", "data-valkey"];
     const readStarts = () =>
-      Promise.all(others.map((name) => inspect(name, "{{.State.StartedAt}}")));
+      Promise.all(others.map((name) => readStart(`pier-knit-arcade-${name}-1`)));
     const before = await readStarts();
     expect(await release("v1.0.1", "games:2", ["game-server"])).toEqual(["deployed"]);
-    expect(await inspect("game-server-game-server", "{{.Config.Image}}")).toBe("games:2");
+    expect(await readImage("pier-knit-arcade-game-server-game-server-1")).toBe("games:2");
     expect(await readStarts()).toEqual(before);
 
     const target = ["--network", "host", "--add-host", "play.knit-arcade.win:127.0.0.1"];
