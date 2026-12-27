@@ -345,6 +345,8 @@ describe("The end of the process", () => {
       const [delivery] = await readDeliveries("fragile");
       expect(delivery).toMatchObject({ account_id: fatal, attempts: index + 1, consumed_at: null });
       expect(log.filter(({ level }) => level >= 50)).toHaveLength(index < 10 ? 0 : 1);
+      // Each event of the other account was delivered before the process ended.
+      expect(await readEffects(database, "fragile")).toHaveLength(index + 1);
       clock.advance(seconds * SECOND);
     }
     expect(log.find(({ level }) => level >= 50)).toMatchObject({
