@@ -132,7 +132,7 @@ The calendar. Everything that has a season needs it.
 ## Phase 8: Polish
 
 - [x] T048 [P] Describe the module and its state in docs/architecture/overview.md and docs/roadmap.md
-- [ ] T049 [P] Follow quickstart.md and correct specs/026-seasons/quickstart.md where it differs. It is up to date for stage A, but was not followed by hand
+- [ ] T049 [P] Follow quickstart.md and correct specs/026-seasons/quickstart.md where it differs. The steps 1, 2, 3 and 6 were followed by hand on 27 December 2026, and nothing differed. The API also closed a November that had ended before its start. The steps 4 and 5 in the CMS are still open by hand
 - [ ] T050 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature seasons`, and expect all three to pass
 
 ## Dependencies and order
