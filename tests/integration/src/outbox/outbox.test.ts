@@ -489,7 +489,9 @@ describe("Several processes", () => {
 
   it("do not take a delivery from one that is slower than the pause", async () => {
     const { waiting, isHandling, goOn } = waitingConsumer("statistics");
-    const slow = start(open([waiting]));
+    // Its clock stands still. Its free places would otherwise take the event of the other account below, and wait as well.
+    const before = clock.now();
+    const slow = start(open([waiting], () => before));
     const accountId = await createAccount(database);
     await settle(slow, accountId);
     await isHandling;
