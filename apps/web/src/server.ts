@@ -11,6 +11,7 @@ import {
   hideVisitor,
   SHARED_SECONDS_HEADER,
 } from "./features/caching/cache-policy.ts";
+import { compressPage } from "./features/compression/compress-page.server.ts";
 import { startServerReports } from "./features/error-reports/server.ts";
 import { hasSessionCookie } from "./features/gateway/session-cookie.server.ts";
 import { isListed } from "./features/search-engines/listing.ts";
@@ -48,7 +49,7 @@ const fetch: typeof render = async (request, options) => {
   for (const [name, value] of Object.entries(caching)) headers.set(name, value);
   const isPage = headers.get("content-type")?.startsWith("text/html") === true;
   if (status !== 200 || !isPage) headers.set("x-robots-tag", "noindex");
-  return new Response(response.body, { status, statusText, headers });
+  return compressPage(request, new Response(response.body, { status, statusText, headers }));
 };
 
 export default createServerEntry({ fetch });
