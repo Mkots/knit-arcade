@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./page-type": "./src/features/web-vitals/page-type.ts"
+  },
   "scripts": {
     "dev": "node --env-file-if-exists=../../.env node_modules/vite/bin/vite.js dev",
     "build": "vite build",

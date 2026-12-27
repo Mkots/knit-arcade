@@ -1,7 +1,6 @@
-import { readFile } from "node:fs/promises";
-
 import { describe, expect, it } from "vitest";
 
+import { readRoutes } from "../../generated-routes.ts";
 import { isListed, LISTED_PATHS } from "./listing.ts";
 
 /** The table of the specification. Every other route has to stay out. */
@@ -15,13 +14,6 @@ const LISTED = [
   "/tournaments/",
   "/tournaments/$tournamentId",
 ];
-
-/** The identifiers of all routes, as the router generated them from the files. */
-async function readRoutes(): Promise<string[]> {
-  const generated = await readFile(new URL("../../routeTree.gen.ts", import.meta.url), "utf8");
-  const [, list = ""] = /interface FileRoutesById \{([^}]*)\}/.exec(generated) ?? [];
-  return [...list.matchAll(/^ {2}'([^']+)'/gm)].map(([, id = ""]) => id);
-}
 
 // [test:lobby-content/fr-017#1]
 describe("Each route says what the table of the specification says about its listing", () => {

@@ -21,12 +21,10 @@ export const worthTexts = {
 /** The list of the paid games of a player, and one of them. */
 export const sessionPageTexts = {
   en: {
-    title: "Your past games",
     intro: "Games that you played for beads. Demos are not kept.",
     list: "Games that are over",
     empty: "You have not finished a game for beads yet.",
     games: "Choose a game",
-    session: "A past game",
     details: "How it went",
     openOne: "This game is still open.",
     resume: "Go on playing",

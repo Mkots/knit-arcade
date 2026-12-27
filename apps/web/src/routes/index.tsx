@@ -7,7 +7,7 @@ import { getApiUrl } from "../features/platform-status/get-api-url.ts";
 import { getLobby } from "../features/public-content/get-content.ts";
 import { describeListedPage } from "../features/search-engines/describe-page.ts";
 import { describeFreshness } from "../public-page.ts";
-import { lobbyTexts } from "../texts/lobby.ts";
+import { headTexts } from "../texts/heads.ts";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/")({
   head: ({ match: { context } }) =>
     describeListedPage(context, {
       path: "/",
-      description: textsIn(lobbyTexts, context.language).description,
+      description: textsIn(headTexts, context.language).lobbyDescription,
       structured: { type: "WebSite" },
     }),
   component: StartPage,

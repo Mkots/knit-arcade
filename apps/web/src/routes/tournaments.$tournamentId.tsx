@@ -13,6 +13,7 @@ import { getTournament } from "../features/tournaments/requests.ts";
 import { TournamentPage } from "../features/tournaments/tournament-page.tsx";
 import { describeAmount } from "../features/wallet/amounts.ts";
 import { describeFreshness, hideFromSearch } from "../public-page.ts";
+import { headTexts } from "../texts/heads.ts";
 import { tournamentPageTexts } from "../texts/tournaments.ts";
 
 const idSchema = z.uuid();
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/tournaments/$tournamentId")({
   head: ({ loaderData, match: { context } }) => {
     const { language } = context;
     if (loaderData?.status !== "current") {
-      return describePage(language, textsIn(tournamentPageTexts, language).title);
+      return describePage(language, textsIn(headTexts, language).tournament);
     }
     const { tournament } = loaderData;
     if (!isListed(tournament)) return describePage(language, tournament.name);
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/tournaments/$tournamentId")({
 function describeTournament(tournament: Tournament, language: Language): string {
   const { games, entryBeads, startsAt, endsAt } = tournament;
   const { instant } = formatsFor(language);
-  return textsIn(tournamentPageTexts, language).description(
+  return textsIn(headTexts, language).tournamentDescription(
     games.map(({ title }) => title).join(", "),
     describeAmount(entryBeads, "beads", language),
     instant(new Date(startsAt), "UTC"),
@@ -63,9 +64,10 @@ function describeTournament(tournament: Tournament, language: Language): string 
 
 function Page(): ReactElement {
   const answer = Route.useLoaderData();
-  const texts = useTexts(tournamentPageTexts);
+  const { tournament } = useTexts(headTexts);
+  const { unavailable } = useTexts(tournamentPageTexts);
   if (answer.status !== "current") {
-    return <Unavailable title={texts.title} text={texts.unavailable} />;
+    return <Unavailable title={tournament} text={unavailable} />;
   }
   // Another tournament is another page.
   return <TournamentPage key={answer.tournament.id} initial={answer.tournament} />;

@@ -1,7 +1,5 @@
 export const rankingsTexts = {
   en: {
-    description:
-      "The first 100 players of the running season of Knit Arcade. Their places follow from XP, and every season starts again for everybody.",
     choices: "Which ranking",
     seasons: "Which season",
     season: "Season",

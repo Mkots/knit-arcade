@@ -9,7 +9,7 @@ import { loadRankings } from "../features/leaderboards/ranking-queries.ts";
 import { RankingsPage } from "../features/leaderboards/rankings-page.tsx";
 import { describeListedPage } from "../features/search-engines/describe-page.ts";
 import { hideFromSearch } from "../public-page.ts";
-import { rankingsTexts } from "../texts/leaderboards.ts";
+import { headTexts } from "../texts/heads.ts";
 import { destinationTexts } from "../texts/shell.ts";
 
 const choiceSchema = z.string().max(100).optional().catch(undefined);
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/rankings")({
     return describeListedPage(context, {
       path: "/rankings",
       name: rankings,
-      description: textsIn(rankingsTexts, context.language).description,
+      description: textsIn(headTexts, context.language).rankingsDescription,
     });
   },
   component: Page,

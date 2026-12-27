@@ -104,6 +104,9 @@
     "test:tooling": {
       "cache": false
     },
+    "test:quality": {
+      "cache": false
+    },
     "test:integration": {
       "cache": false
     },

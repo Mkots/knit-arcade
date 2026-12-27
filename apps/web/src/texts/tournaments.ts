@@ -1,7 +1,5 @@
 export const tournamentListTexts = {
   en: {
-    description:
-      "Tournaments of Knit Arcade: which ones are running, what an entry costs, and what the first three places win.",
     running: "Running now",
     noRunning: "No tournament is running at the moment.",
     closing: "Counting the results",
@@ -39,11 +37,8 @@ export const tournamentTexts = {
 
 export const tournamentPageTexts = {
   en: {
-    title: "Tournament",
     unavailable: "The arcade cannot show this tournament right now.",
     outdated: "The arcade cannot be reached at the moment, so this page may be out of date.",
-    description: (games: string, entry: string, starts: string, ends: string) =>
-      `A tournament with ${games}. The entry costs ${entry}. From ${starts} to ${ends} UTC.`,
     facts: "About this tournament",
     startsIn: "Starts in",
     endsIn: "Time left",

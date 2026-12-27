@@ -161,6 +161,7 @@ allow = [
   "jobs",
   "operations",
   "properties",
+  "web",
 ]
 
 [[boundaries.rules]]

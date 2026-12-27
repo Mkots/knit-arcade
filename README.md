@@ -79,7 +79,7 @@ decisions](.specify/memory/stack.md).
 |---|---|
 | `pnpm check` | Types, lint, format, architecture, secrets, specification, and all tests that need no services |
 | `pnpm verify` | All of `check`, the builds, integration, infrastructure and end-to-end tests, and the Specknit gate |
-| `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:infrastructure`, `test:e2e` | One layer of tests |
+| `pnpm test:unit`, `test:contract`, `test:tooling`, `test:quality`, `test:integration`, `test:infrastructure`, `test:e2e` | One layer of tests |
 | `pnpm format` | Formats everything |
 
 Integration, infrastructure and end-to-end tests start their own services in Docker. The infrastructure tests need privileged containers. The end-to-end tests need a browser once:

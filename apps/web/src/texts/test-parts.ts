@@ -1,6 +1,5 @@
 export const testPartsTexts = {
   en: {
-    title: "Every shared part",
     field: "A field",
     filterAll: "All scarfs",
     filterRed: "Red scarfs",

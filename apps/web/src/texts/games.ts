@@ -1,11 +1,9 @@
 export const catalogTexts = {
   en: {
-    description: "All games of Knit Arcade. Each one has a demo that you can play right away.",
     filter: "Categories",
     all: "All games",
     empty: "There are no games yet. Purl is still knitting the first one.",
     unavailable: "The arcade cannot show its games right now.",
-    retry: "Try again",
     outdated:
       "The arcade cannot reach its workshop at the moment. You can play demos, and playing with beads has to wait.",
   },

@@ -1,11 +1,8 @@
 export const seasonTexts = {
   en: {
-    title: "Season",
     running: "The running season",
     unavailable:
       "The arcade cannot say what the running season is right now. Please try again in a moment.",
-    description: (lastDay: string) =>
-      `This season of Knit Arcade runs until the end of ${lastDay} in UTC. Then level, XP and ranking start again for everybody, and the rest stays.`,
     ends: "Ends",
     boundary: "Every season ends at midnight UTC, at the same moment for everybody.",
     left: "Time left",
