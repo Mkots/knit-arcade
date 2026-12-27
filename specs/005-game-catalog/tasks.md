@@ -139,7 +139,6 @@ These requirements stay in the list `Not implemented yet` of the spec, although 
 | Requirement | Missing | Tags to set |
 |---|---|---|
 | FR-014 | T032 and the link of T039 to the page `/sessions`, which 007 has built. The play page of 006 reads the choice, and 008 answers with the balance | `impl` above `LaunchPanel` in launch-panel.tsx. `fr-014`, `-stakes`, `-refill` and `-open` above the tests for players in launch-panel.spec.ts, `-tournament` in make-choice.test.ts, and `-history` with T032 |
-| FR-015 | 012. The sections of 016 and 021 are open. It adds its section to `OPEN_SECTIONS` in game-sections.tsx | `impl` above `GameSections`. `fr-015`, `-empty` and `-closing` in game-page.spec.ts |
 
 ## Dependencies & Execution Order
 

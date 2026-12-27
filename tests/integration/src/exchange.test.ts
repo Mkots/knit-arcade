@@ -417,9 +417,15 @@ it("logs a refusal with its code and without a balance", async () => {
     .logs()
     .split("\n")
     .findLast((entry) => entry.includes("operation refused"));
-  expect(JSON.parse(line ?? "{}")).toMatchObject({
+  // The whole entry is compared, since a random request ID can contain the digits of the balance.
+  expect(JSON.parse(line ?? "{}")).toStrictEqual({
+    level: 30,
+    time: expect.any(Number),
+    pid: expect.any(Number),
+    hostname: expect.any(String),
+    requestId: expect.any(String),
     code: "insufficient_balance",
     kind: "exchange",
+    msg: "operation refused",
   });
-  expect(line).not.toContain("123");
 });

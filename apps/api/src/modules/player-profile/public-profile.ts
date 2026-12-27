@@ -58,6 +58,7 @@ export async function readPublicProfile(
     read("tournaments", (tx) =>
       readHistory(tx, options, { accountId, page: tournamentPage, locale }),
     ),
+    // [impl:player-profile/fr-012#1]
     read("achievements", async (tx) => {
       const unlocked = await options.highestTiers(tx, accountId);
       return unlocked.map(({ title, tier }) => ({ title: chooseText(title, locale), tier }));

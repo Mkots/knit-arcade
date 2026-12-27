@@ -270,6 +270,47 @@ const INVARIANTS: readonly Invariant[] = [
       return rows;
     },
   },
+  {
+    owner: "012 achievements",
+    rule: "a tier is unlocked exactly if the value reached its threshold",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select * from (
+          select progress.account_id, achievement_id, period_key, tier
+          from platform.achievement_progress as progress
+          join platform.achievement_definition as definition on definition.id = achievement_id
+          cross join lateral (values ('bronze', bronze), ('silver', silver), ('gold', gold))
+            as step (tier, threshold)
+          where value >= threshold and account_id = any(${players}::uuid[])
+        ) as reached
+        full join (
+          select account_id, achievement_id, period_key, tier from platform.achievement_tier
+          where account_id = any(${players}::uuid[])
+        ) as unlocked using (account_id, achievement_id, period_key, tier)
+        where reached is null or unlocked is null`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "012 achievements",
+    rule: "each unlocked tier has its bundle and its XP with the fixed amounts",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select key, bundle.stitches, award.base_xp from (
+          select account_id, concat_ws(':', achievement_id, period_key, tier) as key,
+            case tier when 'bronze' then 100 when 'silver' then 300 else 1000 end as stitches,
+            case tier when 'bronze' then 100 when 'silver' then 250 else 500 end as xp
+          from platform.achievement_tier where account_id = any(${players}::uuid[])
+        ) as unlocked
+        left join platform.reward_grant as bundle on bundle.source = 'achievement'
+          and bundle.account_id = unlocked.account_id and bundle.source_key = key
+        left join platform.xp_award as award on award.source = 'achievement_tier'
+          and award.account_id = unlocked.account_id and award.source_id = key
+        where unlocked.stitches is distinct from bundle.stitches
+          or unlocked.xp is distinct from award.base_xp`.execute(database);
+      return rows;
+    },
+  },
 ];
 
 /** Every broken rule with what breaks it. Nothing if all of them hold. */

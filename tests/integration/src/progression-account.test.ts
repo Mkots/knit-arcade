@@ -17,12 +17,7 @@ async function close(player: string): Promise<void> {
   await platform.run(async (tx) => {
     await platform.accounts.lockAccount(tx, player);
     await progressionParticipant.closeAccount(tx, player);
-    const erased = { email: null, email_key: null, nickname: null, nickname_key: null };
-    await tx
-      .updateTable("platform.account")
-      .set({ ...erased, password_hash: null, registered_at: null, closed_at: platform.clock() })
-      .where("id", "=", player)
-      .execute();
+    await platform.eraseAccount(tx, player);
   });
 }
 

@@ -2,7 +2,7 @@
 
 **Input**: Design documents from `/specs/004-player-profile/`
 
-**Tests** are written before the code that they check, and have to fail first. What is not implemented yet is in the [last section](#tags-that-are-still-to-be-set).
+**Tests** are written before the code that they check, and have to fail first.
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@
 | shop | Starter set with `DEFAULT_ITEMS`, `ownedItems`, `ownsItem`, `itemsById` | Runtime | A stand-in with the 17 items of its data model |
 | game-sessions | Outbox, event `game_session.settled`, `settledSessions` | Runtime | The event contract and a stand-in list of sessions |
 | tournaments | Event `tournament.finalized` with ranked participants | Runtime for story 3 | The event contract |
-| progression, seasons, achievements, game-catalog | `levelOf`, `runningSeason`, `highestTiers`, `gameTitles` | Runtime | Stand-ins in apps/api/src/main.ts that say what is true without these features: no achievement |
+| progression, seasons, achievements, game-catalog | `levelOf`, `runningSeason`, `highestTiers`, `gameTitles` | Runtime | None needed any more, the real functions are connected in apps/api/src/main.ts |
 | app-shell | Header, states of sections, themes, catalogs of texts | Runtime for the pages | Plain elements |
 | platform-quality | `fast-check`, builders of test data, clock as an argument | Development | Own seeded generator |
 
@@ -118,14 +118,7 @@ The implementation waits for the acceptance of the proposed decisions that [plan
 
 Phases 1 to 3: every player has a public page with the starter set. The editor follows with the first items of the shop.
 
-## Tags that are still to be set
-
-These requirements are built and tested, with stand-ins for functions that other features own. They stay in the list of [spec.md](spec.md) and have no tags until
-apps/api/src/main.ts passes the real functions to `createPlayerProfile`. The pull request that connects them sets the tags and removes the requirement from the list.
-
-| Requirement | Missing | Place of the tags |
-|---|---|---|
-| FR-012 | `highestTiers` of 012 | `impl`: the part `achievements` in public-profile.ts. `test`: "shows the highest tier of each achievement" in player-profile-public.test.ts |
+## For other features
 
 The history of tournaments (FR-011) already takes the event `tournament.finalized`, which 021 publishes as packages/contracts/src/domain-events.ts describes it. Rankings and tournaments
 (016, 021) show players with `publicPlayers` and `PlayerBadge`.

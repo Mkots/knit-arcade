@@ -114,6 +114,5 @@ owns the cause calls `awardXp`. Its pull request sets the tags and removes the r
 | Requirement | Missing | Place of the tags |
 |---|---|---|
 | FR-003 | The completed quests of 013 | `impl`: `XP_AMOUNTS` in xp-amounts.ts. `test`: "An easy and a hard quest give 50 XP each" in progression-awards.test.ts |
-| FR-004 | The unlocked tiers of 012 | `impl`: `XP_AMOUNTS` in xp-amounts.ts. `test`: "Bronze, silver and gold unlocked together give 850 XP" in progression-awards.test.ts |
 
 The XP of tournaments (FR-005) follow from the event `tournament.finalized`, which 021 publishes as packages/contracts/src/domain-events.ts describes it.

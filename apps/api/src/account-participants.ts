@@ -1,3 +1,4 @@
+import { achievementsParticipant } from "./modules/achievements/index.ts";
 import { createAuditParticipant } from "./modules/administration/index.ts";
 import { rewardsParticipant } from "./modules/daily-rewards/index.ts";
 import { exchangeParticipant } from "./modules/exchange/index.ts";
@@ -36,6 +37,7 @@ export function createAccountParticipants({
     tournamentsParticipant,
     savedGamesParticipant,
     leaderboardsParticipant,
+    achievementsParticipant,
     createAuditParticipant(clock),
   ];
 }

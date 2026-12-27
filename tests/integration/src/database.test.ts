@@ -46,7 +46,7 @@ function verifyTypes(): { status: number | null; output: string } {
 it("applies each migration once, also if several processes migrate at the same time", async () => {
   const runs = await Promise.all([runMigrations(), runMigrations(), runMigrations()]);
   expect(runs.toSorted()).toEqual([
-    "Applied 0001-create-platform-schema, 0002-create-outbox, 0003-create-game-sessions, 0004-create-identity, 0005-create-administration, 0006-create-ledger, 0007-create-game-catalog, 0008-create-shop, 0009-create-currency-exchange, 0010-create-content, 0011-create-daily-rewards, 0012-create-player-profile, 0013-create-seasons, 0014-create-progression, 0015-create-saved-game, 0016-create-loyalty, 0017-create-tournaments, 0018-create-leaderboards",
+    "Applied 0001-create-platform-schema, 0002-create-outbox, 0003-create-game-sessions, 0004-create-identity, 0005-create-administration, 0006-create-ledger, 0007-create-game-catalog, 0008-create-shop, 0009-create-currency-exchange, 0010-create-content, 0011-create-daily-rewards, 0012-create-player-profile, 0013-create-seasons, 0014-create-progression, 0015-create-saved-game, 0016-create-loyalty, 0017-create-tournaments, 0018-create-leaderboards, 0019-create-achievements",
     "The schema is current",
     "The schema is current",
   ]);

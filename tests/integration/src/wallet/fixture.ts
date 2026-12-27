@@ -20,6 +20,7 @@ import { Valkey } from "iovalkey";
 import { sql } from "kysely";
 import { expect } from "vitest";
 
+import { eraseAccount } from "../accounts.ts";
 import { describeCharge } from "../game-sessions/charge.ts";
 
 const START = new Date("2027-01-04T18:00:00.000Z");
@@ -214,6 +215,9 @@ export async function startWallet({ names = {}, addRoutes }: WalletSettings = {}
         })
         .execute();
     },
+    /** Removes from the row of an account what its deletion removes. */
+    eraseAccount: (tx: Transaction, accountId: string): Promise<void> =>
+      eraseAccount(tx, accountId, clock()),
     /** Holds the wallet of a player in a transaction of somebody else, until the test lets it go. */
     holdWallet: async (accountId: string) => {
       const isHeld = Promise.withResolvers<void>();

@@ -94,6 +94,12 @@ A [ranking](../../specs/016-leaderboards/plan.md) is a view of data that exists 
 - The best scores of the running season are rows of `game_best_score`, written from `game_session.settled`. They go when their season is final.
 - A final season is read from `season_result`.
 
+## Achievements
+
+`achievement_definition` has every accepted achievement, also withdrawn ones. `achievement_progress` has the value of a player for each period, `achievement_mark` the games and days that were
+counted already, and `achievement_tier` what was unlocked, with the instant of its cause. Whoever writes them holds the lock of the account, and the primary key of a tier is the last guard against a second
+reward. Values and marks leave 62 days after their period, tiers stay as long as the account. The [data model](../../specs/012-achievements/data-model.md) has the details.
+
 ## Events between modules
 
 A module that tells others what happened stores an event in `outbox_event` with its change. `outbox_delivery` has a row for each consumer, and one for each account if the

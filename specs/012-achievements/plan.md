@@ -12,7 +12,7 @@ application shows the list on the page of rewards and on the page of a game, and
 
 **Language/Version**: TypeScript 7 on Node.js 26
 
-**Primary Dependencies**: Hono, Kysely, Zod, TanStack Start and Query, all in use today. `fast-check` for properties, once ADR-0036 is accepted
+**Primary Dependencies**: Hono, Kysely, Zod, TanStack Start and Query, all in use today. `fast-check` for properties
 
 **Storage**: PostgreSQL, schema `platform`. Valkey is not used
 
@@ -33,7 +33,6 @@ Accepted: [ADR-0004](../../.specify/memory/adr/0004-build-the-backend-as-a-hono-
 [ADR-0006](../../.specify/memory/adr/0006-use-valkey-only-for-ephemeral-data-that-can-be-rebuilt.md),
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md).
-**Proposed, needs acceptance by the owner before implementation**:
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md),
 [ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md),
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
@@ -68,9 +67,9 @@ The result is the same after the design.
 `rules.ts` has pure functions and constants without any import of the database. The simulation of the quality feature uses the same ones.
 
 - `periodOf(definition, instant)` returns the key of the period that contains the instant, or nothing. A window contains its start and not its end.
-- `contribution(definition, cause)` returns nothing, an amount to add, a value to compare, or a mark to collect. The table shows which.
+- `contribution(definition, cause)` returns nothing, one to add, a value to compare, or a mark to collect. The table shows which.
 - `advance(state, definitions, cause)` returns the new values and the tiers that are reached and not stored yet, in the order of the thresholds.
-- `tierRewards` has 100, 300 and 1000 stitches, and one loyalty booster for gold. The XP comes from `XP_AMOUNTS` of progression, so no amount is repeated here.
+- `TIER_REWARDS` has 100, 300 and 1000 stitches, and one loyalty booster for gold. The XP comes from `XP_AMOUNTS` of progression, so no amount is repeated here.
 
 | Metric | Event | Change of the value | Order matters |
 |---|---|---|---|
@@ -121,7 +120,8 @@ The order of versions, the repetition and the audit are checked before by the [c
 For the limit of a season, all seasonal achievements and windows whose period touches this season count, for the present season and all later ones that a new window touches. One that was
 withdrawn after the start of the present season still counts in it.
 
-A session counts for a withdrawn achievement if its settlement was before the withdrawal, also when its event is processed later.
+A session counts for a withdrawn achievement if its settlement was before the withdrawal, also when its event is processed later. The instant at which the outbox stored the event decides, which is the one of the settlement. The same
+holds for tournaments and levels.
 
 `first-set.ts` contains the ten achievements with fixed identifiers as shipped definitions of this contract. The start of the Platform API applies each one that is missing, after the games. One that is
 refused because of a missing game is tried again with the next start. The list is built at the start with the clock, so the window of Opening Week begins at the next 00:00 UTC. Once it is accepted,
@@ -136,9 +136,10 @@ unlocked. A guest gets the same shape without values. The [contract](contracts/h
 ### Web application
 
 `features/achievements` has the list, the card and the news. The route `/rewards` belongs to daily-rewards and shows the list as a section. The page of a game shows the
-same list with the parameter `gameId`. TanStack Query owns the data. The bar of a card has a text such as "37 of 100" and is no only carrier of information.
+same cards with the parameter `gameId`. The filter by game on `/rewards` works on the list that is there already. The schedule for the news is `nextNewsMs` in `features/play/result-schedule.ts`, and `ResultNews` beside it asks for them. Quests (013) add
+their query and their component there. TanStack Query owns the data. The bar of a card has a text such as "37 of 100" and is no only carrier of information.
 
-The result of a session belongs to [game-integration](../006-game-integration/plan.md), which puts the parts of several features together and reads them by one shared schedule, 1, 2, 4, 6 and 9 seconds after the settlement. This feature exports the query
+The result of a session belongs to [game-integration](../006-game-integration/plan.md), which puts the parts of several features together and reads them by one shared schedule, 1, 2, 4, 6 and 9 seconds after the page knows of the settlement. This feature exports the query
 for the tiers with a session as their cause, and the component `AchievementNews`. The component gets the entries as props and asks for nothing itself. It has the live region that announces each tier once, and shows nothing
 without entries. A new entry marks the list as outdated. A tier that comes after the last try is in the list.
 
@@ -181,7 +182,7 @@ age of the oldest waiting event is observed by the outbox.
 | Unit, `apps/api` | Return values of `rules.ts`, reasons of refused definitions, the first set | Plain objects. Instants are arguments |
 | Property, `apps/api` | Same end state for shuffled and repeated causes, and never a tier without the lower ones | `fast-check` with its seed in the report |
 | Integration | Rows, ledger, XP and answers of the API after events went through the real outbox | PostgreSQL in a container, a database of its own for each file. A clock that the test sets. Sessions are written by the functions of game-sessions |
-| Web unit | News for entries as props, announced once. Texts of the cards | Fake timers and fake answers |
+| Web unit | The schedule of the news | Pure functions |
 | Browser | List, news, guest, keyboard, 320 pixels, axe | Accounts and definitions through the API, a stand-in reports results as the Game Server |
 
 Nothing waits for a fixed time. The integration tests drive the outbox with one call and then compare.
@@ -203,27 +204,29 @@ specs/012-achievements/
 
 ```text
 apps/api/src/
-├── main.ts, app.ts              # wiring of the consumer, the participant and the routes
+├── main.ts                      # wiring of the consumer and the routes
+├── account-participants.ts, definition-modules.ts
 └── modules/achievements/
     ├── rules.ts                 # metrics, periods, tiers, rewards
     ├── definition.ts            # document, checks, applyDefinition
+    ├── limits.ts                # how many achievements there can be
     ├── first-set.ts             # ten achievements and their installation
     ├── store.ts                 # queries
     ├── consume-event.ts         # one event, one account, one transaction
     ├── list-achievements.ts     # list and highestTiers
     ├── account-participant.ts   # export and deletion
-    ├── remove-old-progress.ts   # daily job for the retention
+    ├── remove-old-progress.ts   # hourly job for the retention
     ├── routes.ts
     └── index.ts                 # what other modules may use
 apps/web/src/features/achievements/
-├── achievement-list.tsx, achievement-card.tsx, achievement-news.tsx
-├── queries.ts
-└── index.ts
+├── achievement-list.tsx, achievement-card.tsx, achievement-news.tsx, tier-reward.ts
+└── achievement-queries.ts, read-achievements.server.ts
+apps/web/src/features/play/result-news.tsx
 apps/web/src/texts/achievements.ts
 packages/contracts/src/achievements.ts
-packages/database/src/migrations/<next>-achievements.ts
+packages/database/src/migrations/0019-create-achievements.ts
 tests/integration/src/achievements-{processing,periods,definitions,list,account}.test.ts
-tests/e2e/src/achievements.spec.ts
+tests/e2e/src/achievements.spec.ts, result-time.spec.ts
 ```
 
 **Structure Decision**: A module of the API and a feature of the web application, as the [conventions](../../docs/conventions.md) describe. No new package.

@@ -33,6 +33,7 @@ export type Readiness = z.infer<typeof readinessSchema>;
 export type Serving = z.infer<typeof servingSchema>;
 export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>;
 
+export * from "./achievements.ts";
 export * from "./admin-api.ts";
 export * from "./content.ts";
 export * from "./daily-rewards.ts";

@@ -98,7 +98,7 @@ functions it exports, not through its tables. `identity` has the accounts, `wall
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `loyalty` the
 stitches for play, `player-profile` the
 looks and results that everybody sees, `tournaments` entries, standings and prizes, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
-levels of a season, `leaderboards` the rankings of seasons and games, `game-storage` one document for each player and game, with the rules that it shares with the demos through
+levels of a season, `achievements` goals in three tiers, `leaderboards` the rankings of seasons and games, `game-storage` one document for each player and game, with the rules that it shares with the demos through
 `packages/game-protocol`, and `game-sessions` the paid sessions from their charge to their settlement or refund.
 
 `game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
@@ -122,6 +122,10 @@ run, and a loop pays the differences afterwards, one account in each transaction
 Only `progression` gives XP. Another module calls `awardXp` in its own transaction with the instant and the key of the cause, after it has locked at most the account. The
 same key counts once, the season follows from the instant, and every level that is reached is rewarded at once through `grantBundle`. A level is never stored,
 because it follows from the XP. The items of the levels come from the definition of kind `level-track` that the season names, or from the default track in the code.
+
+`achievements` counts settled sessions, levels and tournaments from their events, once for each event and account, and grants a new tier through `grantBundle` and `awardXp` in the same
+transaction. `rules.ts` decides what counts, without the database. The definitions of kind `achievement` come from the CMS and from `first-set.ts`, and their rules never change once they are
+accepted. The profile reads `highestTiers`.
 
 `leaderboards` only reads what others decided, and nothing depends on it except for the closing of a season, which takes its `seasonOrder`. The ranking of a season lives in Valkey and
 [survives its loss](data.md#rankings).

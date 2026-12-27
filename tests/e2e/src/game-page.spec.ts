@@ -77,6 +77,7 @@ test("A demo of a hidden game does not open, also if it is still in the file", a
   await expect(page.locator("iframe")).toHaveCount(0);
 });
 
+// [test:game-catalog/fr-015#1]
 test("A player sees ranking, own progress in achievements and running tournaments", async ({
   page,
 }) => {
@@ -99,7 +100,7 @@ test("A player sees ranking, own progress in achievements and running tournament
     "Fast Fingers",
     "Long Thread",
   ]);
-  await expect(achievements).toContainText("Bronze 10 (unlocked)");
+  await expect(achievements).toContainText("Bronze 10, unlocked");
   await expect(achievements.getByText("37 of 100")).toHaveCount(2);
 
   await expect(region(page, TOURNAMENTS).getByRole("listitem")).toHaveText([/first/, /later/]);
@@ -111,6 +112,7 @@ test("A player sees ranking, own progress in achievements and running tournament
   });
 });
 
+// [test:game-catalog/fr-015-empty#1]
 test("A game has no scores, no achievements and no tournament", async ({ page }) => {
   await answerEmptySections(page, "yarn-chase");
   await open(page, GAME);
@@ -119,6 +121,7 @@ test("A game has no scores, no achievements and no tournament", async ({ page })
   await expect(region(page, TOURNAMENTS)).toHaveCount(0);
 });
 
+// [test:game-catalog/fr-015-closing#1]
 test("A tournament that has ended is not on the page", async ({ page }) => {
   await answerEmptySections(page, "yarn-chase");
   await answerTournaments(page, [

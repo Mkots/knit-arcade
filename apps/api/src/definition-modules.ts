@@ -4,6 +4,7 @@ import type { Database } from "@knit-arcade/database";
 import type { Logger } from "pino";
 
 import type { readDefinitionsConfig } from "./config.ts";
+import { createAchievementKind } from "./modules/achievements/index.ts";
 import { type DefinitionKind, settingsKind } from "./modules/administration/index.ts";
 import { createContent } from "./modules/content/index.ts";
 import { createCalendarKind } from "./modules/daily-rewards/index.ts";
@@ -57,6 +58,7 @@ export function createDefinitionModules({
     createLevelTrackKind({ clock }),
     createSeasonKind({ clock, levelTracks }),
     ...gameCatalog.kinds,
+    createAchievementKind({ clock, logger, games: gameCatalog }),
     ...content.kinds,
   ];
   return { gameCatalog, content, runningSeason, kinds };

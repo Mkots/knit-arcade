@@ -49,6 +49,22 @@ export async function settledSessionCount(tx: Transaction, accountId: string): P
   return Number(count);
 }
 
+/** The settled session of an account that was charged at this instant, or nothing. */
+export async function settledSessionAt(
+  tx: Transaction,
+  accountId: string,
+  chargedAt: Date,
+): Promise<string | null> {
+  const session = await tx
+    .selectFrom("platform.game_session")
+    .select("id")
+    .where("account_id", "=", accountId)
+    .where("charged_at", "=", chargedAt)
+    .where("state", "=", "settled")
+    .executeTakeFirst();
+  return session?.id ?? null;
+}
+
 interface SettledSearch {
   readonly accountId?: string;
   /** The month of the charge in UTC, such as `2027-01`. */

@@ -49,6 +49,50 @@ export interface PlatformAccountBlock {
   starts_at: Timestamp;
 }
 
+export interface PlatformAchievementDefinition {
+  bronze: number;
+  counts_from: Timestamp;
+  description: Json;
+  ends_at: Timestamp | null;
+  game_id: string | null;
+  gold: number;
+  id: string;
+  metric: string;
+  minimum_performance: number | null;
+  period: string;
+  picture: Json | null;
+  silver: number;
+  sort_order: Generated<number>;
+  starts_at: Timestamp | null;
+  title: Json;
+  updated_at: Timestamp;
+  version: number;
+  withdrawn_at: Timestamp | null;
+}
+
+export interface PlatformAchievementMark {
+  account_id: string;
+  achievement_id: string;
+  mark: string;
+  period_key: string;
+}
+
+export interface PlatformAchievementProgress {
+  account_id: string;
+  achievement_id: string;
+  period_key: string;
+  value: number;
+}
+
+export interface PlatformAchievementTier {
+  account_id: string;
+  achievement_id: string;
+  game_session_id: string | null;
+  period_key: string;
+  tier: string;
+  unlocked_at: Timestamp;
+}
+
 export interface PlatformAdminAuditEntry {
   action: string;
   administrator_id: string;
@@ -611,6 +655,10 @@ export interface PlatformXpAward {
 export interface DB {
   "platform.account": PlatformAccount;
   "platform.account_block": PlatformAccountBlock;
+  "platform.achievement_definition": PlatformAchievementDefinition;
+  "platform.achievement_mark": PlatformAchievementMark;
+  "platform.achievement_progress": PlatformAchievementProgress;
+  "platform.achievement_tier": PlatformAchievementTier;
   "platform.admin_audit_entry": PlatformAdminAuditEntry;
   "platform.admin_command": PlatformAdminCommand;
   "platform.booster": PlatformBooster;
