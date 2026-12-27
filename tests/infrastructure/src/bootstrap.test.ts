@@ -66,8 +66,8 @@ describe("Provisioning", () => {
     const before = await readAll();
     const values = before.flatMap((environment) => Object.values(environment));
 
-    expect(values).toHaveLength(17);
-    expect(new Set(values).size).toBe(17);
+    expect(values).toHaveLength(18);
+    expect(new Set(values).size).toBe(18);
     for (const value of values) expect(value).toMatch(/^[\da-f]{20,}$/);
     expect([...masked].toSorted()).toEqual(values.toSorted());
     await provision();

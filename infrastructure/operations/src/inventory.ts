@@ -30,6 +30,8 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       POSTGRES_API_PASSWORD: 32,
       POSTGRES_BACKUP_PASSWORD: 32,
       VALKEY_PASSWORD: 32,
+      // No store has it, but the stacks of its users are created by a release and own nothing.
+      GATEWAY_KEY: 32,
     },
   },
   {
@@ -119,7 +121,7 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
       name: "knit-arcade-api",
       file: "api.yaml",
       borrowed: {
-        "knit-arcade-data": ["POSTGRES_API_PASSWORD", "VALKEY_PASSWORD"],
+        "knit-arcade-data": ["POSTGRES_API_PASSWORD", "VALKEY_PASSWORD", "GATEWAY_KEY"],
         "knit-arcade-errors": ["ERRORS_API_KEY"],
       },
       route: { service: "api", names: ["api.knit-arcade.win"] },
@@ -129,7 +131,10 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
     {
       name: "knit-arcade-web",
       file: "web.yaml",
-      borrowed: { "knit-arcade-errors": ["ERRORS_WEB_KEY"] },
+      borrowed: {
+        "knit-arcade-data": ["GATEWAY_KEY"],
+        "knit-arcade-errors": ["ERRORS_WEB_KEY"],
+      },
       route: { service: "web", names: ["knit-arcade.win"] },
     },
   ],

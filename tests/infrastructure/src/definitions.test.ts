@@ -101,13 +101,25 @@ describe("The definitions of the stacks", () => {
     }
   });
 
-  it("give the web application only addresses that the browser of a visitor can reach", () => {
+  it("give the web application addresses that a browser can reach, except that of the gateway", () => {
     const web = services.find(({ id }) => id === "web.yaml: web")?.service.environment ?? {};
     expect(web["API_URL"]).toBe("https://api.knit-arcade.win");
-    const addresses = Object.values(web).filter((value) => String(value).includes("://"));
-    expect(addresses).toHaveLength(3);
+    const { API_INTERNAL_URL: inner, ...others } = web;
+    const addresses = Object.values(others).filter((value) => String(value).includes("://"));
+    expect(addresses).toHaveLength(4);
     for (const address of addresses) {
-      expect(address).toMatch(/^https:\/\/([^/]+@)?[a-z]+\.knit-arcade\.win(\/\d+)?$/);
+      expect(address).toMatch(/^https:\/\/([^/]+@)?([a-z]+\.)?knit-arcade\.win(\/\d+)?$/);
+    }
+    const api = services.find(({ id }) => id === "api.yaml: api")?.service;
+    expect(inner).toBe(`http://${api?.container_name}:${String(api?.environment["API_PORT"])}`);
+  });
+
+  it("give the web application and the API the same key and origin", () => {
+    const web = services.find(({ id }) => id === "web.yaml: web")?.service.environment ?? {};
+    const api = services.find(({ id }) => id === "api.yaml: api")?.service.environment ?? {};
+    for (const environment of [web, api]) {
+      expect(environment["GATEWAY_KEY"]).toBe("${GATEWAY_KEY}");
+      expect(environment["WEB_ORIGIN"]).toBe("https://knit-arcade.win");
     }
   });
 
