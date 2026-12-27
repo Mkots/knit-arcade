@@ -113,7 +113,7 @@ test.describe("The confirmation is protected", () => {
     await page.mouse.click(frame.x + 5, frame.y + 5);
     // A game may take the focus by itself, which an inert frame does not prevent.
     await gameIn(page)
-      .getByRole("button", { name: "Leave the session" })
+      .getByRole("button", { name: "Leave the session", includeHidden: true })
       .evaluate((button) => button.focus());
     await page.keyboard.press("Enter");
     await expect(question(page)).toHaveCount(0);
