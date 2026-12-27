@@ -29,18 +29,18 @@ with `no`, so that a reader knows that it was considered.
 | 1000 generated sequences end with the order of the sorted lasting data | property | yes | SC-002 |  | test:leaderboards/sc-002 |  | no |
 | Two players reach 500 XP in the same millisecond | boundary | yes | FR-001 |  | test:leaderboards/fr-001-tie | | no |
 | The own places 100 and 101 | boundary | yes | FR-003 | contracts/http-api.md | test:leaderboards/fr-003-border | | no |
-| The own place is the last of 130 | boundary | yes | FR-003 | contracts/http-api.md | test:leaderboards/fr-003-border | | no |
+| The own place is the last of 130 | boundary | yes | FR-003 | contracts/http-api.md | test:leaderboards/fr-003-last | | no |
 | All stored rankings are lost while XP is awarded | failure | yes | FR-008 |  | test:leaderboards/fr-008 | | no |
 | Only the sorted entries of a season are lost | failure | yes | FR-008 |  | test:leaderboards/fr-008-partial | | no |
 | All rankings are lost and an award is applied before the next reading | failure | yes | FR-009 |  | test:leaderboards/fr-009-award | | no |
-| The rankings are lost between two pages of a rebuild | failure | yes | FR-008 |  | test:leaderboards/fr-008-partial | | no |
+| The rankings are lost between two pages of a rebuild | failure | yes | FR-008 |  | test:leaderboards/fr-008-rebuild | | no |
 | The first fill stops after half of the sessions | failure | yes | FR-006 |  | test:leaderboards/fr-006-fill | | no |
 | An account is deleted before its old scores are taken over | sequence | yes | FR-017 |  | test:leaderboards/fr-017-fill | | no |
 | The store cannot be reached for 60 seconds | failure | yes | FR-009 | contracts/http-api.md | test:leaderboards/fr-009 | | no |
 | The report about 300 XP arrives after the one about 400 XP | sequence | yes | FR-007 |  | test:leaderboards/fr-007 | | no |
 | A best score of 900 is reached a second time | boundary | yes | FR-005 |  | test:leaderboards/fr-005-tie | | no |
 | A session is abandoned with a score of 40 | sequence | yes | FR-006 |  | test:leaderboards/fr-006 | | no |
-| A session charged on 31 January is settled on 1 February | boundary | yes | FR-006 |  | test:leaderboards/fr-006 | | no |
+| A session charged on 31 January is settled on 1 February | boundary | yes | FR-006 |  | test:leaderboards/fr-006-late | | no |
 | The ranking of a hidden game is opened | validation | yes | FR-005 | contracts/http-api.md | test:leaderboards/fr-005-hidden | | no |
 | A block of one hour ends without a report | sequence | yes | FR-011 |  | test:leaderboards/fr-011-expired | | no |
 | The ranking of January is read at 00:05 on 1 February | boundary | yes | FR-012 | contracts/http-api.md | test:leaderboards/fr-012 | | no |

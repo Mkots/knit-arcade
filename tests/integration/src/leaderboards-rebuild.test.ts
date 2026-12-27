@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import {
   expectedPlaces,
@@ -51,33 +51,32 @@ it("All stored rankings are lost while XP is awarded", async () => {
 });
 
 // [test:leaderboards/fr-008-partial#1]
-describe("A part is lost", () => {
-  it.each(["order", "members", "meta"])(
-    "Only the sorted entries of a season are lost, or another key: %s",
-    async (part) => {
-      const players = await platform.addPlayers(120);
-      await keep();
-      expect(await platform.lose(`*:${part}`)).toBe(1);
-      await expectOrder(players);
-      expect(platform.countLogs("season ranking incomplete")).toBe(1);
-      await keep();
-      await expectOrder(players);
-      expect(platform.countLogs(REBUILT)).toBe(2);
-    },
-  );
-
-  it("The rankings are lost between two pages of a rebuild", async () => {
-    const players = await platform.addPlayers(1500);
-    // The start, then two parts of up to 1000 players.
-    platform.interrupt(3, () => platform.lose());
+it.each(["order", "members", "meta"])(
+  "Only the sorted entries of a season are lost, or another key: %s",
+  async (part) => {
+    const players = await platform.addPlayers(120);
     await keep();
-    expect(platform.countLogs(REBUILT)).toBe(0);
+    expect(await platform.lose(`*:${part}`)).toBe(1);
+    await expectOrder(players);
     expect(platform.countLogs("season ranking incomplete")).toBe(1);
-    await expectOrder(players);
     await keep();
-    expect(platform.countLogs(REBUILT)).toBe(1);
     await expectOrder(players);
-  });
+    expect(platform.countLogs(REBUILT)).toBe(2);
+  },
+);
+
+// [test:leaderboards/fr-008-rebuild#1]
+it("The rankings are lost between two pages of a rebuild", async () => {
+  const players = await platform.addPlayers(1500);
+  // The start, then two parts of up to 1000 players.
+  platform.interrupt(3, () => platform.lose());
+  await keep();
+  expect(platform.countLogs(REBUILT)).toBe(0);
+  expect(platform.countLogs("season ranking incomplete")).toBe(1);
+  await expectOrder(players);
+  await keep();
+  expect(platform.countLogs(REBUILT)).toBe(1);
+  await expectOrder(players);
 });
 
 // [test:leaderboards/fr-009#1]

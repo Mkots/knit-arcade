@@ -1,6 +1,6 @@
 import { seasonOrder } from "@knit-arcade/api/leaderboards";
 import { seasonXp, seasonXpPlace } from "@knit-arcade/api/progression";
-import { afterEach, beforeAll, afterAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, afterAll, expect, it } from "vitest";
 
 import {
   expectedPlaces,
@@ -105,26 +105,23 @@ it("A player on place 130 of 150 also sees the places 128 to 132", async () => {
 });
 
 // [test:leaderboards/fr-003-border#1]
-describe("A place at a border", () => {
-  it("The own places 100 and 101", async () => {
-    const players = await platform.addPlayers(130);
-    const last = await readBoth(players[99]);
-    expect(last.own).toEqual({ place: 100, neighbours: [] });
-    expect(last.entries.filter(({ isOwn }) => isOwn).map(({ place }) => place)).toEqual([100]);
-    const first = await readBoth(players[100]);
-    expect(first.own?.place).toBe(101);
-    expect(placesOf(first.own?.neighbours ?? [])).toEqual(
-      expectedPlaces(players.slice(98, 103), 99),
-    );
-    expect(first.entries.some(({ isOwn }) => isOwn)).toBe(false);
-  });
+it("The own places 100 and 101", async () => {
+  const players = await platform.addPlayers(130);
+  const last = await readBoth(players[99]);
+  expect(last.own).toEqual({ place: 100, neighbours: [] });
+  expect(last.entries.filter(({ isOwn }) => isOwn).map(({ place }) => place)).toEqual([100]);
+  const first = await readBoth(players[100]);
+  expect(first.own?.place).toBe(101);
+  expect(placesOf(first.own?.neighbours ?? [])).toEqual(expectedPlaces(players.slice(98, 103), 99));
+  expect(first.entries.some(({ isOwn }) => isOwn)).toBe(false);
+});
 
-  it("The own place is the last of 130", async () => {
-    const players = await platform.addPlayers(130);
-    const { own } = await readBoth(players[129]);
-    expect(own?.place).toBe(130);
-    expect(placesOf(own?.neighbours ?? [])).toEqual(expectedPlaces(players.slice(127), 128));
-  });
+// [test:leaderboards/fr-003-last#1]
+it("The own place is the last of 130", async () => {
+  const players = await platform.addPlayers(130);
+  const { own } = await readBoth(players[129]);
+  expect(own?.place).toBe(130);
+  expect(placesOf(own?.neighbours ?? [])).toEqual(expectedPlaces(players.slice(127), 128));
 });
 
 // [test:leaderboards/fr-003-none#1]

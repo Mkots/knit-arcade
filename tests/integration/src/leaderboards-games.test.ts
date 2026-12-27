@@ -1,6 +1,6 @@
 import { settledSessions } from "@knit-arcade/api/game-sessions";
 import { leaderboardsParticipant } from "@knit-arcade/api/leaderboards";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 
 import {
   expectedPlaces,
@@ -100,48 +100,47 @@ it("The ranking of a hidden game is opened", async () => {
 });
 
 // [test:leaderboards/fr-006#1]
-describe("The sessions that count", () => {
-  it("A session is abandoned with a score of 40", async () => {
-    const [abandoning = "", refunded = "", without = ""] = await platform.addPlayers(3);
-    const session = platform.describeResult({ gameId: GAME, score: 40 });
-    await platform.reportAgain(abandoning, { ...session, outcome: "abandoned" });
-    // Whatever a refund says, it has no score. The game reached 900 before it failed.
-    const { gameSessionId, gameId, tournamentId, chargedAt, stake } = session;
-    await platform.run((tx) =>
-      platform.outbox.publish(tx, {
-        name: "game_session.refunded",
-        version: 1,
-        occurredAt: new Date(chargedAt),
-        accountId: refunded,
-        payload: {
-          gameSessionId,
-          gameId,
-          tournamentId,
-          chargedAt,
-          stake,
-          refundedAt: chargedAt,
-          amount: 50,
-          reason: "lease_expired",
-        },
-      }),
-    );
-    await settle(without, 0);
-    await platform.untilDelivered();
-    const { entries } = await platform.readGame();
-    expect(placesOf(entries)).toEqual(expectedPlaces([abandoning]));
-    expect(entries[0]?.score).toBe(40);
-  });
+it("A session is abandoned with a score of 40", async () => {
+  const [abandoning = "", refunded = "", without = ""] = await platform.addPlayers(3);
+  const session = platform.describeResult({ gameId: GAME, score: 40 });
+  await platform.reportAgain(abandoning, { ...session, outcome: "abandoned" });
+  // Whatever a refund says, it has no score. The game reached 900 before it failed.
+  const { gameSessionId, gameId, tournamentId, chargedAt, stake } = session;
+  await platform.run((tx) =>
+    platform.outbox.publish(tx, {
+      name: "game_session.refunded",
+      version: 1,
+      occurredAt: new Date(chargedAt),
+      accountId: refunded,
+      payload: {
+        gameSessionId,
+        gameId,
+        tournamentId,
+        chargedAt,
+        stake,
+        refundedAt: chargedAt,
+        amount: 50,
+        reason: "lease_expired",
+      },
+    }),
+  );
+  await settle(without, 0);
+  await platform.untilDelivered();
+  const { entries } = await platform.readGame();
+  expect(placesOf(entries)).toEqual(expectedPlaces([abandoning]));
+  expect(entries[0]?.score).toBe(40);
+});
 
-  it("A session charged on 31 January is settled on 1 February", async () => {
-    const [player = ""] = await platform.addPlayers(1);
-    await platform.moveTo("2027-02-01T00:03:00.000Z");
-    const session = platform.describeResult({ gameId: GAME, score: 700 });
-    await platform.reportAgain(player, { ...session, chargedAt: "2027-01-31T23:58:00.000Z" });
-    await platform.untilDelivered();
-    expect(await scoresOf()).toEqual([]);
-    await platform.moveTo("2027-01-31T23:59:00.000Z");
-    expect(await scoresOf()).toEqual([700]);
-  });
+// [test:leaderboards/fr-006-late#1]
+it("A session charged on 31 January is settled on 1 February", async () => {
+  const [player = ""] = await platform.addPlayers(1);
+  await platform.moveTo("2027-02-01T00:03:00.000Z");
+  const session = platform.describeResult({ gameId: GAME, score: 700 });
+  await platform.reportAgain(player, { ...session, chargedAt: "2027-01-31T23:58:00.000Z" });
+  await platform.untilDelivered();
+  expect(await scoresOf()).toEqual([]);
+  await platform.moveTo("2027-01-31T23:59:00.000Z");
+  expect(await scoresOf()).toEqual([700]);
 });
 
 /** Sessions from before the rankings, which nobody reports any more. */
