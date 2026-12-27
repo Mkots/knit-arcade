@@ -1,0 +1,92 @@
+import type { Database } from "@knit-arcade/database";
+import { sql } from "kysely";
+
+/** What has to hold after every sequence of operations. */
+interface Invariant {
+  /** The feature that owns the rule, as in FR-004 of platform quality. */
+  readonly owner: string;
+  readonly rule: string;
+  /** Returns whatever breaks the rule for these players, or in the whole platform. */
+  readonly findBreaches: (
+    database: Database,
+    players: readonly string[],
+  ) => Promise<readonly unknown[]>;
+}
+
+/** Every later feature with value adds its line here. */
+const INVARIANTS: readonly Invariant[] = [
+  {
+    owner: "008 wallet",
+    rule: "each transaction adds up to zero in each currency",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select transaction_id, currency, sum(amount) from platform.ledger_posting
+        where transaction_id in (
+          select id from platform.ledger_transaction where account_id = any(${players}::uuid[])
+        )
+        group by transaction_id, currency having sum(amount) <> 0 or count(*) < 2`.execute(
+        database,
+      );
+      return rows;
+    },
+  },
+  {
+    owner: "008 wallet",
+    rule: "each balance equals the sum of its postings",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select account_id, beads, stitches from platform.wallet as wallet
+        where account_id = any(${players}::uuid[]) and row(beads, stitches) is distinct from (
+          select row(
+            coalesce(sum(amount) filter (where currency = 'beads'), 0)::bigint,
+            coalesce(sum(amount) filter (where currency = 'stitches'), 0)::bigint
+          )
+          from platform.ledger_posting as posting where posting.account_id = wallet.account_id
+        )`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "008 wallet",
+    rule: "no balance of a player was ever below zero, and each follows from the one before",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select * from (
+          select account_id, sequence, currency, amount, balance_after,
+            sum(amount) over (partition by account_id, currency order by sequence) as running
+          from platform.ledger_posting
+          join platform.ledger_transaction using (account_id)
+          where id = transaction_id and account_id = any(${players}::uuid[])
+        ) as history
+        where running < 0 or running <> balance_after`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "008 wallet",
+    rule: "each escrow holds what was paid into it, and never less than zero",
+    findBreaches: async (database) => {
+      const { rows } = await sql`
+        select tournament_id, coalesce(beads, 0) as beads, coalesce(total, 0) as total
+        from platform.ledger_escrow full join (
+          select tournament_id, sum(amount) as total from platform.ledger_posting
+          where side = 'escrow' group by tournament_id
+        ) as history using (tournament_id)
+        where coalesce(beads, 0) <> coalesce(total, 0) or beads < 0`.execute(database);
+      return rows;
+    },
+  },
+];
+
+/** Every broken rule with what breaks it. Nothing if all of them hold. */
+export async function findBreaches(
+  database: Database,
+  players: readonly string[],
+): Promise<string[]> {
+  const breaches: string[] = [];
+  for (const { owner, rule, findBreaches: find } of INVARIANTS) {
+    const found = await find(database, players);
+    if (found.length > 0) breaches.push(`${owner}: ${rule}, but ${JSON.stringify(found)}`);
+  }
+  return breaches;
+}

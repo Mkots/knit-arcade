@@ -8,6 +8,7 @@ import { getReportSettings } from "../features/error-reports/get-report-settings
 import type { Language } from "../features/language/languages.ts";
 import { textsIn, useLanguage } from "../features/language/texts.ts";
 import { FirstFrame } from "../features/preferences/first-frame.tsx";
+import { loadWallet } from "../features/wallet/wallet-query.ts";
 import { TEST_PAGES } from "../page-settings.ts";
 import { shellTexts } from "../texts/shell.ts";
 
@@ -22,8 +23,12 @@ interface PageContext {
 
 export const Route = createRootRouteWithContext<PageContext>()({
   loader: async () => {
-    const [reports, visitor] = await Promise.all([getReportSettings(), loadVisitor()]);
-    return { reports, visitor };
+    const [reports, visitor, wallet] = await Promise.all([
+      getReportSettings(),
+      loadVisitor(),
+      loadWallet(),
+    ]);
+    return { reports, visitor, wallet };
   },
   // The settings do not change while a page is open, and a change of the player loads a new one.
   staleTime: Infinity,
@@ -53,7 +58,10 @@ function RootDocument(): ReactElement {
         <HeadContent />
       </head>
       <body>
-        <AppShell visitor={Route.useLoaderData({ select: ({ visitor }) => visitor })}>
+        <AppShell
+          visitor={Route.useLoaderData({ select: ({ visitor }) => visitor })}
+          wallet={Route.useLoaderData({ select: ({ wallet }) => wallet })}
+        >
           <Outlet />
         </AppShell>
         <Scripts />

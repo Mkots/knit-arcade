@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: In implementation. Review by a person is open
+
+**Not implemented yet**: FR-014, FR-015, FR-016
 
 **Input**: The brief of the owner: one wallet with a starting balance, a bonus for a confirmed email address, a free refill once a day up to a
 minimum, and an append-only ledger that explains every balance.

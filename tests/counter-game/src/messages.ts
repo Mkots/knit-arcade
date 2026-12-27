@@ -12,6 +12,7 @@ export const counterCommandSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("crash") }),
   z.object({ kind: z.literal("hang") }),
   z.object({ kind: z.literal("allocate") }),
+  z.object({ kind: z.literal("buffer") }),
   z.object({ kind: z.literal("overrate") }),
 ]);
 

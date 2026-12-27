@@ -35,6 +35,7 @@ One row for each account. This is the row that every operation on value locks.
 | `reference_type` | `text` | Not null: `account`, `day`, `game_session`, `tournament`, `item`, `grant`, `command`, `exchange` |
 | `reference_id` | `text` | Not null, 1 to 200 characters. Identifier of the cause in its own module |
 | `game_id` | `text` | The game of a reference to a game session, otherwise null |
+| `posting_count` | `smallint` | Not null, 2 to 4. How many postings belong to it, so that none can be added later |
 | `created_at` | `timestamptz` | Not null. From the clock of the Platform API, read after the wallet is locked |
 
 - Index: the unique key on (`account_id`, `sequence`) also serves the history, read backwards.
@@ -99,7 +100,8 @@ The person and the reason of an `admin_adjustment`. They are apart from the ledg
 
 - A trigger refuses `update`, `delete` and `truncate` on `ledger_transaction` and `ledger_posting` for every role. In addition, the migration takes these
   rights from the role of the API where that role exists.
-- A deferred constraint trigger checks at the commit that the postings of each new transaction add up to 0 for each currency, and that there are at least two.
+- A deferred constraint trigger checks at the commit that the postings of each new transaction add up to 0 for each currency, that their number is `posting_count`, and that those
+  of a player belong to the account of the transaction.
 - The checks above keep every balance and every escrow at 0 or more, whatever the code does.
 
 ## Operation Keys

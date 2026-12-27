@@ -1,12 +1,28 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { currencySchema } from "@knit-arcade/contracts";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import type { ReactElement } from "react";
+import { z } from "zod";
 
-import { NotOpenYet } from "../features/app-shell/not-open-yet.tsx";
-import { describePage } from "../features/app-shell/page-title.ts";
+import { loadVisitor } from "../features/account/account-query.ts";
+import { accountRoute } from "../features/account/account-route.ts";
 import { textsIn } from "../features/language/texts.ts";
+import { WalletPage } from "../features/wallet/wallet-page.tsx";
 import { destinationTexts } from "../texts/shell.ts";
 
 export const Route = createFileRoute("/wallet")({
+  validateSearch: z.object({ currency: currencySchema.optional().catch(undefined) }),
+  loader: async () => {
+    const visitor = await loadVisitor();
+    if (visitor.status === "known" && visitor.account === null) {
+      throw redirect({ to: "/sign-in", search: { to: "/wallet" } });
+    }
+  },
+  headers: accountRoute.headers,
   head: ({ match: { context } }) =>
-    describePage(context.language, textsIn(destinationTexts, context.language).wallet),
-  component: () => <NotOpenYet part="wallet" />,
+    accountRoute.describe(context.language, textsIn(destinationTexts, context.language).wallet),
+  component: Page,
 });
+
+function Page(): ReactElement {
+  return <WalletPage currency={Route.useSearch({ select: ({ currency }) => currency })} />;
+}

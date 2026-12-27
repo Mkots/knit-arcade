@@ -87,6 +87,7 @@ export function createRelease(
     commit: COMMIT,
     applications: {
       api: entry(images.api),
+      ...(images["game-server"] && { "game-server": entry(images["game-server"]) }),
       web: entry(images.web),
       sandbox: entry(images.sandbox),
       ui: entry(images.ui),

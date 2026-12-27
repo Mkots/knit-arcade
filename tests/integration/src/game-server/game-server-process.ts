@@ -27,6 +27,8 @@ interface GameServerProcess extends AsyncDisposable {
   readonly platform: PlatformStandIn;
   /** The lines of the log. */
   readonly logs: readonly z.infer<typeof logSchema>[];
+  /** What no log may contain: the credential, and every ticket so far. */
+  readonly secrets: () => readonly string[];
   /** Resolves with the exit code. */
   readonly exited: Promise<number | null>;
   /** Replaces the process by a new one, as after a release. */
@@ -50,8 +52,12 @@ export async function startGameServerProcess(): Promise<GameServerProcess> {
     GAME_SERVER_CREDENTIAL: credential,
     TICKET_PUBLIC_KEYS: JSON.stringify({ first: keys.publicKey }),
   };
-  const sign = (subject: TicketSubject): string =>
-    signTicket(subject, { privateKey, keyId: "first", now: new Date() });
+  const secrets: string[] = [credential];
+  const sign = (subject: TicketSubject): string => {
+    const ticket = signTicket(subject, { privateKey, keyId: "first", now: new Date() });
+    secrets.push(ticket);
+    return ticket;
+  };
 
   async function start(): Promise<GameServerProcess> {
     const { child, logs, exited, port } = await spawnServer(environment);
@@ -61,6 +67,7 @@ export async function startGameServerProcess(): Promise<GameServerProcess> {
       process: child,
       platform,
       logs,
+      secrets: () => secrets,
       exited,
       connect,
       restart: async () => {

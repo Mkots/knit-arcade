@@ -9,6 +9,7 @@ import { BaseSequencer, type TestSpecification } from "vitest/node";
  */
 const SECONDS: Readonly<Record<string, number>> = {
   recovery: 210,
+  "game-server": 170,
   backup: 125,
   deploy: 123,
   restore: 118,

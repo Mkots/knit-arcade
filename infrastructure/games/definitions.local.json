@@ -1,0 +1,78 @@
+[
+  {
+    "kind": "game-category",
+    "id": "0199d2b0-0000-7000-8000-000000000001",
+    "version": 1,
+    "document": {
+      "categoryId": "arcade",
+      "name": {
+        "en": "Arcade"
+      },
+      "position": 10
+    }
+  },
+  {
+    "kind": "game-category",
+    "id": "0199d2b0-0000-7000-8000-000000000002",
+    "version": 1,
+    "document": {
+      "categoryId": "puzzles",
+      "name": {
+        "en": "Puzzles"
+      },
+      "position": 20
+    }
+  },
+  {
+    "kind": "game",
+    "id": "0199d2b0-0000-7000-8000-000000000003",
+    "version": 1,
+    "document": {
+      "gameId": "first-stitches",
+      "title": {
+        "en": "First Stitches"
+      },
+      "shortDescription": {
+        "en": "The sandbox in the clothes of a game, for local development."
+      },
+      "description": {
+        "en": "This game only exists on your machine.\n\nIt opens the sandbox, which shows the messages between a game and the platform."
+      },
+      "controls": {
+        "en": "Press the buttons of the sandbox."
+      },
+      "categoryId": "arcade",
+      "position": 10,
+      "cover": {
+        "landscape": {
+          "path": "public/cms/first-stitches.webp",
+          "width": 1200,
+          "height": 675,
+          "type": "image/webp",
+          "bytes": 1000,
+          "alt": null
+        },
+        "square": {
+          "path": "public/cms/first-stitches-square.webp",
+          "width": 600,
+          "height": 600,
+          "type": "image/webp",
+          "bytes": 1000,
+          "alt": null
+        }
+      },
+      "screenshots": [],
+      "entryUrl": "http://localhost:4100/",
+      "protocolVersions": [1],
+      "capabilities": ["diagnostics"],
+      "module": {
+        "id": "counter",
+        "major": 1
+      },
+      "maxScore": 1000,
+      "minDurationSeconds": 0,
+      "inputs": ["keyboard", "mouse", "touch"],
+      "state": "published"
+    }
+  }
+]

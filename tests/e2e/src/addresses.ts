@@ -8,8 +8,19 @@ export const TRACKER = "http://localhost:3202";
 export const CMS = "http://localhost:3205";
 /** The platform as the CMS reaches it. A test can make it wait here. */
 export const CMS_PLATFORM = "http://localhost:3204";
+/** A web application that a test starts for itself, and the stand-in for the API behind it. */
+export const OWN_WEB = "http://localhost:3206";
+export const OWN_API = "http://localhost:3207";
+/** Where the API of the tests writes the address of its database, whose port changes with each start. */
+export const DATABASE_FILE = new URL("../node_modules/.e2e-database", import.meta.url);
 export const SANDBOX = "http://localhost:4200";
+export const MEMORY_GRID = "http://localhost:4202";
+/** The game of the tests. Only the test that plays it starts it. */
+export const COUNTER = "http://localhost:4104";
 export const CATALOG = "http://localhost:61200";
+
+/** The Game Server for the page. `play-stand-ins.ts` answers for it, except in the test that starts a real one. */
+export const PLAY = "ws://localhost:3210";
 
 /** The web application proves itself to the API of the tests with it. */
 export const GATEWAY_KEY = "only-for-the-end-to-end-tests-0123456789";

@@ -16,7 +16,15 @@ import { z } from "zod";
 
 const ALPINE =
   "alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f";
-const NAMES = ["api", "web", "sandbox", "ui", "jobs"] as const satisfies ApplicationName[];
+const NAMES = [
+  "api",
+  "game-server",
+  "web",
+  "sandbox",
+  "memory-grid",
+  "ui",
+  "jobs",
+] as const satisfies ApplicationName[];
 const digest = (digit: string) => digit.repeat(64);
 
 /** Records what an operation does. GitHub answers what the test says. */
@@ -262,7 +270,7 @@ describe("A release", () => {
       .object({ tree: z.array(z.object({ path: z.string(), content: z.string() })) })
       .parse(tree);
     expect(files.map(({ path }) => path).toSorted()).toEqual(
-      ["api", "jobs", "migrations", "sandbox", "ui", "web"].map(
+      ["api", "game-server", "jobs", "memory-grid", "migrations", "sandbox", "ui", "web"].map(
         (name) => `knit-arcade-${name}/docker-compose.yml`,
       ),
     );

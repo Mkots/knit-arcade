@@ -19,6 +19,7 @@ test.describe("The web application does not start with invalid settings", () => 
         WEB_ORIGIN: "secret-host",
         GAME_MANIFESTS_FILE: "",
         TRUSTED_GAME_ORIGINS: "secret-list",
+        GAME_SERVER_URL: "secret-server",
       };
       const { status, stdout, stderr } = spawnSync("pnpm", ["run", script], {
         cwd: web,
@@ -29,7 +30,7 @@ test.describe("The web application does not start with invalid settings", () => 
       const output = stdout + stderr;
       expect(status).toBe(1);
       for (const setting of Object.keys(settings)) expect(output).toContain(setting);
-      expect(output).not.toMatch(/secret-(?:host|key|list)/);
+      expect(output).not.toMatch(/secret-(?:host|key|list|server)/);
     });
   }
 });

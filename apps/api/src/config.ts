@@ -25,6 +25,10 @@ const gatewayKeysSchema = z
   .transform((value) => value.split(",").map((key) => key.trim()))
   .pipe(z.array(z.string().min(MIN_KEY_LENGTH)).min(1).max(2));
 
+const originSchema = z
+  .url({ protocol: /^https?$/ })
+  .refine((value) => URL.parse(value)?.origin === value, "Must be an origin without a path");
+
 const environmentSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   VALKEY_URL: z.url({ protocol: /^rediss?$/ }),
@@ -36,9 +40,12 @@ const environmentSchema = z.object({
   TICKET_PRIVATE_KEY: ticketPrivateKeySchema,
   TICKET_KEY_ID: ticketKeyIdSchema,
   GAME_SERVER_CREDENTIAL: z.string().min(32, "Must have at least 32 characters"),
-  WEB_ORIGIN: z
-    .url({ protocol: /^https?$/ })
-    .refine((value) => URL.parse(value)?.origin === value, "Must be an origin without a path"),
+  WEB_ORIGIN: originSchema,
+  TRUSTED_GAME_ORIGINS: z
+    .string()
+    .transform((value) => value.split(",").map((origin) => origin.trim()))
+    .pipe(z.array(originSchema)),
+  MEDIA_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")),
   GATEWAY_KEY: gatewayKeysSchema,
   SMTP_URL: z.union([z.literal(""), z.url({ protocol: /^smtps?$/ })]).default(""),
   MAIL_FROM: z.string().default(""),
@@ -64,6 +71,10 @@ interface ApiConfig {
   /** What the Game Server proves itself with. */
   readonly gameServerCredential: string;
   readonly webOrigin: string;
+  /** Where games may come from. */
+  readonly trustedGameOrigins: readonly string[];
+  /** The public address in front of the path of a picture. */
+  readonly mediaUrl: string;
   /** The web application proves itself with one of them. */
   readonly gatewayKeys: readonly string[];
   /** Without them, no email leaves the platform. */
@@ -86,12 +97,42 @@ export function readConfig(environment: Environment): ApiConfig {
     ticketKey: { privateKey: data.TICKET_PRIVATE_KEY, keyId: data.TICKET_KEY_ID },
     gameServerCredential: data.GAME_SERVER_CREDENTIAL,
     proofKeys: data.ADMIN_PROOF_PUBLIC_KEYS,
-    webOrigin: data.WEB_ORIGIN,
+    ...readCatalogSettings(data),
     gatewayKeys: data.GATEWAY_KEY,
     mail: data.SMTP_URL === "" ? undefined : { url: data.SMTP_URL, from: data.MAIL_FROM },
     logLevel: data.LOG_LEVEL,
     reports: readReportSettings(data),
   };
+}
+
+/** What decides about games, for the server and for the command that applies definitions. */
+type CatalogSettings = Pick<ApiConfig, "webOrigin" | "trustedGameOrigins" | "mediaUrl">;
+
+function readCatalogSettings(
+  data: Pick<
+    z.output<typeof environmentSchema>,
+    "WEB_ORIGIN" | "TRUSTED_GAME_ORIGINS" | "MEDIA_PUBLIC_URL"
+  >,
+): CatalogSettings {
+  return {
+    webOrigin: data.WEB_ORIGIN,
+    trustedGameOrigins: data.TRUSTED_GAME_ORIGINS,
+    mediaUrl: data.MEDIA_PUBLIC_URL,
+  };
+}
+
+/** Reads the settings of the command that applies definitions. */
+export function readDefinitionsConfig(
+  environment: Environment,
+): CatalogSettings & Pick<ApiConfig, "databaseUrl"> {
+  const schema = environmentSchema.pick({
+    DATABASE_URL: true,
+    WEB_ORIGIN: true,
+    TRUSTED_GAME_ORIGINS: true,
+    MEDIA_PUBLIC_URL: true,
+  });
+  const data = parse(schema, environment);
+  return { databaseUrl: data.DATABASE_URL, ...readCatalogSettings(data) };
 }
 
 /** Reads the settings of the migrations, which need neither Valkey nor an address. */

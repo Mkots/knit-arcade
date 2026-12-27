@@ -1,21 +1,34 @@
 import {
+  accountDeletionSchema,
   type AccountState,
   type Credentials,
   credentialsSchema,
+  emailChangeSchema,
+  type EmailConfirmationResult,
+  emailConfirmationSchema,
   type FieldError,
+  passwordChangeSchema,
+  passwordResetConfirmationSchema,
+  passwordResetSchema,
   signOutSchema,
 } from "@knit-arcade/contracts";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 
-import type { ApiEnvironment } from "../../environment.ts";
-import { readAccount } from "./accounts.ts";
+import type { ApiEnvironment, Player } from "../../environment.ts";
+import { readAccount, signInRequired } from "./accounts.ts";
+import { requestConfirmation, requestEmailChange } from "./change-email.ts";
+import { changePassword } from "./change-password.ts";
+import { closeAccount } from "./close-account.ts";
+import { confirmEmail } from "./confirm-email.ts";
 import type { Dependencies } from "./dependencies.ts";
 import { checkEmail } from "./email-address.ts";
+import { exportAccount } from "./export-account.ts";
 import { refuseFields } from "./fields.ts";
 import type { SignedIn } from "./open-session.ts";
 import { countCharacters, MAX_PASSWORD_LENGTH } from "./password-rules.ts";
 import { register } from "./register.ts";
+import { requestReset, resetPassword } from "./reset-password.ts";
 import { signIn } from "./sign-in.ts";
 import { signOut } from "./sign-out.ts";
 
@@ -52,9 +65,33 @@ export function createIdentityRoutes(dependencies: Dependencies): Hono<ApiEnviro
   routes.post("/auth/sign-out", async (context) => {
     const { everywhere } = await readBody(context, signOutSchema);
     await signOut(database, context.get("player"), everywhere);
-    context.header("x-session-end", "1");
-    return context.body(null, 204);
+    return answerSessionEnd(context);
   });
+
+  routes.post("/auth/password-reset", async (context) => {
+    const { email } = await readBody(context, passwordResetSchema);
+    await requestReset(dependencies, { email, clientAddress: readClientAddress(context) });
+    return context.json({}, 202);
+  });
+
+  routes.post("/auth/password-reset/confirm", async (context) => {
+    await resetPassword(dependencies, await readBody(context, passwordResetConfirmationSchema));
+    return answerSessionEnd(context);
+  });
+
+  routes.post("/auth/email/confirm", async (context) => {
+    const { token } = await readBody(context, emailConfirmationSchema);
+    const result = await confirmEmail(dependencies, token);
+    return context.json({ result } satisfies EmailConfirmationResult);
+  });
+
+  addAccountRoutes(routes, dependencies);
+  return routes;
+}
+
+/** Everything about the account of the player who asks. */
+function addAccountRoutes(routes: Hono<ApiEnvironment>, dependencies: Dependencies): void {
+  const { database } = dependencies;
 
   routes.get("/account", async (context) => {
     const player = context.get("player");
@@ -62,7 +99,48 @@ export function createIdentityRoutes(dependencies: Dependencies): Hono<ApiEnviro
     return context.json({ account: account ?? null } satisfies AccountState);
   });
 
-  return routes;
+  routes.put("/account/password", async (context) => {
+    const player = requirePlayer(context);
+    await changePassword(dependencies, player, await readBody(context, passwordChangeSchema));
+    return context.body(null, 204);
+  });
+
+  routes.put("/account/email", async (context) => {
+    const player = requirePlayer(context);
+    const request = await readBody(context, emailChangeSchema);
+    return context.json(await requestEmailChange(dependencies, player, request), 202);
+  });
+
+  routes.post("/account/email/verification", async (context) => {
+    await requestConfirmation(dependencies, requirePlayer(context));
+    return context.json({}, 202);
+  });
+
+  routes.post("/account/export", async (context) => {
+    const { name, content } = await exportAccount(dependencies, requirePlayer(context));
+    context.header("content-disposition", `attachment; filename="${name}"`);
+    context.header("content-type", "application/json; charset=utf-8");
+    return context.body(content);
+  });
+
+  routes.post("/account/delete", async (context) => {
+    const player = requirePlayer(context);
+    const { currentPassword } = await readBody(context, accountDeletionSchema);
+    await closeAccount(dependencies, player, currentPassword);
+    return answerSessionEnd(context);
+  });
+}
+
+function requirePlayer(context: RequestContext): Player {
+  const player = context.get("player");
+  if (player === undefined) throw signInRequired();
+  return player;
+}
+
+/** Lets the gateway remove the cookie of this browser. */
+function answerSessionEnd(context: RequestContext) {
+  context.header("x-session-end", "1");
+  return context.body(null, 204);
 }
 
 /** Hands the proof of the session to the gateway, which turns it into a cookie. */

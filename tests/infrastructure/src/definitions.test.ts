@@ -141,10 +141,12 @@ describe("The definitions of the stacks", () => {
     const web = services.find(({ id }) => id === "web.yaml: web")?.service.environment ?? {};
     expect(web["API_URL"]).toBe("https://api.knit-arcade.win");
     const { API_INTERNAL_URL: inner, ...others } = web;
-    const addresses = Object.values(others).filter((value) => String(value).includes("://"));
-    expect(addresses).toHaveLength(4);
+    const addresses = Object.values(others)
+      .flatMap((value) => String(value).split(","))
+      .filter((value) => value.includes("://"));
+    expect(addresses).toHaveLength(6);
     for (const address of addresses) {
-      expect(address).toMatch(/^https:\/\/([^/]+@)?([a-z]+\.)?knit-arcade\.win(\/\d+)?$/);
+      expect(address).toMatch(/^(https|wss):\/\/([^/]+@)?([a-z]+\.)?knit-arcade\.win(\/\d+)?$/);
     }
     const api = services.find(({ id }) => id === "api.yaml: api")?.service;
     expect(inner).toBe(`http://${api?.container_name}:${String(api?.environment["API_PORT"])}`);

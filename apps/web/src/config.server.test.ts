@@ -9,6 +9,7 @@ const environment = {
   WEB_ORIGIN: "https://arcade.example",
   GAME_MANIFESTS_FILE: "games.json",
   TRUSTED_GAME_ORIGINS: "https://one.example, https://two.example",
+  GAME_SERVER_URL: "wss://play.arcade.example",
 };
 
 describe("readWebConfig", () => {
@@ -20,6 +21,7 @@ describe("readWebConfig", () => {
       webOrigin: "https://arcade.example",
       gameManifestsFile: "games.json",
       trustedGameOrigins: ["https://one.example", "https://two.example"],
+      gameServerUrl: "wss://play.arcade.example",
       testPages: false,
       reports: undefined,
     });
@@ -40,6 +42,7 @@ describe("readWebConfig", () => {
       GATEWAY_KEY: "too-short-to-be-a-key",
       WEB_ORIGIN: "https://arcade.example/",
       TRUSTED_GAME_ORIGINS: "https://one.example/path",
+      GAME_SERVER_URL: "https://play.example",
     };
     const read = (): unknown => readWebConfig(invalid);
     for (const name of [...Object.keys(invalid), "GAME_MANIFESTS_FILE"]) {

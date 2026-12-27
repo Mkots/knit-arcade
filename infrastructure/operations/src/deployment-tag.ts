@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { APPLICATION_NAMES, APPLICATIONS, insertImage, readDefinition } from "./inventory.ts";
+import { APPLICATIONS, insertImage, readDefinition } from "./inventory.ts";
 import { Refusal } from "./refusal.ts";
-import type { Release } from "./release.ts";
+import { findApplications, type Release } from "./release.ts";
 import type { Run } from "./run.ts";
 
 /** Where Pier reads the definitions of the applications. It has no login, so the repository has to be public. */
@@ -19,12 +19,15 @@ const referencesSchema = z.array(z.object({ ref: z.string() }));
 export const nameTag = (version: string) => `${PREFIX}${version}`;
 
 /** The files of a deployment tag: each stack of each application, with the images of the release. */
-export function renderDefinitions({ applications }: Pick<Release, "applications">) {
+export function renderDefinitions(release: Pick<Release, "applications">) {
   return Promise.all(
-    APPLICATION_NAMES.flatMap((application) =>
+    findApplications(release).flatMap((application) =>
       APPLICATIONS[application].map(async ({ name, file }) => ({
         path: `${name}/${DEFINITION}`,
-        content: insertImage(await readDefinition(file), applications[application].image),
+        content: insertImage(
+          await readDefinition(file),
+          release.applications[application]?.image ?? "",
+        ),
       })),
     ),
   );

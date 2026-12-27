@@ -2,10 +2,10 @@ import { randomUUIDv7 } from "node:crypto";
 
 import type { FieldError } from "@knit-arcade/contracts";
 import type { Transaction } from "@knit-arcade/database";
-import { z } from "zod";
 
 import type { Player } from "../../environment.ts";
 import { Refusal, unavailable } from "../../refusal.ts";
+import { describeAddressError } from "./accounts.ts";
 import type { Dependencies } from "./dependencies.ts";
 import { checkEmail } from "./email-address.ts";
 import { queueEmail } from "./email-queue.ts";
@@ -34,6 +34,7 @@ const NICKNAME_ATTEMPTS = 10;
 const CONFLICT = "idempotency_conflict";
 
 /** Creates an account with everything that belongs to it, or answers a repetition with the account of the first time. */
+// [impl:player-identity/fr-002#1]
 export async function register(
   dependencies: Dependencies,
   request: Registration,
@@ -144,8 +145,6 @@ interface NewAccount {
   readonly random: (size: number) => Buffer;
 }
 
-const violationSchema = z.object({ code: z.literal("23505"), constraint: z.string() });
-
 async function insertAccount(tx: Transaction, account: NewAccount): Promise<string> {
   const { email, emailKey, passwordHash, now, random } = account;
   const id = randomUUIDv7();
@@ -171,9 +170,7 @@ async function insertAccount(tx: Transaction, account: NewAccount): Promise<stri
       if (inserted !== undefined) return id;
     }
   } catch (error) {
-    const violation = violationSchema.safeParse(error);
-    if (violation.data?.constraint !== "account_email_key") throw error;
-    throw new Refusal(409, "email_taken", "The address belongs to an account");
+    throw describeAddressError(error);
   }
   throw unavailable();
 }

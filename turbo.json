@@ -22,6 +22,7 @@
     "GAME_MANIFESTS_FILE",
     "GAME_SERVER_CREDENTIAL",
     "GAME_SERVER_PORT",
+    "GAME_SERVER_URL",
     "GATEWAY_KEY",
     "GITHUB_*",
     "INTERNAL_API_URL",
@@ -29,6 +30,7 @@
     "INTERNAL_PORT",
     "LOG_LEVEL",
     "MAIL_FROM",
+    "MEDIA_PUBLIC_URL",
     "PLATFORM_ORIGINS",
     "PLAYWRIGHT_BROWSERS_PATH",
     "PROPERTY_CASES",
@@ -58,6 +60,11 @@
       "outputs": ["dist/**"]
     },
     "@knit-arcade/game-sandbox#build": {
+      "dependsOn": ["topology"],
+      "env": ["VITE_TRUSTED_HOST_ORIGINS"],
+      "outputs": ["dist/**"]
+    },
+    "@knit-arcade/memory-grid#build": {
       "dependsOn": ["topology"],
       "env": ["VITE_TRUSTED_HOST_ORIGINS"],
       "outputs": ["dist/**"]

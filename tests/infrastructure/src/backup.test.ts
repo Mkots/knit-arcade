@@ -39,7 +39,11 @@ describe("Backups", () => {
     // Only what was not released yet is missing.
     await expect
       .poll(read, { timeout: 60_000, interval: 1000 })
-      .toEqual(["web", "sandbox", "ui"].map((name) => `knit-arcade-${name}: not deployed`));
+      .toEqual(
+        ["game-server", "web", "sandbox", "memory-grid", "ui"].map(
+          (name) => `knit-arcade-${name}: not deployed`,
+        ),
+      );
 
     const starts = await platform.readStart(API);
     const { lines } = await readStatus(server.pier);
@@ -69,7 +73,7 @@ describe("Backups", () => {
     const stacks = ["data", "storage", "errors"].map((name) => `knit-arcade-${name}`);
     const environments = await Promise.all(stacks.map(platform.readEnvironment));
     const credentials = environments.flatMap((entries) => Object.values(entries));
-    expect(credentials.length).toBe(21);
+    expect(credentials.length).toBe(22);
 
     // Tokens are stored as a hash, and the keys of the projects as bytes. Both would be useless to find by their value.
     const hashes = credentials.map((value) => createHash("sha256").update(value).digest("hex"));
@@ -85,7 +89,7 @@ describe("Backups", () => {
       ${readKeys}`);
     const [asset, players, keys = ""] = output.split("\n").slice(-3);
     expect([asset, players]).toEqual(["assets/public/level.txt", "50000"]);
-    expect(keys.split(",")).toHaveLength(3);
+    expect(keys.split(",")).toHaveLength(4);
     expect(keys.split(",").filter((key) => credentials.includes(key))).toEqual([]);
     // The same search finds the token in the database that is in use.
     const live = "/var/lib/docker/volumes/knit-arcade-errors/_data";

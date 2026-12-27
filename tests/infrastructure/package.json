@@ -8,9 +8,13 @@
     "test:infrastructure": "vitest run ${SHARD:+--shard=$SHARD}"
   },
   "devDependencies": {
+    "@knit-arcade/counter-game": "workspace:*",
     "@knit-arcade/game-sandbox": "workspace:*",
+    "@knit-arcade/game-server": "workspace:*",
+    "@knit-arcade/game-tickets": "workspace:*",
     "@knit-arcade/jobs": "workspace:*",
     "@knit-arcade/operations": "workspace:*",
+    "@knit-arcade/play-protocol": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",

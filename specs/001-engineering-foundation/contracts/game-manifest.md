@@ -24,3 +24,6 @@ The web application reads the file named by `GAME_MANIFESTS_FILE` on each reques
 
 The origin of `entryUrl` must also be listed in `TRUSTED_GAME_ORIGINS`, and must not be the origin of the platform. Otherwise the
 platform refuses to load the game.
+
+The web application asks the [catalog](../../005-game-catalog/spec.md) first. An entry of the file only counts for a game that was never published there, and
+such a game opens as a demo.
