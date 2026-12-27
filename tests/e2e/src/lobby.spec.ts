@@ -1,0 +1,456 @@
+import type { Page } from "@playwright/test";
+
+import { findAccessibilityViolations } from "./accessibility.ts";
+import { OWN_WEB } from "./addresses.ts";
+import {
+  answerLobby,
+  answerSite,
+  describeBanner,
+  describeTile,
+  publishContent,
+} from "./content.ts";
+import { createGame, publish, showPictures } from "./games.ts";
+import { broken, startOwnWeb } from "./own-web.ts";
+import { expect, registerPlayer, test } from "./player.ts";
+import { readOverflow } from "./shell.ts";
+
+const LOBBY = `${OWN_WEB}/`;
+/** The session of nobody. The stand-in answers for whom the test wants. */
+const SESSION = { name: "__Host-knit_session", value: "s".repeat(43) };
+
+const announcements = (page: Page) => page.getByRole("region", { name: "Announcements" });
+const bannerTitles = (page: Page) => announcements(page).getByRole("heading", { level: 2 });
+const section = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+const position = (page: Page) => announcements(page).locator("[aria-live]");
+const builtIn = (page: Page) =>
+  announcements(page).getByRole("heading", { name: "Welcome to the arcade" });
+
+const at = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+const tournament = (name: string, startsIn: number, endsIn: number) => ({
+  id: name.toLowerCase(),
+  name,
+  games: [{ id: "yarn-chase", title: "Yarn Chase", offered: true }],
+  startsAt: at(startsIn),
+  endsAt: at(endsIn),
+  entryBeads: 100,
+});
+const answerTournaments = {
+  "/v1/tournaments": (question: URLSearchParams) => ({
+    tournaments:
+      question.get("state") === "running"
+        ? [tournament("Weekly", -60, 600), tournament("Daily", -60, 60)]
+        : [tournament("Tomorrow", 1440, 2880)],
+  }),
+};
+
+test("A guest sees banners, tournaments, games and promo tiles in this order, without scripts", async ({
+  browser,
+}) => {
+  const answers = { ...answerLobby(["First", "Second", "Third"], ["Hats"]), ...answerTournaments };
+  await using web = await startOwnWeb(answers, { testPages: true });
+  await using context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(LOBBY);
+
+  await expect(page.locator("main").getByRole("heading")).toHaveText([
+    "Knit Arcade",
+    "First",
+    "Second",
+    "Third",
+    "Tournaments",
+    "Daily",
+    "Weekly",
+    "Tomorrow",
+    "All games",
+    "Yarn Chase",
+    "More from the arcade",
+    "Hats",
+  ]);
+  const first = announcements(page).getByRole("link", { name: "Look at it" }).first();
+  await expect(first).toBeInViewport();
+  await expect(first).toHaveAttribute("href", "/games");
+  // Nothing that would need a script.
+  await expect(announcements(page).getByRole("button")).toHaveCount(0);
+  await section(page, "All games").getByRole("link", { name: "Yarn Chase" }).click();
+  await expect(page).toHaveURL(`${OWN_WEB}/games/yarn-chase`);
+  web.answer(undefined);
+});
+
+// [test:lobby-content/fr-004#1]
+test("Without any published banner, the built-in one leads to the games", async ({ page }) => {
+  await using _ = await startOwnWeb(answerLobby([]));
+  await page.goto(LOBBY);
+  await expect(bannerTitles(page)).toHaveText(["Welcome to the arcade"]);
+  await expect(announcements(page).getByRole("button")).toHaveCount(0);
+  expect(await findAccessibilityViolations(page)).toEqual([]);
+  await announcements(page).getByRole("link", { name: "See the games" }).click();
+  await expect(page).toHaveURL(`${OWN_WEB}/games`);
+});
+
+// [test:lobby-content/fr-007#1]
+test.describe("A visitor moves through the banners with the keyboard and hears the position", () => {
+  test("with buttons, links and by scrolling", async ({ page }) => {
+    await using _ = await startOwnWeb(answerLobby(["First", "Second", "Third"]));
+    await page.goto(LOBBY);
+    const region = announcements(page);
+    const link = (index: number) => region.getByRole("link", { name: "Look at it" }).nth(index);
+    const next = region.getByRole("button", { name: "Next announcement" });
+    const previous = region.getByRole("button", { name: "Previous announcement" });
+    await expect(position(page)).toHaveText("1 of 3");
+    await expect(previous).toHaveAttribute("aria-disabled", "true");
+    await expect(region.getByRole("listitem").nth(1)).toContainText("2 of 3");
+    expect(await findAccessibilityViolations(page)).toEqual([]);
+
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(position(page)).toHaveText("2 of 3");
+    await expect(link(1)).toBeInViewport({ ratio: 1 });
+    await expect(link(0)).not.toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(position(page)).toHaveText("3 of 3");
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await region.getByRole("button", { name: "Announcement 1" }).press("Enter");
+    await expect(position(page)).toHaveText("1 of 3");
+    await expect(region.getByRole("button", { name: "Announcement 1" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+
+    // The focus takes the banner with it.
+    await link(0).focus();
+    await page.keyboard.press("Tab");
+    await expect(link(1)).toBeFocused();
+    await expect(link(1)).toBeInViewport({ ratio: 1 });
+    await expect(position(page)).toHaveText("2 of 3");
+
+    // As a finger or a wheel does it.
+    await region.getByRole("list").evaluate((list) => list.scrollBy({ left: list.clientWidth }));
+    await expect(position(page)).toHaveText("3 of 3");
+    await previous.click();
+    await expect(position(page)).toHaveText("2 of 3");
+  });
+
+  test("and nothing moves by itself", async ({ page }) => {
+    await using _ = await startOwnWeb(answerLobby(["First", "Second"]));
+    await page.clock.install();
+    await page.goto(LOBBY);
+    await expect(position(page)).toHaveText("1 of 2");
+    await page.clock.runFor("10:00");
+    await expect(position(page)).toHaveText("1 of 2");
+  });
+
+  test("and a single banner has no controls", async ({ page }) => {
+    await using _ = await startOwnWeb(answerLobby(["Alone"]));
+    await page.goto(LOBBY);
+    await expect(bannerTitles(page)).toHaveText(["Alone"]);
+    await expect(page.getByRole("main").getByRole("status")).not.toBeEmpty();
+    await expect(announcements(page).getByRole("button")).toHaveCount(0);
+    await expect(announcements(page)).not.toContainText("1 of 1");
+  });
+});
+
+// [test:lobby-content/fr-005-picture#1]
+test("The picture of a banner answers with 404", async ({ page, isMobile }) => {
+  await using _ = await startOwnWeb(answerLobby(["Meteor weekend"]));
+  const asked: string[] = [];
+  const link = announcements(page).getByRole("link", { name: "Look at it" });
+  const readPlaces = async () => [await bannerTitles(page).boundingBox(), await link.boundingBox()];
+
+  await showPictures(page);
+  page.on("request", (request) => {
+    const name = /\/(phone|desktop)\.webp$/.exec(request.url())?.[1];
+    if (name !== undefined) asked.push(name);
+  });
+  await page.goto(LOBBY);
+  await expect
+    .poll(() => page.locator("picture img").evaluate((image) => image.clientWidth))
+    .toBeGreaterThan(0);
+  const withPicture = await readPlaces();
+  // Only the one for the layout in use.
+  expect(new Set(asked)).toEqual(new Set([isMobile ? "phone" : "desktop"]));
+
+  await page.route("**/media/public/cms/*", (route) => route.fulfill({ status: 404 }));
+  await page.goto("about:blank");
+  await page.goto(LOBBY);
+  await expect(bannerTitles(page)).toBeVisible();
+  await expect(announcements(page).getByText("The text of Meteor weekend.")).toBeVisible();
+  await expect(link).toBeVisible();
+  expect(await readPlaces()).toEqual(withPicture);
+});
+
+/** How far the picture and the text are from their places in the banner, while it passes through the window. */
+async function readWays(page: Page) {
+  await page.goto(LOBBY);
+  return announcements(page).evaluate(async (region) => {
+    const find = (selector: string) => {
+      const element = region.querySelector(selector);
+      if (element === null) throw new Error(`No ${selector}`);
+      return element;
+    };
+    const [layer, title, link] = [find(".parallax"), find("h2"), find("a")];
+    const frame = layer.parentElement?.parentElement;
+    if (!frame) throw new Error("No frame");
+    const ways = [];
+    const end = document.documentElement.scrollHeight - innerHeight;
+    for (const part of [0, 0.25, 0.5, 0.75, 1]) {
+      scrollTo(0, part * end);
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+      const { top, bottom } = frame.getBoundingClientRect();
+      const box = layer.getBoundingClientRect();
+      ways.push({
+        picture: new DOMMatrix(getComputedStyle(layer).transform).f,
+        title: Math.round(title.getBoundingClientRect().top - top),
+        link: Math.round(link.getBoundingClientRect().top - top),
+        isCovered: box.top <= top + 0.5 && box.bottom >= bottom - 0.5,
+      });
+    }
+    return ways;
+  });
+}
+
+// [test:lobby-content/fr-005-motion#1]
+test.describe("A visitor scrolls past a banner, once without and once with reduced motion", () => {
+  const tiles = ["One", "Two", "Three", "Four"];
+
+  test("without it", async ({ page }) => {
+    await using _ = await startOwnWeb(answerLobby(["First", "Second"], tiles));
+    const ways = await readWays(page);
+    const pictures = ways.map(({ picture }) => picture);
+    for (const way of pictures) expect(Math.abs(way)).toBeLessThanOrEqual(12);
+    expect(Math.max(...pictures) - Math.min(...pictures)).toBeGreaterThan(2);
+    expect(new Set(ways.map(({ title, link }) => `${title} ${link}`)).size).toBe(1);
+    // No gap appears in the frame.
+    expect(ways.every(({ isCovered }) => isCovered)).toBe(true);
+  });
+
+  test("with it", async ({ page }) => {
+    await using _ = await startOwnWeb(answerLobby(["First", "Second"], tiles));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(new Set((await readWays(page)).map(({ picture }) => picture))).toEqual(new Set([0]));
+  });
+});
+
+test("Everything in the lobby is reachable at 320 pixels with the keyboard only", async ({
+  page,
+}) => {
+  const answers = {
+    ...answerLobby(["First", "Second"], ["Hats"]),
+    ...answerTournaments,
+    "/v1/site": answerSite(["privacy", "Privacy"], ["help", "Help"], ["other", "Not here"]),
+  };
+  await using _ = await startOwnWeb(answers, { testPages: true });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(LOBBY);
+  await expect(position(page)).toBeVisible();
+  expect(await readOverflow(page)).toBe(0);
+
+  const reached: string[] = [];
+  await page.locator("main").focus();
+  await expect(async () => {
+    await page.keyboard.press("Tab");
+    const focused = page.locator(":focus");
+    await expect(focused).toBeInViewport();
+    reached.push((await focused.getAttribute("aria-label")) ?? (await focused.innerText()));
+    expect(reached).toContain("Privacy");
+  }).toPass({ intervals: [0] });
+  expect(reached).toEqual([
+    "Look at it",
+    "Look at it",
+    "Previous announcement",
+    "Announcement 1",
+    "Announcement 2",
+    "Next announcement",
+    "Daily",
+    "Weekly",
+    "Tomorrow",
+    "Yarn Chase",
+    "Hats",
+    "Help",
+    "Privacy",
+  ]);
+});
+
+test("No tournament is running or scheduled", async ({ page }) => {
+  const answers = { ...answerLobby([]), "/v1/tournaments": { tournaments: [] } };
+  await using _ = await startOwnWeb(answers, { testPages: true });
+  await page.goto(LOBBY);
+  const tournaments = section(page, "Tournaments");
+  await expect(tournaments).toContainText("No tournament is running or planned");
+  await tournaments.getByRole("link", { name: "All tournaments" }).click();
+  await expect(page).toHaveURL(`${OWN_WEB}/tournaments`);
+});
+
+// [test:lobby-content/fr-013#1]
+test("One failed section offers to try again and recovers alone", async ({ page }) => {
+  const answers = answerLobby(["First"], ["Hats"]);
+  await using web = await startOwnWeb({ ...answers, "/v1/games": broken });
+  const response = await page.goto(LOBBY);
+  expect(response?.status()).toBe(200);
+  const games = section(page, "All games");
+  await expect(games).toContainText("The arcade cannot reach this part at the moment.");
+  await expect(bannerTitles(page)).toHaveText(["First"]);
+  await expect(section(page, "More from the arcade")).toContainText("Hats");
+
+  // Meanwhile there is another banner, which this page has not asked for.
+  web.answer({ ...answerLobby(["Newer"]), "/v1/games": answers["/v1/games"] });
+  await games.getByRole("button", { name: "Try again" }).click();
+  await expect(games.getByRole("link", { name: "Yarn Chase" })).toBeVisible();
+  await expect(bannerTitles(page)).toHaveText(["First"]);
+  await expect(page.locator("main").getByRole("heading")).toHaveText([
+    "Knit Arcade",
+    "First",
+    "All games",
+    "Yarn Chase",
+    "More from the arcade",
+    "Hats",
+  ]);
+});
+
+const answerLate = () =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 5000, { tournaments: [] });
+  });
+
+// [test:lobby-content/fr-013-slow#1]
+test("The tournaments answer after 5 seconds", async ({ page }) => {
+  const answers = { ...answerLobby(["First"], ["Hats"]), "/v1/tournaments": answerLate };
+  await using web = await startOwnWeb(answers, { testPages: true });
+  const start = performance.now();
+  const response = await page.request.get(LOBBY);
+  expect(performance.now() - start).toBeLessThan(4000);
+  expect(response.status()).toBe(200);
+  // The return of the tournaments has to be visible at once.
+  expect(response.headers()["cache-control"]).toBe("private, no-store");
+
+  await page.goto(LOBBY);
+  await expect(bannerTitles(page)).toHaveText(["First"]);
+  await expect(section(page, "All games")).toContainText("Yarn Chase");
+  await expect(section(page, "More from the arcade")).toContainText("Hats");
+  const tournaments = section(page, "Tournaments");
+  await expect(tournaments).toContainText("The arcade cannot reach this part at the moment.");
+  web.answer({ ...answers, ...answerTournaments });
+  await tournaments.getByRole("button", { name: "Try again" }).click();
+  await expect(tournaments.getByRole("link")).toHaveText(["Daily", "Weekly", "Tomorrow"]);
+});
+
+// [test:lobby-content/fr-014#1]
+test("The backend is down: a guest sees the last content with a remark, and a player the built-in banner with a message", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const remark = page.getByText("what you see here may be out of date");
+  await using web = await startOwnWeb(answerLobby(["For guests"], ["Hats"]));
+  // Not with the page, whose browser would keep what it got for a minute.
+  await fetch(LOBBY);
+  web.answer(undefined);
+  await expect(async () => {
+    const response = await fetch(LOBBY);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  }).toPass({ timeout: 40_000 });
+
+  await page.goto(LOBBY);
+  await expect(bannerTitles(page)).toHaveText(["For guests"]);
+  await expect(section(page, "More from the arcade")).toContainText("Hats");
+  await expect(remark).toBeVisible();
+
+  const { name, value } = SESSION;
+  const setSession = (cookie: string) => page.setExtraHTTPHeaders({ cookie });
+  await setSession(`${name}=${value}`);
+  await page.goto(LOBBY);
+  await expect(builtIn(page)).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("For guests");
+  await expect(announcements(page)).toContainText("cannot show what belongs to you right now");
+  // The games follow their own rules.
+  await expect(section(page, "All games")).toContainText("Yarn Chase");
+
+  web.answer(answerLobby(["Back again"]));
+  await announcements(page).getByRole("button", { name: "Try again" }).click();
+  await expect(bannerTitles(page)).toHaveText(["Back again"]);
+});
+
+test("The backend is down and nothing was kept", async ({ page }) => {
+  await using _ = await startOwnWeb(undefined);
+  const response = await page.goto(LOBBY);
+  expect(response?.status()).toBe(503);
+  expect(response?.headers()["retry-after"]).toBe("30");
+  await expect(builtIn(page)).toBeVisible();
+  await expect(announcements(page)).toContainText("cannot show its announcements right now");
+  expect((await page.request.get(`${OWN_WEB}/live`)).status()).toBe(200);
+});
+
+// [test:lobby-content/fr-004-target#1]
+test("The only banner leads to a game that was hidden an hour ago", async ({ page }) => {
+  const change = createGame("lost-button", "Lost Button");
+  await publish(change());
+  const target = { kind: "game", id: "lost-button" };
+  await using _ = await publishContent({
+    kind: "banner",
+    document: describeBanner("Find the button", { target }),
+  });
+  await registerPlayer(page);
+  await page.goto("/");
+  await expect(bannerTitles(page)).toHaveText(["Find the button"]);
+  await expect(announcements(page).getByRole("link")).toHaveAttribute("href", "/games/lost-button");
+
+  await publish(change({ state: "hidden" }));
+  await page.goto("/");
+  await expect(bannerTitles(page)).toHaveText(["Welcome to the arcade"]);
+});
+
+// [test:lobby-content/fr-008#1]
+test("Four of five promo tiles are shown, and without any the section is left out", async ({
+  page,
+}) => {
+  await registerPlayer(page);
+  const tiles = section(page, "More from the arcade");
+  {
+    const entries = [1, 2, 3, 4, 5].map((number) => ({
+      kind: "promotion" as const,
+      document: describeTile(`Tile ${number}`, {
+        priority: number,
+        target: { kind: "place", id: "rewards" },
+      }),
+    }));
+    await using _ = await publishContent(...entries);
+    await showPictures(page);
+    await page.goto("/");
+    await expect(tiles.getByRole("heading", { level: 3 })).toHaveText([
+      "Tile 5",
+      "Tile 4",
+      "Tile 3",
+      "Tile 2",
+    ]);
+    await tiles.getByRole("link", { name: "Tile 5" }).click();
+    await expect(page).toHaveURL("/rewards");
+  }
+  await page.goto("/");
+  await expect(section(page, "All games")).toBeVisible();
+  await expect(tiles).toHaveCount(0);
+});
+
+// [test:lobby-content/sc-002#1]
+test("A new banner reaches players at the next load and guests within 90 seconds without a restart", async ({
+  page,
+  playwright,
+}) => {
+  test.setTimeout(120_000);
+  const guest = await playwright.request.newContext();
+  const loadAsGuest = async () =>
+    (await guest.get(new URL("/", test.info().project.use.baseURL).href)).text();
+  await loadAsGuest();
+  await registerPlayer(page);
+  await using _ = await publishContent({
+    kind: "banner",
+    document: describeBanner("Fresh from the needles"),
+  });
+  await page.goto("/");
+  await expect(bannerTitles(page)).toHaveText(["Fresh from the needles"]);
+  // A browser may keep the page for 60 seconds, so the server has 30, and some more for the request.
+  await expect(async () => {
+    expect(await loadAsGuest()).toContain("Fresh from the needles");
+  }).toPass({ timeout: 35_000 });
+  await guest.dispose();
+});

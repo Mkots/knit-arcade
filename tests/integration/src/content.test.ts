@@ -135,6 +135,31 @@ describe("A banner with an address of another site as its target is refused", ()
   });
 });
 
+// [test:lobby-content/fr-003#1]
+it("shows the first five of six banners by priority, range, start and identifier", async () => {
+  const players = { audience: "players", priority: 50 };
+  const startsAt = "2027-01-10T10:00:00.000Z";
+  const levels = { from: 1, to: 10 };
+  await arcade.add("banner", describeBanner("Lowest priority", { ...players, priority: 49 }));
+  const twins = [
+    await arcade.add("banner", describeBanner("Twin A", players)),
+    await arcade.add("banner", describeBanner("Twin B", players)),
+  ].map((id, index) => ({ id, title: index === 0 ? "Twin A" : "Twin B" }));
+  await arcade.add("banner", describeBanner("Started", { ...players, startsAt }));
+  await arcade.add("banner", describeBanner("Few levels", { ...players, levels }));
+  await arcade.add("banner", describeBanner("Highest priority", { ...players, priority: 51 }));
+
+  const byIdentifier = twins.toSorted((one, other) => (one.id < other.id ? -1 : 1));
+  const expected = [
+    "Highest priority",
+    "Few levels",
+    "Started",
+    ...byIdentifier.map(({ title }) => title),
+  ];
+  expect(await readBanners(arcade.asPlayer(5))).toEqual(expected);
+  expect(await readBanners(arcade.asPlayer(5))).toEqual(expected);
+});
+
 it("replaces the first of six banners when it leads to a cancelled tournament", async () => {
   const tournament = newId();
   arcade.openTournaments.add(tournament);

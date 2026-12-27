@@ -51,8 +51,7 @@ const loadTournaments = async (language: Language): Promise<PublicAnswer<Tournam
   const tournaments: Tournament[] = [];
   let status: "current" | "outdated" = "current";
   for (const list of lists) {
-    if (list.status === "missing" || list.status === "unavailable")
-      return { status: "unavailable" };
+    if (list.status === "missing" || list.status === "unavailable") return list;
     if (list.status === "outdated") status = "outdated";
     tournaments.push(...list.value.tournaments);
   }
@@ -89,7 +88,8 @@ export async function collectLobby(sources: LobbySources): Promise<LobbyAnswer> 
   ]);
   return {
     ...content,
-    tournaments: tournaments && toPart(tournaments),
+    // Without an address for them there are no tournaments yet, and nothing is wrong.
+    tournaments: tournaments?.status === "missing" ? undefined : tournaments,
     games: toPart(games),
     loadedAt: Date.now(),
   };
