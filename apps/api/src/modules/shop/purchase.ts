@@ -35,6 +35,7 @@ export async function buyItem(
   const earlier = await findPurchase(tx, order);
   if (earlier !== undefined) return { ...earlier, replayed: true };
 
+  // [impl:shop/fr-018#1]
   await requirePartOpen(tx, "shop");
   const price = await readPrice(tx, order, now);
   // From here on, no grant and no other debit of this player can happen.

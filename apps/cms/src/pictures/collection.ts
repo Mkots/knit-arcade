@@ -36,6 +36,7 @@ export function createPictures(clock: () => Date): CollectionConfig {
         "JPEG, PNG, WebP or AVIF of at most 5 MB and 4096 pixels on each side. A picture is not secret: whoever has its address can open it, also before a publication.",
     },
     versions: false,
+    lockDocuments: false,
     upload: {
       mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif"],
       // The file never changes, and it only comes from the computer of the administrator.

@@ -13,6 +13,7 @@
     "start": "node --env-file-if-exists=../../.env node_modules/srvx/bin/srvx.mjs --prod -s ../client dist/server/server.js",
     "typecheck": "tsc",
     "test:unit": "vitest run",
+    "administrator:create": "node --env-file-if-exists=../../.env src/create-administrator.ts",
     "payload": "node --env-file-if-exists=../../.env node_modules/payload/bin.js"
   },
   "dependencies": {

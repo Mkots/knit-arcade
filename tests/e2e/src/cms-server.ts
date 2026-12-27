@@ -13,6 +13,7 @@ import { pino } from "pino";
 
 import { CMS, CMS_PLATFORM } from "./addresses.ts";
 import { ADMINISTRATORS, emailOf, passwordOf } from "./cms/administrators.ts";
+import { createOperations } from "./cms/operations.ts";
 
 // Runs the built CMS with stores of its own and the internal listener of the platform, until Playwright stops it.
 const application = fileURLToPath(new URL("../../../apps/cms/", import.meta.url));
@@ -56,6 +57,7 @@ const app = createInternalApp({
   logger: pino({ level: "warn" }),
   clock: () => new Date(),
   kinds: [settingsKind],
+  operations: createOperations(),
   proofKeys: proofKeysSchema.parse(
     JSON.stringify({ "cms-1": toHexadecimal(publicKey.export({ format: "jwk" }).x) }),
   ),
@@ -64,6 +66,7 @@ const app = createInternalApp({
 
 let gate = Promise.withResolvers<void>();
 gate.resolve();
+let losesAnswers = false;
 const platform = serve({
   hostname: "127.0.0.1",
   port: Number(new URL(CMS_PLATFORM).port),
@@ -73,12 +76,19 @@ const platform = serve({
       gate = Promise.withResolvers();
       return new Response();
     }
+    if (pathname === "/test/lose-answers") {
+      losesAnswers = true;
+      return new Response();
+    }
     if (pathname === "/test/open") {
+      losesAnswers = false;
       gate.resolve();
       return new Response();
     }
     await gate.promise;
-    return app.fetch(request);
+    const response = await app.fetch(request);
+    // The work is done, and nobody hears about it.
+    return losesAnswers ? new Response("{}", { status: 503 }) : response;
   },
 });
 

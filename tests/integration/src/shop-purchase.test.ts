@@ -15,9 +15,9 @@ let platform: TestShop;
 beforeAll(async () => {
   platform = await startShop();
 });
-beforeEach(() => {
+beforeEach(async () => {
   platform.clock.moveTo(NOW);
-  platform.switchTo("open");
+  await platform.switchTo("open");
 });
 afterAll(() => platform[Symbol.asyncDispose]());
 
@@ -290,18 +290,18 @@ it("checks the rules in the order of the contract", async () => {
   const owner = await platform.createPlayerWithStitches(1500);
   await platform.buy(owner, item);
   expect(await platform.buy(owner, item)).toMatchObject({ code: "already_owned" });
-  platform.switchTo("closed");
+  await platform.switchTo("closed");
   expect(await platform.buy(poor, UNKNOWN)).toMatchObject({ code: "part_closed" });
 });
 
-// `test:shop/fr-018` and `fr-018-running` belong here, as soon as an administrator can really switch purchases off (023).
 describe("While purchases are switched off", () => {
+  // [test:shop/fr-018#1]
   it("only new purchases are refused", async () => {
     const player = await platform.createPlayerWithStitches(3000);
     const [bought, other] = [await platform.addItem(), await platform.addItem()];
     const key = randomUUID();
     await platform.buy(player, bought, { key });
-    platform.switchTo("closed");
+    await platform.switchTo("closed");
     expect(await platform.buy(player, other)).toMatchObject({ status: 503, code: "part_closed" });
     expect(await platform.buy(player, bought, { key })).toMatchObject({ isRepetition: true });
     const { open, stitches, items } = await platform.readShop(player);
@@ -314,13 +314,14 @@ describe("While purchases are switched off", () => {
     expect(await readStitches(player)).toBe(1500);
   });
 
+  // [test:shop/fr-018-running#1]
   it("a purchase that is processed at this moment is completed", async () => {
     const player = await platform.createPlayerWithStitches(3000);
     const [running, next] = [await platform.addItem(), await platform.addItem()];
     const letGo = await platform.holdWallet(player);
     const buying = platform.buy(player, running);
     await platform.untilWaiting(1);
-    platform.switchTo("closed");
+    await platform.switchTo("closed");
     await letGo();
     expect((await buying).status).toBe(201);
     expect(await platform.buy(player, next)).toMatchObject({ code: "part_closed" });

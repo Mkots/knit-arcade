@@ -147,3 +147,7 @@ export const switchRequestSchema = z.strictObject({
 
 export type AuditAction = z.infer<typeof auditActionSchema>;
 export type ArcadePart = z.infer<typeof arcadePartSchema>;
+export type AuditPage = z.infer<typeof auditPageSchema>;
+export type FoundPlayer = z.infer<typeof foundPlayerSchema>;
+export type PartState = z.infer<typeof partStateSchema>;
+export type PlayerSearch = z.infer<typeof playerSearchSchema>;

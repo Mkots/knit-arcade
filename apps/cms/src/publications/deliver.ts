@@ -14,7 +14,6 @@ import { readActor } from "../administrators/permissions.ts";
 import { writeAuditEntry } from "../audit/collection.ts";
 import { execute } from "../database.ts";
 import type { PlatformClient, PublicationAnswer } from "../platform/client.ts";
-import type { Actor } from "../platform/proof.ts";
 
 /** What a publication needs from outside of the CMS. */
 export interface Delivery {
@@ -26,6 +25,8 @@ export interface Delivery {
 const CLAIM_MS = 15_000;
 const LONGEST_PAUSE_SECONDS = 30;
 const MOST_AT_ONCE = 20;
+/** How long a scheduled publication is repeated without an answer. */
+const PATIENCE_MS = 24 * 60 * 60 * 1000;
 const UNIQUE_VIOLATION = "23505";
 
 const claimedSchema = z
@@ -38,8 +39,13 @@ const claimedSchema = z
       document_id: z.uuid(),
       version: z.coerce.number(),
       document: z.json(),
+      state: z.enum(["scheduled", "waiting", "sending", "failed"]),
+      due_at: z.coerce.date(),
+      is_scheduled: z.boolean(),
       administrator_id: z.uuid(),
       attempts: z.coerce.number(),
+      /** The highest version of the document that is in force, as far as the CMS knows. */
+      accepted_version: z.coerce.number(),
     }),
   )
   .max(1);
@@ -49,16 +55,23 @@ const idsSchema = z.array(z.object({ id: z.uuid() }));
 const administratorSchema = z.object({ id: z.uuid(), name: z.string() });
 
 interface Outcome {
-  readonly state: "accepted" | "refused" | "outdated";
+  readonly state: "accepted" | "refused" | "outdated" | "failed";
   readonly answeredAt: Date;
   readonly reasons?: readonly Reason[];
   readonly currentVersion?: number;
+  readonly verifyAt?: Date;
 }
 
 const FORBIDDEN: Reason = {
   field: "",
   code: "forbidden",
   message: "The administrator is not active or may not publish this kind any more",
+};
+
+const NO_ANSWER: Reason = {
+  field: "",
+  code: "no_answer",
+  message: "The platform did not answer for 24 hours",
 };
 
 /** Sends everything that is due, also what an earlier process left behind. */
@@ -68,7 +81,8 @@ export async function deliverDue(payload: Payload, delivery: Delivery): Promise<
     payload,
     sql`
       select id from cms.publications
-      where state in ('waiting', 'sending') and due_at <= ${now} and next_attempt_at <= ${now}
+      where (state in ('scheduled', 'waiting', 'sending') and due_at <= ${now} or state = 'failed' and verify_at <= ${now})
+        and next_attempt_at <= ${now}
       order by next_attempt_at limit ${MOST_AT_ONCE}`,
   );
   await Promise.all(
@@ -84,7 +98,7 @@ export async function deliverDue(payload: Payload, delivery: Delivery): Promise<
 }
 
 /**
- * Sends one publication and stores the answer. The state after a crash anywhere in between is "sending" or "waiting",
+ * Sends one publication and stores the answer. The state after a crash anywhere in between is "sending", or the one from before,
  * so it is sent again, and the platform answers a repetition like the first request.
  */
 // [impl:content-management/fr-009#1]
@@ -98,25 +112,20 @@ export async function deliver(payload: Payload, delivery: Delivery, id: string):
     id: publication.administrator_id,
     depth: 1,
   });
+  const person = administratorSchema.parse(administrator);
   const actor = readActor(administrator);
   const isAllowed =
     actor?.permissions.includes(DEFINITION_KINDS[publication.kind].publish) === true;
 
-  // Once it was sent, it may be in force. So it is not refused before the platform was asked.
-  if (!isAllowed && publication.attempts > 0) {
-    const { id: administratorId, name } = administratorSchema.parse(administrator);
-    await verify(payload, delivery, publication, {
-      id: administratorId,
-      name,
-      permissions: [DEFINITION_KINDS[publication.kind].edit],
-    });
+  if (publication.attempts === 0) {
+    const hasRoom = await checkUnsent(payload, delivery, publication, { person, isAllowed });
+    if (!hasRoom) return;
+  } else if (!isAllowed || hasRunOut(publication, delivery.clock())) {
+    // Once it was sent, it may be in force. So nothing else is said before the platform was asked.
+    await settleSent(payload, delivery, publication, { person, isAllowed });
     return;
   }
-  if (!isAllowed) {
-    await refuseUnsent(payload, delivery, publication, administratorSchema.parse(administrator));
-    return;
-  }
-  if (!(await startAttempt(payload, publication))) return;
+  if (actor === undefined || !(await startAttempt(payload, publication))) return;
 
   const { kind, document_id: documentId, version, document } = publication;
   const answer = await delivery.platform.publish(
@@ -124,6 +133,73 @@ export async function deliver(payload: Payload, delivery: Delivery, id: string):
     actor,
   );
   await record(payload, delivery, publication, answer);
+}
+
+interface Rights {
+  readonly person: { readonly id: string; readonly name: string };
+  readonly isAllowed: boolean;
+}
+
+/** Whether a publication that was never sent may still go out. The time since it was created may have changed that. */
+async function checkUnsent(
+  payload: Payload,
+  delivery: Delivery,
+  publication: Publication,
+  { person, isAllowed }: Rights,
+): Promise<boolean> {
+  if (!isAllowed) {
+    await refuseUnsent(payload, delivery, publication, person);
+    return false;
+  }
+  const { id, version, accepted_version: currentVersion } = publication;
+  if (currentVersion <= version) return true;
+  await finish(payload, id, { state: "outdated", answeredAt: delivery.clock(), currentVersion });
+  return false;
+}
+
+/** A person who waits for the result sees "sending" for as long as it takes. A schedule is given up after a day. */
+function hasRunOut({ state, is_scheduled: isScheduled, due_at: dueAt }: Publication, now: Date) {
+  return state === "failed" || (isScheduled && now.getTime() - dueAt.getTime() >= PATIENCE_MS);
+}
+
+/** Finds out whether a version that was sent without an answer is in force. It is not sent again. */
+async function settleSent(
+  payload: Payload,
+  delivery: Delivery,
+  publication: Publication,
+  { person, isAllowed }: Rights,
+): Promise<void> {
+  const { id, kind, document_id: documentId, version, document, state } = publication;
+  const inForce = await delivery.platform.readInForce(
+    kind,
+    { id: documentId },
+    { ...person, permissions: [DEFINITION_KINDS[kind].edit] },
+  );
+  const answeredAt = delivery.clock();
+  if (inForce === undefined) {
+    await (hasRunOut(publication, answeredAt)
+      ? finish(payload, id, {
+          state: "failed",
+          answeredAt,
+          reasons: [NO_ANSWER],
+          verifyAt: nextAttempt(publication, answeredAt),
+        })
+      : postpone(payload, delivery, publication));
+    return;
+  }
+  const [entry] = inForce.entries;
+  const isInForce =
+    entry?.version === version && isDeepStrictEqual(entry.document, document ?? null);
+  if (isInForce) {
+    await finish(payload, id, { state: "accepted", answeredAt: new Date(entry.acceptedAt) });
+    return;
+  }
+  const isRefused = !isAllowed && state !== "failed";
+  await finish(payload, id, {
+    state: isRefused ? "refused" : "failed",
+    answeredAt,
+    reasons: [isRefused ? FORBIDDEN : NO_ANSWER],
+  });
 }
 
 /** Only one caller gets a publication, and none while an older one of the same document has no answer. */
@@ -138,13 +214,17 @@ async function claim(
     sql`
       update cms.publications publication
       set next_attempt_at = ${new Date(now.getTime() + CLAIM_MS).toISOString()}
-      where id = ${id} and state in ('waiting', 'sending')
+      where id = ${id} and state in ('scheduled', 'waiting', 'sending', 'failed')
         and due_at <= ${now.toISOString()} and next_attempt_at <= ${now.toISOString()}
+        and (state <> 'failed' or verify_at is not null)
         and not exists (
           select from cms.publications other
           where other.kind = publication.kind and other.document_id = publication.document_id
             and other.state = 'sending' and other.id <> publication.id)
-      returning id, kind, document_id, version, document, administrator_id, attempts`,
+      returning id, kind, document_id, version, document, state, due_at, is_scheduled, administrator_id, attempts,
+        coalesce((select max(accepted.version) from cms.publications accepted
+          where accepted.kind = publication.kind and accepted.document_id = publication.document_id
+            and accepted.state = 'accepted'), 0) as accepted_version`,
   );
   return claimedSchema.parse(rows)[0];
 }
@@ -156,7 +236,7 @@ async function startAttempt(payload: Payload, { id, attempts }: Publication): Pr
       payload,
       sql`
         update cms.publications set state = 'sending', attempts = attempts + 1
-        where id = ${id} and attempts = ${attempts} and state in ('waiting', 'sending')
+        where id = ${id} and attempts = ${attempts} and state in ('scheduled', 'waiting', 'sending')
         returning id`,
     );
     return rows.length === 1;
@@ -221,35 +301,10 @@ function readConflict(
   };
 }
 
-/** Finds out whether a version that was sent without an answer is in force, for a person who may not send it again. */
-async function verify(
-  payload: Payload,
-  delivery: Delivery,
-  publication: Publication,
-  actor: Actor,
-): Promise<void> {
-  const { id, kind, document_id: documentId, version, document } = publication;
-  const inForce = await delivery.platform.readInForce(kind, { id: documentId }, actor);
-  if (inForce === undefined) {
-    await postpone(payload, delivery, publication);
-    return;
-  }
-  const [entry] = inForce.entries;
-  const isInForce =
-    entry?.version === version && isDeepStrictEqual(entry.document, document ?? null);
-  await finish(
-    payload,
-    id,
-    isInForce
-      ? { state: "accepted", answeredAt: new Date(entry.acceptedAt) }
-      : { state: "refused", answeredAt: delivery.clock(), reasons: [FORBIDDEN] },
-  );
-}
-
 async function refuseUnsent(
   payload: Payload,
   { clock }: Delivery,
-  { id, kind, document_id: documentId }: Publication,
+  { id, kind, document_id: documentId, is_scheduled: isScheduled }: Publication,
   administrator: { readonly id: string; readonly name: string },
 ): Promise<void> {
   const answeredAt = clock();
@@ -259,7 +314,7 @@ async function refuseUnsent(
     {
       at: answeredAt,
       administrator,
-      action: "publication.refuse",
+      action: isScheduled ? "schedule.refuse" : "publication.refuse",
       targetType: kind,
       targetId: documentId,
       result: FORBIDDEN.code,
@@ -268,26 +323,34 @@ async function refuseUnsent(
 }
 
 async function finish(payload: Payload, id: string, outcome: Outcome): Promise<void> {
-  const { state, answeredAt, reasons = [], currentVersion = null } = outcome;
+  const { state, answeredAt, reasons = [], currentVersion = null, verifyAt } = outcome;
+  const next = verifyAt?.toISOString() ?? null;
   await execute(
     payload,
     sql`
       update cms.publications set state = ${state}, answered_at = ${answeredAt.toISOString()},
-        reasons = ${JSON.stringify(reasons)}::jsonb, current_version = ${currentVersion}
-      where id = ${id} and state in ('waiting', 'sending')`,
+        reasons = ${JSON.stringify(reasons)}::jsonb, current_version = ${currentVersion},
+        verify_at = ${next}, next_attempt_at = coalesce(${next}, next_attempt_at)
+      where id = ${id} and state in ('scheduled', 'waiting', 'sending', 'failed')`,
+  );
+}
+
+async function postpone(
+  payload: Payload,
+  { clock }: Delivery,
+  publication: Publication,
+): Promise<void> {
+  const next = nextAttempt(publication, clock()).toISOString();
+  await execute(
+    payload,
+    sql`
+      update cms.publications set next_attempt_at = ${next}
+      where id = ${publication.id} and state = 'sending'`,
   );
 }
 
 /** After 1, 2, 4, 8, 16 and then every 30 seconds, with up to 20 % more, so that repetitions do not arrive together. */
-async function postpone(
-  payload: Payload,
-  { clock }: Delivery,
-  { id, attempts }: Publication,
-): Promise<void> {
+function nextAttempt({ attempts }: Publication, now: Date): Date {
   const pause = Math.min(2 ** attempts, LONGEST_PAUSE_SECONDS) * (1 + Math.random() * 0.2);
-  const next = new Date(clock().getTime() + pause * 1000).toISOString();
-  await execute(
-    payload,
-    sql`update cms.publications set next_attempt_at = ${next} where id = ${id} and state = 'sending'`,
-  );
+  return new Date(now.getTime() + pause * 1000);
 }

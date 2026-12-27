@@ -45,6 +45,7 @@ async function search(options: Search) {
 const close = (accountId: string) =>
   platform.run((tx) => platform.wallet.walletParticipant.closeAccount(tx, accountId));
 
+// [test:wallet/fr-015#1]
 describe("A correction", () => {
   it("adds and removes beads and stitches, with the administrator and the reason", async () => {
     const player = await platform.createPlayer();
@@ -119,6 +120,7 @@ describe("A correction", () => {
     });
   });
 
+  // [test:wallet/fr-015-refused#1]
   it("of -301 beads with a balance of 300 is refused as a whole, and lets the caller go on", async () => {
     const player = await platform.createPlayerWith(300);
     const recorded = await platform.run(async (tx) => {
@@ -138,6 +140,7 @@ describe("A correction", () => {
   });
 });
 
+// [test:wallet/fr-016#1]
 describe("The transactions for an administrator", () => {
   it("are there for an active, a blocked and a deleted account, and then without the reason", async () => {
     const player = await platform.createPlayer();
@@ -199,6 +202,7 @@ describe("The transactions for an administrator", () => {
     expect(await read({ referenceId: stakes[2]?.reference.id })).toEqual([-3]);
   });
 
+  // [test:wallet/fr-016-paging#1]
   it("have both amounts of an exchange on the page that it ends", async () => {
     const player = await platform.createPlayer();
     await platform.post(describePayout(player, 7));

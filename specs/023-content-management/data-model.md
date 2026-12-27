@@ -17,7 +17,10 @@ Payload creates these tables from its collections. Its own tables, for example f
 | Fields of Payload | | Hash and salt of the password, wrong attempts, lock, sign-in sessions, token of the link |
 
 States: `invited` → `active` when the password is set. `active` ↔ `deactivated`. A deactivation removes all sign-in sessions and the token. Nobody is deleted, except somebody
-`invited` without an entry in the audit.
+`invited` without an entry in the audit. Somebody who is reactivated and never set a password is `invited` again.
+
+A link for a password gives everything that its person may do. So nobody can issue one for somebody with a permission that they lack themselves, and only an owner can change anything of an owner.
+Payload would let everybody who is signed in change its records about open forms, so these are off for all collections. FR-008 protects against two saves instead.
 
 ### roles
 
@@ -68,6 +71,8 @@ waiting → outdated                  (never sent, and a newer version was publi
 scheduled, waiting → refused        (never sent, administrator inactive or without the permission)
 ```
 
+A `failed` publication is compared with what is in force at `verifyAt`, again and again, because its answer may have been lost. A scheduled withdrawal takes the next version when it is scheduled.
+
 An accepted publication with `operation` `withdraw` is shown as withdrawn. Taking over stores what is in force as an accepted publication, so that its version and its pictures are known here. At most one publication of a document is `sending`: unique index on (`kind`, `documentId`) where the state is
 `sending`. Index on (`state`, `nextAttemptAt`).
 
@@ -82,7 +87,7 @@ picture is chosen. The latest accepted publication of a document that is not a w
 
 `at`, `administrator` or null for a sign-in with an unknown address, `name`, `action`, `targetType`, `targetId`, `reason`, `result`, `details`. Actions: `sign-in`, `sign-out`, `administrator.*`, `role.*`,
 `document.save`, `picture.upload`, `picture.delete`, `schedule.create`, `schedule.cancel`, `schedule.refuse`, `publication.refuse` for one that the CMS did not send because of a missing permission, and `command.refused` for a command that the CMS did not send because of a missing permission. An entry about a player has the account identifier as `targetId`, and
-neither a reason nor a nickname or address.
+neither a reason nor a nickname or address. A refused sign-in has the result `unknown_address`, `not_active`, `locked` or `wrong_password`, and never the address.
 
 ## Schema `platform`
 
