@@ -1,6 +1,6 @@
 # Quickstart: Game integration
 
-How to check the feature end to end. The lists of quests and achievements follow with 012 and 013, and saved games with 017.
+How to check the feature end to end.
 
 ## Prepare
 
@@ -29,3 +29,4 @@ pnpm db:migrate
 6. Play a demo without an account. Save, load and end it. The network panel shows no request about sessions, storage or purchases to the platform.
 7. Press Tab until the game has the focus, and open the same session in another tab. In the first tab the focus is on the heading of the message.
 8. Change theme and sound during a game. The sandbox shows the new values.
+9. List the progress in the sandbox, then end a paid session. Within 10 seconds the sandbox shows the new progress without asking.

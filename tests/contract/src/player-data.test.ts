@@ -1,6 +1,8 @@
+import { type ListProgress, type PaidSession, succeed } from "@knit-arcade/game-host";
 import type { EventPayloads } from "@knit-arcade/game-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PLATFORM_ORIGIN } from "./fake-windows.ts";
 import {
   openRunningFrame,
   proceed,
@@ -72,6 +74,42 @@ describe("An answer of the platform contains a balance, and the game gets the me
       payload: ended,
     });
     expect(Object(platform.windows.game.received.at(-1)?.data).payload).toEqual(ended);
+  });
+});
+
+describe("The progress of a player", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const lists = {
+    quests: [{ text: "Play twice", progress: 1, target: 2, completed: false }],
+    achievements: [],
+  };
+  const openWithProgress = async (paid?: PaidSession) => {
+    const listProgress = vi.fn<ListProgress>(async () => succeed(lists));
+    const frame = await openRunningFrame(paid, {}, undefined, undefined, listProgress);
+    return { ...frame, listProgress };
+  };
+
+  it("is read by the game of a paid session, which cannot send anything with the question", async () => {
+    const frame = await openWithProgress(standInForPlatform());
+    await expect(frame.game.progress?.list()).resolves.toEqual(lists);
+    const question = request({ id: "a1", method: "progress.list", payload: lists });
+    frame.windows.platformHandle.postMessage(question, PLATFORM_ORIGIN);
+    await proceed();
+    const answer = frame.windows.game.received.at(-1)?.data;
+    expect(answer).toMatchObject({ correlationId: "a1", ok: true, result: lists });
+    expect(frame.listProgress.mock.calls).toEqual([[], []]);
+  });
+
+  it("is empty in a demo, and nobody is asked for it", async () => {
+    const { game, listProgress } = await openWithProgress();
+    await expect(game.progress?.list()).resolves.toEqual({ quests: [], achievements: [] });
+    expect(listProgress).not.toHaveBeenCalled();
   });
 });
 

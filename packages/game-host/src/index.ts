@@ -15,6 +15,7 @@ export { type OpenSocket, openWebSocket, type Socket, type SocketEvents } from "
 export {
   type Answer,
   type GameFunctions,
+  type ListProgress,
   type PaidSession,
   type Refusal,
   refuse,
