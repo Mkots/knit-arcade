@@ -32,3 +32,28 @@ export function succeed<T>(result: T): Answer<T> {
 export function refuse(code: ProtocolErrorCode, message: string, retryAfterMs?: number): Refusal {
   return { ok: false, code, message, ...(retryAfterMs === undefined ? {} : { retryAfterMs }) };
 }
+
+export interface Tickets {
+  readonly ticket: string;
+  /** For a continue that was paid and not applied yet. */
+  readonly continueTicket: string | null;
+}
+
+/** The paid session of one frame, as the platform sees it. The page knows its identifier, and the game never does. */
+export interface PaidSession {
+  /** Charges the stake, or finds the session that this choice has charged before. Repeating it charges nothing. */
+  readonly begin: () => Promise<
+    | ({ readonly status: "open" } & Tickets)
+    | { readonly status: "ended" }
+    /** `reason` is the code of the platform. */
+    | { readonly status: "refused"; readonly reason: string }
+  >;
+  /** New tickets for the open session. */
+  readonly renew: () => Promise<
+    | ({ readonly status: "open" } & Tickets)
+    | { readonly status: "ended" }
+    | { readonly status: "unavailable" }
+  >;
+  /** Gives the stake of a session back that has not started. */
+  readonly cancel: () => Promise<"cancelled" | "not_cancellable" | "unavailable">;
+}

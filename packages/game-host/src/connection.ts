@@ -26,6 +26,7 @@ import {
 } from "@knit-arcade/game-protocol";
 
 import { checkMessageSize, createCommandGate } from "./message-limits.ts";
+import { createPlaySession, type PlaySession, type PlaySessionOptions } from "./play-session.ts";
 import { type Answer, type GameFunctions, type Refusal, refuse, succeed } from "./services.ts";
 
 export interface GameConnectionOptions {
@@ -59,13 +60,34 @@ type Outcome =
   | { readonly ok: true; readonly result: unknown }
   | (Refusal & { readonly supportedVersions?: readonly number[] });
 
+const readClock = (): number => performance.now();
 const NO_FUNCTIONS: GameFunctions = { methods: {} };
 const MISSING = refuse("unavailable", "The page does not offer this function");
+
+/** Answers the messages of a game that plays sessions on the Game Server. */
+export function connectPlayableGame(
+  options: Omit<GameConnectionOptions, "functions">,
+  play: PlaySessionOptions,
+): { readonly connection: PlatformConnection; readonly session: PlaySession } {
+  const session = createPlaySession(play, {
+    sendEvent: (name, payload) => connection.sendEvent(name, payload),
+    now: options.now ?? readClock,
+  });
+  const connection = connectGame({
+    ...options,
+    functions: session.functions,
+    onConnected: (agreement) => {
+      options.onConnected(agreement);
+      if (agreement.capabilities.includes("play")) session.handleConnected();
+    },
+  });
+  return { connection, session };
+}
 
 /** Answers the messages of one game. Knows windows and origins, but no document. */
 export function connectGame(options: GameConnectionOptions): PlatformConnection {
   const functions = options.functions ?? NO_FUNCTIONS;
-  const gate = createCommandGate(options.now ?? (() => performance.now()));
+  const gate = createCommandGate(options.now ?? readClock);
   const refusals = new Map<string, number>();
   let agreement: HandshakeResult | undefined;
   /** Rises when the game is loaded again, because an answer for the document before it has no receiver. */
