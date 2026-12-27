@@ -1,7 +1,7 @@
 import type { MeteorView } from "@knit-arcade/meteor-rush-server/messages";
 import { expect, type Page, test } from "@playwright/test";
 
-import { fieldOf, MIDDLE, openInStandIn, PREFERENCES } from "./host-stand-in.ts";
+import { fieldOf, MIDDLE, openInStandIn, DARK } from "./host-stand-in.ts";
 import { compare } from "./pictures.ts";
 
 const SECOND_MS = 1000;
@@ -9,7 +9,7 @@ const SECOND_MS = 1000;
 const HIT: Partial<MeteorView> = { ...MIDDLE, step: 440, lives: 1, hits: 2, isProtected: true };
 
 async function openHit(page: Page, reducedMotion: boolean) {
-  const host = await openInStandIn(page, { preferences: { ...PREFERENCES, reducedMotion } });
+  const host = await openInStandIn(page, { preferences: { ...DARK, reducedMotion } });
   await page.keyboard.press("ArrowLeft");
   await host.show(MIDDLE);
   await host.show(HIT);

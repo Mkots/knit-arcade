@@ -1,6 +1,6 @@
 import { expect, type Locator, test } from "@playwright/test";
 
-import { fieldOf, LOST, MIDDLE, openInStandIn, PREFERENCES } from "./host-stand-in.ts";
+import { fieldOf, LOST, MIDDLE, openInStandIn, DARK } from "./host-stand-in.ts";
 import { compare } from "./pictures.ts";
 
 const SIZES = [
@@ -71,7 +71,7 @@ test.describe("The whole game fits into 320 by 480 and 480 by 320 pixels", () =>
 
   test("and a meteor has another outline than a star", async ({ page }) => {
     const { game, show } = await openInStandIn(page, {
-      preferences: { ...PREFERENCES, reducedMotion: true },
+      preferences: { ...DARK, reducedMotion: true },
     });
     // The explanation of the controls goes away.
     await page.keyboard.press("ArrowLeft");

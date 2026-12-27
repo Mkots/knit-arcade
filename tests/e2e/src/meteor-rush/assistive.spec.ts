@@ -7,7 +7,7 @@ import {
   LOST,
   MIDDLE,
   openInStandIn,
-  PREFERENCES,
+  DARK,
   type StandIn,
 } from "./host-stand-in.ts";
 
@@ -105,7 +105,7 @@ test.describe("All controls and messages work with a keyboard and a screen reade
       test(`and nothing is found by the check of ${name}, ${theme}`, async ({ page }) => {
         const host = await openInStandIn(page, {
           mode: "paid",
-          preferences: { ...PREFERENCES, theme, reducedMotion: true },
+          preferences: { ...DARK, theme, reducedMotion: true },
         });
         if (name !== "the start") {
           await page.keyboard.press("ArrowLeft");

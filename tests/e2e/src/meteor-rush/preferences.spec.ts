@@ -1,6 +1,6 @@
 import { expect, type FrameLocator, test } from "@playwright/test";
 
-import { fieldOf, MIDDLE, openInStandIn, PREFERENCES } from "./host-stand-in.ts";
+import { fieldOf, MIDDLE, openInStandIn, DARK } from "./host-stand-in.ts";
 import { compare } from "./pictures.ts";
 
 /** The time in which a change has to arrive. */
@@ -34,7 +34,7 @@ test("Language, theme and sound follow the platform during a run", async ({ page
   expect(await heard()).toBe(0);
   const asked = requests.length;
 
-  await emit("preferences.changed", { ...PREFERENCES, locale: "de", theme: "light", sound: true });
+  await emit("preferences.changed", { ...DARK, locale: "de", theme: "light", sound: true });
   await expect(game.locator("body")).toHaveCSS("background-color", "rgb(251, 244, 230)", {
     timeout,
   });
@@ -51,7 +51,7 @@ test("Language, theme and sound follow the platform during a run", async ({ page
   await expect(root).toHaveAttribute("lang", "en");
   await expect(game.getByRole("definition")).toHaveText(["2", "99 s", "310"]);
 
-  await emit("preferences.changed", { ...PREFERENCES, sound: false });
+  await emit("preferences.changed", { ...DARK, sound: false });
   const before = await heard();
   await show({ ...MIDDLE, step: 424, collected: 5 });
   await expect(game.locator("body")).toHaveCSS("background-color", "rgb(33, 25, 19)", { timeout });
@@ -67,7 +67,7 @@ test("The browser refuses sound before the first input", async ({ page }) => {
   page.on("pageerror", ({ message }) => errors.push(message));
   page.on("console", (line) => line.type() === "error" && errors.push(line.text()));
   const { game, show } = await openInStandIn(page, {
-    preferences: { ...PREFERENCES, sound: true },
+    preferences: { ...DARK, sound: true },
   });
   const heard = heardIn(game);
   await show({ step: 100, collected: 1 });

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { fieldOf, MIDDLE, openInStandIn, PREFERENCES, stopClock } from "./host-stand-in.ts";
+import { fieldOf, MIDDLE, openInStandIn, DARK, stopClock } from "./host-stand-in.ts";
 import { compare } from "./pictures.ts";
 
 // [test:meteor-rush/fr-018#1]
@@ -36,7 +36,7 @@ test("A lost connection shows a pause, and the return shows the present state", 
 // [test:meteor-rush/fr-018-hidden#1]
 test("The tab is hidden for 5 seconds during a run", async ({ page }) => {
   const { game, show, requests } = await openInStandIn(page, {
-    preferences: { ...PREFERENCES, reducedMotion: true },
+    preferences: { ...DARK, reducedMotion: true },
   });
   const setHidden = (isHidden: boolean) =>
     game.locator("html").evaluate((_, value) => {

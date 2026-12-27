@@ -31,7 +31,7 @@ const GAME = {
   firstView: START,
 } as const;
 
-export const PREFERENCES: EventPayloads["preferences.changed"] = {
+export const DARK: EventPayloads["preferences.changed"] = {
   ...standIn.PREFERENCES,
   theme: "dark",
 };
@@ -43,7 +43,7 @@ interface Options extends standIn.StandInOptions<MeteorView> {
 /** Meteor Rush in a page that this test controls. Its rules do not run, so every view is a written one. */
 export async function openInStandIn(page: Page, { isFocused = true, ...options }: Options = {}) {
   const host = await standIn.openGame<MeteorView>(page, GAME, {
-    preferences: PREFERENCES,
+    preferences: DARK,
     ...options,
   });
   // As a click or the key Tab does it. Without the focus, no key reaches a frame.
