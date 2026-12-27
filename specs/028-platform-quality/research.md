@@ -25,7 +25,7 @@ Checked on 2026-12-27 with `npm view` and the documentation of the projects. Not
 
 ## Script size: from the build
 
-- **Decision**: read the manifest of the client build, follow the static imports of the entry and of the route, compress each file with gzip, and add the sizes.
+- **Decision**: read the list of scripts for each route that the build of TanStack Start leaves for the server, compress each file with gzip, and add the sizes. The list has the entry, the route and all their static imports, and the server puts exactly these into a page.
 - **Rationale**: exact, without a browser, in seconds. `srvx` compresses static files itself, with Brotli if the browser accepts it, so gzip is an upper estimate.
 - **Open**: HTML that is rendered on the server is not compressed today, neither by `srvx` nor by a setting in this repository. The laboratory measures the application as it is, so this shows up there.
 

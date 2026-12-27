@@ -15,7 +15,7 @@ For every coding agent in this repository. People read [CONTRIBUTING.md](CONTRIB
 |---|---|
 | Fast feedback | `pnpm check` |
 | Everything, with Docker and a browser | `pnpm verify` |
-| One suite | `pnpm test:unit`, `test:contract`, `test:tooling`, `test:integration`, `test:infrastructure`, `test:e2e` |
+| One suite | `pnpm test:unit`, `test:contract`, `test:tooling`, `test:quality`, `test:integration`, `test:infrastructure`, `test:e2e` |
 | Format | `pnpm format` |
 | Index the code for Gortex, once per checkout | `pnpm graph:index` |
 | Local services and schema | `pnpm infra:up`, `pnpm db:migrate`, `pnpm db:codegen` |

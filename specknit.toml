@@ -104,6 +104,11 @@ root = "tests/tooling"
 
 [[verify.reports]]
 runner = "specknit"
+source = "pages"
+root = "tests/pages"
+
+[[verify.reports]]
+runner = "specknit"
 source = "e2e"
 root = "tests/e2e"
 projects = ["desktop", "phone"]
