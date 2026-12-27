@@ -29,6 +29,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "srvx": "catalog:",
+    "web-vitals": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

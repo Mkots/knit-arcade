@@ -9,7 +9,7 @@ on:
         description: What to do
         type: choice
         required: true
-        options: [status, bootstrap, deploy, rollback, backup, restore, rotate, smoke]
+        options: [status, bootstrap, deploy, rollback, backup, restore, rotate, smoke, web-vitals]
       arguments:
         description: For example "v1.2.0" for deploy, or "web v1.1.0" for rollback, see docs/infrastructure/deployment.md
         type: string

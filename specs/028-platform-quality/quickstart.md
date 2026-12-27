@@ -1,6 +1,6 @@
 # Quickstart: Platform Quality
 
-**After implementation.** Nothing of this exists yet. Docker and a Chromium are needed.
+**After implementation.** Steps 1, 2, 4, 6, 9 and 10 exist, the others not yet. Docker and a Chromium are needed.
 
 | Step | Command | Expected |
 |---|---|---|

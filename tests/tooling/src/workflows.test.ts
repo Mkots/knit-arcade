@@ -170,15 +170,6 @@ describe("The checks of a pull request", () => {
         part.map((_, index) => `${index + 1}/${part.length}`),
       );
     }
-    // A condition for a part that does not exist would skip its step for good.
-    const named = Object.values(jobs).flatMap(({ steps, strategy }) =>
-      steps.flatMap(({ if: condition = "" }) => {
-        const shards = strategy?.matrix.include?.map(({ shard }) => shard) ?? [];
-        const [, shard] = /matrix\.shard == '([^']*)'/.exec(condition) ?? [];
-        return shard === undefined ? [] : [{ shard, exists: shards.includes(shard) }];
-      }),
-    );
-    expect(named).toEqual([{ shard: "1/8", exists: true }]);
     const suites = new Set(
       (await findPackages())
         .flatMap(({ scripts }) => Object.keys(scripts))
@@ -187,7 +178,12 @@ describe("The checks of a pull request", () => {
     const whole = entries.filter(({ shard }) => shard === undefined);
     const started = [...parts.keys(), ...whole.flatMap(({ tasks }) => tasks.split(" "))];
     expect(started.toSorted()).toEqual([...suites].toSorted());
-    expect(jobs["e2e"]?.steps.map(({ run }) => run)).toContain("pnpm test:e2e");
+    const steps = jobs["e2e"]?.steps ?? [];
+    expect(steps.map(({ run }) => run)).toContain("pnpm test:e2e");
+    // Whatever the number of parts is, the first one exists.
+    expect(steps.find(({ run }) => run === "pnpm quality:scripts")?.if).toBe(
+      "${{ !cancelled() && startsWith(matrix.shard, '1/') }}",
+    );
   });
 
   // [test:fast-verification/fr-002#1]

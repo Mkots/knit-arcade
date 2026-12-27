@@ -16,6 +16,7 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 
 import type { ApiEnvironment, Player } from "../../environment.ts";
+import { readClientAddress } from "../../requests.ts";
 import { readAccount, signInRequired } from "./accounts.ts";
 import { requestConfirmation, requestEmailChange } from "./change-email.ts";
 import { changePassword } from "./change-password.ts";
@@ -169,11 +170,6 @@ function readKey(context: RequestContext): string {
   const key = keySchema.safeParse(context.req.header("idempotency-key"));
   if (!key.success) throw refuseFields([{ field: "Idempotency-Key", rule: "invalid" }]);
   return key.data.toLowerCase();
-}
-
-/** The gateway always sends it. Requests without one share their limits. */
-function readClientAddress(context: RequestContext): string {
-  return context.req.header("x-client-address") ?? "unknown";
 }
 
 /** No body counts as an empty one. */

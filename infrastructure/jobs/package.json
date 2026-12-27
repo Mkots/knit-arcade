@@ -11,6 +11,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@knit-arcade/contracts": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
