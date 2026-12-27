@@ -54,14 +54,14 @@ test("The section shows the rate, the balances, the limit and the largest amount
   await openExchange(page, 12_345);
   await expect(fact(page, "Rate")).toHaveText("5 beads for 100 stitches");
   await expect(fact(page, "You have")).toHaveText("12,345 stitches and 1,000 beads");
-  await expect(fact(page, "Left today")).toHaveText("10,000 stitches of 10,000 stitches");
+  await expect(fact(page, "Left today")).toHaveText("5,000 stitches of 5,000 stitches");
   await expect(fact(page, "The limit starts again")).toHaveText(/12:00\sAM UTC\)$/);
-  await expect(fact(page, "Most you can exchange now")).toHaveText("10,000 stitches");
+  await expect(fact(page, "Most you can exchange now")).toHaveText("5,000 stitches");
 
-  await ask(page, 9900);
+  await ask(page, 4900);
   await confirmation(page).click();
-  await expect(outcome(page)).toHaveText("You exchanged 9,900 stitches and got 495 beads.");
-  await expect(fact(page, "Left today")).toHaveText("100 stitches of 10,000 stitches");
+  await expect(outcome(page)).toHaveText("You exchanged 4,900 stitches and got 245 beads.");
+  await expect(fact(page, "Left today")).toHaveText("100 stitches of 5,000 stitches");
   await expect(fact(page, "Most you can exchange now")).toHaveText("100 stitches");
   // More than the rest is not reduced to it.
   await amount(page).fill("200");
@@ -135,7 +135,7 @@ test("The preview shows both balances afterwards, says that it is final, and cha
   await expect(askButton(page)).toBeFocused();
   await page.reload();
   await expect(fact(page, "You have")).toHaveText("2,000 stitches and 1,000 beads");
-  await expect(fact(page, "Left today")).toHaveText("10,000 stitches of 10,000 stitches");
+  await expect(fact(page, "Left today")).toHaveText("5,000 stitches of 5,000 stitches");
   expect(count).toBe(0);
 });
 
@@ -422,13 +422,13 @@ test.describe("Everybody can use the exchange", () => {
       expect(small).toEqual([]);
     };
     await section(page).getByRole("button", { name: "Largest amount" }).click();
-    await expect(preview(page)).toContainText("For 10,000 stitches you get 500 beads.");
+    await expect(preview(page)).toContainText("For 5,000 stitches you get 250 beads.");
     await check();
     await askButton(page).click();
     await expect(dialog(page)).toBeInViewport({ ratio: 1 });
     await check();
     await confirmation(page).click();
-    await expect(outcome(page)).toHaveText("You exchanged 10,000 stitches and got 500 beads.");
+    await expect(outcome(page)).toHaveText("You exchanged 5,000 stitches and got 250 beads.");
     await expect(askButton(page)).toHaveCount(0);
     await check();
   });

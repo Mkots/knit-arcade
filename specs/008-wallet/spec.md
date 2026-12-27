@@ -39,6 +39,7 @@ platform that move value.
 ### Session 2026-12-27
 
 - Q: Does the refill add 100 beads or fill up to 100? → A: It fills up to 100, so it adds 91 to 100 beads (decided by the design, delegated by the owner)
+- Q: To how many beads does it fill up, after the first simulation of the economy? → A: To 500 instead of 100, so it adds 491 to 500 beads (decided by the owner)
 - Q: Is the refill given automatically? → A: No. The player asks for it, so that the time of the one refill of a day is their choice (decided by the design, delegated by the owner)
 - Q: May a player use the refill during a paid session? → A: No. The session may still pay out or be refunded, so the balance is not final (decided by the design, delegated by the owner)
 - Q: Can one transaction of the ledger concern several players? → A: No. Prizes for three players are three transactions, committed together by their owner (decided by the design, delegated by the owner)
@@ -96,7 +97,7 @@ A player without beads gets a free refill once a day.
 
 **Acceptance Scenarios**:
 
-1. **Given** 9 beads, no open paid session and no refill today, **When** the player asks for the refill, **Then** they have 100 beads.
+1. **Given** 9 beads, no open paid session and no refill today, **When** the player asks for the refill, **Then** they have 500 beads.
 2. **Given** 10 beads, **When** the player asks for the refill, **Then** it is refused, and the page says below which balance it is possible.
 3. **Given** a refill today and 0 beads, **When** the player asks again, **Then** it is refused, and the page shows when the next one is possible.
 4. **Given** an open paid session and 0 beads, **When** the player asks for the refill, **Then** it is refused because of the session.
@@ -179,7 +180,7 @@ A player gets all entries of the wallet with the export of the account. After th
 - An operation is worth 0: no transaction is created (FR-003).
 - A blocked player is owed a refund or a payout: it is recorded normally (FR-005).
 - The address is confirmed twice at the same time: one bonus (FR-009).
-- Refill at 9, at 10 and at 0 beads: 91 beads, refused, 100 beads (FR-010).
+- Refill at 9, at 10 and at 0 beads: 491 beads, refused, 500 beads (FR-010).
 - With exactly 10 beads, a refill and the start of a paid session for 10 beads at the same time: the session starts, and the refill is refused in either order (FR-010).
 - Refill at 23:59:59.999 and again at 00:00:00.000 UTC, both with less than 10 beads: both succeed, because they belong to two days (FR-011).
 - Two refills at the same time with different keys: one succeeds, the other is refused (FR-011).
@@ -289,9 +290,9 @@ Needs: impl, test, test:wallet/fr-009-concurrent
 
 #### FR-010: Daily refill
 
-`req:wallet/fr-010#1`
+`req:wallet/fr-010#2`
 
-A player with fewer than 10 beads and without an open paid session MUST be able to ask for a refill that raises the balance to exactly 100 beads. Otherwise it MUST be refused with the reason: a sufficient balance or an open session.
+A player with fewer than 10 beads and without an open paid session MUST be able to ask for a refill that raises the balance to exactly 500 beads. Otherwise it MUST be refused with the reason: a sufficient balance or an open session.
 
 Needs: impl, test, test:wallet/fr-010-race, req:game-sessions/fr-003#*
 

@@ -24,7 +24,7 @@ pnpm dev
 
 1. Register a player and open `/wallet`. It shows 1000 beads, 0 stitches, one entry "Starting balance", and that nothing here has a money value.
 2. Confirm the address with the link from the local mailbox. The balance is 1500. Open the link again: still 1500.
-3. Set the balance to 9 beads with corrections, or by paid sessions. The refill is offered. Use it: 100 beads, and the page says when the next one is possible.
+3. Set the balance to 9 beads with corrections, or by paid sessions. The refill is offered. Use it: 500 beads, and the page says when the next one is possible.
 4. Start a paid session, open `/wallet` in another tab, and look at the refill. It is refused because of the session or the balance.
 5. Filter the history for stitches. Without any, it says that there is nothing yet.
 6. Stop PostgreSQL and load the page again. It says that the wallet cannot be read, and shows no number.

@@ -11,7 +11,7 @@ request needs a signed-in player and only reaches the wallet of this player. No 
 {
   "beads": 9,
   "stitches": 320,
-  "refill": { "state": "available", "belowBeads": 10, "fillsUpTo": 100, "nextAt": null }
+  "refill": { "state": "available", "belowBeads": 10, "fillsUpTo": 500, "nextAt": null }
 }
 ```
 
@@ -54,7 +54,7 @@ Needs `Idempotency-Key`. No body.
 
 | Status | Code or body | When |
 |---|---|---|
-| 200 | `{ "added": 91, "beads": 100, "transactionId": "…" }` | Refilled. A repetition of the key has the header `Idempotent-Replay: true` and the same body |
+| 200 | `{ "added": 491, "beads": 500, "transactionId": "…" }` | Refilled. A repetition of the key has the header `Idempotent-Replay: true` and the same body |
 | 409 | `refill_used_today`, with `details.nextAt` | One refill already on this day |
 | 409 | `refill_open_session` | A paid session is open |
 | 409 | `refill_balance_sufficient`, with `details.belowBeads` | 10 beads or more |

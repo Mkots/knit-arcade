@@ -109,7 +109,7 @@ const answerPlayer = {
   "/v1/wallet": {
     beads: 4,
     stitches: 400,
-    refill: { state: "available", belowBeads: 10, fillsUpTo: 100, nextAt: null },
+    refill: { state: "available", belowBeads: 10, fillsUpTo: 500, nextAt: null },
   } satisfies Wallet,
 };
 

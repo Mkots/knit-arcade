@@ -2,7 +2,14 @@ import { checkProperty } from "@knit-arcade/properties";
 import { double, integer, nat, oneof, record } from "fast-check";
 import { expect, it } from "vitest";
 
-import { beadsFor, DAILY_LIMIT, isPossibleAmount, largestAmount, RATE } from "./rules.ts";
+import {
+  beadsFor,
+  DAILY_LIMIT,
+  isPossibleAmount,
+  largestAmount,
+  RATE,
+  restOfDay,
+} from "./rules.ts";
 
 const POSSIBLE = Array.from({ length: 100 }, (_, index) => (index + 1) * 100);
 
@@ -27,7 +34,7 @@ it("accepts exactly the positive multiples of 100", async () => {
 });
 
 it("names the largest amount that both the balance and the rest of the day allow", async () => {
-  expect(DAILY_LIMIT).toBe(10_000);
+  expect(DAILY_LIMIT).toBe(5000);
   const situations = record({ stitches: nat(30_000), steps: nat(100) });
   await checkProperty("largest amount", { arbitrary: situations }, ({ stitches, steps }) => {
     const remaining = steps * 100;
@@ -37,4 +44,8 @@ it("names the largest amount that both the balance and the rest of the day allow
     expect(isAllowed(largest)).toBe(true);
     expect(isAllowed(largest + 100)).toBe(false);
   });
+});
+
+it("leaves nothing of a day on which more than the limit was exchanged before it was lowered", () => {
+  expect([0, 4900, 5000, 8000].map(restOfDay)).toEqual([5000, 100, 0, 0]);
 });

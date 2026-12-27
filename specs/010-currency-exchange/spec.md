@@ -40,6 +40,7 @@ stitches. The page shows this before the player decides.
 - Q: What can a player do while the result of an exchange is unknown? → A: Only repeat it with the same key. A new one could exchange twice, and an exchange is final (decided by the design, delegated by the owner)
 - Q: Which day does an exchange belong to? → A: The day in UTC at which the platform carries it out, not when the page was opened (decided by the design, delegated by the owner)
 - Q: What is compared with the shop? → A: The fixed price of each rarity with the beads for the same stitches. This needs no choice of single items (decided by the design, delegated by the owner)
+- Q: How many stitches can be exchanged on a day, after the first simulation of the economy? → A: 5000 instead of 10 000 (decided by the owner)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -87,9 +88,9 @@ A player sees how much they can still exchange today and when the limit starts a
 
 **Acceptance Scenarios**:
 
-1. **Given** 9900 stitches exchanged today, **When** the player asks for 200, **Then** it is refused, and the page says that 100 are left today.
-2. **Given** 10 000 stitches exchanged today, **When** the player opens the page, **Then** no amount can be chosen, and the page shows when the limit starts again.
-3. **Given** the limit was reached yesterday, **When** a new day starts in UTC, **Then** 10 000 stitches are possible again.
+1. **Given** 4900 stitches exchanged today, **When** the player asks for 200, **Then** it is refused, and the page says that 100 are left today.
+2. **Given** 5000 stitches exchanged today, **When** the player opens the page, **Then** no amount can be chosen, and the page shows when the limit starts again.
+3. **Given** the limit was reached yesterday, **When** a new day starts in UTC, **Then** 5000 stitches are possible again.
 
 ---
 
@@ -97,7 +98,7 @@ A player sees how much they can still exchange today and when the limit starts a
 
 - An amount of 0, a negative one, one with a fraction, or 50: refused, nothing changes (FR-002).
 - Exactly 100 with a balance of exactly 100: the player gets 5 beads and has 0 stitches (FR-002, FR-003).
-- Exactly 10 000 on a new day: succeeds and uses up the limit. Another 100 on this day, or 10 100 at once, is refused (FR-004).
+- Exactly 5000 on a new day: succeeds and uses up the limit. Another 100 on this day, or 5100 at once, is refused (FR-004).
 - Two exchanges at the same time that together exceed the limit or the balance: one succeeds, the other is refused (FR-003, FR-004).
 - The same key arrives twice at the same time: one exchange, and both get its result (FR-006).
 - The answer to an exchange is lost, and the player closes the confirmation and opens the exchange again: the page only offers to repeat the same exchange, and the stitches are exchanged once (FR-015).
@@ -144,9 +145,9 @@ Needs: impl, test, test:currency-exchange/fr-003-exact, test:currency-exchange/f
 
 #### FR-004: Daily limit
 
-`req:currency-exchange/fr-004#1`
+`req:currency-exchange/fr-004#2`
 
-A player MUST NOT exchange more than 10 000 stitches on one day in UTC, by the clock of the platform at the exchange. An amount above the rest of the day MUST be refused as a whole, with the rest and the instant at which the limit starts again. Every exchange that was carried out counts, and nothing else does.
+A player MUST NOT exchange more than 5000 stitches on one day in UTC, by the clock of the platform at the exchange. An amount above the rest of the day MUST be refused as a whole, with the rest and the instant at which the limit starts again. Every exchange that was carried out counts, and nothing else does.
 
 Needs: impl, test, test:currency-exchange/fr-004-concurrent, test:currency-exchange/fr-004-midnight
 
@@ -251,17 +252,17 @@ Needs: impl, test, test:currency-exchange/fr-015-closed
 
 #### SC-001: Limit under pressure
 
-`req:currency-exchange/sc-001#1`
+`req:currency-exchange/sc-001#2`
 
-Of 50 simultaneous exchanges of 1000 stitches with different keys on one day, by a player with 50 000 stitches, exactly 10 succeed. The player then has 40 000 stitches and 500 beads more than before.
+Of 50 simultaneous exchanges of 1000 stitches with different keys on one day, by a player with 50 000 stitches, exactly 5 succeed. The player then has 45 000 stitches and 250 beads more than before.
 
 Needs: test
 
 #### SC-002: Nothing appears or disappears
 
-`req:currency-exchange/sc-002#1`
+`req:currency-exchange/sc-002#2`
 
-After 1000 random requests for an exchange, valid, invalid and repeated, the stitches removed are exactly 20 times the beads added, and no player exchanged more than 10 000 stitches on one day.
+After 1000 random requests for an exchange, valid, invalid and repeated, the stitches removed are exactly 20 times the beads added, and no player exchanged more than 5000 stitches on one day.
 
 Needs: test
 

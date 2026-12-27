@@ -55,7 +55,7 @@ it("keeps balances, history and the right to a refill if the ephemeral store is 
   // One has the right to a refill, and the other one has used it.
   const [waiting, refilled] = [await createPlayer(), await createPlayer()];
   expect((await send("POST", "/v1/wallet/refill", refilled.token)).status).toBe(200);
-  await refilled.stake(100);
+  await refilled.stake(500);
 
   const read = () =>
     Promise.all(
@@ -83,6 +83,6 @@ it("keeps balances, history and the right to a refill if the ephemeral store is 
   });
   expect(await send("POST", "/v1/wallet/refill", waiting.token)).toMatchObject({
     status: 200,
-    body: { added: 100, beads: 100 },
+    body: { added: 500, beads: 500 },
   });
 });

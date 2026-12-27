@@ -47,7 +47,7 @@ Before a game you choose a stake of 10, 20, 50 or 100 beads. The better you play
 
 ### No beads left (008)
 
-Once a day the arcade fills up your balance to 100 beads for free, if you have fewer than 10.
+Once a day the arcade fills up your balance to 500 beads for free, if you have fewer than 10.
 
 ### The connection is lost (007)
 

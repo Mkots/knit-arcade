@@ -205,15 +205,15 @@ describe("A repeated key", () => {
 it("returns the result of yesterday, and leaves the limit of today alone", async () => {
   const player = await platform.createPlayerWithStitches(20_000);
   const key = randomUUID();
-  const { exchange } = await platform.exchange(player, 6000, { key });
+  const { exchange } = await platform.exchange(player, 3000, { key });
   platform.clock.moveTo(TOMORROW);
-  expect(await platform.exchange(player, 6000, { key })).toEqual({
+  expect(await platform.exchange(player, 3000, { key })).toEqual({
     status: 200,
     isRepetition: true,
     exchange,
   });
-  expect((await platform.readState(player)).limit.remaining).toBe(10_000);
-  expect(await platform.balances(player)).toEqual({ stitches: 14_000, beads: 1300 });
+  expect((await platform.readState(player)).limit.remaining).toBe(5000);
+  expect(await platform.balances(player)).toEqual({ stitches: 17_000, beads: 1150 });
 });
 
 // [test:currency-exchange/fr-006-conflict#1]
@@ -367,7 +367,7 @@ describe("The state and the preview", () => {
       state: "available",
       rate: { stitches: 100, beads: 5 },
       balances: { stitches: 2050, beads: 1000 },
-      limit: { perDay: 10_000, remaining: 10_000, resetsAt: "2027-01-05T00:00:00.000Z" },
+      limit: { perDay: 5000, remaining: 5000, resetsAt: "2027-01-05T00:00:00.000Z" },
       largestAmount: 2000,
       comparison: [
         { rarity: "common", stitches: 1500, beads: 75 },
@@ -397,15 +397,15 @@ describe("The state and the preview", () => {
 
 it("checks the rules in the order of the contract", async () => {
   const player = await platform.createPlayerWithStitches(500);
-  expect(await platform.exchange(player, 10_100, { beads: 1 })).toMatchObject({
+  expect(await platform.exchange(player, 5100, { beads: 1 })).toMatchObject({
     code: "quote_outdated",
   });
-  expect(await platform.exchange(player, 10_100)).toMatchObject({
+  expect(await platform.exchange(player, 5100)).toMatchObject({
     code: "exchange_limit_reached",
   });
-  expect(await platform.exchange(player, 10_000)).toMatchObject({ code: "insufficient_balance" });
+  expect(await platform.exchange(player, 5000)).toMatchObject({ code: "insufficient_balance" });
   await platform.switchTo("closed", "exchange");
-  expect(await platform.exchange(player, 10_100, { beads: 1 })).toMatchObject({
+  expect(await platform.exchange(player, 5100, { beads: 1 })).toMatchObject({
     code: "part_closed",
   });
 });

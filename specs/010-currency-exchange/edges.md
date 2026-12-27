@@ -10,9 +10,9 @@ where each one stands. The tests of an accepted case are in `scenarios.md`, on a
 | Exchange 0, −100, 50, 150 and 100.5 stitches | FR-002 | accepted | Each is refused with `invalid_request`, and nothing changes | spec.md#edge-cases | | | 1-0c450c74 |
 | Exchange 100 stitches with a balance of exactly 100 | FR-003 | accepted | The player gets 5 beads and has 0 stitches | spec.md#edge-cases | | | 1-074a058e |
 | A purchase takes the stitches between preview and confirmation | FR-003 | accepted | Refused with `insufficient_balance`, and only the purchase took place | spec.md#edge-cases | | | 1-074a058e |
-| 10 000 stitches on a new day, then 100 more | FR-004 | accepted | The first succeeds. The second is refused with 0 left and the start of the next day | spec.md#edge-cases | | | 1-6fb9c13b |
-| Two exchanges of 6000 stitches at the same time | FR-004 | accepted | One succeeds, the other is refused with 4000 left | spec.md#edge-cases | | | 1-6fb9c13b |
-| Exchanges of 10 000 stitches at 23:59:59.999 and at 00:00:00.000 UTC | FR-004 | accepted | Both succeed, each for its own day | spec.md#edge-cases | | | 1-6fb9c13b |
+| 5000 stitches on a new day, then 100 more | FR-004 | accepted | The first succeeds. The second is refused with 0 left and the start of the next day | spec.md#edge-cases | | | 2-5a073f7f |
+| Two exchanges of 3000 stitches at the same time | FR-004 | accepted | One succeeds, the other is refused with 2000 left | spec.md#edge-cases | | | 2-5a073f7f |
+| Exchanges of 5000 stitches at 23:59:59.999 and at 00:00:00.000 UTC | FR-004 | accepted | Both succeed, each for its own day | spec.md#edge-cases | | | 2-5a073f7f |
 | An exchange of yesterday is repeated today with the same key | FR-006 | accepted | The first result is returned, and the limit of today is unchanged | spec.md#edge-cases | | | 1-5febf018 |
 | The answer is lost, and the player closes the dialog and opens it again | FR-015 | accepted | The section offers only the repetition, and the stitches are exchanged once | spec.md#edge-cases | | | 1-076eba87 |
 | The same key arrives with 200 instead of 100 stitches | FR-006 | accepted | Refused with `idempotency_conflict`, and the first exchange stays | spec.md#edge-cases | | | 1-5febf018 |

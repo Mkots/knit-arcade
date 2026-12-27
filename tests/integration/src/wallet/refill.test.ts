@@ -19,34 +19,34 @@ const refusal = (code: string, details?: object) => ({
   body: { error: expect.objectContaining({ code, ...(details && { details }) }) },
 });
 
-// [test:wallet/fr-010#1]
+// [test:wallet/fr-010#2]
 describe("A refill", () => {
   it.each([
-    [9, 91],
-    [0, 100],
-  ])("raises %i beads by %i to 100", async (beads, added) => {
+    [9, 491],
+    [0, 500],
+  ])("raises %i beads by %i to 500", async (beads, added) => {
     const player = await platform.createPlayerWith(beads);
     expect(await readWallet(player)).toEqual({
       beads,
       stitches: 0,
-      refill: { state: "available", belowBeads: 10, fillsUpTo: 100, nextAt: null },
+      refill: { state: "available", belowBeads: 10, fillsUpTo: 500, nextAt: null },
     });
     const key = randomUUID();
     const answer = await refill(player, key);
     expect(answer).toMatchObject({
       status: 200,
-      body: { added, beads: 100, transactionId: expect.any(String) },
+      body: { added, beads: 500, transactionId: expect.any(String) },
     });
     expect(answer.headers.get("idempotent-replay")).toBeNull();
     expect(answer.headers.get("cache-control")).toBe("private, no-store");
     expect((await platform.readLedger(player)).at(-1)).toMatchObject({
       kind: "daily_refill",
       amount: added,
-      balance: 100,
+      balance: 500,
     });
 
     // The answer was lost, and the balance has changed since.
-    await platform.post(describeStake(player, 100));
+    await platform.post(describeStake(player, 500));
     const repeated = await refill(player, key);
     expect(repeated).toMatchObject({ status: 200, body: Object(answer.body) });
     expect(repeated.headers.get("idempotent-replay")).toBe("true");
@@ -98,7 +98,7 @@ const startSession = (player: string) =>
     await platform.openSession(tx, player);
   });
 
-// [test:wallet/fr-010-race#1]
+// [test:wallet/fr-010-race#2]
 describe("A refill and a stake of 10 at the same time, with 10 beads", () => {
   it.each([
     ["the refill first", "refill_balance_sufficient", [refill, startSession]],
@@ -132,7 +132,7 @@ it("refuses a second refill on the same day with the next instant", async () => 
   const player = await platform.createPlayerWith(5);
   const nextAt = new Date(Math.ceil(platform.clock().getTime() / 86_400_000) * 86_400_000);
   expect(await refill(player)).toMatchObject({ status: 200 });
-  await platform.post(describeStake(player, 100));
+  await platform.post(describeStake(player, 500));
   const refused = await refill(player);
   expect(refused).toMatchObject(refusal("refill_used_today", { nextAt: nextAt.toISOString() }));
   expect(await readWallet(player)).toMatchObject({
@@ -147,7 +147,7 @@ it("gives a refill at 23:59:59.999 and another one at 00:00:00.000 UTC", async (
   const player = await platform.createPlayerWith(0);
   platform.clock.moveTo(new Date("2027-01-31T23:59:59.999Z"));
   expect(await refill(player)).toMatchObject({ status: 200 });
-  await platform.post(describeStake(player, 100));
+  await platform.post(describeStake(player, 500));
   expect(await refill(player)).toMatchObject(
     refusal("refill_used_today", { nextAt: "2027-02-01T00:00:00.000Z" }),
   );
@@ -170,7 +170,7 @@ it("gives one of two refills that arrive at the same time with different keys", 
   const answers = await Promise.all(refills);
   expect(answers.filter(({ status }) => status === 200)).toHaveLength(1);
   expect(answers.find(({ status }) => status === 409)).toMatchObject(refusal("refill_used_today"));
-  expect(await platform.balances(player)).toMatchObject({ beads: 100 });
+  expect(await platform.balances(player)).toMatchObject({ beads: 500 });
 });
 
 it("logs a refusal with its code and kind, and without the balance", async () => {

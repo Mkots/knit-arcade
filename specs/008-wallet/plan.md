@@ -101,7 +101,7 @@ The module gives player identity a participant with the members of the [interfac
 2. If the key of the request has a refill already, return it.
 3. Lock the wallet, and only now read the clock. The day is the one in UTC.
 4. Refuse if the day has a refill, then if `hasOpenSessions` says yes, then if the balance is 10 or more.
-5. Post `100 − balance` and insert the refill of the day.
+5. Post `500 − balance` and insert the refill of the day.
 
 With 10 beads, a refill that comes before the start of a session is refused because of the balance, and one that comes after it because of the session. `GET /v1/wallet` uses the same function
 for its state, without locks. It may therefore be outdated, and the request decides.

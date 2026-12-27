@@ -8,7 +8,7 @@ import { postTransaction } from "./post.ts";
 import { type Balances, balances, lockWallets, toNumber } from "./wallets.ts";
 
 export const BELOW_BEADS = 10;
-export const FILLS_UP_TO = 100;
+export const FILLS_UP_TO = 500;
 
 export interface RefillDependencies {
   readonly clock: () => Date;
@@ -46,7 +46,7 @@ export async function readWallet(
 }
 
 /** Raises the balance of a player who has almost nothing left, once on each day in UTC. */
-// [impl:wallet/fr-010#1]
+// [impl:wallet/fr-010#2]
 export async function refill(
   tx: Transaction,
   dependencies: RefillDependencies,
@@ -92,14 +92,15 @@ async function findRefill(
       "posting.transaction_id",
       "refill.transaction_id",
     )
-    .select(["refill.transaction_id", "posting.amount"])
+    .select(["refill.transaction_id", "posting.amount", "posting.balance_after"])
     .where("refill.account_id", "=", accountId)
     .where("refill.request_key", "=", key)
     .where("posting.side", "=", "player")
     .executeTakeFirst();
-  return (
-    row && { added: toNumber(row.amount), beads: FILLS_UP_TO, transactionId: row.transaction_id }
-  );
+  if (row === undefined) return undefined;
+  // The balance of then, because a refill can have had another size.
+  const beads = row.balance_after === null ? FILLS_UP_TO : toNumber(row.balance_after);
+  return { added: toNumber(row.amount), beads, transactionId: row.transaction_id };
 }
 
 /** The first reason against a refill, in the order of the contract. */

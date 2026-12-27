@@ -215,7 +215,7 @@ export function paidSession(gameId: string, fields: Partial<GameSession> = {}): 
 }
 
 function describeWallet(beads: number): Wallet {
-  const refill = { state: "balance_sufficient", belowBeads: 10, fillsUpTo: 100, nextAt: null };
+  const refill = { state: "balance_sufficient", belowBeads: 10, fillsUpTo: 500, nextAt: null };
   return walletSchema.parse({ beads, stitches: 0, refill });
 }
 

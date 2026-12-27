@@ -20,7 +20,7 @@ pnpm dev
 
 ## By hand
 
-1. Give a player 2000 stitches with a correction, and open `/wallet`. The section shows 5 beads for 100 stitches, 10 000 left today, and 2000 as the largest amount.
+1. Give a player 2000 stitches with a correction, and open `/wallet`. The section shows 5 beads for 100 stitches, 5000 left today, and 2000 as the largest amount.
 2. Choose 500. The preview says 25 beads, and both balances afterwards. It feels immediate.
 3. Read the comparison: a common item costs 1500 stitches, which are 75 beads here.
 4. Confirm. The dialog says that it cannot be undone. Afterwards both balances and the history have changed, and 9500 are left today.

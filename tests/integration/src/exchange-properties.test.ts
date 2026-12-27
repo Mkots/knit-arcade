@@ -63,7 +63,7 @@ function expectAnswer(expected: Expected, order: Order, day: string): string {
   }
   if (beads * 20 !== stitches) return "quote_outdated";
   const exchanged = (expected.perDay.get(day) ?? 0) + stitches;
-  if (exchanged > 10_000) return "exchange_limit_reached";
+  if (exchanged > 5000) return "exchange_limit_reached";
   if (stitches > expected.stitches) return "insufficient_balance";
   expected.stitches -= stitches;
   expected.beads += beads;
@@ -111,7 +111,7 @@ async function play(requests: readonly Request[]): Promise<void> {
   expect(await findBreaches(platform.database, [player])).toEqual([]);
 }
 
-// [test:currency-exchange/sc-002#1]
+// [test:currency-exchange/sc-002#2]
 it(
   `leaves 20 stitches for each bead after ${SEQUENCES * REQUESTS} random requests`,
   async () => {
