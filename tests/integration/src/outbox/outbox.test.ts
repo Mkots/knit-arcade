@@ -495,6 +495,8 @@ describe("Several processes", () => {
     await isHandling;
     // What follows for the same account has to wait as well.
     await settle(slow, accountId);
+    // Its other places would look for work too. Whatever comes now is for the fast one, and the slow delivery goes on.
+    const slowEnds = slow.stop();
 
     clock.advance(3600 * SECOND);
     const handled: (string | null)[] = [];
@@ -505,6 +507,7 @@ describe("Several processes", () => {
     await eventually(() => expect(handled).toEqual([other]));
 
     goOn();
+    await slowEnds;
     await untilNothingIsPending();
     const effects = await readEffects(database, "statistics");
     const events = await readEvents();

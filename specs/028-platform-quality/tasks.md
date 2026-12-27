@@ -94,7 +94,7 @@ stays with that feature.
 - [x] T034 [US3] Write measures, limits and report in tests/simulation/src/measures.ts, tests/simulation/src/limits.ts and tests/simulation/src/report.ts (`req:platform-quality/fr-019#1`) (tag)
 - [x] T035 [US3] Write changed numbers and exploitations in tests/simulation/src/variants.ts (`req:platform-quality/fr-020#1`) (tag)
 - [x] T036 [US3] Run seeds and variants in worker threads in tests/simulation/src/worker.ts and tests/simulation/src/main.ts
-- [ ] T037 [US3] Run the full simulation once, and report each broken limit to the owner without changing a limit or a number
+- [x] T037 [US3] Run the full simulation once, and report each broken limit to the owner without changing a limit or a number
 
 - [ ] T063 [US3] Propose one changed number with its effect for each broken limit or paying exploitation in docs/design/economy.md. After the decision of the owner, change the requirement of the feature that owns the number with its revision, its code and its tests, let docs/design/economy.md follow, and run the full simulation again until every limit is met or accepted by the owner (depends on T037) (`req:platform-quality/fr-019#1`, `req:platform-quality/fr-020#1`)
 

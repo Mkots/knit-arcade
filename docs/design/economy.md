@@ -3,8 +3,9 @@
 The numbers of the virtual economy, why they were chosen, and what follows from them. Each rule is owned by one requirement, named in the
 column **Owner**. If this page and the requirement differ, the requirement is right and this page has a defect.
 
-> **All values are hypotheses.** They were checked by hand on this page. No simulation ran yet. The
-> [quality specification](../../specs/028-platform-quality/spec.md) plans the simulations, their acceptance criteria and the corrections.
+> **All values are hypotheses.** They were checked by hand on this page and with one full simulation, which broke two limits. The
+> [proposed corrections](#proposed-corrections) wait for a decision of the owner. The
+> [quality specification](../../specs/028-platform-quality/spec.md) owns the limits.
 
 Everything here was chosen by the design and not by the owner, except where a line says "owner".
 
@@ -133,6 +134,46 @@ attempt is converted, then everything is added.
 
 The pool is `4 × 100 = 400`. The stakes, the payouts and the entry are three separate flows: D has the largest payout and no prize. C wins with three modest
 attempts, which shows the effect of the number of attempts.
+
+## Proposed corrections
+
+**Proposed, not decided.** The values above stay in force until the owner decides.
+
+The full simulation ran on 2026-12-27 at commit `b94c21c` with 10 000 players, four seasons and ten seeds. The first season only fills the
+model, so each measure has 30 values. Two limits broke, and every other one was met. No exploitation paid.
+
+| Broken limit | Result | Cause |
+|---|---|---|
+| Heavy players can play in at least 95 % of the cases in which they want to | 90.7 to 92.7 %, missed in 30 of 30 | Those with less skill run out of beads, and 100 beads a day are soon spent |
+| The supply grows by at most 1000 beads for each active player in a season | 875 to 1051, missed in 9 of 30 | Optimizers are 2 % of the players and cause about 600 of the 975 beads of the mean |
+
+One number is proposed for each. The effect of a number alone comes from a shorter run with the seed that had the largest growth, over the same seasons:
+
+| Number | Today | Proposed | Heavy players can play | Growth of the supply |
+|---|---|---|---|---|
+| None changed | | | 91 to 92 % | 981 to 1051 |
+| E06, daily refill up to | 100 beads | 500 beads | **99.9 %** | 991 to 1052 |
+| E12, exchange on a day at most | 10 000 stitches | 5000 stitches | 91 to 92 % | **894 to 963** |
+
+**Both together** met every limit in a full run with all ten seeds: heavy players can play in 99.8 to 100 % of the cases, and the supply grows by 800 to 965
+beads. Provoking failures and emptying the balance for the refill still gain nothing. This run used a copy of the simulation with the two numbers changed, so it is a
+forecast and no evidence. The evidence is the full simulation after the change.
+
+What stays tight with both:
+
+- Heavy players reach a median level of 52 to 55, and 55 is the limit.
+- A payout or a performance that is 20 % higher lets the supply grow by about 2200 to 2400 beads. A better balance of the games matters more than either number.
+- Beads of a level or a rate of the exchange that are 20 % higher break the limit of growth by less than 2 %.
+
+Alternatives that were tried with the same seed:
+
+| Refill up to | Exchange at most | Result |
+|---|---|---|
+| 200 beads | 5000 stitches | Meets every limit with the numbers as they are. With a payout that is 20 % lower, a refill of 200 lets heavy players play in only about 81 % of the cases, and the simulation fails |
+| 300 beads | 3000 stitches | The same, with about 91 % for a refill of 300 |
+| 500 beads | 3000 stitches | Meets every limit, with a growth of 758 to 821 beads. It takes more from players who save stitches for the exchange than the limit needs |
+
+The lower payout was tried with refills of 200 and 300 beads and the exchange limit of today.
 
 ## Known weaknesses
 
