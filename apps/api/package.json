@@ -8,6 +8,7 @@
     "./administration": "./src/modules/administration/index.ts",
     "./app": "./src/app.ts",
     "./content": "./src/modules/content/index.ts",
+    "./daily-quests": "./src/modules/daily-quests/index.ts",
     "./daily-rewards": "./src/modules/daily-rewards/index.ts",
     "./exchange": "./src/modules/exchange/index.ts",
     "./game-catalog": "./src/modules/game-catalog/index.ts",

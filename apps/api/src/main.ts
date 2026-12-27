@@ -20,6 +20,7 @@ import {
   requirePartOpen,
   startRetention,
 } from "./modules/administration/index.ts";
+import { createDailyQuests } from "./modules/daily-quests/index.ts";
 import { createDailyRewards } from "./modules/daily-rewards/index.ts";
 import { createExchange } from "./modules/exchange/index.ts";
 import { createGameSessions, hasOpenSessions } from "./modules/game-sessions/index.ts";
@@ -152,6 +153,18 @@ const progression = createProgression({
   presentItem: (item, locale) => presentItem(item, config, locale),
 });
 for (const consumer of progression.consumers) outbox.subscribe(consumer);
+const dailyQuests = createDailyQuests({
+  database,
+  clock,
+  logger,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  lockAccount: (tx, accountId) => identity.accounts.lockAccount(tx, accountId),
+  publishedGames: (tx) => gameCatalog.publishedGames(tx),
+  gameTitles: gameCatalog.gameTitles,
+  grantBundle: dailyRewards.grantBundle,
+  awardXp: progression.awardXp,
+});
+for (const consumer of dailyQuests.consumers) outbox.subscribe(consumer);
 const gameSessions = createGameSessions({
   database,
   clock,
@@ -241,6 +254,7 @@ const app = createApp({
       playerProfile.routes,
       dailyRewards.routes,
       progression.routes,
+      dailyQuests.routes,
       createSeasonRoutes({ database, clock }),
     ],
   },
@@ -271,6 +285,7 @@ booksCheck.start();
 gameSessions.start();
 content.start();
 const retention = startRetention({ database, clock, logger });
+const questRemoval = dailyQuests.start();
 void applyShippedDefinitions({ database, clock, logger }, kinds);
 void gameCatalog.warnAboutUntrustedGames();
 
@@ -288,6 +303,7 @@ const shutdown = createShutdown({
     booksCheck.stop,
     () => Promise.resolve(content.stop()),
     retention.stop,
+    questRemoval.stop,
     () => database.destroy(),
     () => {
       valkey.disconnect();
