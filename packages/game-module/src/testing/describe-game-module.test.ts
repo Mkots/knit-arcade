@@ -1,5 +1,5 @@
 import * as fc from "fast-check";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import type { GameModule } from "../module.ts";
@@ -80,7 +80,9 @@ async function findBrokenRules(module: Dice): Promise<string[]> {
 }
 
 // [test:game-server/fr-003#1]
-describeGameModule(dice, player);
+describe("The same seed and commands give the same result, and every other rule holds", () => {
+  describeGameModule(dice, player);
+});
 
 // [test:game-server/fr-003-broken#1]
 it.each<[string, Partial<Dice>, string]>([
