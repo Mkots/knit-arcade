@@ -43,6 +43,7 @@ export function createPhasesReporter(): Reporter {
       const lines = (await readFile(PHASES_FILE, "utf8").catch(() => "")).split("\n");
       const phases = lines.filter(Boolean).map((line) => phaseSchema.parse(JSON.parse(line)));
       const table = renderPhases([...phases, ...modules.flatMap(readModule)]);
+      console.log(table);
       await appendFile(summary, `### Slowest phases of the infrastructure tests\n\n${table}`);
     },
   };
