@@ -38,7 +38,7 @@ export function createStatus(askToLeave: () => void): Status {
       setText(time.name, texts.time);
       setText(score.name, texts.score);
       setText(leave, texts.leave);
-      leave.hidden = !isPlaying;
+      leave.classList.toggle("absent", !isPlaying);
       list.hidden = view === undefined;
       if (view === undefined) return;
       setText(livesText, String(view.lives));

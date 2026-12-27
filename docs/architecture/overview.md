@@ -121,6 +121,10 @@ have the details.
 Memory Grid is the first game. Its client in `games/memory-grid` draws the last view that it got and sends the numbers of selected cards. Its rules in
 `games/memory-grid/server` never send the motif of a closed card. `pnpm --filter @knit-arcade/memory-grid demo` plays it without the platform.
 
+Meteor Rush in `games/meteor-rush` draws with Phaser between the two latest views, and knows only two commands: a target for the ship, and a stop. Its rules in
+`games/meteor-rush/server` move everything in steps of 50 milliseconds. Texts, buttons and questions are elements of the page above the field. The rules also export
+`./reference-players`, three programs that play at different levels of skill.
+
 [games/README.md](../../games/README.md) says how to add one.
 
 ## Designed and not built

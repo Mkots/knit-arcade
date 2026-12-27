@@ -19,6 +19,7 @@ const releaseSchema = z.object({
     web: applicationSchema,
     sandbox: applicationSchema,
     "memory-grid": applicationSchema.optional(),
+    "meteor-rush": applicationSchema.optional(),
     ui: applicationSchema,
     jobs: applicationSchema,
   } satisfies Record<ApplicationName, z.ZodType>),

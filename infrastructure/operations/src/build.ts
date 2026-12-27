@@ -64,6 +64,14 @@ const RECIPES: Readonly<Record<ApplicationName, Recipe>> = {
     files: [`${SCRIPTS}/publish.sh`],
     environment: { VITE_TRUSTED_HOST_ORIGINS: "https://knit-arcade.win" },
   },
+  "meteor-rush": {
+    workspace: "@knit-arcade/meteor-rush",
+    dockerfile: "static.Dockerfile",
+    context: "games/meteor-rush/dist",
+    options: staticOptions("meteor-rush"),
+    files: [`${SCRIPTS}/publish.sh`],
+    environment: { VITE_TRUSTED_HOST_ORIGINS: "https://knit-arcade.win" },
+  },
   ui: {
     workspace: "@knit-arcade/ui",
     dockerfile: "static.Dockerfile",

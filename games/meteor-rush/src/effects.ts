@@ -26,6 +26,11 @@ export const SHAKE = 4;
 /** A protected ship blinks twice in a second. */
 const BLINK_MS = 250;
 
+/** Whether a protected ship is pale at this time. */
+export function isFadedAt(now: number): boolean {
+  return Math.floor(now / BLINK_MS) % 2 === 1;
+}
+
 /** Shaking, sparks, the moving sky and blinking. With reduced motion there is none of it, and the seam around the ship is enough. */
 // [impl:meteor-rush/fr-016#1]
 export function createEffects(scene: Phaser.Scene, scale: number): Effects {
@@ -46,7 +51,7 @@ export function createEffects(scene: Phaser.Scene, scale: number): Effects {
   return {
     animate: ({ sky, ship, isProtected, stones }, now) => {
       sky.tilePositionY = isReduced ? 0 : -now * SKY_SPEED;
-      const isFaded = isProtected && !isReduced && Math.floor(now / BLINK_MS) % 2 === 1;
+      const isFaded = isProtected && !isReduced && isFadedAt(now);
       ship.setAlpha(isFaded ? 0.4 : 1);
       // Each stone lies differently, so that a wave does not look like a pattern.
       for (const [id, stone] of stones) {

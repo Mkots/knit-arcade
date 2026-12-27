@@ -32,6 +32,10 @@ const answers: Readonly<Record<string, RequestListener>> = {
     response
       .setHeader("content-security-policy", `frame-ancestors ${PLATFORM}`)
       .end("<title>Memory Grid</title>"),
+  "meteor.knit-arcade.win": (_, response) =>
+    response
+      .setHeader("content-security-policy", `frame-ancestors ${PLATFORM}`)
+      .end("<title>Meteor Rush</title>"),
   "ui.knit-arcade.win": (_, response) =>
     response.setHeader("content-security-policy", "frame-ancestors 'none'").end(),
 };
@@ -135,6 +139,7 @@ describe("The check of production", () => {
       // Without the header, any page could embed them.
       "sandbox.knit-arcade.win": (_, response) => response.end(),
       "memory.knit-arcade.win": (_, response) => response.end(),
+      "meteor.knit-arcade.win": (_, response) => response.end(),
       "ui.knit-arcade.win": (_, response) => response.end(),
     };
     const failed = await check({ isPortOpen: async (_, port) => port === 5432 });
@@ -148,6 +153,7 @@ describe("The check of production", () => {
       "error tracking",
       "game sandbox",
       "Memory Grid",
+      "Meteor Rush",
       "component catalog",
       "private ports",
     ]);

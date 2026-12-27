@@ -51,6 +51,7 @@ p,
 dl,
 dd {
   margin: 0;
+  text-wrap: balance;
 }
 
 :focus-visible {
@@ -115,6 +116,11 @@ dd {
     stroke: var(--seam);
     stroke-dasharray: 4 3;
   }
+}
+
+/* Its place stays, so that the numbers do not jump. */
+.status button.absent {
+  visibility: hidden;
 }
 
 .stage {

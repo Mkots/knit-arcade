@@ -57,7 +57,9 @@ function render(): void {
   field.classList.toggle("dimmed", state.phase !== "playing");
   status.show(state.view, isPlaying && !state.isAskedToLeave, texts);
   guide.show(!state.hasSteered && ["loading", "playing"].includes(state.phase), texts);
+  const hadFocus = panel.element.contains(document.activeElement);
   panel.show(describePanel(state, texts, timer.now()));
+  if (hadFocus && panel.element.hidden) field.focus();
 }
 
 function choose(choice: Choice): void {

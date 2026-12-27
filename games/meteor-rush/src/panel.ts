@@ -61,7 +61,11 @@ export function createPanel(choose: (choice: Choice) => void): Panel {
     });
     const hadFocus = buttons.contains(document.activeElement);
     for (const button of existing) if (!wanted.includes(button)) button.remove();
-    for (const button of wanted) if (!buttons.contains(button)) buttons.append(button);
+    for (const [index, button] of wanted.entries()) {
+      // A button that moves loses the focus, so only those move that have to.
+      const present = buttons.children[index] ?? null;
+      if (present !== button) buttons.insertBefore(button, present);
+    }
     if (hadFocus && !buttons.contains(document.activeElement)) title.focus();
   };
   const showLines = (content: PanelContent): void => {

@@ -12,5 +12,12 @@
     "entryUrl": "http://localhost:4102/",
     "protocolVersions": [1],
     "capabilities": ["play", "purchases", "progress", "preferences"]
+  },
+  {
+    "id": "meteor-rush",
+    "title": "Meteor Rush",
+    "entryUrl": "http://localhost:4101/",
+    "protocolVersions": [1],
+    "capabilities": ["play", "purchases", "preferences"]
   }
 ]
