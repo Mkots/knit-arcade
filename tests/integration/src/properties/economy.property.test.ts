@@ -14,8 +14,8 @@ import {
   startCourse,
 } from "./operations.ts";
 
-/** Each case has some months for itself, because seasons and tournaments end for everybody. No sequence lasts longer. */
-const MONTHS = 4;
+/** Each case has two months for itself, because seasons and tournaments end for everybody. */
+const MONTHS = 2;
 const FIRST_YEAR = 2030;
 /** After so many cases, the arcade begins anew. So its tables stay small, and its years stay possible. */
 const CASES_TOGETHER = 100;
@@ -29,7 +29,8 @@ beforeAll(async () => {
 afterAll(() => arcade[Symbol.asyncDispose]());
 
 async function startCase(instant: Date): Promise<void> {
-  if (cases >= CASES_TOGETHER) {
+  // Hardly any sequence waits so long that it reaches the months of the next one.
+  if (cases >= CASES_TOGETHER || arcade.clock().getTime() > Date.UTC(FIRST_YEAR, MONTHS * cases)) {
     await arcade.reset();
     cases = 0;
   }
