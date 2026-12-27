@@ -3,4 +3,67 @@
  * Please do not edit it manually.
  */
 
-export interface DB {}
+import type { ColumnType } from "kysely";
+
+export type Json = JsonValue;
+
+export type JsonArray = JsonValue[];
+
+export type JsonObject = {
+  [x: string]: JsonValue | undefined;
+};
+
+export type JsonPrimitive = boolean | number | string | null;
+
+export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
+
+export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface PlatformAdminAuditEntry {
+  action: string;
+  administrator_id: string;
+  administrator_name: string;
+  at: Timestamp;
+  details: Json;
+  id: string;
+  reason: string | null;
+  reason_erased_at: Timestamp | null;
+  result: string;
+  target_id: string | null;
+  target_type: string;
+}
+
+export interface PlatformAdminCommand {
+  administrator_id: string;
+  created_at: Timestamp;
+  key: string;
+  request_hash: Buffer;
+  response: Json;
+  status: number;
+}
+
+export interface PlatformDefinition {
+  accepted_at: Timestamp;
+  administrator_id: string | null;
+  administrator_name: string | null;
+  content_hash: Buffer;
+  document: Json | null;
+  id: string;
+  kind: string;
+  version: number;
+}
+
+export interface PlatformPartSwitch {
+  administrator_id: string;
+  changed_at: Timestamp;
+  open: boolean;
+  part: string;
+  reason: string;
+}
+
+export interface DB {
+  "platform.admin_audit_entry": PlatformAdminAuditEntry;
+  "platform.admin_command": PlatformAdminCommand;
+  "platform.definition": PlatformDefinition;
+  "platform.part_switch": PlatformPartSwitch;
+}
