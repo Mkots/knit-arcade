@@ -13,7 +13,9 @@ Checked on 2026-12-27 with `npm view` and the documentation of the projects. Not
 - **Decision**: a program for Node.js in `tests/load` with `ws` as the client, as in ADR-0036.
 - **Rationale**: the players use the schemas of the play protocol and the programs that play the games. `ws` can set the header `Origin`, which the Game Server demands, and 022 brings it anyway.
 - **Alternatives**: k6 and Autocannon, see ADR-0036. Real browsers for 100 players need more processors than the server that is tested.
-- **Assumption**: one process with two worker threads sends 440 commands a second in time. If not, the run is invalid and says so.
+- **Checked**: one process without worker threads is enough. In a rehearsal with all players on a Mac with 12 processors, 99.7 percent of the commands left within 50 ms. If a computer is too slow, the run is invalid and says so.
+- **Checked**: Kiri as the Docker of a Mac accepts `cpuset` and ignores it. So the program reads the processors and the memory from the kernel inside of each service, and a virtual machine for Docker needs exactly four processors.
+- **Lengths of sessions**: the games as built are shorter than FR-006 assumes: 62, 58 and 79 seconds instead of 75, 100 and 240. The players of the load test wait more often than people, so that the mean lengths are those of the requirement.
 
 ## Pages: lighthouse 13.9.1
 
@@ -27,7 +29,7 @@ Checked on 2026-12-27 with `npm view` and the documentation of the projects. Not
 
 - **Decision**: read the list of scripts for each route that the build of TanStack Start leaves for the server, compress each file with gzip, and add the sizes. The list has the entry, the route and all their static imports, and the server puts exactly these into a page.
 - **Rationale**: exact, without a browser, in seconds. `srvx` compresses static files itself, with Brotli if the browser accepts it, so gzip is an upper estimate.
-- **Open**: HTML that is rendered on the server is not compressed today, neither by `srvx` nor by a setting in this repository. The laboratory measures the application as it is, so this shows up there.
+- **HTML**: `srvx` does not compress what is rendered on the server, so the web application does it itself.
 
 ## Field: web-vitals 6.2.3
 
