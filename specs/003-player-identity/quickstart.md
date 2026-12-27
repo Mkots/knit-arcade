@@ -5,6 +5,7 @@
 ```sh
 pnpm install
 cp .env.example .env     # new: GATEWAY_KEY, API_INTERNAL_URL, SMTP_URL, MAIL_FROM, with values for local use
+pnpm tickets:keys        # its first two lines belong into .env, and GAME_SERVER_CREDENTIAL needs 32 random characters
 pnpm infra:up            # PostgreSQL, Valkey and Mailpit
 pnpm db:migrate
 pnpm dev
