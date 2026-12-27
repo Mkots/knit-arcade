@@ -139,7 +139,6 @@ const find = (lines: readonly string[], layer: string) =>
   lines.find((line) => line.includes(`  ${layer}: `));
 
 describe("The evidence for a release", () => {
-  // [test:platform-quality/fr-001#1]
   it("is complete if each layer has a passed result for the commit", async () => {
     await using repository = await createRepository();
     await repository.passAll();
@@ -158,7 +157,6 @@ describe("The evidence for a release", () => {
     expect(exitCode).toBe(0);
   });
 
-  // [test:platform-quality/fr-001-missing#1]
   it("fails if a run stopped without a report, or never began", async () => {
     await using repository = await createRepository();
     await repository.passAll();
@@ -171,7 +169,6 @@ describe("The evidence for a release", () => {
     expect(exitCode).toBe(1);
   });
 
-  // [test:platform-quality/fr-001-outdated#1]
   it("does not count a result after something that it checked has changed", async () => {
     await using repository = await createRepository([]);
     await repository.passAll();

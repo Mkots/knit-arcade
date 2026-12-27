@@ -68,7 +68,6 @@ const takeOver = async (collection: string) =>
   takenOverSchema.parse((await mara.write("POST", `/${collection}/take-over`)).body).takenOver;
 
 describe("the kinds of documents", () => {
-  // [test:content-management/fr-012#1]
   it.each([...documentKinds, itemKind])(
     "of $slug can be taken over, edited and published",
     async ({ kind, slug, onlyId }) => {
@@ -108,7 +107,6 @@ describe("the kinds of documents", () => {
     expect(other.status).toBeGreaterThanOrEqual(400);
   });
 
-  // [test:content-management/fr-012-shipped#1]
   it("keep the picture of a shipped item until another one is chosen", async () => {
     const document = { name: "Cap", rarity: "common", picture: shippedPicture };
     await caller.publish("item", shippedId, 1, document);

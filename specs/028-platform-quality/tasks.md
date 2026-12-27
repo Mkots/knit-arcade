@@ -151,3 +151,14 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 ## Smallest useful delivery
 
 Phases 1 and 2 with story 1 for the wallet and the game sessions. After that, each rule of value is checked from its first day.
+
+## Tags that are still to be set
+
+The evidence for a release exists, but nothing runs at night yet, and the layers for load, simulation and pages have no runs. The tags of FR-001 follow with T053:
+
+| Tag | Place |
+|---|---|
+| `impl:platform-quality/fr-001` | `judgeLayers` in tests/evidence/src/evidence.ts |
+| `test:platform-quality/fr-001` | "is complete if each layer has a passed result for the commit" in tests/tooling/src/evidence.test.ts |
+| `test:platform-quality/fr-001-missing` | "fails if a run stopped without a report, or never began" in tests/tooling/src/evidence.test.ts |
+| `test:platform-quality/fr-001-outdated` | "does not count a result after something that it checked has changed" in tests/tooling/src/evidence.test.ts |
