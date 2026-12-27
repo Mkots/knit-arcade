@@ -37,11 +37,11 @@ export function createInterruption(arcade: string) {
     /** Lies on the board. */
     ribbon,
     show: (state: ClientState, texts: Texts): void => {
-      const sentence = describeWaiting(state, texts);
+      const sentence = describeWaiting(state.screen, texts);
       waiting.hidden = sentence === "";
       write(text, sentence);
       write(link, texts.toArcade);
-      link.hidden = !(state.screen === "unreachable" && state.reason === "not_embedded");
+      link.hidden = state.screen !== "not_embedded";
       ribbon.hidden = state.screen !== "paused";
       write(title, texts.paused);
       write(detail, texts.pausedDetail);

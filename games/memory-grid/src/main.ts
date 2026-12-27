@@ -1,9 +1,4 @@
-import {
-  connectToHost,
-  type GameConnection,
-  GameSdkError,
-  type Play,
-} from "@knit-arcade/game-sdk";
+import { connectToHost, type GameConnection, GameSdkError, type Play } from "@knit-arcade/game-sdk";
 import {
   MEMORY_GRID_VERSION,
   type MemoryGridCommand,
@@ -73,13 +68,12 @@ try {
   await play.ready(MEMORY_GRID_VERSION);
 } catch (error) {
   // Without a session, only the page knows why nothing starts, and says so.
-  if (state.screen !== "loading") dispatch({ type: "unreachable", reason: findReason(error) });
+  if (state.screen !== "loading") dispatch({ type: "unreachable", isEmbedded: !isOutside(error) });
 }
 
-function findReason(error: unknown): "not_embedded" | "failed" {
-  const isOutside =
-    error instanceof GameSdkError && ["not_embedded", "untrusted_host"].includes(error.code);
-  return isOutside ? "not_embedded" : "failed";
+/** Whether no page of the platform is around the game. */
+function isOutside(error: unknown): boolean {
+  return error instanceof GameSdkError && ["not_embedded", "untrusted_host"].includes(error.code);
 }
 
 function listen(play: Play): void {
@@ -116,7 +110,7 @@ function render(): void {
   board.show(state, texts);
   const hadFocus = panel.element.contains(document.activeElement);
   panel.show(state, texts);
-  isFocusLost ||= hadFocus && panel.element.hidden;
+  isFocusLost ||= hadFocus && panel.element.childElementCount === 0;
   if (isFocusLost && state.screen === "playing") {
     board.focus();
     isFocusLost = false;
@@ -133,14 +127,7 @@ function describePanel(shown: ClientState): PanelContent | undefined {
     purchases: connection?.purchases,
     getReady: () => play.ready(MEMORY_GRID_VERSION),
   };
-  switch (shown.screen) {
-    case "offered":
-      return createOffer(shown, tools);
-    case "ended":
-      return createResult(shown, tools);
-    case "lost":
-      return createLostNotice(shown, tools);
-    default:
-      return undefined;
-  }
+  if (shown.screen === "offered") return createOffer(shown, tools);
+  if (shown.screen === "ended") return createResult(shown, tools);
+  return shown.screen === "lost" ? createLostNotice(shown, tools) : undefined;
 }

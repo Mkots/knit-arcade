@@ -12,7 +12,9 @@ interface Attempt {
 /** What the game shows. It only changes with what the platform says. */
 export type ClientState =
   | { readonly screen: "connecting" }
-  | { readonly screen: "unreachable"; readonly reason: "not_embedded" | "failed" }
+  /** There is no page of the platform around the game. */
+  | { readonly screen: "not_embedded" }
+  | { readonly screen: "not_connected" }
   /** Client and server do not understand each other. Nothing follows. */
   | { readonly screen: "outdated" }
   | { readonly screen: "closed" }
@@ -30,7 +32,7 @@ export type ClientState =
 
 export type ClientEvent =
   | { readonly type: "connected" }
-  | { readonly type: "unreachable"; readonly reason: "not_embedded" | "failed" }
+  | { readonly type: "unreachable"; readonly isEmbedded: boolean }
   | { readonly type: "closed" }
   | { readonly type: "started"; readonly payload: PlayEventPayload<"started"> }
   | { readonly type: "state"; readonly payload: PlayEventPayload<"state"> }
@@ -51,7 +53,7 @@ export function follow(state: ClientState, event: ClientEvent): ClientState {
     case "connected":
       return { screen: "loading", mode: undefined, resumed: false };
     case "unreachable":
-      return { screen: "unreachable", reason: event.reason };
+      return { screen: event.isEmbedded ? "not_connected" : "not_embedded" };
     case "closed":
       return { screen: "closed" };
     case "started":
@@ -59,16 +61,22 @@ export function follow(state: ClientState, event: ClientEvent): ClientState {
     case "state":
       return followView(state, event.payload.view);
     case "paused":
-      return state.screen === "playing" || state.screen === "offered"
-        ? { screen: "paused", mode: state.mode, view: state.view }
-        : state;
     case "offered":
-      return state.screen === "playing"
-        ? { ...state, screen: "offered", remainingMs: event.payload.remainingMs }
-        : state;
+      return followStop(state, event);
     case "ended":
       return followEnd(state, event.payload);
   }
+}
+
+/** The attempt stands still. */
+function followStop(
+  state: ClientState,
+  event: Extract<ClientEvent, { type: "paused" | "offered" }>,
+): ClientState {
+  if (state.screen !== "playing" && state.screen !== "offered") return state;
+  const { mode, view } = state;
+  if (event.type === "paused") return { screen: "paused", mode, view };
+  return { screen: "offered", mode, view, remainingMs: event.payload.remainingMs };
 }
 
 function followView(state: ClientState, content: unknown): ClientState {
@@ -79,10 +87,7 @@ function followView(state: ClientState, content: unknown): ClientState {
   return { screen: "playing", mode: state.mode, view: view.data };
 }
 
-function followEnd(
-  state: ClientState,
-  { outcome, score }: PlayEventPayload<"ended">,
-): ClientState {
+function followEnd(state: ClientState, { outcome, score }: PlayEventPayload<"ended">): ClientState {
   if (!("mode" in state) || state.mode === undefined) return state;
   if (state.screen === "ended" || state.screen === "lost") return state;
   const { mode } = state;

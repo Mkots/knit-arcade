@@ -6,7 +6,7 @@ import type { Texts } from "./texts/index.ts";
 type Reason = Extract<PurchaseResult, { status: "declined" }>["reason"];
 
 /** What an answer means for the player: a text, and whether asking again makes sense. */
-export interface Explanation {
+interface Explanation {
   readonly text: string;
   readonly canAskAgain: boolean;
 }

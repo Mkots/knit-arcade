@@ -7,7 +7,7 @@ import type { Texts } from "./texts/index.ts";
 const LITTLE_TIME = 10;
 const FEW_MISMATCHES = 2;
 
-export function formatTime(seconds: number): string {
+function formatTime(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 

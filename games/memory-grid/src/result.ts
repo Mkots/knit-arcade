@@ -16,13 +16,6 @@ export function createResult(state: Ended, tools: PanelTools): PanelContent {
   const pairPoints = view.pairs * PAIR_POINTS;
   const isComplete = view.pairs === PAIRS;
   const left = Math.max(0, view.allowance - view.mismatches);
-  const part = (name: string, points: number): Node =>
-    create(
-      "div",
-      { class: "part" },
-      create("dt", { text: name }),
-      create("dd", { text: String(points) }),
-    );
   return {
     title: titleOfEnd(state, texts),
     body: [
@@ -58,4 +51,13 @@ function offerExtraAttempt({ texts, purchases }: PanelTools): Node[] {
     texts,
   });
   return [answer, create("div", { class: "actions" }, button)];
+}
+
+function part(name: string, points: number): Node {
+  return create(
+    "div",
+    { class: "part" },
+    create("dt", { text: name }),
+    create("dd", { text: String(points) }),
+  );
 }

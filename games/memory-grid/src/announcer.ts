@@ -16,6 +16,7 @@ export const HIGHEST_AFTER_CONTINUE = PAIRS * PAIR_POINTS;
 /** What a screen reader says about a change. Empty if there is nothing new. */
 export function describeChange(previous: ClientState, next: ClientState, texts: Texts): string {
   if (previous === next) return "";
+  if (!("view" in next)) return describeWaiting(next.screen, texts);
   switch (next.screen) {
     case "playing":
       return describePlaying(previous, next, texts);
@@ -26,39 +27,25 @@ export function describeChange(previous: ClientState, next: ClientState, texts: 
       return texts.offerAnnounced(next.view.score, HIGHEST_AFTER_CONTINUE, seconds);
     }
     case "ended":
-      return `${titleOfEnd(next, texts)} ${texts.resultScore(next.score)}.`;
+      return `${titleOfEnd(next, texts)}. ${texts.resultScore(next.score)}.`;
     case "lost":
       return `${texts.lostTitle}. ${next.mode === "demo" ? texts.lostDemo : texts.lostPaid}`;
-    default:
-      return describeWaiting(next, texts);
   }
 }
 
-/** What is shown instead of a board. */
-export function describeWaiting(state: ClientState, texts: Texts): string {
-  switch (state.screen) {
-    case "connecting":
-      return texts.connecting;
-    case "loading":
-      return texts.loading;
-    case "unreachable":
-      return state.reason === "not_embedded" ? texts.notEmbedded : texts.notConnected;
-    case "outdated":
-      return texts.outdated;
-    case "closed":
-      return texts.closed;
-    default:
-      return "";
-  }
+/** What is shown instead of a board. Empty if there is one. */
+export function describeWaiting(screen: ClientState["screen"], texts: Texts): string {
+  const sentences: Partial<Record<ClientState["screen"], string>> = texts.waiting;
+  return sentences[screen] ?? "";
 }
 
-/** Why the attempt is over, as a sentence. */
+/** Why the attempt is over. */
 export function titleOfEnd(
   { outcome, view }: Extract<ClientState, { screen: "ended" }>,
   texts: Texts,
 ): string {
-  if (outcome === "defeated" && view.remainingSeconds === 0) return `${texts.timeIsUp}.`;
-  return outcome === "completed" ? texts.outcomes.completed : `${texts.outcomes[outcome]}.`;
+  const isTimeOver = outcome === "defeated" && view.remainingSeconds === 0;
+  return isTimeOver ? texts.timeIsUp : texts.outcomes[outcome];
 }
 
 function describePlaying(previous: ClientState, { view }: Playing, texts: Texts): string {

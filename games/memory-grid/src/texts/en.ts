@@ -1,5 +1,6 @@
 import type { ClientState } from "../client-state.ts";
 
+type Waiting = Exclude<ClientState, { view: unknown }>["screen"];
 type Outcome = Extract<ClientState, { screen: "ended" }>["outcome"];
 
 const seconds = (count: number): string => (count === 1 ? "1 second" : `${count} seconds`);
@@ -20,13 +21,15 @@ export const en = {
     sheep: "Sheep",
   },
 
-  connecting: "Connecting to the arcade…",
-  loading: "The cards are being dealt…",
-  notEmbedded: "Memory Grid is played inside of Knit Arcade.",
+  waiting: {
+    connecting: "Connecting to the arcade…",
+    loading: "The cards are being dealt…",
+    not_embedded: "Memory Grid is played inside of Knit Arcade.",
+    not_connected: "The game cannot reach the arcade. Load the page again to try once more.",
+    outdated: "This version of the game is out of date. Load the page again to go on.",
+    closed: "The game is closed.",
+  } satisfies Record<Waiting, string>,
   toArcade: "Go to Knit Arcade",
-  notConnected: "The game cannot reach the arcade. Load the page again to try once more.",
-  outdated: "This version of the game is out of date. Load the page again to go on.",
-  closed: "The game is closed.",
 
   pairs: "Pairs",
   mismatchesLeft: "Mismatches left",
@@ -42,7 +45,7 @@ export const en = {
   hintStart: "Open two cards. Equal ones are a pair.",
   hintOpened: "Now open its partner.",
   hintPair: "A pair! Open the next card.",
-  hintMismatch: "No match. Remember both, and open the next card.",
+  hintMismatch: "No match. Open the next card.",
 
   dealt: (left: number, time: number) =>
     `16 cards lie face down. ${mismatches(left)} and ${seconds(time)} are left.`,
@@ -67,7 +70,7 @@ export const en = {
   endAttempt: "End the attempt",
 
   outcomes: {
-    completed: "All pairs found!",
+    completed: "All pairs found",
     defeated: "Out of mismatches",
     abandoned: "The attempt was ended",
   } satisfies Record<Outcome, string>,

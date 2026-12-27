@@ -1,3 +1,5 @@
+import type { MemoryGridView } from "@knit-arcade/memory-grid-server/messages";
+
 import type { ClientState } from "./client-state.ts";
 
 type Sound = "opened" | "pair" | "mismatch" | "last-seconds" | "completed" | "lost";
@@ -39,13 +41,19 @@ export function findSound(previous: ClientState, next: ClientState): Sound | und
   if (next.screen === "ended") return next.outcome === "completed" ? "completed" : "lost";
   if (next.screen === "offered") return "lost";
   if (next.screen !== "playing" || previous.screen !== "playing") return undefined;
-  const { lastTurn, remainingSeconds, mismatches, allowance } = next.view;
-  if (lastTurn !== null && lastTurn.number !== previous.view.lastTurn?.number) {
-    // The end follows at once and has a sound of its own.
-    return mismatches >= allowance ? undefined : lastTurn.kind;
-  }
-  const isNear = remainingSeconds <= LAST_SECONDS && remainingSeconds > 0;
-  return isNear && previous.view.remainingSeconds > LAST_SECONDS ? "last-seconds" : undefined;
+  return findSoundOfTurn(previous.view, next.view) ?? findSoundOfTime(previous.view, next.view);
+}
+
+function findSoundOfTurn(previous: MemoryGridView, view: MemoryGridView): Sound | undefined {
+  const { lastTurn, mismatches, allowance } = view;
+  // The end follows its last turn at once, and has a sound of its own.
+  if (lastTurn?.number === previous.lastTurn?.number || mismatches >= allowance) return undefined;
+  return lastTurn?.kind;
+}
+
+function findSoundOfTime(previous: MemoryGridView, view: MemoryGridView): Sound | undefined {
+  const isNear = view.remainingSeconds <= LAST_SECONDS && view.remainingSeconds > 0;
+  return isNear && previous.remainingSeconds > LAST_SECONDS ? "last-seconds" : undefined;
 }
 
 /** Plays sounds after the first action of the player, because browsers demand it. */

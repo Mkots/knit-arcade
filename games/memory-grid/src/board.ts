@@ -14,7 +14,7 @@ export function describePosition(card: number, texts: Texts): string {
   return texts.position(Math.ceil(card / COLUMNS), ((card - 1) % COLUMNS) + 1);
 }
 
-export interface Board {
+interface Board {
   readonly element: HTMLElement;
   /** Shows what the server said last. */
   show(state: ClientState, texts: Texts): void;

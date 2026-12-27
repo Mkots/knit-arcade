@@ -26,8 +26,7 @@
   /* What the height leaves for four cards when the numbers are above them. */
   --card: clamp(56px, min((100vw - 48px) / 4, (100dvh - 190px) / 4), 128px);
 
-  font-family:
-    ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Nunito, system-ui, sans-serif;
+  font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Nunito, system-ui, sans-serif;
   font-size: 100%;
   line-height: 1.4;
 }
@@ -415,11 +414,17 @@ body {
     --card: clamp(56px, min((100vw - var(--aside) - 64px) / 4, (100dvh - 40px) / 4), 132px);
   }
 
+  body {
+    display: grid;
+    align-content: safe center;
+  }
+
   .game {
     grid-template-columns: auto minmax(0, var(--aside));
+    /* The last row takes what the board is higher than the numbers. */
     grid-template-rows: auto auto 1fr;
     gap: 12px 24px;
-    align-content: center;
+    min-height: 0;
   }
 
   .waiting {
@@ -429,7 +434,7 @@ body {
   .table {
     grid-row: 1 / span 3;
     grid-column: 1;
-    align-self: center;
+    align-self: start;
   }
 
   .status,
