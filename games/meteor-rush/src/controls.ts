@@ -7,7 +7,7 @@ export interface Timer {
   readonly after: (milliseconds: number, run: () => void) => void;
 }
 
-export interface Controls {
+interface Controls {
   /** Whether the key steers the ship, so that nothing else should happen with it. */
   readonly press: (code: string) => boolean;
   readonly release: (code: string) => void;

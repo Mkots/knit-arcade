@@ -22,6 +22,7 @@ beforeEach(async () => {
   config = {
     gameManifestsFile: path.join(directory, "games.json"),
     trustedGameOrigins: ["https://games.example"],
+    gameServerUrl: "wss://play.example",
   };
 });
 
@@ -39,8 +40,10 @@ it("finds a game that was registered after the last call", async () => {
   await register(yarn);
   expect(await findGame("yarn", config)).toEqual({
     status: "found",
+    source: "file",
     manifest: yarn,
     trustedOrigins: ["https://games.example"],
+    gameServerUrl: "wss://play.example",
   });
 });
 

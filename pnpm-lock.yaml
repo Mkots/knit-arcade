@@ -560,6 +560,31 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
+  apps/game-demo:
+    dependencies:
+      '@knit-arcade/game-host':
+        specifier: workspace:*
+        version: link:../../packages/game-host
+      '@knit-arcade/game-server':
+        specifier: workspace:*
+        version: link:../game-server
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
   apps/game-sandbox:
     dependencies:
       '@knit-arcade/error-reports':
@@ -602,6 +627,9 @@ importers:
       '@knit-arcade/game-tickets':
         specifier: workspace:*
         version: link:../../packages/game-tickets
+      '@knit-arcade/memory-grid-server':
+        specifier: workspace:*
+        version: link:../../games/memory-grid/server
       '@knit-arcade/meteor-rush-server':
         specifier: workspace:*
         version: link:../../games/meteor-rush/server
@@ -621,6 +649,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@knit-arcade/properties':
+        specifier: workspace:*
+        version: link:../../packages/properties
       '@knit-arcade/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
@@ -728,6 +759,65 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
+  games/memory-grid:
+    dependencies:
+      '@knit-arcade/game-sdk':
+        specifier: workspace:*
+        version: link:../../packages/game-sdk
+      '@knit-arcade/memory-grid-server':
+        specifier: workspace:*
+        version: link:server
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  games/memory-grid/server:
+    dependencies:
+      '@knit-arcade/game-module':
+        specifier: workspace:*
+        version: link:../../../packages/game-module
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../../packages/typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      fast-check:
+        specifier: 'catalog:'
+        version: 5.0.1
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
   games/meteor-rush:
     dependencies:
       '@knit-arcade/game-sdk':
@@ -814,6 +904,9 @@ importers:
 
   infrastructure/operations:
     dependencies:
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
       sentry:
         specifier: 'catalog:'
         version: 0.50.0
@@ -1152,12 +1245,18 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
 
   tests/counter-game:
     dependencies:
       '@knit-arcade/game-module':
         specifier: workspace:*
         version: link:../../packages/game-module
+      '@knit-arcade/game-sdk':
+        specifier: workspace:*
+        version: link:../../packages/game-sdk
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1201,18 +1300,42 @@ importers:
       '@knit-arcade/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@knit-arcade/counter-game':
+        specifier: workspace:*
+        version: link:../counter-game
       '@knit-arcade/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@knit-arcade/game-demo':
+        specifier: workspace:*
+        version: link:../../apps/game-demo
       '@knit-arcade/game-protocol':
         specifier: workspace:*
         version: link:../../packages/game-protocol
       '@knit-arcade/game-sandbox':
         specifier: workspace:*
         version: link:../../apps/game-sandbox
+      '@knit-arcade/game-server':
+        specifier: workspace:*
+        version: link:../../apps/game-server
       '@knit-arcade/game-tickets':
         specifier: workspace:*
         version: link:../../packages/game-tickets
+      '@knit-arcade/memory-grid':
+        specifier: workspace:*
+        version: link:../../games/memory-grid
+      '@knit-arcade/memory-grid-server':
+        specifier: workspace:*
+        version: link:../../games/memory-grid/server
+      '@knit-arcade/meteor-rush':
+        specifier: workspace:*
+        version: link:../../games/meteor-rush
+      '@knit-arcade/meteor-rush-server':
+        specifier: workspace:*
+        version: link:../../games/meteor-rush/server
+      '@knit-arcade/operations':
+        specifier: workspace:*
+        version: link:../../infrastructure/operations
       '@knit-arcade/play-protocol':
         specifier: workspace:*
         version: link:../../packages/play-protocol
@@ -1243,6 +1366,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1268,15 +1394,27 @@ importers:
 
   tests/infrastructure:
     devDependencies:
+      '@knit-arcade/counter-game':
+        specifier: workspace:*
+        version: link:../counter-game
       '@knit-arcade/game-sandbox':
         specifier: workspace:*
         version: link:../../apps/game-sandbox
+      '@knit-arcade/game-server':
+        specifier: workspace:*
+        version: link:../../apps/game-server
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
       '@knit-arcade/jobs':
         specifier: workspace:*
         version: link:../../infrastructure/jobs
       '@knit-arcade/operations':
         specifier: workspace:*
         version: link:../../infrastructure/operations
+      '@knit-arcade/play-protocol':
+        specifier: workspace:*
+        version: link:../../packages/play-protocol
       '@knit-arcade/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config

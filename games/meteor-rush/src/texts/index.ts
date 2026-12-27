@@ -5,7 +5,7 @@ type Catalogs = Readonly<Record<string, Partial<Texts>>>;
 
 const catalogs: Catalogs = { en };
 
-export interface Localized {
+interface Localized {
   /** The language of the texts, as a BCP 47 tag. */
   readonly language: string;
   readonly texts: Texts;

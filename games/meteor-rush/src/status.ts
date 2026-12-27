@@ -7,7 +7,7 @@ const LIVES = 3;
 const STEPS_PER_SECOND = 20;
 const SVG = "http://www.w3.org/2000/svg";
 
-export interface Status {
+interface Status {
   readonly element: HTMLElement;
   readonly show: (view: MeteorView | undefined, isPlaying: boolean, texts: Texts) => void;
 }

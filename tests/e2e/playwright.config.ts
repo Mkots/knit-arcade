@@ -5,7 +5,11 @@ import {
   API_BEHIND_PROXY,
   CATALOG,
   CMS,
+  COUNTER,
   GATEWAY_KEY,
+  MEMORY_GRID,
+  METEOR_RUSH,
+  PLAY,
   SANDBOX,
   TRACKER,
   WEB,
@@ -14,7 +18,7 @@ import { REGISTRY_FILE } from "./src/registry.ts";
 
 const CONTAINERS_START_MS = 180_000;
 const gracefulShutdown = { signal: "SIGTERM", timeout: 15_000 } as const;
-const sandboxBuild = "--outDir node_modules/.e2e";
+const gameBuild = "--outDir node_modules/.e2e";
 const chromium = process.env["CHROMIUM_PATH"];
 
 export default defineConfig({
@@ -32,8 +36,12 @@ export default defineConfig({
   use: {
     baseURL: WEB,
     trace: "retain-on-failure",
-    // For machines that have a browser already.
-    ...(chromium === undefined ? {} : { launchOptions: { executablePath: chromium } }),
+    launchOptions: {
+      // Without a camera, a browser would refuse every page for that reason, also one that may use it.
+      args: ["--use-fake-device-for-media-stream"],
+      // For machines that have a browser already.
+      ...(chromium === undefined ? {} : { executablePath: chromium }),
+    },
   },
   // Each test runs in both, and has to pass in both. Only administrators use the CMS, and they work on a desktop.
   projects: [
@@ -72,7 +80,8 @@ export default defineConfig({
         GATEWAY_KEY,
         WEB_ORIGIN: WEB,
         GAME_MANIFESTS_FILE: REGISTRY_FILE,
-        TRUSTED_GAME_ORIGINS: `${SANDBOX},${WEB}`,
+        TRUSTED_GAME_ORIGINS: [SANDBOX, COUNTER, MEMORY_GRID, METEOR_RUSH, WEB].join(","),
+        GAME_SERVER_URL: PLAY,
         WEB_TEST_PAGES: "true",
         SENTRY_DSN: TRACKER.replace("//", "//web@") + "/1",
         SENTRY_ENVIRONMENT: "test",
@@ -81,11 +90,27 @@ export default defineConfig({
       gracefulShutdown,
     },
     {
-      // The build contains the origin of the platform, so these tests need one of their own.
+      // The build of a game contains the origin of the platform, so these tests need one of their own.
       name: "sandbox",
-      command: `pnpm exec vite build ${sandboxBuild} && pnpm exec vite preview ${sandboxBuild} --port ${new URL(SANDBOX).port}`,
+      command: `pnpm exec vite build ${gameBuild} && pnpm exec vite preview ${gameBuild} --port ${new URL(SANDBOX).port}`,
       cwd: "../../apps/game-sandbox",
       url: SANDBOX,
+      env: { VITE_TRUSTED_HOST_ORIGINS: WEB },
+      gracefulShutdown,
+    },
+    {
+      name: "memory-grid",
+      command: `pnpm exec vite build ${gameBuild} && pnpm exec vite preview ${gameBuild} --port ${new URL(MEMORY_GRID).port}`,
+      cwd: "../../games/memory-grid",
+      url: MEMORY_GRID,
+      env: { VITE_TRUSTED_HOST_ORIGINS: WEB },
+      gracefulShutdown,
+    },
+    {
+      name: "meteor-rush",
+      command: `pnpm exec vite build ${gameBuild} && pnpm exec vite preview ${gameBuild} --port ${new URL(METEOR_RUSH).port}`,
+      cwd: "../../games/meteor-rush",
+      url: METEOR_RUSH,
       env: { VITE_TRUSTED_HOST_ORIGINS: WEB },
       gracefulShutdown,
     },

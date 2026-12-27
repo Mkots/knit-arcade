@@ -2,7 +2,7 @@ import type { ClientState } from "./client-state.ts";
 import { describePanel } from "./screen.ts";
 import type { Texts } from "./texts/en.ts";
 
-export interface Announcer {
+interface Announcer {
   readonly element: HTMLElement;
   readonly announce: (text: string) => void;
 }

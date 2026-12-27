@@ -7,7 +7,13 @@ entry = ["packages/ui/src/**/*.stories.tsx", "packages/ui/.ladle/*", "apps/cms/s
 ignorePatterns = ["!packages/ui/.ladle/**"]
 supportEntry = ["packages/database/scripts/*.ts", "packages/game-tickets/scripts/*.ts"]
 # Test suites start built applications. The dependencies order the tasks of Turborepo and are never imported.
-ignoreDependencies = ["@knit-arcade/api", "@knit-arcade/web", "@knit-arcade/game-sandbox"]
+ignoreDependencies = [
+  "@knit-arcade/api",
+  "@knit-arcade/web",
+  "@knit-arcade/game-sandbox",
+  "@knit-arcade/memory-grid",
+  "@knit-arcade/meteor-rush",
+]
 rulePacks = ["tools/fallow-rules.jsonc"]
 
 # Every zone lists what it may import. Everything else is a violation, and so is a file outside of all zones.
@@ -28,6 +34,10 @@ name = "game-server"
 patterns = ["apps/game-server/**"]
 
 [[boundaries.zones]]
+name = "game-demo"
+patterns = ["apps/game-demo/**"]
+
+[[boundaries.zones]]
 name = "cms"
 patterns = ["apps/cms/**"]
 
@@ -35,7 +45,11 @@ patterns = ["apps/cms/**"]
 name = "game-sandbox"
 patterns = ["apps/game-sandbox/**"]
 
-# The first matching zone counts. So the zone of games/<id>/server has to stand before the one of games/<id>.
+# The first matching zone counts, so the parts of a game stand before the game. Its client only knows the messages of its module.
+[[boundaries.zones]]
+name = "games/meteor-rush/messages"
+patterns = ["games/meteor-rush/server/src/messages.ts"]
+
 [[boundaries.zones]]
 name = "games/meteor-rush/server"
 patterns = ["games/meteor-rush/server/**"]
@@ -45,8 +59,24 @@ name = "games/meteor-rush"
 patterns = ["games/meteor-rush/**"]
 
 [[boundaries.zones]]
+name = "games/memory-grid/messages"
+patterns = ["games/memory-grid/server/src/messages.ts"]
+
+[[boundaries.zones]]
+name = "games/memory-grid/server"
+patterns = ["games/memory-grid/server/**"]
+
+[[boundaries.zones]]
 name = "games/memory-grid"
 patterns = ["games/memory-grid/**"]
+
+[[boundaries.zones]]
+name = "games/dungeon-run/messages"
+patterns = ["games/dungeon-run/server/src/messages.ts"]
+
+[[boundaries.zones]]
+name = "games/dungeon-run/server"
+patterns = ["games/dungeon-run/server/**"]
 
 [[boundaries.zones]]
 name = "games/dungeon-run"
@@ -120,7 +150,10 @@ allow = [
   "game-host",
   "game-tickets",
   "game-server",
+  "game-demo",
   "game-module",
+  "games/memory-grid/messages",
+  "games/meteor-rush/messages",
   "play-protocol",
   "jobs",
   "operations",
@@ -144,7 +177,15 @@ allow = [
   "game-tickets",
   "play-protocol",
   "games/meteor-rush/server",
+  "games/memory-grid/server",
+  "games/dungeon-run/server",
+  "properties",
 ]
+
+# A tool for developers. No release contains it.
+[[boundaries.rules]]
+from = "game-demo"
+allow = ["game-host", "game-server"]
 
 [[boundaries.rules]]
 from = "cms"
@@ -155,20 +196,40 @@ from = "game-sandbox"
 allow = ["error-reports", "game-sdk"]
 
 [[boundaries.rules]]
-from = "games/meteor-rush/server"
-allow = ["game-module", "properties"]
+from = "games/meteor-rush"
+allow = ["game-sdk", "games/meteor-rush/messages"]
 
 [[boundaries.rules]]
-from = "games/meteor-rush"
-allow = ["game-sdk", "games/meteor-rush/server"]
+from = "games/meteor-rush/messages"
+allow = []
+
+[[boundaries.rules]]
+from = "games/meteor-rush/server"
+allow = ["game-module", "games/meteor-rush/messages", "properties"]
 
 [[boundaries.rules]]
 from = "games/memory-grid"
-allow = ["game-sdk"]
+allow = ["game-sdk", "games/memory-grid/messages"]
+
+[[boundaries.rules]]
+from = "games/memory-grid/messages"
+allow = []
+
+[[boundaries.rules]]
+from = "games/memory-grid/server"
+allow = ["game-module", "games/memory-grid/messages", "properties"]
 
 [[boundaries.rules]]
 from = "games/dungeon-run"
-allow = ["game-sdk"]
+allow = ["game-sdk", "games/dungeon-run/messages"]
+
+[[boundaries.rules]]
+from = "games/dungeon-run/messages"
+allow = []
+
+[[boundaries.rules]]
+from = "games/dungeon-run/server"
+allow = ["game-module", "games/dungeon-run/messages", "properties"]
 
 [[boundaries.rules]]
 from = "contracts"
@@ -216,7 +277,7 @@ allow = []
 
 [[boundaries.rules]]
 from = "operations"
-allow = []
+allow = ["game-tickets"]
 
 [[boundaries.rules]]
 from = "jobs"

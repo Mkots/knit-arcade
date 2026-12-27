@@ -44,7 +44,7 @@ const SOUNDS: Readonly<Record<SoundName, Sound>> = {
 };
 const VOLUME = 0.12;
 
-export interface Sounds {
+interface Sounds {
   readonly play: (name: SoundName) => void;
   readonly setEnabled: (isEnabled: boolean) => void;
   /** The visitor did something, so the browser may allow sound from now on. */

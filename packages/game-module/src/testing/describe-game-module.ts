@@ -40,7 +40,7 @@ export function describeGameModule<State, Command, View>(
   module: GameModule<State, Command, View>,
   player: Player<Command, View>,
 ): void {
-  // Not inside of `describe`: only then does the runner know the line of the caller, which has the requirement tag.
+  // The caller puts its own `describe` around this if it has a requirement tag, because Specknit only finds a test or a suite there.
   for (const { name, check } of listRules(module, player)) {
     // oxlint-disable-next-line vitest/expect-expect, vitest/valid-title -- each check throws, and has the name of its rule
     it(`${module.gameId} ${name}`, check);

@@ -5,7 +5,7 @@ import { createEffects, type Effects, SHAKE } from "./effects.ts";
 import { colorOf, paintShape, SHAPES, type Theme } from "./textures.ts";
 
 /** What the field shows. */
-export interface FieldPicture {
+interface FieldPicture {
   readonly view: MeteorView | undefined;
   readonly viewBefore: MeteorView | undefined;
   readonly viewAt: number;

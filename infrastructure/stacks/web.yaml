@@ -10,11 +10,13 @@ services:
       API_INTERNAL_URL: http://pier-knit-arcade-api-api-1:4000
       # The browser of the visitor asks for the state of the backend, so this is the public address.
       API_URL: https://api.knit-arcade.win
+      # The page of a game connects the browser of the visitor with the Game Server.
+      GAME_SERVER_URL: wss://play.knit-arcade.win
       GATEWAY_KEY: ${GATEWAY_KEY}
       PORT: "3000"
       SENTRY_DSN: https://${ERRORS_WEB_KEY}@errors.knit-arcade.win/1
       SENTRY_ENVIRONMENT: production
-      TRUSTED_GAME_ORIGINS: https://sandbox.knit-arcade.win
+      TRUSTED_GAME_ORIGINS: https://sandbox.knit-arcade.win,https://memory.knit-arcade.win
       WEB_ORIGIN: https://knit-arcade.win
     ports:
       - "127.0.0.1:18083:3000"

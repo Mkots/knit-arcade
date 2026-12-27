@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="var(--motif-line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M22 44v14M30 46v12M42 46v12M49 44v14" stroke-width="4.5" />
+  <path fill="var(--motif-wool)" d="M20 22c1-8 11-10 15-5 5-6 15-3 15 4 8 0 11 9 6 14 3 7-4 13-11 11-4 5-12 5-15 0-6 3-14-1-13-8-6-5-4-15 3-16z" />
+  <path fill="var(--motif-line)" d="M8 24c3-4 14-4 16 0 2 3 0 16-8 16S6 28 8 24z" />
+  <path fill="var(--motif-line)" d="M8 25c-5-3-6 3-5 5 2 1 4 0 5-1zM24 25c5-3 6 3 5 5-2 1-4 0-5-1z" />
+  <path d="M12.5 29h.1M19.5 29h.1" stroke="var(--motif-wool)" stroke-width="3.5" />
+  <path d="M35 27c3-3 7 1 4 4M44 33c3-3 7 1 4 4" stroke-width="2" />
+</svg>

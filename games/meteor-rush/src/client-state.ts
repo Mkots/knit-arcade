@@ -1,7 +1,7 @@
 import type { PlayEventPayload, PurchaseKind, PurchaseResult } from "@knit-arcade/game-sdk";
 import { type MeteorView, meteorViewSchema } from "@knit-arcade/meteor-rush-server/messages";
 
-export type Phase =
+type Phase =
   /** Everything before the first state. */
   | "loading"
   | "playing"
@@ -90,6 +90,7 @@ export const startState: ClientState = {
 export function reduce(state: ClientState, event: ClientEvent, now: number): ClientState {
   // Only another version of the client helps.
   if (state.phase === "outdated") return state;
+  if (isAnswer(event)) return { ...state, ...answer(event) };
   switch (event.type) {
     case "started":
       return { ...startState, mode: event.payload.mode, hasSteered: state.hasSteered };
@@ -107,13 +108,6 @@ export function reduce(state: ClientState, event: ClientEvent, now: number): Cli
       return { ...state, phase: "no-page" };
     case "steered":
       return { ...state, hasSteered: true };
-    case "leave_asked":
-    case "leave_dismissed":
-    case "leave_confirmed":
-    case "leave_failed":
-    case "purchase_asked":
-    case "purchase_answered":
-      return { ...state, ...answer(event) };
   }
 }
 
@@ -154,6 +148,10 @@ function end(state: ClientState, result: PlayEventPayload<"ended">): ClientState
 }
 
 type Answer = Extract<ClientEvent, { type: `leave_${string}` | `purchase_${string}` }>;
+
+function isAnswer(event: ClientEvent): event is Answer {
+  return event.type.startsWith("leave_") || event.type.startsWith("purchase_");
+}
 
 /** What follows from a question to the player. */
 function answer(event: Answer): Partial<ClientState> {

@@ -19,14 +19,16 @@ flowchart LR
     pier[Pier] --> traefik[Traefik<br/>certificates, routes]
     traefik -->|apex| web[web]
     traefik -->|api| api[api]
-    traefik -->|www, sandbox, ui| caddy[Caddy]
+    traefik -->|play| games[game-server]
+    games -->|internal port| api
+    traefik -->|www, sandbox, memory, ui| caddy[Caddy]
     traefik -->|s3| rustfs[(RustFS)]
     traefik -->|errors| rustrak[(Rustrak)]
     api --> pg[(PostgreSQL)]
     api --> vk[(Valkey)]
     migrations[migrations<br/>once per release] --> pg
     jobs[jobs<br/>daily backup] --> pg & rustfs & rustrak
-    publishers[publishers of sandbox and ui<br/>once per release] --> caddy
+    publishers[publishers of sandbox, memory-grid and ui<br/>once per release] --> caddy
   end
   ghcr -->|pulls| server
   rustfs -.->|optional copy| elsewhere[(Storage at another place)]
@@ -47,8 +49,8 @@ the tag `deploy/<version>` of a release.
 | `knit-arcade-errors` | `rustrak` | `infra:bootstrap` |
 | `knit-arcade-static` | `caddy` | `infra:bootstrap` |
 | `knit-arcade-migrations` | none, runs once | a release |
-| `knit-arcade-api`, `knit-arcade-web` | `api`, `web` | a release |
-| `knit-arcade-sandbox`, `knit-arcade-ui` | none, copies its files once | a release |
+| `knit-arcade-api`, `knit-arcade-game-server`, `knit-arcade-web` | `api`, `game-server`, `web` | a release |
+| `knit-arcade-sandbox`, `knit-arcade-memory-grid`, `knit-arcade-ui` | none, copies its files once | a release |
 | `knit-arcade-jobs` | `schedule` | a release |
 
 Most stacks end with the service `ready`. It only waits for the others, so that Pier answers when the stack works or failed.
@@ -62,7 +64,7 @@ edit a stack in the panel: no operation notices it, and the next change of the d
 |---|---|---|
 | `pier-net` | Traefik, and every service that has a network, because Pier connects them | yes |
 | `knit-arcade-data` | PostgreSQL, Valkey, API, migrations, jobs | no |
-| `knit-arcade-internal` | API. The Game Server and the CMS will join it | no |
+| `knit-arcade-internal` | API, Game Server. The CMS will join it | no |
 | `knit-arcade-storage` | RustFS, its setup, jobs | no |
 | `knit-arcade-errors` | Rustrak, its setup | no |
 | `knit-arcade-static` | Caddy | yes |
@@ -85,6 +87,7 @@ Valkey keeps nothing on disk.
 ## Known limits
 
 - One server: while it is down, everything is down.
+- A release of the Game Server ends every open session. Paid ones are refunded, so release it when few people play.
 - An update of the API or the web application interrupts it for a few seconds. Static applications change without a failed request.
 - Backups are on the same disk until a [copy at another place](recovery.md#copy-at-another-place) is configured.
 - The token of Pier has all rights of the panel. Pier knows no smaller ones.
@@ -92,7 +95,7 @@ Valkey keeps nothing on disk.
 
 ## Designed and not built
 
-The [Game Server](../../specs/022-game-server/spec.md) and the [CMS](../../specs/023-content-management/spec.md) will add the stacks `knit-arcade-game-server` and
-`knit-arcade-cms` with the names `play.knit-arcade.win` and `cms.knit-arcade.win`. Their limits of 512 and 640 MB, and 128 MB more for the API, raise the sum of all
+The [Game Server](../../specs/022-game-server/spec.md) is defined and was not released yet. The [CMS](../../specs/023-content-management/spec.md) will add the stack
+`knit-arcade-cms` with the name `cms.knit-arcade.win`. Their limits of 512 and 640 MB, and 128 MB more for the API, raise the sum of all
 limits of running services from about 3.5 to 4.8 GB of the 5.4 GB of the server, before Pier and the system. This is too close to rely on: the
 [load test](../../specs/028-platform-quality/spec.md) has to show the real use, and the owner decides about a larger server before the release.

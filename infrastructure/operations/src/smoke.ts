@@ -7,7 +7,7 @@ const PLATFORM = "https://knit-arcade.win";
 /** Traefik renews a certificate a month before its end. */
 const MINIMUM_DAYS = 14;
 /** The database, the ephemeral store, and what Pier reaches on the server itself. */
-const PRIVATE_PORTS = [5432, 6379, 9000, 9001, 18080, 18081, 18082, 18083, 19000];
+const PRIVATE_PORTS = [5432, 6379, 9000, 9001, 18080, 18081, 18082, 18083, 18084, 19000];
 const PAUSE_MS = 5000;
 
 interface Check {
@@ -115,6 +115,12 @@ const ANSWERS: readonly Answer[] = [
     status: 200,
     headers: { "access-control-allow-origin": undefined },
   },
+  {
+    name: "server of the games",
+    address: "https://play.knit-arcade.win/health/ready",
+    status: 200,
+    body: /"status":"ready"/,
+  },
   { name: "object storage", address: "https://s3.knit-arcade.win/health", status: 200 },
   {
     name: "backups are private",
@@ -126,6 +132,13 @@ const ANSWERS: readonly Answer[] = [
     name: "game sandbox",
     address: "https://sandbox.knit-arcade.win/",
     status: 200,
+    headers: { "content-security-policy": `frame-ancestors ${PLATFORM}` },
+  },
+  {
+    name: "Memory Grid",
+    address: "https://memory.knit-arcade.win/",
+    status: 200,
+    body: /<title>Memory Grid</,
     headers: { "content-security-policy": `frame-ancestors ${PLATFORM}` },
   },
   {

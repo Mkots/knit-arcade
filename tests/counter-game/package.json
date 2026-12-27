@@ -8,11 +8,13 @@
     "./messages": "./src/messages.ts"
   },
   "scripts": {
+    "dev": "vite dev",
     "typecheck": "tsc",
     "test:unit": "vitest run"
   },
   "dependencies": {
     "@knit-arcade/game-module": "workspace:*",
+    "@knit-arcade/game-sdk": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

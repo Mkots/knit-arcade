@@ -17,7 +17,7 @@ export interface PanelContent {
   readonly focusesButton?: boolean;
 }
 
-export interface Panel {
+interface Panel {
   readonly element: HTMLElement;
   /** Shows this panel, or none. */
   readonly show: (content: PanelContent | undefined) => void;

@@ -1,5 +1,5 @@
 import type { SessionStartAnswer, SessionReportErrorCode } from "@knit-arcade/contracts";
-import { type ByeReason, START_TIMEOUT_MS } from "@knit-arcade/play-protocol";
+import { START_TIMEOUT_MS } from "@knit-arcade/play-protocol";
 
 import { failSession, leave } from "./ends.ts";
 import { startLease } from "./lease.ts";
@@ -29,9 +29,7 @@ export function attemptStart(
 ): void {
   replaceConnection(session, connection);
   setTimer(session, context, "forget", KEEP_START_MS, () => forgetSession(session, context));
-  setTimer(session, context, "confirmation", START_TIMEOUT_MS, () =>
-    refuse(session, "unavailable"),
-  );
+  setTimer(session, context, "confirmation", START_TIMEOUT_MS, () => refuse(session, context));
   void askForConfirmation(session, context, connection);
 }
 
@@ -83,9 +81,10 @@ export function createGame(session: RunningSession, context: PlayContext, limitM
 }
 
 /** The page may try again, and the session is kept for that. */
-function refuse(session: RunningSession, reason: ByeReason): void {
+function refuse(session: RunningSession, context: PlayContext): void {
   stopTimer(session, "confirmation");
-  session.connection?.close(reason);
+  context.numbers.of(session.gameId)?.countRefusal("unavailable");
+  session.connection?.close("unavailable");
   session.connection = undefined;
 }
 
@@ -96,7 +95,7 @@ function handleRefusal(
 ): void {
   switch (code) {
     case "invalid_credential":
-      return refuse(session, "unavailable");
+      return refuse(session, context);
     case "session_closed":
       return failSession(session, context, "session_closed");
     case "not_found":

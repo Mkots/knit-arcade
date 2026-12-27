@@ -4,7 +4,7 @@ import type { Texts } from "./texts/en.ts";
 import { findTexts } from "./texts/index.ts";
 import type { Theme } from "./textures.ts";
 
-export interface Settings {
+interface Settings {
   readonly texts: Texts;
   readonly theme: Theme;
   readonly hasSound: boolean;

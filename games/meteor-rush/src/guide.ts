@@ -1,7 +1,7 @@
 import { setText } from "./panel.ts";
 import type { Texts } from "./texts/en.ts";
 
-export interface Guide {
+interface Guide {
   readonly element: HTMLElement;
   readonly show: (isVisible: boolean, texts: Texts) => void;
 }

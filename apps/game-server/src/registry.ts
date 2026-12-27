@@ -6,6 +6,10 @@ export type GameRegistry = Readonly<
 >;
 
 /** The games of the arcade, one line for each: `"<id>": () => import("@knit-arcade/<id>-server")`. */
+// [impl:game-server/fr-001#1]
 export const games: GameRegistry = {
   "meteor-rush": () => import("@knit-arcade/meteor-rush-server"),
+  // The demo alone and the platform get the rules from here, so they are the same.
+  // [impl:memory-grid/fr-019#1]
+  "memory-grid": () => import("@knit-arcade/memory-grid-server"),
 };
