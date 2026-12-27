@@ -58,9 +58,18 @@ const dice: Dice = {
   continue: (state) => ({ ...state, lives: 1 }),
 };
 
-const player = {
+const player: Parameters<typeof listRules<State, Command, View>>[1] = {
   play: (): Command => ({ kind: "roll" }),
   commands: fc.constant<Command>({ kind: "roll" }),
+};
+
+/** Has no move left in a finished game, like someone who looks for a closed card when all are found. */
+const attentivePlayer: typeof player = {
+  ...player,
+  play: ({ dice: rolled, lives }) => {
+    if (sum(rolled) >= 20 || lives === 0) throw new Error("The game is over");
+    return { kind: "roll" };
+  },
 };
 
 function sum(values: readonly number[]): number {
@@ -68,8 +77,8 @@ function sum(values: readonly number[]): number {
 }
 
 /** The names of the rules that a module breaks. */
-async function findBrokenRules(module: Dice): Promise<string[]> {
-  const rules = listRules(module, player);
+async function findBrokenRules(module: Dice, by = player): Promise<string[]> {
+  const rules = listRules(module, by);
   const broken: string[] = [];
   for (const { name, check } of rules) {
     // One after the other, because a check watches what everything else in the process uses.
@@ -176,4 +185,8 @@ it("finds a module whose rate does not divide a second", async () => {
   expect(await findBrokenRules({ ...dice, tickRate: 3 })).toContain(
     "says who it is, and how its time passes",
   );
+});
+
+it("does not ask the player for a move once the game is over", async () => {
+  expect(await findBrokenRules(dice, attentivePlayer)).toEqual([]);
 });
