@@ -1,6 +1,6 @@
 import type { Event, View } from "@knit-arcade/dungeon-run-server/messages";
 
-export type Sound = "step" | "hit" | "hurt" | "chest" | "stairs" | "defeat" | "completed";
+type Sound = "step" | "hit" | "hurt" | "chest" | "stairs" | "defeat" | "completed";
 
 interface Tone {
   readonly wave: OscillatorType;

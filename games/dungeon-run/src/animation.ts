@@ -2,7 +2,7 @@ import type { Direction, Position, View } from "@knit-arcade/dungeon-run-server/
 
 import { STEPS } from "./description.ts";
 
-export type Actor = "hero" | number;
+type Actor = "hero" | number;
 
 /** How a figure gets to where it already is. */
 export interface Motion {

@@ -5,7 +5,7 @@ import { expect, type Page } from "@playwright/test";
 import { DUNGEON_RUN } from "../addresses.ts";
 import {
   type Answers,
-  type HostStandIn,
+  type HostPage,
   type Mode,
   openInHost,
   type Preferences,
@@ -14,7 +14,7 @@ import { VIEW } from "./views.ts";
 
 export { PREFERENCES } from "../host-stand-in.ts";
 
-export type Host = HostStandIn<View>;
+export type Host = HostPage<View>;
 
 interface GamePageOptions {
   readonly mode?: Mode;

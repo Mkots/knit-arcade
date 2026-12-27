@@ -3,7 +3,7 @@ import type { Model, Part } from "./model.ts";
 import { drawBeetle, drawChest, drawHero, drawMoth, drawStairs } from "./pictures.ts";
 import type { Texts } from "./texts/en.ts";
 
-export interface Tutorial extends Part {
+interface Tutorial extends Part {
   readonly open: () => void;
   readonly isOpen: () => boolean;
 }

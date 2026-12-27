@@ -1,6 +1,6 @@
 import { setText } from "./elements.ts";
 
-export interface Countdown {
+interface Countdown {
   /** Shows the seconds until then, again and again. */
   readonly start: (endsAt: number, describe: (seconds: number) => string) => void;
   readonly stop: () => void;

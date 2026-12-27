@@ -66,7 +66,7 @@ const floor = await createFloor({
   },
 });
 const leave = (): void =>
-  void play?.exit().catch(() => dispatch({ type: "leaving", isLeaving: false }));
+  void play?.exit().catch(() => dispatch({ type: "changed", isLeaving: false }));
 const parts: readonly Part[] = [
   tutorial,
   createSwitch(
@@ -80,14 +80,14 @@ const parts: readonly Part[] = [
       run: createRunScreen({
         floor,
         choose: (command) => controls.choose(command),
-        askToLeave: () => dispatch({ type: "leaving", isLeaving: true }),
+        askToLeave: () => dispatch({ type: "changed", isLeaving: true }),
         openTutorial: tutorial.open,
         panels: {
           paused: createPause(),
           offered: createOffer({ accept: () => void buy("continue"), decline: leave }),
           leaving: createLeaving({
             leave,
-            stay: () => dispatch({ type: "leaving", isLeaving: false }),
+            stay: () => dispatch({ type: "changed", isLeaving: false }),
           }),
         },
       }),
@@ -195,19 +195,19 @@ function endOf(remainingMs: number): number {
 }
 
 function requestRun(): void {
-  dispatch({ type: "requested" });
+  dispatch({ type: "started", mode: state.mode });
   play?.ready(DUNGEON_RUN_VERSION).catch(() => dispatch({ type: "problem", problem: "no_answer" }));
 }
 
 /** The platform asks the player. Its next event shows what was bought. */
 async function buy(kind: PurchaseKind): Promise<void> {
   if (purchases === undefined || state.purchase === "asking") return;
-  dispatch({ type: "purchase", purchase: "asking" });
+  dispatch({ type: "changed", purchase: "asking" });
   const { stage } = state;
   const result = await purchases.request(kind).catch(() => undefined);
   // The offer can be over before the answer, and then it does not matter.
   if (result?.status === "completed" || state.stage !== stage) return;
-  dispatch({ type: "purchase", purchase: result?.reason ?? "unavailable" });
+  dispatch({ type: "changed", purchase: result?.reason ?? "unavailable" });
 }
 
 function dispatch(event: ClientEvent): void {

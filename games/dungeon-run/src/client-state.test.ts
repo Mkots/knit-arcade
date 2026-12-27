@@ -8,7 +8,6 @@ function after(...events: readonly ClientEvent[]): ClientState {
 }
 
 const RUNNING: readonly ClientEvent[] = [
-  { type: "requested" },
   { type: "started", mode: "paid" },
   { type: "state", view: VIEW },
 ];
@@ -19,7 +18,7 @@ function afterState(changes: object): ClientState {
 }
 
 it("loads until the first state arrives, and does not tell its last turn", () => {
-  expect(after(...RUNNING.slice(0, 2))).toMatchObject({ stage: "loading", mode: "paid" });
+  expect(after(...RUNNING.slice(0, 1))).toMatchObject({ stage: "loading", mode: "paid" });
   const running = after(...RUNNING);
   expect(running).toMatchObject({ stage: "playing", view: VIEW, news: undefined });
   expect(canPlay(running)).toBe(true);
@@ -51,7 +50,7 @@ it("goes from a defeat over the offer back to the run", () => {
   );
   expect(offered).toMatchObject({ stage: "offered", endsAt: 30_000 });
   expect(canPlay(offered)).toBe(false);
-  const declined = reduce(offered, { type: "purchase", purchase: "insufficient_balance" });
+  const declined = reduce(offered, { type: "changed", purchase: "insufficient_balance" });
   expect(declined).toMatchObject({ stage: "offered", purchase: "insufficient_balance" });
   const continued = { ...defeated, health: 5, outcome: null, lastTurn: [{ type: "continued" }] };
   const goingOn = reduce(offered, { type: "state", view: continued });
@@ -63,7 +62,7 @@ it("blocks the input during a pause, and while the player is asked about leaving
   expect(paused.stage).toBe("paused");
   expect(canPlay(paused)).toBe(false);
   expect(canPlay(reduce(paused, { type: "resumed" }))).toBe(true);
-  expect(canPlay(after(...RUNNING, { type: "leaving", isLeaving: true }))).toBe(false);
+  expect(canPlay(after(...RUNNING, { type: "changed", isLeaving: true }))).toBe(false);
 });
 
 it("counts refused moves, until a turn is played", () => {

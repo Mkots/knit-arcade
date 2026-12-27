@@ -1,7 +1,7 @@
 import { en, type Texts } from "./en.ts";
 
 /** A part of another language may be missing. */
-export type Translation = Partial<Texts>;
+type Translation = Partial<Texts>;
 
 const CATALOGS: ReadonlyMap<string, Translation> = new Map([["en", en]]);
 

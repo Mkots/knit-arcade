@@ -1,7 +1,7 @@
 import { type View, viewSchema } from "@knit-arcade/dungeon-run-server/messages";
 import type { PlayEventPayload, PurchaseResult } from "@knit-arcade/game-sdk";
 
-export type Mode = PlayEventPayload<"started">["mode"];
+type Mode = PlayEventPayload<"started">["mode"];
 export type DeclineReason = Extract<PurchaseResult, { status: "declined" }>["reason"];
 
 /** `asking` while the platform asks the player outside of the game. */
@@ -36,7 +36,7 @@ export interface ClientState {
 }
 
 export type ClientEvent =
-  | { readonly type: "requested" }
+  /** A run was requested, or it begins. */
   /** From the end of a run back to the start screen. */
   | { readonly type: "left" }
   | ({ readonly type: "started" } & Pick<PlayEventPayload<"started">, "mode">)
@@ -46,8 +46,7 @@ export type ClientEvent =
   | { readonly type: "resumed" }
   | { readonly type: "offered"; readonly endsAt: number }
   | ({ readonly type: "ended" } & End)
-  | { readonly type: "leaving"; readonly isLeaving: boolean }
-  | { readonly type: "purchase"; readonly purchase: Purchase }
+  | ({ readonly type: "changed" } & Partial<Pick<ClientState, "isLeaving" | "purchase">>)
   | { readonly type: "problem"; readonly problem: Problem };
 
 const FEW_TURNS = 30;
@@ -73,8 +72,6 @@ export function reduce(state: ClientState, event: ClientEvent): ClientState {
   // Nothing follows after the platform closed the game.
   if (state.problem === "closed") return state;
   switch (event.type) {
-    case "requested":
-      return { ...START, stage: "loading", mode: state.mode };
     case "left":
       return { ...START, mode: state.mode };
     case "started":
@@ -82,14 +79,11 @@ export function reduce(state: ClientState, event: ClientEvent): ClientState {
     case "state":
       return showView(state, event.view);
     case "refused":
-      return {
-        ...state,
-        refusal: { reason: event.reason, count: (state.refusal?.count ?? 0) + 1 },
-      };
+      return refuse(state, event.reason);
     case "paused":
       return { ...state, stage: "paused", endsAt: event.endsAt, isLeaving: false };
     case "resumed":
-      return { ...state, stage: state.view === undefined ? "loading" : "playing" };
+      return { ...state, stage: "playing" };
     case "offered":
       return {
         ...state,
@@ -106,13 +100,17 @@ export function reduce(state: ClientState, event: ClientEvent): ClientState {
         isLeaving: false,
         purchase: "idle",
       };
-    case "leaving":
-      return { ...state, isLeaving: event.isLeaving };
-    case "purchase":
-      return { ...state, purchase: event.purchase };
+    case "changed": {
+      const { isLeaving = state.isLeaving, purchase = state.purchase } = event;
+      return { ...state, isLeaving, purchase };
+    }
     case "problem":
       return { ...state, stage: "problem", problem: event.problem };
   }
+}
+
+function refuse(state: ClientState, reason: string): ClientState {
+  return { ...state, refusal: { reason, count: (state.refusal?.count ?? 0) + 1 } };
 }
 
 /** Whether the next command makes sense. */

@@ -4,7 +4,7 @@ import { expect, type FrameLocator, type Locator, type Page } from "@playwright/
 import { MEMORY_GRID } from "../addresses.ts";
 import {
   type Answers,
-  type HostStandIn as AnyHostStandIn,
+  type HostPage,
   type Mode,
   openInHost,
   type Preferences,
@@ -22,13 +22,13 @@ interface StandInOptions {
 }
 
 /** The page of the platform around Memory Grid, with written answers. */
-export interface HostStandIn extends AnyHostStandIn<MemoryGridView> {
+export interface HostStandIn extends HostPage<MemoryGridView> {
   /** The numbers of the cards that the game asked to open. */
   readonly selections: () => readonly unknown[];
   readonly start: (view?: MemoryGridView) => Promise<void>;
 }
 
-function toMemoryGrid(host: AnyHostStandIn<MemoryGridView>): HostStandIn {
+function toMemoryGrid(host: HostPage<MemoryGridView>): HostStandIn {
   return { ...host, selections: host.commands, start: (view = START) => host.start(view) };
 }
 

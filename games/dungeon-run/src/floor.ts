@@ -8,7 +8,7 @@ import { createScene, type Scene } from "./scene.ts";
 const SIZE = 7;
 const DIRECTIONS: readonly Direction[] = ["up", "right", "down", "left"];
 
-export interface Floor extends Part {
+interface Floor extends Part {
   /** False if the browser cannot draw. */
   readonly isPictured: boolean;
   /** The hero runs against something. */

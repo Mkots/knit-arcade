@@ -42,13 +42,13 @@ interface StandInOptions<View> {
   readonly preferences?: Preferences | null;
   readonly answers?: Answers;
   /** What the page does when the game is ready for an attempt. */
-  readonly onReady: (host: HostStandIn<View>) => Promise<void>;
+  readonly onReady: (host: HostPage<View>) => Promise<void>;
   /** What happens after a command was accepted, if the test does not say it later. */
-  readonly onCommand?: (command: unknown, host: HostStandIn<View>) => Promise<void>;
+  readonly onCommand?: (command: unknown, host: HostPage<View>) => Promise<void>;
 }
 
 /** The page of the platform around a game, with written answers. */
-export interface HostStandIn<View = unknown> {
+export interface HostPage<View = unknown> {
   readonly game: FrameLocator;
   /** Everything that the game sent after the handshake, in this order. */
   readonly requests: readonly { readonly method: string; readonly payload: unknown }[];
@@ -90,7 +90,7 @@ const describePage = ({
 export async function openInHost<View>(
   page: Page,
   options: StandInOptions<View>,
-): Promise<HostStandIn<View>> {
+): Promise<HostPage<View>> {
   const { mode = "demo", preferences = PREFERENCES, answers = {}, onReady, onCommand } = options;
   const requests: { method: string; payload: unknown }[] = [];
   let lastMessage = 0;
@@ -120,7 +120,7 @@ export async function openInHost<View>(
     "progress.list": () => EMPTY_PROGRESS,
   };
 
-  const host: HostStandIn<View> = {
+  const host: HostPage<View> = {
     game: page.frameLocator("iframe"),
     requests,
     commands: () =>
