@@ -163,11 +163,16 @@ function firstState(dueAt: Date | undefined): "waiting" | "scheduled" {
   return dueAt === undefined ? "waiting" : "scheduled";
 }
 
-async function readDraft(
+/** The document that a publication would send now. */
+export async function readDraft(
   req: PayloadRequest,
   kind: DocumentKind,
   id: string,
-): Promise<{ readonly document: JsonValue; readonly reasons: readonly Reason[] }> {
+): Promise<{
+  readonly version: number;
+  readonly document: JsonValue;
+  readonly reasons: readonly Reason[];
+}> {
   const { locale } = req;
   try {
     const row = await req.payload.findByID({
@@ -178,7 +183,7 @@ async function readDraft(
       locale: "all",
       req,
     });
-    return kind.toDocument(row);
+    return { ...choiceSchema.parse(row), ...kind.toDocument(row) };
   } finally {
     // Payload changes the language of the request, which the next save would use.
     req.locale = locale ?? LOCALES[0];

@@ -20,6 +20,7 @@ import {
   requirePartOpen,
   startRetention,
 } from "./modules/administration/index.ts";
+import { createDailyRewards, rewardsParticipant } from "./modules/daily-rewards/index.ts";
 import { createExchange, exchangeParticipant } from "./modules/exchange/index.ts";
 import {
   createGameSessions,
@@ -28,7 +29,17 @@ import {
 } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
-import { createShop, ITEM_PRICES, itemsById, shopParticipant } from "./modules/shop/index.ts";
+import { createPlayerProfile, createProfileParticipant } from "./modules/player-profile/index.ts";
+import {
+  createShop,
+  DEFAULT_ITEMS,
+  ITEM_PRICES,
+  itemsById,
+  ownedItems,
+  ownsItem,
+  presentItem,
+  shopParticipant,
+} from "./modules/shop/index.ts";
 import {
   createBooksCheck,
   createWallet,
@@ -64,7 +75,7 @@ const outbox = createOutbox({
   payloads: domainEventPayloads,
 });
 
-const { gameCatalog, content, kinds } = createDefinitionModules({
+const { gameCatalog, content, runningSeason, kinds } = createDefinitionModules({
   database,
   logger,
   clock,
@@ -98,8 +109,10 @@ const identity = createIdentity({
   participants: [
     wallet.walletParticipant,
     sessionsParticipant,
+    createProfileParticipant({ items: { defaults: DEFAULT_ITEMS, byId: itemsById } }),
     shopParticipant,
     exchangeParticipant,
+    rewardsParticipant,
     createAuditParticipant(clock),
   ],
   requirePartOpen,
@@ -148,6 +161,18 @@ const shop = createShop({
   balances: wallet.balances,
   post: wallet.post,
 });
+const dailyRewards = createDailyRewards({
+  database,
+  clock,
+  logger,
+  mediaUrl: config.mediaUrl,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  lockAccount: (tx, accountId) => identity.accounts.lockAccount(tx, accountId),
+  lockWallets: wallet.lockWallets,
+  balances: wallet.balances,
+  post: wallet.post,
+  grantItem: shop.grantItem,
+});
 const exchange = createExchange({
   database,
   clock,
@@ -169,7 +194,24 @@ const operations: AdminOperations = {
   cancelTournament: notYet, // 021
   levelOf: () => Promise.resolve(undefined), // 011
 };
-
+const playerProfile = createPlayerProfile({
+  database,
+  clock,
+  logger,
+  accounts: identity.accounts,
+  items: {
+    defaults: DEFAULT_ITEMS,
+    byId: itemsById,
+    owned: ownedItems,
+    owns: ownsItem,
+    present: (item, locale) => presentItem(item, config, locale),
+  },
+  gameTitles: gameCatalog.gameTitles,
+  runningSeason,
+  levelOf: () => Promise.resolve(1), // 011. Without XP, every player has the first level.
+  highestTiers: () => Promise.resolve([]), // 012. Without achievements, nobody has unlocked one.
+});
+for (const consumer of playerProfile.consumers) outbox.subscribe(consumer);
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -196,6 +238,8 @@ const app = createApp({
       content.routes,
       shop.routes,
       exchange.routes,
+      playerProfile.routes,
+      dailyRewards.routes,
     ],
   },
 });

@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: implemented except for the account area and the notice of the operator. The open tasks are in [tasks.md](./tasks.md).
+> **State**: implemented.
 
 ## Summary
 

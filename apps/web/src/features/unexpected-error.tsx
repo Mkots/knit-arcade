@@ -2,6 +2,7 @@ import { SectionState } from "@knit-arcade/ui";
 import type { ReactElement } from "react";
 
 import { pageTexts } from "../texts/shell.ts";
+import { Contact } from "./app-shell/contact.tsx";
 import { addressIn } from "./language/languages.ts";
 import { useLanguage, useTexts } from "./language/texts.ts";
 
@@ -19,6 +20,7 @@ export function UnexpectedError(): ReactElement {
         >
           {texts.back}
         </a>
+        <Contact />
       </SectionState>
     </div>
   );

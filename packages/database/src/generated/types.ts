@@ -72,6 +72,33 @@ export interface PlatformAdminCommand {
   status: number;
 }
 
+export interface PlatformBooster {
+  account_id: string;
+  ends_at: Timestamp;
+  grant_id: string;
+  id: string;
+  kind: string;
+  starts_at: Timestamp;
+}
+
+export interface PlatformCalendarDay {
+  account_id: string;
+  day: Timestamp;
+  grant_id: string;
+  operation_key: string;
+  price: number | null;
+  received_at: Timestamp;
+  way: string;
+}
+
+export interface PlatformCalendarTheme {
+  accepted_at: Timestamp;
+  document: Json;
+  id: string;
+  month: string;
+  version: number;
+}
+
 export interface PlatformContentEntry {
   document: Json;
   ends_at: Timestamp | null;
@@ -343,10 +370,54 @@ export interface PlatformPartSwitch {
   reason: string;
 }
 
+export interface PlatformPlayerCountedSession {
+  account_id: string;
+  game_session_id: string;
+}
+
+export interface PlatformPlayerGameStatistics {
+  account_id: string;
+  best_performance: number;
+  best_score: number;
+  game_id: string;
+  sessions: number;
+}
+
+export interface PlatformPlayerProfile {
+  account_id: string;
+  avatar_item_id: string;
+  background_item_id: string;
+  frame_item_id: string;
+  updated_at: Timestamp;
+}
+
+export interface PlatformPlayerTournamentResult {
+  account_id: string;
+  ended_at: Timestamp;
+  game_ids: string[];
+  name: Json;
+  participants: number;
+  place: number;
+  tournament_id: string;
+}
+
 export interface PlatformRegistrationKey {
   account_id: string | null;
   created_at: Timestamp;
   key: string;
+}
+
+export interface PlatformRewardGrant {
+  account_id: string;
+  beads: number;
+  boosters: string[];
+  granted_at: Timestamp;
+  id: string;
+  items: Json;
+  occurred_at: Timestamp;
+  source: string;
+  source_key: string;
+  stitches: number;
 }
 
 export interface PlatformSignInSession {
@@ -382,6 +453,9 @@ export interface DB {
   "platform.account_block": PlatformAccountBlock;
   "platform.admin_audit_entry": PlatformAdminAuditEntry;
   "platform.admin_command": PlatformAdminCommand;
+  "platform.booster": PlatformBooster;
+  "platform.calendar_day": PlatformCalendarDay;
+  "platform.calendar_theme": PlatformCalendarTheme;
   "platform.content_entry": PlatformContentEntry;
   "platform.content_preview": PlatformContentPreview;
   "platform.currency_exchange": PlatformCurrencyExchange;
@@ -405,7 +479,12 @@ export interface DB {
   "platform.outbox_event": PlatformOutboxEvent;
   "platform.owned_item": PlatformOwnedItem;
   "platform.part_switch": PlatformPartSwitch;
+  "platform.player_counted_session": PlatformPlayerCountedSession;
+  "platform.player_game_statistics": PlatformPlayerGameStatistics;
+  "platform.player_profile": PlatformPlayerProfile;
+  "platform.player_tournament_result": PlatformPlayerTournamentResult;
   "platform.registration_key": PlatformRegistrationKey;
+  "platform.reward_grant": PlatformRewardGrant;
   "platform.sign_in_session": PlatformSignInSession;
   "platform.wallet": PlatformWallet;
   "platform.wallet_correction": PlatformWalletCorrection;

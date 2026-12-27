@@ -72,4 +72,7 @@ The [methods](../specs/006-game-integration/contracts/game-protocol-methods.md) 
    [`infrastructure/games/local.json`](../infrastructure/games/local.json) and its origin to `TRUSTED_GAME_ORIGINS`. Only a changed
    `TRUSTED_GAME_ORIGINS` needs a restart of the web application.
 9. Open `/play/<id>`.
-10. Bring it to [production](../docs/infrastructure/deployment.md#add-a-game).
+10. Bring it into the catalog, so that visitors find it: an administrator writes its definition in the CMS and publishes it there. Its address has to be on an origin in
+    `TRUSTED_GAME_ORIGINS` of the API and of the web application. On your machine, `pnpm --filter @knit-arcade/api definitions:apply <file>` publishes the definitions of a file such
+    as [`definitions.local.json`](../infrastructure/games/definitions.local.json). From then on the catalog decides about the game, and its entry in the file has no effect.
+11. Bring it to [production](../docs/infrastructure/deployment.md#add-a-game).

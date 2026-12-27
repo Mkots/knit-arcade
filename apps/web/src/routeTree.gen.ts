@@ -28,6 +28,7 @@ import { Route as GamesIndexRouteImport } from './routes/games.index'
 import { Route as GamesGameIdRouteImport } from './routes/games.$gameId'
 import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as PlayGameIdRouteImport } from './routes/play.$gameId'
+import { Route as PlayersNicknameRouteImport } from './routes/players.$nickname'
 import { Route as PreviewTokenRouteImport } from './routes/preview.$token'
 import { Route as SessionsIndexRouteImport } from './routes/sessions.index'
 import { Route as SessionsSessionIdRouteImport } from './routes/sessions.$sessionId'
@@ -130,6 +131,11 @@ const PlayGameIdRoute = PlayGameIdRouteImport.update({
   path: '/play/$gameId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayersNicknameRoute = PlayersNicknameRouteImport.update({
+  id: '/players/$nickname',
+  path: '/players/$nickname',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PreviewTokenRoute = PreviewTokenRouteImport.update({
   id: '/preview/$token',
   path: '/preview/$token',
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/games/$gameId': typeof GamesGameIdRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/play/$gameId': typeof PlayGameIdRoute
+  '/players/$nickname': typeof PlayersNicknameRoute
   '/preview/$token': typeof PreviewTokenRoute
   '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/test/data': typeof TestDataRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/games/$gameId': typeof GamesGameIdRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/play/$gameId': typeof PlayGameIdRoute
+  '/players/$nickname': typeof PlayersNicknameRoute
   '/preview/$token': typeof PreviewTokenRoute
   '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/test/data': typeof TestDataRoute
@@ -235,6 +243,7 @@ export interface FileRoutesById {
   '/games/$gameId': typeof GamesGameIdRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/play/$gameId': typeof PlayGameIdRoute
+  '/players/$nickname': typeof PlayersNicknameRoute
   '/preview/$token': typeof PreviewTokenRoute
   '/sessions/$sessionId': typeof SessionsSessionIdRoute
   '/test/data': typeof TestDataRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/games/$gameId'
     | '/pages/$slug'
     | '/play/$gameId'
+    | '/players/$nickname'
     | '/preview/$token'
     | '/sessions/$sessionId'
     | '/test/data'
@@ -291,6 +301,7 @@ export interface FileRouteTypes {
     | '/games/$gameId'
     | '/pages/$slug'
     | '/play/$gameId'
+    | '/players/$nickname'
     | '/preview/$token'
     | '/sessions/$sessionId'
     | '/test/data'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/games/$gameId'
     | '/pages/$slug'
     | '/play/$gameId'
+    | '/players/$nickname'
     | '/preview/$token'
     | '/sessions/$sessionId'
     | '/test/data'
@@ -346,6 +358,7 @@ export interface RootRouteChildren {
   GamesGameIdRoute: typeof GamesGameIdRoute
   PagesSlugRoute: typeof PagesSlugRoute
   PlayGameIdRoute: typeof PlayGameIdRoute
+  PlayersNicknameRoute: typeof PlayersNicknameRoute
   PreviewTokenRoute: typeof PreviewTokenRoute
   SessionsSessionIdRoute: typeof SessionsSessionIdRoute
   TestDataRoute: typeof TestDataRoute
@@ -490,6 +503,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/players/$nickname': {
+      id: '/players/$nickname'
+      path: '/players/$nickname'
+      fullPath: '/players/$nickname'
+      preLoaderRoute: typeof PlayersNicknameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/preview/$token': {
       id: '/preview/$token'
       path: '/preview/$token'
@@ -554,6 +574,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamesGameIdRoute: GamesGameIdRoute,
   PagesSlugRoute: PagesSlugRoute,
   PlayGameIdRoute: PlayGameIdRoute,
+  PlayersNicknameRoute: PlayersNicknameRoute,
   PreviewTokenRoute: PreviewTokenRoute,
   SessionsSessionIdRoute: SessionsSessionIdRoute,
   TestDataRoute: TestDataRoute,

@@ -40,7 +40,7 @@ export function createContent(options: ContentRoutesOptions & PreviewDependencie
   };
 }
 
-function createContentKinds(dependencies: PreviewDependencies): readonly DefinitionKind[] {
+export function createContentKinds(dependencies: PreviewDependencies): readonly DefinitionKind[] {
   const { clock } = dependencies;
   const announcement = <Document extends Conditions>(
     kind: "banner" | "promotion",

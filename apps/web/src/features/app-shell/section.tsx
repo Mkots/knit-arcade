@@ -5,6 +5,7 @@ import { type ReactElement, type ReactNode, useEffect, useId, useState } from "r
 
 import { failureTexts, sectionTexts } from "../../texts/errors.ts";
 import { useTexts } from "../language/texts.ts";
+import { Contact } from "./contact.tsx";
 import { describeFailure, type Failure } from "./failure.ts";
 
 const PLACEHOLDER_AFTER_MS = 200;
@@ -32,7 +33,9 @@ interface SectionProps<T> extends SectionFrame<T>, EmptyState<T> {
 /** Content that is never empty leaves out both parts of `EmptyState`. */
 type LoadedSectionProps<T> = SectionFrame<T> &
   Partial<EmptyState<T>> & {
-    readonly query: Pick<UseQueryResult<T>, "data" | "error" | "isFetching" | "refetch">;
+    readonly query: Pick<UseQueryResult<T>, "data" | "error" | "isFetching"> & {
+      readonly refetch: () => Promise<unknown>;
+    };
     /** Stays visible in every state, such as a filter. */
     readonly controls?: ReactNode;
     /** After a failure, content that was loaded before is not shown any more, because it may be wrong by now. */
@@ -152,6 +155,7 @@ function Failed({
       {failure.kind === "unknown" && failure.requestId !== undefined && (
         <p className="text-bark text-sm wrap-anywhere">{texts.requestId(failure.requestId)}</p>
       )}
+      {kind === "unknown" && <Contact />}
       <Button onClick={onRetry}>{texts.retry}</Button>
     </SectionState>
   );

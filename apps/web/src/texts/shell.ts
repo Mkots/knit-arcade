@@ -14,6 +14,14 @@ export const shellTexts = {
   },
 };
 
+/** What belongs to the operator of the arcade. */
+export const siteTexts = {
+  en: {
+    notice: "Notice from the arcade",
+    contact: "You can write to the arcade:",
+  },
+};
+
 /** The names of the destinations, by their identifier. */
 export const destinationTexts = {
   en: {

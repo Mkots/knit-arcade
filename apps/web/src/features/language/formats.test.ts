@@ -4,7 +4,7 @@ import { instantTexts } from "../../texts/instant.ts";
 import { formatsFor } from "./formats.ts";
 import { textsIn } from "./texts.ts";
 
-const { number, plural, duration, instant, season } = formatsFor("en");
+const { number, plural, duration, instant, season, day } = formatsFor("en");
 const texts = textsIn(instantTexts, "en");
 
 /** Browsers and versions of Node.js use different spaces before AM and PM. */
@@ -34,6 +34,10 @@ describe("The end of a season is shown in local time and in UTC", () => {
   it("with the word UTC until the time zone is known", () => {
     const utc = instant(new Date("2027-02-01T00:00:00.000Z"), "UTC");
     expect(plain(texts.utc(utc))).toBe("Feb 1, 2027, 12:00 AM UTC");
+  });
+
+  it("as a day in UTC", () => {
+    expect(day("2027-01-05")).toBe("January 5");
   });
 
   it("with the name of its month in UTC", () => {

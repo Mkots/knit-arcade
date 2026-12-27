@@ -40,7 +40,7 @@ export async function loadPreview(token: string, language: Language): Promise<Pr
   setResponseHeader("referrer-policy", "no-referrer");
   try {
     const preview = await askPublic(`/preview?${describeLanguage(language)}`, previewSchema, {
-      "x-preview-token": token,
+      headers: { "x-preview-token": token },
     });
     if (preview === undefined) return { status: "missing" };
     if (preview.kind === "page") return { status: "current", preview, lobby: undefined };

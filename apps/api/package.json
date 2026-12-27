@@ -7,6 +7,7 @@
     "./administration": "./src/modules/administration/index.ts",
     "./app": "./src/app.ts",
     "./content": "./src/modules/content/index.ts",
+    "./daily-rewards": "./src/modules/daily-rewards/index.ts",
     "./exchange": "./src/modules/exchange/index.ts",
     "./game-catalog": "./src/modules/game-catalog/index.ts",
     "./game-sessions": "./src/modules/game-sessions/index.ts",
@@ -16,6 +17,7 @@
     "./logger": "./src/logger.ts",
     "./mailer": "./src/mailer.ts",
     "./outbox": "./src/modules/outbox/index.ts",
+    "./player-profile": "./src/modules/player-profile/index.ts",
     "./refusal": "./src/refusal.ts",
     "./shop": "./src/modules/shop/index.ts",
     "./wallet": "./src/modules/wallet/index.ts"
@@ -25,6 +27,7 @@
     "build": "tsdown",
     "start": "node --env-file-if-exists=../../.env dist/main.mjs",
     "definitions:apply": "node --env-file-if-exists=../../.env src/apply-definitions.ts",
+    "statistics:rebuild": "node --env-file-if-exists=../../.env src/rebuild-statistics.ts",
     "typecheck": "tsc",
     "test:unit": "vitest run"
   },

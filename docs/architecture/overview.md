@@ -92,7 +92,8 @@ apps/api/src/modules/<capability>/
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
-their prices and owners, `exchange` the way from stitches to beads, and `game-sessions` the paid sessions from their charge to their settlement or refund.
+their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `player-profile` the
+looks and results that everybody sees, and `game-sessions` the paid sessions from their charge to their settlement or refund.
 
 `game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
 list of `SettlementParticipant`, whose grants belong to the settlement. The Game Server reports to it over the internal listener, which no other network can reach. The tickets with which a
@@ -102,8 +103,27 @@ Only `shop` decides who owns an item. Another module that gives one calls `grant
 the wallet. Whoever has the item gets stitches instead. The starter set and the rewards of the first levels come with the platform, as definitions in
 `platform-items.ts` with their pictures in `apps/web/public/items`. Everything else is published.
 
+Only `daily-rewards` grants a reward of stitches, boosters, beads or items. Another module calls `grantBundle` in its own transaction with the key of what
+is rewarded. The bundle locks the account and then the wallet, so the caller must not hold a wallet without the account. The same key never pays twice, and
+each source may only contain what the specification lists for it. `effectiveBooster` answers which booster counted at an instant. Amounts and prices are
+rules in the code. The definition of kind `calendar` only has texts and pictures.
+
 `exchange` posts both currencies in one transaction of the ledger, with a daily limit that only counts its own table. Its rate and limit are constants
 in `rules.ts`, which has no other dependency, and there is no function for the other direction.
+
+`player-profile` counts settled sessions and keeps the places in tournaments, both from events. The sessions stay the truth, and
+`pnpm --filter @knit-arcade/api statistics:rebuild` calculates the statistics again, with `--account <id>` for one player. Every other list that shows
+players gets nickname, avatar and frame from `publicPlayers`, with one call for up to 100 of them, and shows them with `PlayerBadge`.
+
+## The catalog of games
+
+The module `game-catalog` holds what administrators publish about games and categories: the whole document of the version in force, and each version of a game that was
+accepted. A game is offered while it is published **and** its origin is in `TRUSTED_GAME_ORIGINS`, which only the operator can change. `offered.ts` has this rule once.
+Whoever starts a paid session asks `requirePlayableGame` in the same transaction, so that a withdrawal and a charge cannot cross.
+
+The web application asks for the list and for one game, and keeps both like [other public content](#public-content-and-who-may-keep-it). The launch panel on the page of a game
+hands one choice to the play page through the history of the browser, and charges nothing. The play page asks the catalog first. The file with manifests only serves games that
+the catalog never published, such as the sandbox. The design is in [the plan of the feature](../../specs/005-game-catalog/plan.md).
 
 ## The frame of the pages
 
@@ -147,8 +167,11 @@ that names the person and their permissions, and the API checks it again. [The c
 |---|---|
 | Accounts, roles, sign-in, and `requires`, the access control of everything | `apps/cms/src/administrators` |
 | Documents of all kinds, their versions, publications and schedules | `apps/cms/src/documents`, `apps/cms/src/publications` |
+| The text of a page: what the editor offers, and its conversion into the blocks of the contract and back | `apps/cms/src/documents/rich-text-field.ts`, `apps/cms/src/documents/rich-text.ts` |
 | Pages for players, tournaments, switches and the audit | `apps/cms/src/views` |
 | Endpoints behind these pages, and the client of the API | `apps/cms/src/platform` |
+
+A kind with a preview has a button for it beside "Publish". The platform stores the saved version for ten minutes and answers with the address, see [the preview of drafts](../../specs/024-lobby-content/contracts/http-api.md).
 
 Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists. In production it is a [command of the operator](../infrastructure/deployment.md#the-first-release-of-the-cms).
 All others are invited in the panel. There are two audits, one in each schema, because an entry is written in the transaction of what it describes. The CMS never writes a reason about a player.
@@ -174,14 +197,12 @@ Memory Grid is the first game. Its client in `games/memory-grid` draws the last 
 
 ## Designed and not built
 
-The head of each specification says what is not implemented yet. Feature 025 is built except for active boosters in the header, the notice of the operator
-and its contact address. They change this picture as follows:
+The head of each specification says what is not implemented yet. What is left changes this picture as follows:
 
 | Today | Designed | Record, proposed |
 |---|---|---|
 | A game plays through the page | It also saves and asks for purchases | [ADR-0027](../../.specify/memory/adr/0027-relay-the-traffic-of-games-through-the-page-of-the-platform.md) |
 | The Game Server runs Memory Grid | It runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
-| Manifests are in a file | The catalog is in PostgreSQL, and the CMS publishes into it | [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) |
 | The CMS only runs on the computers of developers and in tests | It is in production at `cms.knit-arcade.win`, in a network that only the API shares | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
 | The browser may call the API | It calls the web application, which passes requests on | [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |
 

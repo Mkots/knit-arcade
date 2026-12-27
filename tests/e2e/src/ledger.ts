@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 
 import { createWallet, type LedgerEntry } from "@knit-arcade/api/wallet";
+import type { BoosterKind } from "@knit-arcade/contracts";
 import type { Transaction } from "@knit-arcade/database";
 
 import { openDatabase } from "./past-sessions.ts";
+
+const BOOSTER_MS = 24 * 3_600_000;
 
 type Wallet = ReturnType<typeof createWallet>;
 
@@ -72,4 +75,43 @@ export async function switchExchange(state: "open" | "closed"): Promise<void> {
     .values({ part: "exchange", ...values })
     .onConflict((conflict) => conflict.column("part").doUpdateSet(values))
     .execute();
+}
+
+/** Gives a player a booster that still lasts so long by the clock of the platform. */
+export async function giveBooster(
+  email: string,
+  kind: BoosterKind,
+  remainingMs: number,
+): Promise<void> {
+  const end = Date.now() + remainingMs;
+  await changeWallet(email, async (_wallet, tx, accountId) => {
+    const grantId = randomUUID();
+    const startsAt = new Date(end - BOOSTER_MS);
+    await tx
+      .insertInto("platform.reward_grant")
+      .values({
+        id: grantId,
+        account_id: accountId,
+        source: "quest",
+        source_key: grantId,
+        beads: 0,
+        stitches: 0,
+        boosters: [kind],
+        items: "[]",
+        occurred_at: startsAt,
+        granted_at: startsAt,
+      })
+      .execute();
+    await tx
+      .insertInto("platform.booster")
+      .values({
+        id: randomUUID(),
+        account_id: accountId,
+        kind,
+        starts_at: startsAt,
+        ends_at: new Date(end),
+        grant_id: grantId,
+      })
+      .execute();
+  });
 }

@@ -112,9 +112,9 @@ Phases 1 to 5 are implemented, except for what [waits for other features](#what-
 
 **Goal**: A robot understands the page of a game. **Independent test**: request a published and a hidden game without scripts.
 
-- [ ] T055 [US4] Test "A robot gets one canonical address and structured data without a rating" in tests/e2e/src/game-search.spec.ts, also with `</script>` in a description, `test:game-catalog/fr-017`, and "A withdrawn game and a filtered catalog forbid indexing", `test:game-catalog/fr-017-withdrawn` (`req:game-catalog/fr-017#1`) (tag)
-- [ ] T056 [US4] Build the structured data in apps/web/src/features/game-catalog/video-game-data.ts (`req:game-catalog/fr-017#1`) (tag)
-- [ ] T057 [US4] Set title, description, canonical address, preview picture and indexing in apps/web/src/routes/games.$gameId.tsx and apps/web/src/routes/games.index.tsx with the function of 024 (depends on T036, T020) (`req:game-catalog/fr-017#1`)
+- [x] T055 [US4] Test "A robot gets one canonical address and structured data without a rating" in tests/e2e/src/game-search.spec.ts, also with `</script>` in a description, `test:game-catalog/fr-017`, and "A withdrawn game and a filtered catalog forbid indexing", `test:game-catalog/fr-017-withdrawn` (`req:game-catalog/fr-017#1`) (tag)
+- [x] T056 [US4] Build the structured data in apps/web/src/features/game-catalog/video-game-data.ts (`req:game-catalog/fr-017#1`) (tag)
+- [x] T057 [US4] Set title, description, canonical address, preview picture and indexing in apps/web/src/routes/games.$gameId.tsx and apps/web/src/routes/games.index.tsx with the function of 024 (depends on T036, T020) (`req:game-catalog/fr-017#1`)
 
 ## Phase 7: User Story 5 - Move from the file to the catalog (P3)
 
@@ -127,7 +127,7 @@ Phases 1 to 5 are implemented, except for what [waits for other features](#what-
 
 ## Phase 8: Polish
 
-- [ ] T062 [P] Describe the catalog in docs/architecture/overview.md, the trusted origins of both applications in docs/infrastructure/deployment.md, and how a game gets into the catalog in games/README.md
+- [x] T062 [P] Describe the catalog in docs/architecture/overview.md, the trusted origins of both applications in docs/infrastructure/deployment.md, and how a game gets into the catalog in games/README.md
 - [x] T063 [P] Say in specs/001-engineering-foundation/contracts/game-manifest.md that the file only serves games that the catalog never published
 - [ ] T064 Go through specs/005-game-catalog/quickstart.md and correct what differs
 - [ ] T065 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature game-catalog`, and expect all of them to pass

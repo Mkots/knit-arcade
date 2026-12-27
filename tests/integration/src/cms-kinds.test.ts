@@ -1,4 +1,7 @@
+import { randomBytes } from "node:crypto";
+
 import { settingsKind } from "@knit-arcade/api/administration";
+import { createContentKinds } from "@knit-arcade/api/content";
 import { createCatalogKinds } from "@knit-arcade/api/game-catalog";
 import { createItemKind } from "@knit-arcade/api/shop";
 import { documentKinds } from "@knit-arcade/cms";
@@ -19,12 +22,14 @@ import {
   startEnvironment,
   upload,
 } from "./cms-support.ts";
+import { describeBanner, describePage, describeTile } from "./content-support.ts";
 import { describeGame, GAME_ORIGIN, PLATFORM_ORIGIN } from "./game-catalog-support.ts";
 import {
   createCaller,
   createThingKind,
   createThings,
   newId,
+  pathOf,
   readError,
 } from "./platform-stand-ins.ts";
 import { describeItem } from "./shop-support.ts";
@@ -52,6 +57,25 @@ interface Example {
   readonly second: object;
 }
 
+const everyBlock = [
+  { kind: "heading", level: 2, content: [{ text: "Beads" }] },
+  {
+    kind: "paragraph",
+    content: [
+      { text: "They are " },
+      { text: "no", bold: true, italic: true },
+      { text: " money. See the " },
+      { text: "games", target: { kind: "place", id: "games" } },
+      { text: " and the " },
+      { text: "code", bold: true, href: "https://github.com/Mkots/knit-arcade" },
+    ],
+  },
+  { kind: "heading", level: 3, content: [{ text: "More" }] },
+  { kind: "list", ordered: false, items: [[{ text: "One" }], [{ text: "Two", italic: true }]] },
+  { kind: "list", ordered: true, items: [[{ text: "First" }]] },
+  { kind: "picture", picture: { ...describeTile("any").picture, alt: { en: "Wool" } } },
+];
+
 /** One for each kind that the CMS offers. A category goes before the game that refers to it. */
 const examples: Readonly<Record<string, Example>> = {
   settings: {
@@ -68,6 +92,27 @@ const examples: Readonly<Record<string, Example>> = {
     inForce: describeItem(),
     first: { name: "Pocket Badger", saleEndsAt: "2027-06-01T10:30:00.000Z" },
     second: { description: "Keeps a spare thread.", saleEndsAt: null },
+  },
+  banners: {
+    inForce: describeBanner("From before", {
+      target: { kind: "game", id: "memory-grid" },
+      audience: "players",
+      levels: { from: 10, to: 20 },
+      startsAt: "2027-03-05T00:00:00.000Z",
+      endsAt: null,
+    }),
+    first: { title: "Meteor weekend", endsAt: "2027-03-08T00:00:00.000Z" },
+    second: { audience: "guests", levels: { from: null, to: null }, priority: 90 },
+  },
+  promotions: {
+    inForce: describeTile("From before", { levels: null, startsAt: null, endsAt: null }),
+    first: { title: "New hats" },
+    second: { target: { kind: "page", identifier: "01986f2e-0d5c-7b1a-9f53-3f1f4d5a7c10" } },
+  },
+  pages: {
+    inForce: describePage("about", "From before", { blocks: { en: everyBlock } }),
+    first: { title: "About us" },
+    second: { description: "What the arcade is" },
   },
   "game-categories": {
     inForce: { categoryId: "arcade", name: { en: "From before" }, position: 10 },
@@ -100,6 +145,11 @@ beforeAll(async () => {
       settingsKind,
       createThingKind(),
       createItemKind({ clock: () => new Date(), logger: pino({ level: "silent" }) }),
+      ...createContentKinds({
+        clock: () => new Date(),
+        random: randomBytes,
+        webOrigin: PLATFORM_ORIGIN,
+      }),
       ...createCatalogKinds({
         clock: () => new Date(),
         origins: { trusted: [GAME_ORIGIN], platform: PLATFORM_ORIGIN },
@@ -114,7 +164,7 @@ beforeAll(async () => {
 afterAll(async () => environment[Symbol.asyncDispose]());
 
 const readInForce = async (kind: string, id: string) => {
-  const { body } = await caller.send("GET", `/internal/v1/definitions/${kind}?id=${id}`);
+  const { body } = await caller.send("GET", `${pathOf(kind)}?id=${id}`);
   return entriesSchema.parse(body).entries[0];
 };
 const takeOver = async (collection: string) =>
