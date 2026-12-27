@@ -2,21 +2,25 @@ import { randomBytes, randomUUID, randomUUIDv7 } from "node:crypto";
 import { Writable } from "node:stream";
 
 import { createApp } from "@knit-arcade/api/app";
+import { hasOpenSessions } from "@knit-arcade/api/game-sessions";
 import { createIdentity } from "@knit-arcade/api/identity";
 import { createLogger } from "@knit-arcade/api/logger";
+import { createOutbox } from "@knit-arcade/api/outbox";
 import {
   createWallet,
   createWalletRoutes,
   type LedgerEntry,
   type SubjectNames,
 } from "@knit-arcade/api/wallet";
-import type { Currency } from "@knit-arcade/contracts";
+import { type Currency, domainEventPayloads } from "@knit-arcade/contracts";
 import { createDatabase, type Database, type Transaction } from "@knit-arcade/database";
 import { createClock } from "@knit-arcade/properties";
 import { migrate, startPostgres } from "@knit-arcade/test-services";
 import { Valkey } from "iovalkey";
 import { sql } from "kysely";
 import { expect } from "vitest";
+
+import { describeCharge } from "../game-sessions/fixture.ts";
 
 const START = new Date("2027-01-04T18:00:00.000Z");
 const GATEWAY_KEY = "test-gateway-key-".padEnd(32, "x");
@@ -31,7 +35,7 @@ interface RequestSettings {
   readonly key?: string;
 }
 
-/** A platform with its own PostgreSQL, a clock that only the test moves, and the paid sessions that the test invents. */
+/** A platform with its own PostgreSQL and a clock that only the test moves. */
 export async function startWallet({ names = {} }: { readonly names?: SubjectNames } = {}) {
   await using stack = new AsyncDisposableStack();
   const postgres = await startPostgres("wallet");
@@ -63,7 +67,6 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
       },
     }),
   );
-  const playersInSessions = new Set<string>();
   const wallet = createWallet({ clock, names });
 
   // Only the limits of a sign-in would use it, and nobody signs in here.
@@ -79,6 +82,8 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
     mailer: undefined,
     participants: [wallet.walletParticipant],
     requirePartOpen: () => Promise.resolve(),
+    grantEmailBonus: wallet.grantEmailBonus,
+    publish: createOutbox({ database, logger, now: clock, payloads: domainEventPayloads }).publish,
   });
   stack.defer(identity.stop);
 
@@ -104,7 +109,7 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
           names,
           requireActiveAccount: (tx, accountId) =>
             identity.accounts.requireActiveAccount(tx, accountId),
-          hasOpenSessions: (_, { accountId }) => Promise.resolve(playersInSessions.has(accountId)),
+          hasOpenSessions,
         }),
       ],
     },
@@ -137,7 +142,24 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
     reportError,
     logs: () => lines.join(""),
     reports,
-    playersInSessions,
+    /** Stores a paid session that was just charged, as its module does. */
+    openSession: async (tx: Transaction, accountId: string): Promise<void> => {
+      const session = describeCharge(accountId, clock());
+      await tx.insertInto("platform.game_session").values(session).execute();
+    },
+    /** Ends the open session of a player with a refund, which the test does not post. */
+    endSession: async (accountId: string): Promise<void> => {
+      await database
+        .updateTable("platform.game_session")
+        .set({
+          state: "refunded",
+          ended_at: clock(),
+          refund_reason: "not_started",
+          refund_amount: 50,
+        })
+        .where("account_id", "=", accountId)
+        .execute();
+    },
     run,
     post,
     createPlayer,

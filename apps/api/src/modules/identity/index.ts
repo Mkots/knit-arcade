@@ -1,4 +1,4 @@
-import type { Database, Transaction } from "@knit-arcade/database";
+import type { Database } from "@knit-arcade/database";
 import type { Hono, MiddlewareHandler } from "hono";
 import type { Valkey } from "iovalkey";
 import type { Logger } from "pino";
@@ -7,6 +7,9 @@ import type { ApiEnvironment } from "../../environment.ts";
 import type { Mailer } from "../../mailer.ts";
 import { type Accounts, createAccounts } from "./accounts.ts";
 import { authenticate } from "./authenticate.ts";
+import { type Blocks, createBlocks } from "./blocks.ts";
+import { startCleaning } from "./clean-up.ts";
+import type { Neighbours } from "./dependencies.ts";
 import { createLimits } from "./limits.ts";
 import type { AccountParticipant } from "./participants.ts";
 import { createPasswords } from "./password-hash.ts";
@@ -15,7 +18,7 @@ import { startSending } from "./send-emails.ts";
 
 export type { AccountParticipant };
 
-export interface IdentityOptions {
+export interface IdentityOptions extends Neighbours {
   readonly database: Database;
   readonly valkey: Valkey;
   readonly clock: () => Date;
@@ -26,9 +29,6 @@ export interface IdentityOptions {
   /** The address of the platform in links. */
   readonly webOrigin: string;
   readonly mailer: Mailer | undefined;
-  /** In the order of their locks: wallet, profile, then the others by the number of their feature. */
-  readonly participants: readonly AccountParticipant[];
-  readonly requirePartOpen: (tx: Transaction, part: "registration") => Promise<void>;
 }
 
 export interface Identity {
@@ -37,7 +37,7 @@ export interface Identity {
   /** Everything below `/v1` that belongs to accounts. */
   readonly routes: Hono<ApiEnvironment>;
   /** The functions for other modules. */
-  readonly accounts: Accounts;
+  readonly accounts: Accounts & Blocks;
   /** Ends the work in the background. */
   readonly stop: () => Promise<void>;
 }
@@ -46,6 +46,7 @@ export interface Identity {
 export function createIdentity(options: IdentityOptions): Identity {
   const { database, clock, random } = options;
   const emails = startSending(options);
+  const cleaning = startCleaning(options);
   return {
     authenticate: authenticate(database, clock),
     routes: createIdentityRoutes({
@@ -54,7 +55,9 @@ export function createIdentity(options: IdentityOptions): Identity {
       passwords: createPasswords({ random }),
       emails,
     }),
-    accounts: createAccounts(clock),
-    stop: emails.stop,
+    accounts: { ...createAccounts(clock), ...createBlocks(options) },
+    stop: async () => {
+      await Promise.all([emails.stop(), cleaning.stop()]);
+    },
   };
 }

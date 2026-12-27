@@ -33,7 +33,7 @@ function signIn(email: string, password: string, network: string, { send } = pla
   return send("POST", "/v1/auth/sign-in", { network, body: { email, password } });
 }
 
-// The limits of the operations that do not exist yet follow with them, and then the tag of FR-020.
+// [test:player-identity/fr-020#1]
 describe("The limits", () => {
   it("refuse the sixth sign-in after 5 wrong passwords for one address from one network", async () => {
     const { email } = await registerPlayer(platform);
@@ -102,7 +102,104 @@ describe("The limits", () => {
     platform.advance(1);
     expect((await register()).status).toBe(201);
   });
+
+  it("refuse the fourth reset for one address within 60 minutes, with or without an account", async () => {
+    const { email } = await registerPlayer(platform);
+    for (const address of [email, createEmail()]) {
+      const ask = (network = createNetwork()) =>
+        platform.send("POST", "/v1/auth/password-reset", { network, body: { email: address } });
+      for (let count = 0; count < 3; count += 1) expect((await ask()).status).toBe(202);
+      platform.advance(60 * MINUTE_MS - 1);
+      expectLimited(await ask(), "1");
+      expect(await countEmails(address)).toBe(3);
+      platform.advance(1);
+      expect((await ask()).status).toBe(202);
+    }
+  });
+
+  it("refuse the eleventh reset from one network within 60 minutes", async () => {
+    const network = createNetwork();
+    const ask = (email: string) =>
+      platform.send("POST", "/v1/auth/password-reset", { network, body: { email } });
+    for (let count = 0; count < 10; count += 1) {
+      expect((await ask(createEmail())).status).toBe(202);
+    }
+    const refused = createEmail();
+    expectLimited(await ask(refused), "3600");
+    expect(await countEmails(refused)).toBe(0);
+  });
+
+  it("refuse the fourth email of an account for confirmation or change within 60 minutes", async () => {
+    const { token } = await registerPlayer(platform);
+    const taken = await registerPlayer(platform);
+    const change = (email: string) =>
+      platform.send("PUT", "/v1/account/email", {
+        token,
+        body: { email, currentPassword: PASSWORD },
+      });
+    const confirm = () => platform.send("POST", "/v1/account/email/verification", { token });
+    expect((await confirm()).status).toBe(202);
+    expect((await change(createEmail())).status).toBe(202);
+    // Otherwise a player could test any number of addresses.
+    expect(readCode(await change(taken.email))).toBe("email_taken");
+    const refused = createEmail();
+    expectLimited(await change(refused), "3600");
+    expectLimited(await confirm(), "3600");
+    expect(await countEmails(refused)).toBe(0);
+    platform.advance(60 * MINUTE_MS);
+    expect((await confirm()).status).toBe(202);
+  });
+
+  it("refuse the sixth attempt after 5 wrong current passwords, whatever they were for", async () => {
+    const { email, token } = await registerPlayer(platform);
+    const wrong = attempts(WRONG_PASSWORD);
+    for (const [method, path, body] of [...wrong, ...wrong.slice(0, 2)]) {
+      const answer = await platform.send(method, path, { token, body });
+      expect(readCode(answer)).toBe("invalid_credentials");
+    }
+    for (const [method, path, body] of attempts(PASSWORD)) {
+      expectLimited(await platform.send(method, path, { token, body }), "900");
+    }
+    platform.advance(15 * MINUTE_MS);
+    const [method, path, body] = attempts(PASSWORD)[0];
+    expect((await platform.send(method, path, { token, body })).status).toBe(204);
+    expect((await signIn(email, WRONG_PASSWORD, createNetwork())).status).toBe(200);
+  });
+
+  it("refuse the sixth export of an account within 60 minutes", async () => {
+    const { token } = await registerPlayer(platform);
+    const exportAccount = () => platform.send("POST", "/v1/account/export", { token });
+    for (let count = 0; count < 5; count += 1) expect((await exportAccount()).status).toBe(200);
+    expectLimited(await exportAccount(), "3600");
+    platform.advance(60 * MINUTE_MS);
+    expect((await exportAccount()).status).toBe(200);
+  });
 });
+
+/** Everything for which a player enters the current password. */
+const attempts = (currentPassword: string) =>
+  [
+    ["PUT", "/v1/account/password", { currentPassword, newPassword: WRONG_PASSWORD }],
+    ["PUT", "/v1/account/email", { currentPassword, email: createEmail() }],
+    ["POST", "/v1/account/delete", { currentPassword }],
+  ] as const;
+
+function expectLimited(answer: Awaited<ReturnType<typeof platform.send>>, seconds: string): void {
+  expect(answer.status).toBe(429);
+  expect(readCode(answer)).toBe("rate_limited");
+  expect(answer.headers.get("retry-after")).toBe(seconds);
+}
+
+/** Without a mail server, everything that was recorded waits. */
+async function countEmails(recipient: string): Promise<number> {
+  const rows = await platform.database
+    .selectFrom("platform.email_message")
+    .select("id")
+    .where("recipient", "=", recipient)
+    .where("kind", "!=", "confirm")
+    .execute();
+  return rows.length;
+}
 
 it("goes on with the limits in the process when the store stops between two wrong passwords", async () => {
   const valkey = await startValkey();

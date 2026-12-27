@@ -6,6 +6,7 @@
   "exports": {
     "./administration": "./src/modules/administration/index.ts",
     "./app": "./src/app.ts",
+    "./game-sessions": "./src/modules/game-sessions/index.ts",
     "./identity": "./src/modules/identity/index.ts",
     "./identity/email-queue": "./src/modules/identity/email-queue.ts",
     "./internal-server": "./src/internal-server.ts",

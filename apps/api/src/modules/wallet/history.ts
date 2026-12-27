@@ -149,11 +149,10 @@ export async function nameSubjects(
   }
   return items.map((item) => {
     if (item.subject === null) return item;
-    const name = found.get(item.subject.type)?.get(item.subject.id);
-    return {
-      ...item,
-      subject: { ...item.subject, name: name?.[locale] ?? name?.[FALLBACK_LOCALE] ?? null },
-    };
+    const name = found.get(item.subject.type)?.get(item.subject.id) ?? {};
+    // The language comes from a request, and may be anything.
+    const language = Object.hasOwn(name, locale) ? locale : FALLBACK_LOCALE;
+    return { ...item, subject: { ...item.subject, name: name[language] ?? null } };
   });
 }
 

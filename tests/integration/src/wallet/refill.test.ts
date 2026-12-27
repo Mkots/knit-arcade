@@ -64,10 +64,10 @@ describe("A refill", () => {
 
   it("is refused while a paid session is open", async () => {
     const player = await platform.createPlayerWith(0);
-    platform.playersInSessions.add(player);
+    await platform.run((tx) => platform.openSession(tx, player));
     expect(await refill(player)).toMatchObject(refusal("refill_open_session"));
     expect(await readWallet(player)).toMatchObject({ refill: { state: "open_session" } });
-    platform.playersInSessions.delete(player);
+    await platform.endSession(player);
     expect(await refill(player)).toMatchObject({ status: 200 });
   });
 
@@ -95,7 +95,7 @@ const startSession = (player: string) =>
   platform.run(async (tx) => {
     await platform.accounts.requireActiveAccount(tx, player);
     await platform.wallet.post(tx, describeStake(player, 10));
-    platform.playersInSessions.add(player);
+    await platform.openSession(tx, player);
   });
 
 // [test:wallet/fr-010-race#1]

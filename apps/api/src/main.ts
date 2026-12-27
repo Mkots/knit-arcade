@@ -17,6 +17,7 @@ import {
   type DefinitionKind,
   settingsKind,
 } from "./modules/administration/index.ts";
+import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import {
@@ -70,6 +71,8 @@ const identity = createIdentity({
   participants: [wallet.walletParticipant],
   // Every part is open until the module for the administration brings `requirePartOpen` (023, T049).
   requirePartOpen: () => Promise.resolve(),
+  grantEmailBonus: wallet.grantEmailBonus,
+  publish: outbox.publish,
 });
 
 const walletRoutes = createWalletRoutes({
@@ -78,8 +81,7 @@ const walletRoutes = createWalletRoutes({
   logger,
   names,
   requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
-  // There are no paid sessions until the module for game sessions brings its `hasOpenSessions` (007).
-  hasOpenSessions: () => Promise.resolve(false),
+  hasOpenSessions,
 });
 const booksCheck = createBooksCheck({
   database,

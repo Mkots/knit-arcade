@@ -9,6 +9,7 @@ import {
   PASSWORD,
   readCode,
   readDetails,
+  readEverything,
   registerPlayer,
   startIdentity,
   startStores,
@@ -216,18 +217,10 @@ describe("A sign-in session", () => {
 it("keeps nothing in the database that signs in", async () => {
   const { token, email } = await registerPlayer(platform);
   expect(token).toMatch(/^[\w-]{43}$/);
-  const { rows: tables } = await sql<{ name: string }>`
-    select table_name as name from information_schema.tables where table_schema = 'platform'
-  `.execute(platform.database);
-  expect(tables.length).toBeGreaterThan(5);
-  for (const { name } of tables) {
-    const { rows } = await sql<{ content: string }>`
-      select t::text as content from ${sql.table(`platform.${name}`)} as t
-    `.execute(platform.database);
-    const content = rows.map((row) => row.content).join("\n");
-    expect(content).not.toContain(token);
-    expect(content).not.toContain(Buffer.from(token, "base64url").toString("hex"));
-  }
+  const content = await readEverything(platform.database);
+  expect(content).toContain(email);
+  expect(content).not.toContain(token);
+  expect(content).not.toContain(Buffer.from(token, "base64url").toString("hex"));
   const { token_hash: stored } = await platform.database
     .selectFrom("platform.sign_in_session")
     .innerJoin("platform.account", "id", "account_id")
