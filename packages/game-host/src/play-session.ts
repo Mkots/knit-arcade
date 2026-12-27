@@ -64,7 +64,6 @@ interface Running {
 }
 
 /** The game sessions of one frame. It joins the game with the Game Server, and never understands commands or views. */
-// [impl:game-integration/fr-003#1]
 // [impl:game-integration/fr-007#1]
 // [impl:game-integration/fr-008#1]
 export function createPlaySession(options: PlaySessionOptions, channel: Channel): PlaySession {
