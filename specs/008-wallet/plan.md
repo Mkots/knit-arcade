@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: designed, not built.
+> **State**: built, except for the names of games, tournaments and items in the history and the paths of the administrators. [tasks.md](tasks.md) says what is missing.
 
 ## Summary
 

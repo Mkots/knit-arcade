@@ -1,6 +1,6 @@
 # Quickstart: Wallet
 
-> **After implementation.** Nothing here works today.
+> Corrections by an administrator and paid sessions need features 023 and 007. Until then, steps 3 and 4 only work with the functions of the module.
 
 ## Prepare
 
@@ -18,7 +18,7 @@ pnpm dev
 | `pnpm --filter @knit-arcade/api test:unit` | The rules of the kinds pass |
 | `pnpm test:integration` | Ledger, refill, history, corrections, closing and check pass, also those with simultaneous requests |
 | `pnpm test:e2e` | The page of the wallet passes in `desktop` and `phone` |
-| `pnpm exec specknit trace --feature wallet` | Exit 0 |
+| `pnpm spec:trace` | Exit 0 |
 
 ## By hand
 
