@@ -24,7 +24,7 @@ export const seasons = createDocumentKind({
     levelTrackId: text({
       label: "Level track",
       description:
-        "Its identifier. Empty means the default one. It is fixed from one minute before the start of the season",
+        "The last part of its address in the CMS. Empty means the default one. It is fixed from one minute before the start of the season",
     }),
   },
 });

@@ -63,13 +63,14 @@ const api = spawn(process.execPath, [entry], {
 });
 const exited = once(api, "exit");
 
-process.once("SIGTERM", () => api.kill("SIGTERM"));
+/** The files with secrets do not stay in the directory of the repository. */
+const forget = () => Promise.all([forgetDatabase(), rm(TICKET_KEYS_FILE, { force: true })]);
+let forgotten: Promise<unknown> | undefined;
+process.once("SIGTERM", () => {
+  // At once, because Playwright does not wait for the end of a slow stop.
+  forgotten = forget();
+  api.kill("SIGTERM");
+});
 await exited;
 signpost.close();
-await Promise.all([
-  postgres.stop(),
-  valkey.stop(),
-  mailpit.stop(),
-  forgetDatabase(),
-  rm(TICKET_KEYS_FILE, { force: true }),
-]);
+await Promise.all([postgres.stop(), valkey.stop(), mailpit.stop(), forgotten ?? forget()]);
