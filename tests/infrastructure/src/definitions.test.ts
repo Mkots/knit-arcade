@@ -159,6 +159,15 @@ describe("The definitions of the stacks", () => {
     }
   });
 
+  it("give the mail server to the API alone, and let it start without one", async () => {
+    const users = services.filter(({ service }) => "SMTP_URL" in service.environment);
+    expect(users.map(({ id }) => id)).toEqual(["api.yaml: api"]);
+    expect(users[0]?.service.environment).toMatchObject({
+      SMTP_URL: "${SMTP_URL:-}",
+      MAIL_FROM: "${MAIL_FROM:-}",
+    });
+  });
+
   it("limit the memory and the logs of every service", () => {
     const unlimited = services.filter(
       ({ service: { mem_limit, logging } }) =>

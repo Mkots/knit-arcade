@@ -1,7 +1,5 @@
 # Quickstart: Player Identity
 
-**After implementation.** Nothing here works today.
-
 ## Start
 
 ```sh
@@ -41,9 +39,9 @@ curl -i http://localhost:3001/v1/account                                        
 
 ```sh
 pnpm test:unit && pnpm test:integration && pnpm test:e2e
-pnpm exec specknit trace --feature player-identity    # exit 0
+pnpm spec:trace    # exit 0
 ```
 
 ## Before production
 
-The owner chooses the mail provider and sets `SMTP_URL`, `MAIL_FROM`, and the records SPF, DKIM and DMARC. Then a message to three large providers has to arrive in the inbox.
+The owner chooses the mail provider and sets it up as in [the runbook](../../docs/infrastructure/security.md#emails-to-players). Then a message to three large providers has to arrive in the inbox.

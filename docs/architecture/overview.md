@@ -21,10 +21,12 @@ flowchart LR
   static[Static files of a game]
 
   page -->|pages| web
-  page -->|HTTP| api
+  page -->|/api| web
+  web -->|identity of the player| api
   game -->|loads| static
   api --> pg
   api --> vk
+  api -->|SMTP| mail[Mail server]
 ```
 
 Games have no connection to the API. Whatever a game needs from the platform goes through the protocol, where the platform checks
@@ -91,6 +93,21 @@ connection. A page only renders its content, with one `<h1>`.
 A destination whose feature does not exist yet has a page that says so. With `WEB_TEST_PAGES=true`, `/test/parts` shows every shared part, and `/en-XA`
 shows the pages in a language that marks each text. Both are refused in production. The design is in [the plan of the feature](../../specs/025-app-shell/plan.md).
 
+## Accounts
+
+The browser never talks to the API as a player. It calls `/api/v1/…` of the web application, which checks the origin, turns the cookie of the session into a
+header, proves itself with `GATEWAY_KEY`, and passes the request on. The [contract](../../specs/003-player-identity/contracts/gateway.md) has the details.
+
+`apps/api/src/modules/identity` owns everything about an account. Three things connect it with the other modules:
+
+- `requireActiveAccount` locks the account and refuses if it is blocked or deleted. Every operation that spends or grants something on request of a
+  player begins with it.
+- An `AccountParticipant` creates, exports and removes the data of its module in the transaction of the account, and can refuse a deletion. A module with data
+  about players adds its participant in `main.ts`. Without it, exports and deletions have a gap.
+- `account.closed` tells the others after a deletion.
+
+Emails are rows in PostgreSQL, written together with their cause. A loop in the API sends them, so no request waits for the mail server.
+
 ## Games
 
 [The life of a frame](../../specs/001-engineering-foundation/contracts/game-protocol.md) is: create, handshake, connected, closed. The
@@ -102,7 +119,7 @@ message.
 
 ## Designed and not built
 
-The features 003 to 024, 026 and 028 have specifications, plans and tasks, and no code. Feature 025 is built except for active boosters in the header, the notice of the operator
+Most features have specifications, plans and tasks, and no code. The head of each `spec.md` says what is open. Feature 025 is built except for active boosters in the header, the notice of the operator
 and its contact address. They change this picture as follows:
 
 | Today | Designed | Record, proposed |
@@ -111,7 +128,6 @@ and its contact address. They change this picture as follows:
 | No rules of games exist | A Game Server runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
 | Manifests are in a file | The catalog is in PostgreSQL, and the CMS publishes into it | [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) |
 | No administration | Payload CMS runs in its own process, with its own schema, and changes the platform only through commands of the API | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
-| The browser may call the API | It calls the web application, which passes requests on | [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |
 
 [The design](../design/README.md) has the parts, their contracts, the economy and the order of the work.
 
