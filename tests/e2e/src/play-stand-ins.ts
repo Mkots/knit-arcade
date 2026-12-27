@@ -8,15 +8,22 @@ import {
   clientMessageSchema,
   type ServerMessage,
 } from "@knit-arcade/play-protocol";
-import { expect, type Page, type Route, type WebSocketRoute } from "@playwright/test";
+import {
+  expect,
+  type FrameLocator,
+  type Page,
+  type Route,
+  type WebSocketRoute,
+} from "@playwright/test";
 import { z } from "zod";
 
 import { PLAY, SANDBOX, WEB } from "./addresses.ts";
+import { PLAYABLE } from "./registry.ts";
 
 type Welcome = Extract<ServerMessage, { type: "welcome" }>;
 type Answers = (message: ClientMessage) => readonly ServerMessage[] | undefined;
 
-export interface GameServerStandIn {
+interface GameServerStandIn {
   /** What the page sent, without `ping`. */
   readonly received: readonly ClientMessage[];
   readonly connections: () => number;
@@ -86,7 +93,7 @@ function send(socket: WebSocketRoute, message: ServerMessage): void {
 }
 
 /** The answer to a `hello`. */
-export function welcome(fields: Partial<Welcome> = {}): Welcome {
+function welcome(fields: Partial<Welcome> = {}): Welcome {
   return {
     type: "welcome",
     mode: "demo",
@@ -127,6 +134,34 @@ function createGame(): (message: ClientMessage) => readonly ServerMessage[] {
   };
 }
 
+/** What the launch panel would write into the history. */
+type Launch =
+  | { readonly mode: "demo" }
+  | { readonly mode: "paid"; readonly stake: number; readonly operationKey: string };
+
+/** The sandbox in the frame of the play page. */
+export const gameIn = (page: Page): FrameLocator =>
+  page.frameLocator('iframe[title="Game Sandbox"]');
+
+/** Opens the play page with a choice, as a visitor who comes from the launch panel. */
+export async function openWithChoice(
+  page: Page,
+  launch: Launch = { mode: "paid", stake: 10, operationKey: randomUUID() },
+): Promise<void> {
+  await page.goto("/settings");
+  await page.evaluate(([state, path]) => window.history.pushState(state, "", path), [
+    { launch },
+    `/play/${PLAYABLE}`,
+  ] as const);
+  await page.reload();
+}
+
+/** The game says that it is ready, and the first state arrives. */
+export async function beReady(page: Page): Promise<void> {
+  await gameIn(page).getByRole("button", { name: "Be ready" }).click();
+  await expect(gameIn(page).getByLabel("State", { exact: true })).toContainText('"commands"');
+}
+
 interface PlatformRequest {
   readonly method: string;
   /** Behind `/api`. */
@@ -135,7 +170,7 @@ interface PlatformRequest {
   readonly body: unknown;
 }
 
-export interface PlatformStandIn {
+interface PlatformStandIn {
   readonly requests: readonly PlatformRequest[];
   /** The paid session that the platform has, if there is one. A test changes it like the platform would. */
   session: GameSession | undefined;
