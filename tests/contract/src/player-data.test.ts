@@ -95,6 +95,7 @@ describe("A whole paid session with a purchase", () => {
     await player.decide(true);
     await expect(bought).resolves.toEqual({ status: "completed" });
     const told = JSON.stringify(frame.windows.game.received.map(({ data }) => data));
-    expect(told).not.toMatch(/ticket|price|balance|950|"25"|:25\b/);
+    // The balance as a whole number, because identifiers and instants can contain its digits.
+    expect(told).not.toMatch(/ticket|price|balance|\b950\b|"25"|:25\b/);
   });
 });
