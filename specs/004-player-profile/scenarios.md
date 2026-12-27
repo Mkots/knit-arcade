@@ -26,7 +26,7 @@ What visitors, owners and operators see, and which tests show it. The second tab
 | Search engines are told not to index a profile | success | yes | FR-014 |  | test:player-profile/fr-014 |  | no |
 | A failed part offers another try while the others are shown | success | yes | FR-015 | contracts/http-api.md | test:player-profile/fr-015 |  | no |
 | A slow profile shows a placeholder | loading | yes | FR-015 |  | test:player-profile/fr-015-loading |  | no |
-| A player without sessions, tournaments and achievements | empty | yes | FR-004 | contracts/http-api.md | test:player-profile/fr-004 |  | no |
+| A player without sessions, tournaments and achievements | empty | yes | FR-004 | contracts/http-api.md | test:player-profile/fr-004-empty |  | no |
 | Export contains the profile, and deletion removes it | success | yes | FR-016 |  | test:player-profile/fr-016 |  | no |
 | A list of 100 players gets its appearances with one request | success | yes | FR-017 |  | test:player-profile/fr-017 |  | no |
 | No private value is on the page | authorization | yes | SC-001 | contracts/http-api.md | test:player-profile/sc-001 |  | no |

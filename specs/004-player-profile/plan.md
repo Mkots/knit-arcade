@@ -21,7 +21,7 @@ achievements of other modules into one public answer. The web application render
 
 **Project Type**: Web application with a modular backend
 
-**Performance Goals**: The budgets of platform-quality for reads of the API and for pages of players. At most 7 queries for a public profile
+**Performance Goals**: The budgets of platform-quality for reads of the API and for pages of players. At most 10 queries for a public profile
 
 **Constraints**: No private data in an answer. No cache. Usable at 320 pixels
 
@@ -131,7 +131,8 @@ owns only the unsaved selection as local state. TanStack Query owns the rest.
 
 ### Transition
 
-There are no accounts today, so no data has to move. The migration only adds tables. The version before works with the new schema.
+The migration adds the tables, and gives every open account the default items. The version before works with the new schema. No release with accounts
+exists yet, so none can appear between the migration and the start of the new version.
 
 ### Observability
 
@@ -142,8 +143,7 @@ oldest waiting event is watched by game-sessions.
 
 | Layer | What is observed | Data, time and isolation |
 |---|---|---|
-| Unit, `apps/api/src/modules/player-profile/` | Day of a tournament, order of games, form of a nickname | Plain values |
-| Integration, `tests/integration/src/player-profile-*.test.ts` | Answers of the API and rows after real transactions, two connections for concurrency | Own database for each file, accounts created through the participant, events written to the outbox and delivered by calling the loop once. The clock is an argument |
+| Integration, `tests/integration/src/player-profile-*.test.ts` | Answers of the API and rows after real transactions, with the day of a tournament and the order of games, two connections for concurrency | Own database for each file, accounts created through the participant, events written to the outbox and delivered by calling the loop once. The clock is an argument |
 | Property, in the same files | Statistics equal a direct count (SC-003) | Generated sessions with a printed seed |
 | Browser, `tests/e2e/src/player-profile.spec.ts` | Public page and editor with keyboard, at 320 pixels, with failures, axe in both themes | Prepared players in the database of the run. Failed and slow parts come from a stand-in of the Platform API that answers the contract |
 

@@ -136,7 +136,7 @@ The proposed decision records that the [plan](plan.md#technical-context) names h
 
 - [x] T057 [P] Describe the module, the copies of public answers and the rules for storing pages in docs/architecture/overview.md and docs/architecture/data.md
 - [x] T058 [P] Add the lobby, an editorial page, the site map and `/live` to the check of production in tests/production/src/platform.spec.ts
-- [ ] T059 Follow specs/024-lobby-content/quickstart.md with the real CMS and with the budgets of the feature platform-quality, and correct what differs. **Waits for** the kinds in the CMS and platform-quality
+- [ ] T059 Follow specs/024-lobby-content/quickstart.md with the real CMS and with the budgets of the feature platform-quality, and correct what differs. **Waits for** platform-quality. The forms of the CMS exist
 - [ ] T060 Run `pnpm verify`, `specknit lint` and `specknit trace --feature lobby-content`, and expect all three to pass
 
 ## Dependencies

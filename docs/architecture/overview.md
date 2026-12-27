@@ -92,8 +92,8 @@ apps/api/src/modules/<capability>/
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
-their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, and `game-sessions` so far
-only the question whether a paid session is open.
+their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `player-profile` the
+looks and results that everybody sees, and `game-sessions` so far only the question whether a paid session is open.
 
 Only `shop` decides who owns an item. Another module that gives one calls `grantItem` in its own transaction, after it has locked the account and then
 the wallet. Whoever has the item gets stitches instead. The starter set and the rewards of the first levels come with the platform, as definitions in
@@ -106,6 +106,10 @@ rules in the code. The definition of kind `calendar` only has texts and pictures
 
 `exchange` posts both currencies in one transaction of the ledger, with a daily limit that only counts its own table. Its rate and limit are constants
 in `rules.ts`, which has no other dependency, and there is no function for the other direction.
+
+`player-profile` counts settled sessions and keeps the places in tournaments, both from events. The sessions stay the truth, and
+`pnpm --filter @knit-arcade/api statistics:rebuild` calculates the statistics again, with `--account <id>` for one player. Every other list that shows
+players gets nickname, avatar and frame from `publicPlayers`, with one call for up to 100 of them, and shows them with `PlayerBadge`.
 
 ## The catalog of games
 
@@ -159,8 +163,11 @@ that names the person and their permissions, and the API checks it again. [The c
 |---|---|
 | Accounts, roles, sign-in, and `requires`, the access control of everything | `apps/cms/src/administrators` |
 | Documents of all kinds, their versions, publications and schedules | `apps/cms/src/documents`, `apps/cms/src/publications` |
+| The text of a page: what the editor offers, and its conversion into the blocks of the contract and back | `apps/cms/src/documents/rich-text-field.ts`, `apps/cms/src/documents/rich-text.ts` |
 | Pages for players, tournaments, switches and the audit | `apps/cms/src/views` |
 | Endpoints behind these pages, and the client of the API | `apps/cms/src/platform` |
+
+A kind with a preview has a button for it beside "Publish". The platform stores the saved version for ten minutes and answers with the address, see [the preview of drafts](../../specs/024-lobby-content/contracts/http-api.md).
 
 Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists. In production it is a [command of the operator](../infrastructure/deployment.md#the-first-release-of-the-cms).
 All others are invited in the panel. There are two audits, one in each schema, because an entry is written in the transaction of what it describes. The CMS never writes a reason about a player.

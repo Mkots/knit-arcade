@@ -8,6 +8,7 @@ import { Frame } from "../panel/frame.tsx";
 import { type Answer, post } from "../panel/post.ts";
 import { showTime } from "../panel/time.tsx";
 import { setFieldReasons } from "./field-reasons.tsx";
+import { PreviewButton } from "./preview-button.tsx";
 import { PublishButtons } from "./publish-button.tsx";
 import { ScheduleForm } from "./schedule-form.tsx";
 
@@ -65,6 +66,14 @@ export function PublicationState() {
           isBusy={isSending}
           onChoose={(operation) => void send(operation, { version })}
         />
+        {docConfig?.admin?.custom?.["hasPreview"] === true && (
+          <PreviewButton
+            // The link shows the version from which it was made.
+            key={version}
+            address={`/api/${collectionSlug}/${id}/preview`}
+            version={version}
+          />
+        )}
         <ScheduleForm
           canWithdraw={canWithdraw}
           isBusy={isSending}
@@ -72,30 +81,12 @@ export function PublicationState() {
         />
         {problem !== undefined && <p role="alert">{problem}</p>}
         {hasFailed && <p role="alert">The state could not be read. It is tried again.</p>}
-        <output>
-          {latest === undefined ? "Never published" : <Result publication={latest} />}
-        </output>
-        {inForce !== undefined && inForce !== latest && (
-          <div>
-            In force: <Result publication={inForce} />
-          </div>
-        )}
-        {planned.length > 0 && (
-          <ul aria-label="Scheduled">
-            {planned.map((publication) => (
-              <li key={publication.id}>
-                <Result publication={publication} />
-                <Button
-                  buttonStyle="secondary"
-                  disabled={isSending}
-                  onClick={() => void send("cancel", { publication: publication.id })}
-                >
-                  {`Cancel version ${publication.version}`}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <Outcome latest={latest} inForce={inForce} />
+        <Planned
+          publications={planned}
+          isBusy={isSending}
+          onCancel={(publication) => void send("cancel", { publication })}
+        />
       </section>
     </Frame>
   );
@@ -159,6 +150,54 @@ async function readHistory(id: number | string): Promise<readonly Publication[] 
   } catch {
     return undefined;
   }
+}
+
+/** What happened last, and what players see if this is something else. */
+function Outcome({
+  latest,
+  inForce,
+}: {
+  readonly latest: Publication | undefined;
+  readonly inForce: Publication | undefined;
+}) {
+  return (
+    <>
+      <output>{latest === undefined ? "Never published" : <Result publication={latest} />}</output>
+      {inForce !== undefined && inForce !== latest && (
+        <div>
+          In force: <Result publication={inForce} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function Planned({
+  publications,
+  isBusy,
+  onCancel,
+}: {
+  readonly publications: readonly Publication[];
+  readonly isBusy: boolean;
+  readonly onCancel: (id: Publication["id"]) => void;
+}) {
+  if (publications.length === 0) return null;
+  return (
+    <ul aria-label="Scheduled">
+      {publications.map((publication) => (
+        <li key={publication.id}>
+          <Result publication={publication} />
+          <Button
+            buttonStyle="secondary"
+            disabled={isBusy}
+            onClick={() => onCancel(publication.id)}
+          >
+            {`Cancel version ${publication.version}`}
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function Result({ publication }: { readonly publication: Publication }) {

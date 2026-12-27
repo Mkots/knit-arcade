@@ -180,7 +180,7 @@ language that exists. The endpoint that answers the browser picks one.
 | `grantItem(tx, { accountId, itemId, source, sourceKey })` | 015 | The item, or its compensation if it is owned. The caller already holds the account and the wallet |
 | `ownsItem(tx, accountId, itemId)` | 015 | Yes or no |
 | `settledSessions(tx, { accountId?, seasonId?, chargedFrom?, chargedBefore?, after })` | 007 | Settled paid sessions in pages, ordered by the charge and the identifier, to rebuild projections and to measure habits. Row: `SettledSession` in the data model of 007 |
-| `publicPlayers(tx, accountIds)` | 004 | Nickname, avatar and frame of up to 100 players that may be shown |
+| `publicPlayers(tx, accountIds, locale)` | 004 | Nickname, avatar and frame of up to 100 players that may be shown |
 | `levelOf(tx, accountId, seasonId)` | 011 | Level in this season, 1 without XP |
 | `seasonXp(tx, { seasonId, accountIds?, after?, limit?, exclude? })`, `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 011 | XP with the instant it was reached, in the order of the season ranking, and one place. For 016 |
 | `highestTiers(tx, accountId)` | 012 | Unlocked achievements with title and highest tier |

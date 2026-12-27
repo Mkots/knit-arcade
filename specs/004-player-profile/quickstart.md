@@ -1,6 +1,6 @@
 # Quickstart: Player Profile
 
-**After implementation.** Nothing here works yet.
+Step 4 needs paid sessions (007). The level and the achievements are not real before 011 and 012.
 
 ## Prepare
 

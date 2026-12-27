@@ -12,9 +12,12 @@ import { PASSWORD_ITERATIONS } from "./administrators/sign-in.ts";
 import { auditEntries } from "./audit/collection.ts";
 import { createDocumentCollection } from "./documents/collection.ts";
 import type { DocumentKind } from "./documents/kind.ts";
+import { banners } from "./documents/kinds/banners.ts";
 import { gameCategories } from "./documents/kinds/game-categories.ts";
 import { games } from "./documents/kinds/games.ts";
 import { items } from "./documents/kinds/items.ts";
+import { pages } from "./documents/kinds/pages.ts";
+import { promotions } from "./documents/kinds/promotions.ts";
 import { settings } from "./documents/kinds/settings.ts";
 import { reportFailure } from "./error-reports.ts";
 import { createPictures, MAX_PICTURE_BYTES } from "./pictures/collection.ts";
@@ -26,7 +29,15 @@ import type { CmsSettings } from "./settings.ts";
 import { views } from "./views/paths.ts";
 
 /** Every kind whose document exists. A feature adds its own here. */
-export const documentKinds: readonly DocumentKind[] = [games, gameCategories, items, settings];
+export const documentKinds: readonly DocumentKind[] = [
+  games,
+  gameCategories,
+  items,
+  banners,
+  promotions,
+  pages,
+  settings,
+];
 
 export interface CmsOptions {
   readonly settings: CmsSettings;
