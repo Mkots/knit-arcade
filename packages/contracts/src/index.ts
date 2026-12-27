@@ -46,4 +46,5 @@ export * from "./publications.ts";
 export * from "./session-reports.ts";
 export * from "./settings-document.ts";
 export * from "./shop.ts";
+export * from "./tournaments.ts";
 export * from "./wallet.ts";

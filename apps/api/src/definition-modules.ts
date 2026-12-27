@@ -9,6 +9,7 @@ import { createContent } from "./modules/content/index.ts";
 import { createCalendarKind } from "./modules/daily-rewards/index.ts";
 import { createGameCatalog } from "./modules/game-catalog/index.ts";
 import { createItemKind } from "./modules/shop/index.ts";
+import { createTournamentKind, openTournaments } from "./modules/tournaments/index.ts";
 
 interface DefinitionModulesOptions {
   readonly database: Database;
@@ -42,8 +43,7 @@ export function createDefinitionModules({
     webOrigin: config.webOrigin,
     mediaUrl: config.mediaUrl,
     gameTitles: gameCatalog.gameTitles,
-    // Tournaments (021) bring `openTournaments`. Until then, there is none that a banner could lead to.
-    openTournaments: () => Promise.resolve(new Set()),
+    openTournaments: (tx, tournamentIds) => openTournaments(tx, tournamentIds, clock()),
     // Progression (011) brings `levelOf`. Without XP, every player has the first level.
     readLevel: () => Promise.resolve(1),
     runningSeason,
@@ -52,6 +52,7 @@ export function createDefinitionModules({
     settingsKind,
     createItemKind({ clock, logger }),
     createCalendarKind({ clock }),
+    createTournamentKind({ clock, publishedGames: (tx) => gameCatalog.publishedGames(tx) }),
     ...gameCatalog.kinds,
     ...content.kinds,
   ];

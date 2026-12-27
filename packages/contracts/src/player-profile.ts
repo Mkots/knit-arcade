@@ -13,7 +13,7 @@ export const tournamentPageSchema = z.coerce.number().int().min(1).max(MAX_TOURN
 const itemPictureSchema = publicPictureSchema.extend({ alt: z.string().min(1) });
 
 /** An item that somebody wears. It has no identifier. */
-const cosmeticSchema = z.object({ name: z.string(), picture: itemPictureSchema });
+export const cosmeticSchema = z.object({ name: z.string(), picture: itemPictureSchema });
 
 /** One of the sources of the profile. An empty list is available. */
 const part = <Schema extends z.ZodType>(data: Schema) =>

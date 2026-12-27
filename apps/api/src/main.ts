@@ -26,6 +26,7 @@ import {
   createGameSessions,
   hasOpenSessions,
   sessionsParticipant,
+  settledSessionCount,
 } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
@@ -41,12 +42,17 @@ import {
   shopParticipant,
 } from "./modules/shop/index.ts";
 import {
+  attempts,
+  createTournaments,
+  tournamentNames,
+  tournamentsParticipant,
+} from "./modules/tournaments/index.ts";
+import {
   createBooksCheck,
   createWallet,
   createWalletRoutes,
   type SubjectNames,
 } from "./modules/wallet/index.ts";
-import { unavailable } from "./refusal.ts";
 import { createShutdown } from "./shutdown.ts";
 
 const config = readConfig(process.env);
@@ -82,7 +88,7 @@ const { gameCatalog, content, runningSeason, kinds } = createDefinitionModules({
   config,
 });
 
-/** What the history of a wallet calls its games. Tournaments (021) add their line. */
+/** What the history of a wallet calls its games. */
 const names: SubjectNames = {
   game: async (tx, ids) => {
     const games = await gameCatalog.gameTitles(tx, ids);
@@ -92,6 +98,7 @@ const names: SubjectNames = {
     const items = await itemsById(tx, ids);
     return new Map(Array.from(items, ([id, { name }]) => [id, name]));
   },
+  tournament: tournamentNames,
 };
 const wallet = createWallet({ clock, names });
 
@@ -113,6 +120,7 @@ const identity = createIdentity({
     shopParticipant,
     exchangeParticipant,
     rewardsParticipant,
+    tournamentsParticipant,
     createAuditParticipant(clock),
   ],
   requirePartOpen,
@@ -137,13 +145,9 @@ const gameSessions = createGameSessions({
   wallet,
   catalog: gameCatalog,
   requirePartOpen,
-  // There are no tournaments yet (021), so none of them is running.
-  guard: {
-    hold: () => Promise.resolve({ status: "refused", reason: "not_running" }),
-    check: () => false,
-  },
-  // In this order: loyalty (009), progression (011), tournaments (021). Each module adds its own.
-  participants: [],
+  guard: attempts.guard,
+  // Loyalty (009) and progression (011) come before the tournaments, in this order. Each module adds its own.
+  participants: [attempts.participant],
   publish: outbox.publish,
   wake: outbox.wake,
   ticketKey: config.ticketKey,
@@ -183,17 +187,6 @@ const exchange = createExchange({
   post: wallet.post,
   prices: ITEM_PRICES,
 });
-/** For what a module that does not exist yet will do. The CMS shows that it is not possible at the moment. */
-const notYet = () => Promise.reject(unavailable());
-const operations: AdminOperations = {
-  ...identity.accounts,
-  balances: wallet.balances,
-  adjustBalance: wallet.adjustBalance,
-  transactionsForAdmin: wallet.transactionsForAdmin,
-  sessionsForAdmin: gameSessions.sessionsForAdmin,
-  cancelTournament: notYet, // 021
-  levelOf: () => Promise.resolve(undefined), // 011
-};
 const playerProfile = createPlayerProfile({
   database,
   clock,
@@ -212,6 +205,31 @@ const playerProfile = createPlayerProfile({
   highestTiers: () => Promise.resolve([]), // 012. Without achievements, nobody has unlocked one.
 });
 for (const consumer of playerProfile.consumers) outbox.subscribe(consumer);
+const tournaments = createTournaments({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+  valkey,
+  mediaUrl: config.mediaUrl,
+  accounts: identity.accounts,
+  wallet,
+  gameTitles: gameCatalog.gameTitles,
+  publicPlayers: playerProfile.publicPlayers,
+  sessions: { settledSessionCount, hasOpenSessions },
+  requirePartOpen,
+  publish: outbox.publish,
+  wake: outbox.wake,
+});
+const operations: AdminOperations = {
+  ...identity.accounts,
+  balances: wallet.balances,
+  adjustBalance: wallet.adjustBalance,
+  transactionsForAdmin: wallet.transactionsForAdmin,
+  sessionsForAdmin: gameSessions.sessionsForAdmin,
+  cancelTournament: tournaments.cancelTournament,
+  levelOf: () => Promise.resolve(undefined), // 011
+};
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -240,6 +258,7 @@ const app = createApp({
       exchange.routes,
       playerProfile.routes,
       dailyRewards.routes,
+      tournaments.routes,
     ],
   },
 });
@@ -262,6 +281,7 @@ const internalServer = startInternalServer({
 outbox.start();
 booksCheck.start();
 gameSessions.start();
+tournaments.start();
 content.start();
 const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
@@ -275,6 +295,7 @@ const shutdown = createShutdown({
     () => new Promise((resolve) => server.close(resolve)),
     internalServer.stop,
     gameSessions.stop,
+    tournaments.stop,
     // Waits for the deliveries in progress.
     outbox.stop,
     identity.stop,

@@ -3,7 +3,7 @@ import type { Database } from "@knit-arcade/database";
 import { sql } from "kysely";
 import { z } from "zod";
 
-import type { Position } from "./cursor.ts";
+import type { Position } from "../../instant-cursor.ts";
 import type { Dependencies } from "./dependencies.ts";
 import { continuePrice } from "./rules.ts";
 import { hasEnded, OPEN_STATES, type SessionRow } from "./sessions.ts";
@@ -67,12 +67,12 @@ export async function readEndedSessions(
     .where("state", "in", ["settled", "refunded"])
     .limit(PAGE_SIZE + 1);
   if (after !== undefined) {
-    query = query.where(sql<boolean>`(charged_at, id) < (${after.chargedAt}, ${after.id}::uuid)`);
+    query = query.where(sql<boolean>`(charged_at, id) < (${after.instant}, ${after.id}::uuid)`);
   }
   const rows = await query.execute();
   const sessions = await addContinues(database, rows.slice(0, PAGE_SIZE));
   const last = rows.length > PAGE_SIZE ? sessions.at(-1) : undefined;
-  return { sessions, next: last && { chargedAt: last.charged_at, id: last.id } };
+  return { sessions, next: last && { instant: last.charged_at, id: last.id } };
 }
 
 /** All sessions of a player, the newest first, for the export of the account. */
