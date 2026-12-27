@@ -1,6 +1,6 @@
 # Quickstart: Check Meteor Rush
 
-**After implementation.** Nothing of this exists yet. Paths and names are those of the [plan](./plan.md).
+Everything but the paid session in step 4 can be checked. Paths and names are those of the [plan](./plan.md).
 
 ## 1. The rules
 

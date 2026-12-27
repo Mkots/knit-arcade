@@ -126,7 +126,7 @@ describe("The check of production", () => {
   // [test:production-infrastructure/fr-037#1]
   it("passes if everything works, and names each thing that does not", async () => {
     await expect(check()).resolves.toEqual([]);
-    expect(lines).toHaveLength(21);
+    expect(lines).toHaveLength(23);
 
     changed = {
       "www.knit-arcade.win": (_, response) => response.end(),
@@ -186,7 +186,7 @@ describe("The check of production", () => {
       "errors.knit-arcade.win",
       "ui.knit-arcade.win",
     ]);
-    expect(lines).toHaveLength(21);
+    expect(lines).toHaveLength(23);
     expect(lines).toContain("ok      start page");
   });
 });
