@@ -168,9 +168,11 @@ order of boosters, `ITEM_PRICES`, `XP_AMOUNTS`, `levelForXp`, exchange, places a
 - `profiles.ts` has the table of FR-017, `limits.ts` that of FR-019. Nothing else has these numbers.
 - `random.ts`: each player has an own stream from seed and number, with `nextInt` of `packages/game-module`. So a changed number does not move the luck of other players. Poisson and normal numbers are built from it.
 - `day.ts`: calendar, quests, sessions one after the other, exchange, shop, in this order. The clock moves with each session, so boosters work as on the platform.
-- `season.ts`: weekly tournaments of the 10 groups, end of the season, multipliers, achievements of the season.
+- `account.ts`: what the platform does with an account, step by step in the order of its modules. It asks `rules.ts` for the numbers that a run can change, and the platform for all others.
+- `season.ts` with `tournament.ts` and `achievements.ts`: weekly tournaments of the 10 groups, end of the season, multipliers, achievements of the season.
 - `book.ts`: a double-entry book in memory for both currencies. After each season its sum has to be zero and has to explain each balance.
 - `measures.ts` and `report.ts`: measures by profile, season and seed.
+- `worker.ts`, `run-jobs.ts` and `main.ts`: seeds, changed numbers and exploitations in several threads, and the command.
 - `variants.ts`: the changed numbers and the exploitations of FR-020. An exploitation compares the same 200 optimizers with and without it.
 
 **A session**: choose the game and the stake, pay, draw a performance, perhaps buy a continue, then payout, stitches and XP in the order of the settlement. A defeat is assumed for a performance below 500, and a continue then draws a gain between 0 and 334, below which it does not pay for
@@ -185,7 +187,9 @@ and 011.
 
 **Verdict**: every measure in each judged season with each seed. "Nine of ten seeds meet a limit" is therefore a failure, with seed, season and measure. A small run judges nothing about the economy. Its tests use a payout that is ten times too high to prove that a limit can fail.
 
-**The same as the platform**: `simulation-agreement.test.ts` plays 35 days of one scripted player with fixed performances through the modules on PostgreSQL and through the simulation, and compares beads, stitches, XP, level, items and boosters after each day.
+**The same as the platform**: `simulation-agreement.test.ts` plays 35 days of one scripted player with fixed performances through the modules on PostgreSQL and through the simulation, and compares beads, stitches, XP, level, items and boosters after each day. Tournaments are left out, because they need other players. `finalize` of the fixtures closes the season until 026 does it.
+
+**Simplifications**: every player confirms the address at once, the shop always has something that nobody owns yet, and sessions follow each other every 4 minutes. A tournament counts in the season in which it ends. A provoked failure is a cancelled session before each real one.
 
 ### Pages
 
@@ -292,8 +296,8 @@ infrastructure/operations/src/web-vitals.ts
 tests/evidence/src/{index,layers,result,evidence,main}.ts
 tests/services/src/{index,containers,own-services,refuse-production}.ts
 tests/integration/src/properties/{operations,invariants}.ts, economy.property.test.ts
-tests/integration/src/{simultaneously.ts,concurrency.test.ts,isolation.test.ts,web-vitals.test.ts,web-vitals-report.test.ts,simulation-agreement.test.ts}
-tests/simulation/src/{profiles,limits,random,day,season,book,measures,report,variants,reference-games,worker,main}.ts
+tests/integration/src/{simultaneously.ts,concurrency.test.ts,isolation.test.ts,web-vitals.test.ts,web-vitals-report.test.ts,agreement-fixture.ts,simulation-agreement.test.ts}
+tests/simulation/src/{profiles,limits,rules,random,instant,account,achievements,tournament,day,season,book,measures,report,variants,reference-games,worker,run-jobs,main}.ts
 tests/load/compose.yaml
 tests/load/src/{environment,conditions,prepare,games,player,population,visitors,phases,overload,recovery,samples,watch-services,resources,limits,verdict,reconcile,report,conclude,main}.ts
 tests/pages/src/{content,measure,budgets,scripts,verdict,main}.ts
