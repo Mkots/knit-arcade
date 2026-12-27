@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: players can exchange loyalty points into the virtual currency, in this direction only.
 

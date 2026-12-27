@@ -11,6 +11,7 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 
 import type { ApiEnvironment } from "../../environment.ts";
+import { isPartOpen } from "../../part-state.ts";
 import { Refusal } from "../../refusal.ts";
 import { readIdempotencyKey, requirePlayer } from "../../requests.ts";
 import type { ShopOptions } from "./dependencies.ts";
@@ -35,7 +36,7 @@ export function createShopRoutes(options: ShopOptions): Hono<ApiEnvironment> {
       const items = await findItemsForSale(tx, { now: clock(), type: type.data });
       const player = accountId === undefined ? undefined : await readPlayer(tx, options, accountId);
       return {
-        open: await isOpen(tx, options),
+        open: await isPartOpen(() => options.requirePartOpen(tx, "shop")),
         stitches: player?.stitches ?? null,
         items: items.map((item) => createOffer(presentItem(item, options, locale), item, player)),
       };
@@ -109,15 +110,4 @@ async function readPlayer(tx: Transaction, { balances }: ShopOptions, accountId:
   const { stitches } = await balances(tx, accountId);
   const owned = await ownedItems(tx, accountId);
   return { stitches, owned: new Set(owned.map(({ item }) => item.id)) };
-}
-
-/** For the page, a closed shop is no failure. */
-async function isOpen(tx: Transaction, { requirePartOpen }: ShopOptions): Promise<boolean> {
-  try {
-    await requirePartOpen(tx, "shop");
-    return true;
-  } catch (error) {
-    if (error instanceof Refusal && error.code === "part_closed") return false;
-    throw error;
-  }
 }

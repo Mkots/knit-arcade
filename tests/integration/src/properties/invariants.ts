@@ -99,6 +99,36 @@ const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
+    owner: "010 exchange",
+    rule: "each exchange took 20 stitches for each bead, exactly as the ledger has it",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select transaction_id, stitches, beads from platform.currency_exchange as exchange
+        where account_id = any(${players}::uuid[]) and (
+          stitches <> 20 * beads
+          or (
+            select array_agg(array[currency, amount::text] order by currency)
+            from platform.ledger_posting as posting
+            where posting.transaction_id = exchange.transaction_id and side = 'player'
+          ) is distinct from array[array['beads', beads::text], array['stitches', (-stitches)::text]]
+        )`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "010 exchange",
+    rule: "nobody exchanged more than 10 000 stitches on one day in UTC",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select account_id, (created_at at time zone 'UTC')::date as day, sum(stitches) as total
+        from platform.currency_exchange where account_id = any(${players}::uuid[])
+        group by 1, 2 having sum(stitches) > 10000 or bool_or(day <> (created_at at time zone 'UTC')::date)`.execute(
+        database,
+      );
+      return rows;
+    },
+  },
+  {
     owner: "014 daily rewards",
     rule: "each bundle and each price of a day is in the ledger with its amount, and nothing else is",
     findBreaches: async (database, players) => {

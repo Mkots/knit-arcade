@@ -14,6 +14,7 @@ import {
   type ShopOptions,
 } from "@knit-arcade/api/shop";
 import {
+  type ArcadePart,
   errorEnvelopeSchema,
   inventorySchema,
   type ItemDocument,
@@ -23,7 +24,12 @@ import {
 } from "@knit-arcade/contracts";
 
 import { createProofs, noOperations } from "./platform-stand-ins.ts";
-import { describeStitches, type Neighbours, startWallet } from "./wallet/fixture.ts";
+import {
+  describeStitches,
+  type Neighbours,
+  startWallet,
+  type WalletSettings,
+} from "./wallet/fixture.ts";
 
 export const WEB_ORIGIN = "https://knit-arcade.example";
 export const MEDIA_URL = "https://assets.example/media";
@@ -84,13 +90,17 @@ const createOptions = ({ wallet, accounts, ...common }: Neighbours): ShopOptions
 });
 
 /** The shop with the real wallet, a clock that only the test moves, and the items that come with the platform. */
-export async function startShop() {
+export async function startShop({ addRoutes }: Pick<WalletSettings, "addRoutes"> = {}) {
   const platform = await startWallet({
     names: {
       item: async (tx, ids) =>
         new Map(Array.from(await itemsById(tx, ids), ([id, { name }]) => [id, name])),
     },
-    addRoutes: (neighbours) => createShop(createOptions(neighbours)).routes,
+    addRoutes: (neighbours) => {
+      const { routes } = createShop(createOptions(neighbours));
+      if (addRoutes !== undefined) routes.route("/", addRoutes(neighbours));
+      return routes;
+    },
   });
   const { database, clock, logger, run, request } = platform;
   const shop = createShop(createOptions(platform));
@@ -115,9 +125,9 @@ export async function startShop() {
     ...platform,
     shop,
     kind,
-    /** Switches purchases on or off, as an administrator does. */
-    switchTo: async (state: "open" | "closed"): Promise<void> => {
-      const [method, path, key] = ["POST", "/internal/v1/admin/switches/shop", randomUUID()];
+    /** Switches purchases or another part on or off, as an administrator does. */
+    switchTo: async (state: "open" | "closed", part: ArcadePart = "shop"): Promise<void> => {
+      const [method, path, key] = ["POST", `/internal/v1/admin/switches/${part}`, randomUUID()];
       const reason = "Wrong price shown since 09:00";
       const body = JSON.stringify({ open: state === "open", reason });
       const { ok } = await administration.request(path, {

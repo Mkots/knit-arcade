@@ -14,7 +14,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [007-game-sessions](../specs/007-game-sessions/spec.md) | Paid sessions from the charge to the settlement or refund | 003, 005, 008, 022 | designed |
 | [008-wallet](../specs/008-wallet/spec.md) | Ledger and balances of both currencies, daily refill | 003 | designed |
 | [009-loyalty](../specs/009-loyalty/spec.md) | Stitches for spend and activity | 007, 008, 026 | designed |
-| [010-currency-exchange](../specs/010-currency-exchange/spec.md) | From stitches to beads | 008 | designed |
+| [010-currency-exchange](../specs/010-currency-exchange/spec.md) | From stitches to beads | 008 | built |
 | [011-progression](../specs/011-progression/spec.md) | XP and levels | 007, 014, 026 | designed |
 | [012-achievements](../specs/012-achievements/spec.md) | Tiered, seasonal and time-limited achievements | 007, 011, 014 | designed |
 | [013-daily-quests](../specs/013-daily-quests/spec.md) | Personal quests | 007, 011, 014 | designed |

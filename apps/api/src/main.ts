@@ -21,10 +21,11 @@ import {
   startRetention,
 } from "./modules/administration/index.ts";
 import { createDailyRewards, rewardsParticipant } from "./modules/daily-rewards/index.ts";
+import { createExchange, exchangeParticipant } from "./modules/exchange/index.ts";
 import { hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
-import { createShop, itemsById, shopParticipant } from "./modules/shop/index.ts";
+import { createShop, ITEM_PRICES, itemsById, shopParticipant } from "./modules/shop/index.ts";
 import {
   createBooksCheck,
   createWallet,
@@ -89,6 +90,7 @@ const identity = createIdentity({
   participants: [
     wallet.walletParticipant,
     shopParticipant,
+    exchangeParticipant,
     rewardsParticipant,
     createAuditParticipant(clock),
   ],
@@ -141,6 +143,16 @@ const dailyRewards = createDailyRewards({
   post: wallet.post,
   grantItem: shop.grantItem,
 });
+const exchange = createExchange({
+  database,
+  clock,
+  requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
+  requirePartOpen,
+  lockWallets: wallet.lockWallets,
+  balances: wallet.balances,
+  post: wallet.post,
+  prices: ITEM_PRICES,
+});
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -159,7 +171,14 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
-    routes: [identity.routes, walletRoutes, gameCatalog.routes, shop.routes, dailyRewards.routes],
+    routes: [
+      identity.routes,
+      walletRoutes,
+      gameCatalog.routes,
+      shop.routes,
+      exchange.routes,
+      dailyRewards.routes,
+    ],
   },
 });
 
