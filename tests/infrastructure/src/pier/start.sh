@@ -22,4 +22,7 @@ until docker info >/dev/null 2>&1; do sleep 0.3; done
 iptables -I DOCKER-USER -o eth0 -j DROP || exit 1
 # Other containers of a test are in the network of this one.
 iptables -I DOCKER-USER -o eth0 -d "$(ip -4 route show dev eth0 scope link | cut -d ' ' -f 1 | head -1)" -j RETURN || exit 1
+# Pier refuses a stack until its network exists, and only creates it once it has looked for its public address and its proxy. The
+# server of production has had both for long.
+docker network inspect pier-net >/dev/null 2>&1 || docker network create pier-net >/dev/null || exit 1
 cd /opt/pier && exec /opt/pier/bin/pier
