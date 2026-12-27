@@ -15,6 +15,7 @@ interface Context {
 }
 
 /** Says for each layer that a release needs whether it has a passed result that counts for the commit. */
+// [impl:platform-quality/fr-001#1]
 export async function judgeLayers(
   commit: string,
   { directory, run }: Context,

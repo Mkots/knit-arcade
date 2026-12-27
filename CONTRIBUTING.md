@@ -89,6 +89,10 @@ If the base is not in your clone, fetch it first. Turborepo then takes every pac
 belongs to no package, such as `pnpm-lock.yaml` or `turbo.json`, needs the full suite, and Specknit says so. CI shows the same in the summary of
 the static checks, and still runs everything.
 
+## What runs besides CI
+
+[Quality](docs/quality.md) explains the layers of checks, the long runs at night, the evidence before a release, and how to repeat a failed property.
+
 ## When CI is slow
 
 The summary of `Specification and gate` has the duration of each job, and the summary of each infrastructure job its slowest phases. If one of these

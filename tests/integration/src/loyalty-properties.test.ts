@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import {
   array,
   boolean,
@@ -122,72 +122,81 @@ async function carryOut(expected: Expected, each: Event): Promise<void> {
 }
 
 // [test:loyalty/sc-001#1]
-it(`equals the formula after ${PLAYERS * DAYS * EVENTS_PER_DAY} random events of ${PLAYERS} players`, async () => {
-  await checkProperty("Stitches by the formula", { arbitrary: month, cases: 1 }, async (value) => {
-    await platform.startAt("2027-01-15T12:00:00.000Z");
-    const players: Expected[] = [];
-    for (const level of value.levels) {
-      const id = await platform.createPlayerWith(100_000);
-      players.push({
-        id,
-        multiplier: multiplierOf(level),
-        stitches: 0,
-        boostedUntil: 0,
-        days: new Set(),
-        repeat: () => Promise.resolve(),
-      });
-    }
-    await platform.moveTo("2027-02-01T10:00:00.000Z");
-    const results = players.map(({ id }, index) => ({
-      accountId: id,
-      level: value.levels[index] ?? 1,
-    }));
-    await platform.run((tx) => platform.finalizeIn(tx, "2027-01", results));
+it(
+  `equals the formula after ${PLAYERS * DAYS * EVENTS_PER_DAY} random events of ${PLAYERS} players`,
+  async () => {
+    await checkProperty(
+      "Stitches by the formula",
+      { arbitrary: month, cases: 1, sequences: PLAYERS },
+      async (value) => {
+        await platform.startAt("2027-01-15T12:00:00.000Z");
+        const players: Expected[] = [];
+        for (const level of value.levels) {
+          const id = await platform.createPlayerWith(100_000);
+          players.push({
+            id,
+            multiplier: multiplierOf(level),
+            stitches: 0,
+            boostedUntil: 0,
+            days: new Set(),
+            repeat: () => Promise.resolve(),
+          });
+        }
+        await platform.moveTo("2027-02-01T10:00:00.000Z");
+        const results = players.map(({ id }, index) => ({
+          accountId: id,
+          level: value.levels[index] ?? 1,
+        }));
+        await platform.run((tx) => platform.finalizeIn(tx, "2027-01", results));
 
-    for (const actions of value.days) {
-      await Promise.all(
-        players.map(async (expected, index) => {
-          const [hasBooster, events] = actions[index] ?? [false, []];
-          if (hasBooster) {
-            await platform.giveBooster(expected.id);
-            const start = Math.max(platform.clock().getTime(), expected.boostedUntil);
-            expected.boostedUntil = start + 24 * 60 * MINUTE_MS;
-          }
-          for (const each of events) await carryOut(expected, each);
-        }),
-      );
-      // Sometimes a booster still lasts on the next day.
-      platform.clock.moveBy(23 * 60 * MINUTE_MS);
+        for (const actions of value.days) {
+          await Promise.all(
+            players.map(async (expected, index) => {
+              const [hasBooster, events] = actions[index] ?? [false, []];
+              if (hasBooster) {
+                await platform.giveBooster(expected.id);
+                const start = Math.max(platform.clock().getTime(), expected.boostedUntil);
+                expected.boostedUntil = start + 24 * 60 * MINUTE_MS;
+              }
+              for (const each of events) await carryOut(expected, each);
+            }),
+          );
+          // Sometimes a booster still lasts on the next day.
+          platform.clock.moveBy(23 * 60 * MINUTE_MS);
+        }
+        for (const { id, stitches } of players) {
+          await expect.poll(() => sumOf(id), { timeout: 30_000 }).toBe(stitches);
+        }
+        // Also after everything that was announced a second time.
+        await expect
+          .poll(
+            async () => {
+              platform.outbox.wake();
+              const open = await platform.database
+                .selectFrom("platform.outbox_delivery")
+                .select("event_id")
+                .where("consumed_at", "is", null)
+                .execute();
+              return open.length;
+            },
+            { timeout: 30_000 },
+          )
+          .toBe(0);
+        for (const { id, stitches } of players) expect(await sumOf(id)).toBe(stitches);
+        const ids = players.map(({ id }) => id);
+        expect(await findBreaches(platform.database, ids, { sessions: "stand-ins" })).toEqual([]);
+      },
+    );
+    // Otherwise the events would say less than they seem to.
+    for (const name of ["settle", "refund", "repeat", "enter"]) {
+      expect(counts.get(name) ?? 0).toBeGreaterThan(0);
     }
-    for (const { id, stitches } of players) {
-      await expect.poll(() => sumOf(id), { timeout: 30_000 }).toBe(stitches);
-    }
-    // Also after everything that was announced a second time.
-    await expect
-      .poll(
-        async () => {
-          platform.outbox.wake();
-          const open = await platform.database
-            .selectFrom("platform.outbox_delivery")
-            .select("event_id")
-            .where("consumed_at", "is", null)
-            .execute();
-          return open.length;
-        },
-        { timeout: 30_000 },
-      )
-      .toBe(0);
-    for (const { id, stitches } of players) expect(await sumOf(id)).toBe(stitches);
-    const ids = players.map(({ id }) => id);
-    expect(await findBreaches(platform.database, ids, { sessions: "stand-ins" })).toEqual([]);
-  });
-  // Otherwise the events would say less than they seem to.
-  for (const name of ["settle", "refund", "repeat", "enter"]) {
-    expect(counts.get(name) ?? 0).toBeGreaterThan(0);
-  }
-}, 180_000);
+  },
+  timeLimit(180_000),
+);
 
 const SESSIONS = 200;
+const PAIRS = 20;
 const session = record({
   spend: constantFrom(10, 15, 20, 30, 50, 75, 100, 125, 150, 200),
   /** Since the start of the season. */
@@ -197,74 +206,82 @@ const pair = record({
   level: integer({ min: 1, max: 60 }),
   /** When the booster starts, or none. */
   boosterAt: oneof(constant(undefined), nat(180)),
-  sessions: array(session, exactly(SESSIONS / 20)),
+  sessions: array(session, exactly(SESSIONS / PAIRS)),
 });
 
 // [test:loyalty/sc-002#1]
-it(`gives the same for ${SESSIONS} sessions settled before and after the finalization`, async () => {
-  const arbitrary = array(pair, exactly(20));
-  await checkProperty("Order of the finalization", { arbitrary, cases: 1 }, async (pairs) => {
-    await platform.startAt("2027-01-15T12:00:00.000Z");
-    const start = Date.parse("2027-02-01T00:00:00.000Z");
-    const twins: { early: string; late: string; index: number }[] = [];
-    for (const index of pairs.keys()) {
-      twins.push({
-        index,
-        early: await platform.createPlayer(),
-        late: await platform.createPlayer(),
-      });
-    }
-    for (const { early, late, index } of twins) {
-      const boosterAt = pairs[index]?.boosterAt;
-      if (boosterAt === undefined) continue;
-      platform.clock.moveTo(new Date(start + boosterAt * MINUTE_MS));
-      await platform.giveBooster(early);
-      await platform.giveBooster(late);
-    }
-    await platform.moveTo("2027-02-01T03:01:00.000Z");
-    const settleAll = (side: "early" | "late") =>
-      Promise.all(
-        twins.map(async (twin) => {
-          for (const { spend, minute } of pairs[twin.index]?.sessions ?? []) {
-            const chargedAt = new Date(start + minute * MINUTE_MS);
-            const answer = await platform.settle(twin[side], { spend, chargedAt });
-            expect(answer).toMatchObject({ provisional: side === "early" });
-          }
-        }),
-      );
+it(
+  `gives the same for ${SESSIONS} sessions settled before and after the finalization`,
+  async () => {
+    const arbitrary = array(pair, exactly(PAIRS));
+    await checkProperty(
+      "Order of the finalization",
+      { arbitrary, cases: 1, sequences: PAIRS },
+      async (pairs) => {
+        await platform.startAt("2027-01-15T12:00:00.000Z");
+        const start = Date.parse("2027-02-01T00:00:00.000Z");
+        const twins: { early: string; late: string; index: number }[] = [];
+        for (const index of pairs.keys()) {
+          twins.push({
+            index,
+            early: await platform.createPlayer(),
+            late: await platform.createPlayer(),
+          });
+        }
+        for (const { early, late, index } of twins) {
+          const boosterAt = pairs[index]?.boosterAt;
+          if (boosterAt === undefined) continue;
+          platform.clock.moveTo(new Date(start + boosterAt * MINUTE_MS));
+          await platform.giveBooster(early);
+          await platform.giveBooster(late);
+        }
+        await platform.moveTo("2027-02-01T03:01:00.000Z");
+        const settleAll = (side: "early" | "late") =>
+          Promise.all(
+            twins.map(async (twin) => {
+              for (const { spend, minute } of pairs[twin.index]?.sessions ?? []) {
+                const chargedAt = new Date(start + minute * MINUTE_MS);
+                const answer = await platform.settle(twin[side], { spend, chargedAt });
+                expect(answer).toMatchObject({ provisional: side === "early" });
+              }
+            }),
+          );
 
-    await settleAll("early");
-    platform.loyalty.start();
-    const results = twins.flatMap(({ early, late, index }) =>
-      [early, late].map((accountId) => ({ accountId, level: pairs[index]?.level ?? 1 })),
+        await settleAll("early");
+        platform.loyalty.start();
+        const results = twins.flatMap(({ early, late, index }) =>
+          [early, late].map((accountId) => ({ accountId, level: pairs[index]?.level ?? 1 })),
+        );
+        await platform.run((tx) => platform.finalizeIn(tx, "2027-01", results));
+        platform.outbox.wake();
+        await settleAll("late");
+        await expect
+          .poll(
+            () =>
+              platform.database
+                .selectFrom("platform.loyalty_correction_run")
+                .select("season_id")
+                .where("completed_at", "is not", null)
+                .execute(),
+            { timeout: 60_000 },
+          )
+          .toHaveLength(1);
+        await platform.loyalty.stop();
+
+        for (const { early, late, index } of twins) {
+          const { level = 1, boosterAt = Infinity, sessions = [] } = pairs[index] ?? {};
+          const multiplier = multiplierOf(level);
+          const total = sessions.reduce(
+            (sum, { spend, minute }) =>
+              sum + formula(spend, multiplier, minute >= boosterAt ? 1500 : 1000),
+            formula(50, multiplier, 1000),
+          );
+          expect([await sumOf(early), await sumOf(late)]).toEqual([total, total]);
+        }
+        const ids = twins.flatMap(({ early, late }) => [early, late]);
+        expect(await findBreaches(platform.database, ids, { sessions: "stand-ins" })).toEqual([]);
+      },
     );
-    await platform.run((tx) => platform.finalizeIn(tx, "2027-01", results));
-    platform.outbox.wake();
-    await settleAll("late");
-    await expect
-      .poll(
-        () =>
-          platform.database
-            .selectFrom("platform.loyalty_correction_run")
-            .select("season_id")
-            .where("completed_at", "is not", null)
-            .execute(),
-        { timeout: 60_000 },
-      )
-      .toHaveLength(1);
-    await platform.loyalty.stop();
-
-    for (const { early, late, index } of twins) {
-      const { level = 1, boosterAt = Infinity, sessions = [] } = pairs[index] ?? {};
-      const multiplier = multiplierOf(level);
-      const total = sessions.reduce(
-        (sum, { spend, minute }) =>
-          sum + formula(spend, multiplier, minute >= boosterAt ? 1500 : 1000),
-        formula(50, multiplier, 1000),
-      );
-      expect([await sumOf(early), await sumOf(late)]).toEqual([total, total]);
-    }
-    const ids = twins.flatMap(({ early, late }) => [early, late]);
-    expect(await findBreaches(platform.database, ids, { sessions: "stand-ins" })).toEqual([]);
-  });
-}, 180_000);
+  },
+  timeLimit(180_000),
+);

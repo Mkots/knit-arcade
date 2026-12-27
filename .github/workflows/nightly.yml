@@ -1,0 +1,92 @@
+name: Nightly
+
+# What takes too long for a pull request. A failed run is only shown by GitHub. Nothing here needs a secret.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  DO_NOT_TRACK: 1
+
+jobs:
+  # Each of these leaves one file for `pnpm quality:evidence`. A new kind of heavy run is one more entry.
+  quality:
+    name: Quality (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    # The most that GitHub gives. The properties need most of it.
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The unit and the integration tests, with 5000 cases of each property.
+          - name: property
+            tasks: quality:properties
+          - name: pages
+            tasks: build quality:pages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: for task in $TASKS; do pnpm "$task"; done
+        env:
+          TASKS: ${{ matrix.tasks }}
+      # Also after a failure, so that the evidence shows it.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: quality-${{ matrix.name }}
+          path: reports/quality/
+          if-no-files-found: error
+
+  suites:
+    name: Suites (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: contract
+            tasks: test:contract test:tooling test:quality
+          - name: infrastructure
+            tasks: test:infrastructure
+          - name: end to end
+            tasks: build test:e2e quality:scripts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: for task in $TASKS; do pnpm "$task"; done
+        env:
+          TASKS: ${{ matrix.tasks }}
+
+  evidence:
+    name: Evidence
+    needs: quality
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: quality-*
+          path: reports/quality/
+          merge-multiple: true
+      # One artifact with a fixed name, for `gh run download --name quality`.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality
+          path: reports/quality/
+          if-no-files-found: error

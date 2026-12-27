@@ -1,4 +1,4 @@
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import { array, constantFrom, integer, nat, record, tuple } from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
@@ -51,12 +51,12 @@ async function readStatistics(players: readonly string[]): Promise<Map<string, N
 // [test:player-profile/sc-003#1]
 it(
   `counts ${SESSIONS} sessions exactly, in any order and with repetitions`,
-  { timeout: 600_000 },
+  { timeout: timeLimit(600_000) },
   async () => {
     const sessions = array(session, { minLength: SESSIONS, maxLength: SESSIONS, size: "max" });
     await checkProperty(
       "statistics are a direct count",
-      { arbitrary: tuple(sessions), cases: 1 },
+      { arbitrary: tuple(sessions), cases: 1, sequences: PLAYERS },
       async ([generated]) => {
         const players: string[] = [];
         for (let count = 0; count < PLAYERS; count += 1)

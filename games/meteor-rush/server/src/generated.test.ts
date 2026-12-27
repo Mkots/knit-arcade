@@ -1,4 +1,4 @@
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 
@@ -10,7 +10,7 @@ import type { Run } from "./state.ts";
 import { playToTheEnd, seedOf } from "./test-runs.ts";
 
 const CASES = 1000;
-const TIME_LIMIT_MS = 120_000;
+const TIME_LIMIT_MS = timeLimit(120_000);
 /** From here on, a meteor cannot touch the ship any more. */
 const PASSED_Y = 592 + 32;
 

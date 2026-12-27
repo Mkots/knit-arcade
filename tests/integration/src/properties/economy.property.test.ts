@@ -1,4 +1,4 @@
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import type { Arbitrary } from "fast-check";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -61,7 +61,7 @@ function checkEconomy(name: string, createSettle: () => typeof settleOnce): Prom
 }
 
 describe("The properties of value", () => {
-  it("hold for all generated sequences", { timeout: 1_800_000 }, async () => {
+  it("hold for all generated sequences", { timeout: timeLimit(1_800_000) }, async () => {
     const checking = checkEconomy("properties of value", () => settleOnce);
     await expect(checking).resolves.toBeUndefined();
   });
@@ -69,7 +69,7 @@ describe("The properties of value", () => {
   it(
     "find a rule that pays twice when a result is repeated, with a short sequence",
     {
-      timeout: 1_800_000,
+      timeout: timeLimit(1_800_000),
     },
     async () => {
       const failing = checkEconomy("double payment", createDefect);

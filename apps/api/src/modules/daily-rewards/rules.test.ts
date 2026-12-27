@@ -1,4 +1,4 @@
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
@@ -44,31 +44,35 @@ it("returns at most half of the price of any day", () => {
 });
 
 // [test:daily-rewards/sc-004#1]
-it("loses no time of 100 boosters, whatever their order and distance", async () => {
-  const grant = fc.record({
-    kind: fc.constantFrom("xp" as const, "loyalty" as const),
-    // Often the same instant, and often the exact end of a booster.
-    pause: fc.oneof(fc.constantFrom(0, 24 * HOUR_MS), fc.nat(72 * HOUR_MS)),
-  });
-  const grants = fc.array(grant, { minLength: 100, maxLength: 100 });
-  await checkProperty("Boosters keep their time", { arbitrary: grants }, (sequence, clock) => {
-    const boosters = { xp: [] as Interval[], loyalty: [] as Interval[] };
-    for (const { kind, pause } of sequence) {
-      clock.moveBy(pause);
-      const booster = nextBooster(boosters[kind].at(-1)?.endsAt, clock());
-      expect(booster.startsAt.getTime()).toBeGreaterThanOrEqual(clock().getTime());
-      boosters[kind].push(booster);
-    }
-    for (const intervals of Object.values(boosters)) {
-      let lastEnd = 0;
-      for (const { startsAt, endsAt } of intervals) {
-        expect(endsAt.getTime() - startsAt.getTime()).toBe(24 * HOUR_MS);
-        expect(startsAt.getTime()).toBeGreaterThanOrEqual(lastEnd);
-        lastEnd = endsAt.getTime();
+it(
+  "loses no time of 100 boosters, whatever their order and distance",
+  { timeout: timeLimit(20_000) },
+  async () => {
+    const grant = fc.record({
+      kind: fc.constantFrom("xp" as const, "loyalty" as const),
+      // Often the same instant, and often the exact end of a booster.
+      pause: fc.oneof(fc.constantFrom(0, 24 * HOUR_MS), fc.nat(72 * HOUR_MS)),
+    });
+    const grants = fc.array(grant, { minLength: 100, maxLength: 100 });
+    await checkProperty("Boosters keep their time", { arbitrary: grants }, (sequence, clock) => {
+      const boosters = { xp: [] as Interval[], loyalty: [] as Interval[] };
+      for (const { kind, pause } of sequence) {
+        clock.moveBy(pause);
+        const booster = nextBooster(boosters[kind].at(-1)?.endsAt, clock());
+        expect(booster.startsAt.getTime()).toBeGreaterThanOrEqual(clock().getTime());
+        boosters[kind].push(booster);
       }
-    }
-  });
-});
+      for (const intervals of Object.values(boosters)) {
+        let lastEnd = 0;
+        for (const { startsAt, endsAt } of intervals) {
+          expect(endsAt.getTime() - startsAt.getTime()).toBe(24 * HOUR_MS);
+          expect(startsAt.getTime()).toBeGreaterThanOrEqual(lastEnd);
+          lastEnd = endsAt.getTime();
+        }
+      }
+    });
+  },
+);
 
 describe("The state of a day", () => {
   const today = "2027-01-10";

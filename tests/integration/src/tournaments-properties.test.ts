@@ -1,4 +1,4 @@
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import { array, constant, constantFrom, integer, nat, oneof, record } from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
@@ -133,7 +133,7 @@ async function runTournament(operations: readonly Operation[]): Promise<void> {
 }
 
 // [test:tournaments/sc-002#1]
-it("Any order of operations leaves an empty pool", { timeout: 600_000 }, async () => {
+it("Any order of operations leaves an empty pool", { timeout: timeLimit(600_000) }, async () => {
   const arbitrary = array(operation, { maxLength: MAX_OPERATIONS, size: "max" });
   const options = { arbitrary, cases: SEQUENCES };
   await checkProperty("an empty pool", options, runTournament);

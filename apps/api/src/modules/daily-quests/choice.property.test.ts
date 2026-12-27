@@ -1,5 +1,5 @@
 import { QUEST_KINDS } from "@knit-arcade/contracts";
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 
@@ -10,7 +10,7 @@ import { playAt } from "./test-history.ts";
 const CASES = 1000;
 const GAMES = Array.from({ length: 10 }, (_, index) => `game-${index}`);
 /** A thousand histories of two weeks take a second alone, and much longer on a busy machine. */
-const TIME_LIMIT = { timeout: 60_000 };
+const TIME_LIMIT = { timeout: timeLimit(60_000) };
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface Generated {

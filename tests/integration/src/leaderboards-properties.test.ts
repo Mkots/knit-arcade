@@ -1,4 +1,4 @@
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import { array, constantFrom, nat, oneof, record } from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
@@ -133,7 +133,7 @@ async function play(steps: readonly Step[], players: readonly string[]): Promise
 // [test:leaderboards/sc-002#1]
 it(
   `${SEQUENCES} generated sequences end with the order of the sorted lasting data`,
-  { timeout: 900_000 },
+  { timeout: timeLimit(900_000) },
   async () => {
     const options = {
       arbitrary: array(stepArbitrary, { minLength: 1, maxLength: 20, size: "max" }),

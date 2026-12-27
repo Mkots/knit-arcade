@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { checkProperty } from "./check-property.ts";
+import { checkProperty, timeLimit } from "./check-property.ts";
 
 // A property is searched with a set seed here, whatever the run itself was started with.
 beforeEach(() => {
@@ -108,7 +108,7 @@ describe("A property", () => {
 
   it("runs 200 cases, or as many as the property or the environment wants", async () => {
     let runs = 0;
-    const count = async (options: { cases?: number } = {}) => {
+    const count = async (options: { cases?: number; sequences?: number } = {}) => {
       runs = 0;
       await checkProperty("Counted", { arbitrary: fc.nat(), ...options }, () => void (runs += 1));
       return runs;
@@ -117,6 +117,14 @@ describe("A property", () => {
     expect(await count({ cases: 20 })).toBe(20);
     vi.stubEnv("PROPERTY_CASES", "30");
     expect(await count({ cases: 20 })).toBe(30);
+    // A value with several sequences counts for as many.
+    expect(await count({ cases: 20, sequences: 8 })).toBe(4);
+  });
+
+  it("has hours if the environment wants another number of cases", () => {
+    expect(timeLimit(1000)).toBe(1000);
+    vi.stubEnv("PROPERTY_CASES", "5000");
+    expect(timeLimit(1000)).toBeGreaterThan(3_600_000);
   });
 
   it("gives each case a clock of its own, often close to the end of a day or a month", async () => {

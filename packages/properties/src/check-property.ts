@@ -26,6 +26,15 @@ interface PropertyOptions<Value> {
   readonly instant?: Date;
   /** How many cases run if `PROPERTY_CASES` does not say it. */
   readonly cases?: number;
+  /** How many independent sequences one value has, for a check that lets them meet. `PROPERTY_CASES` counts each of them. */
+  readonly sequences?: number;
+}
+
+const HOUR_MS = 3_600_000;
+
+/** How long a test of properties may take. If `PROPERTY_CASES` asks for more or less than usual, only the run itself has a limit. */
+export function timeLimit(usualMs: number): number {
+  return process.env["PROPERTY_CASES"] === undefined ? usualMs : 6 * HOUR_MS;
 }
 
 /**
@@ -35,7 +44,7 @@ interface PropertyOptions<Value> {
 // [impl:platform-quality/fr-002#1]
 export async function checkProperty<Value>(
   name: string,
-  { arbitrary, instant, cases = DEFAULT_CASES }: PropertyOptions<Value>,
+  { arbitrary, instant, cases = DEFAULT_CASES, sequences = 1 }: PropertyOptions<Value>,
   check: (value: Value, clock: TestClock) => void | Promise<void>,
 ): Promise<void> {
   const settings = settingsSchema.parse(process.env);
@@ -43,10 +52,11 @@ export async function checkProperty<Value>(
   const property = fc.property(arbitrary, instants, async (value, start) => {
     await check(value, createClock(start));
   });
-  const numRuns = settings.PROPERTY_CASES ?? cases;
+  const wanted = settings.PROPERTY_CASES;
+  const numRuns = wanted === undefined ? cases : Math.ceil(wanted / sequences);
   const report = (details: fc.RunDetails<[Value, Date]>): void => {
     if (!details.failed) return;
-    throw new Error(describe(name, details, numRuns), { cause: details.errorInstance });
+    throw new Error(describe(name, details, numRuns * sequences), { cause: details.errorInstance });
   };
   await fc.assert(property, {
     numRuns,

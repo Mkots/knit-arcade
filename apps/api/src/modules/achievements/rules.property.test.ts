@@ -1,5 +1,5 @@
 import { ACHIEVEMENT_TIERS } from "@knit-arcade/contracts";
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 
@@ -108,27 +108,31 @@ function processAll(causes: readonly Cause[], arrivals: Iterable<number>) {
 }
 
 // [test:achievements/sc-001#1]
-it("Any order and repetition of causes gives the same result", async () => {
-  let unlocked = 0;
-  await checkProperty(
-    "order of causes",
-    { arbitrary: series, cases: 1000, instant: new Date(START) },
-    ({ causes, arrivals }) => {
-      const inOrder = [...causes.keys()].toSorted(
-        (one, other) =>
-          (causes[one]?.occurredAt.getTime() ?? 0) - (causes[other]?.occurredAt.getTime() ?? 0),
-      );
-      const expected = processAll(causes, inOrder);
-      expect(processAll(causes, arrivals)).toEqual(expected);
-      unlocked += expected.tiers.length;
-      // Never twice, and never without the lower ones.
-      expect(new Set(expected.tiers).size).toBe(expected.tiers.length);
-      for (const tier of expected.tiers.filter((each) => each.endsWith("gold"))) {
-        expect(expected.tiers).toContain(tier.replace("gold", "bronze"));
-        expect(expected.tiers).toContain(tier.replace("gold", "silver"));
-      }
-    },
-  );
-  // Otherwise the comparison would say nothing.
-  expect(unlocked).toBeGreaterThan(1000);
-});
+it(
+  "Any order and repetition of causes gives the same result",
+  { timeout: timeLimit(20_000) },
+  async () => {
+    let unlocked = 0;
+    await checkProperty(
+      "order of causes",
+      { arbitrary: series, cases: 1000, instant: new Date(START) },
+      ({ causes, arrivals }) => {
+        const inOrder = [...causes.keys()].toSorted(
+          (one, other) =>
+            (causes[one]?.occurredAt.getTime() ?? 0) - (causes[other]?.occurredAt.getTime() ?? 0),
+        );
+        const expected = processAll(causes, inOrder);
+        expect(processAll(causes, arrivals)).toEqual(expected);
+        unlocked += expected.tiers.length;
+        // Never twice, and never without the lower ones.
+        expect(new Set(expected.tiers).size).toBe(expected.tiers.length);
+        for (const tier of expected.tiers.filter((each) => each.endsWith("gold"))) {
+          expect(expected.tiers).toContain(tier.replace("gold", "bronze"));
+          expect(expected.tiers).toContain(tier.replace("gold", "silver"));
+        }
+      },
+    );
+    // Otherwise the comparison would say nothing.
+    expect(unlocked).toBeGreaterThan(1000);
+  },
+);

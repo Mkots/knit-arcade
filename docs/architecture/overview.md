@@ -57,6 +57,10 @@ beads. Without a ticket, the Game Server offers a demo that nobody else hears of
 | `packages/game-sdk` | The end of the game | Anything about the host |
 | `packages/game-host` | The end of the platform, frames and their lifecycle | Anything about the SDK, React |
 | `packages/ui` | Theme and shared components | Knowledge of features |
+| `packages/properties` | Generated cases of a rule, their repetition, and the clock of a test | Any rule |
+| `tests/services` | Containers with the stores of a suite, and the refusal of production | What a suite checks |
+| `tests/evidence` | Results of the long runs, and what a release needs | Running the suites of a pull request |
+| `tests/pages` | Budgets of pages and scripts, and their measurement | Measuring real visits |
 
 ## At build time
 

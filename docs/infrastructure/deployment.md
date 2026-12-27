@@ -23,7 +23,8 @@ it whenever a definition of the infrastructure changed.
 Once, for the first release: its images are new packages on GHCR, which can start as private. Then the deployment stops at the API. Make the
 packages `knit-arcade-*` public, or give Pier a login for `ghcr.io` under its registries, and start the failed jobs again.
 
-Publish a release with a tag such as `v0.2.0` on GitHub, from a commit of `main` whose checks passed.
+Publish a release with a tag such as `v0.2.0` on GitHub, from a commit of `main` whose checks passed. Look at the
+[evidence of all layers](../quality.md#evidence-before-a-release) for this commit first. The workflow does not check the long runs.
 
 ```mermaid
 flowchart TD

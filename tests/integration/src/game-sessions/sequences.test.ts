@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import {
   array,
   boolean,
@@ -179,7 +179,7 @@ async function expectExplained(player: string): Promise<number> {
 // [test:game-sessions/sc-002#1]
 it(
   `${SEQUENCES} generated sequences leave no value unexplained`,
-  { timeout: 1_800_000 },
+  { timeout: timeLimit(1_800_000) },
   async () => {
     const counts = { sequences: 0, sessions: 0 };
     // Several players in each case, so that their requests meet as well.
@@ -189,7 +189,7 @@ it(
     });
     await checkProperty(
       "sessions without unexplained value",
-      { arbitrary, cases: SEQUENCES / AT_ONCE },
+      { arbitrary, cases: SEQUENCES / AT_ONCE, sequences: AT_ONCE },
       async (sequences) => {
         const players = await Promise.all(sequences.map(() => platform.createPlayer()));
         await Promise.all(

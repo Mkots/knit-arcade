@@ -1,4 +1,4 @@
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import {
   array,
   constantFrom,
@@ -77,36 +77,40 @@ describe("Participants with equal scores get different places", () => {
     ]);
   });
 
-  it("in whatever order the attempts and the entries arrive", async () => {
-    const players = uniqueArray(uuid(), { minLength: 2, maxLength: 6 });
-    // Few values, so that many of them are equal.
-    const arbitrary = players.chain((ids) =>
-      record({
-        ids: shuffledSubarray(ids, { minLength: ids.length }),
-        minutes: array(integer({ min: 0, max: 2 }), { minLength: 6, maxLength: 6 }),
-        attempts: array(
-          record({
-            accountId: constantFrom(...ids),
-            performance: constantFrom(0, 500, 1000),
-            minute: integer({ min: 0, max: 2 }),
-          }),
-          { maxLength: 20 },
-        ).chain((all) =>
-          record({
-            first: shuffledSubarray(all, { minLength: all.length }),
-            second: shuffledSubarray(all, { minLength: all.length }),
-          }),
-        ),
-      }),
-    );
-    await checkProperty("one order", { arbitrary }, ({ ids, minutes, attempts }) => {
-      const entrants = ids.map((id, index) => enter(id, minutes[index]));
-      const read = (all: typeof attempts.first) =>
-        all.map(({ accountId, performance, minute }) => attempt(accountId, performance, minute));
-      const places = rankEntrants(entrants, read(attempts.first));
-      expect(rankEntrants(entrants.toReversed(), read(attempts.second))).toEqual(places);
-      expect(places.map(({ place }) => place)).toEqual(places.map((_, index) => index + 1));
-      expect(places).toHaveLength(new Set(attempts.first.map(({ accountId }) => accountId)).size);
-    });
-  });
+  it(
+    "in whatever order the attempts and the entries arrive",
+    { timeout: timeLimit(20_000) },
+    async () => {
+      const players = uniqueArray(uuid(), { minLength: 2, maxLength: 6 });
+      // Few values, so that many of them are equal.
+      const arbitrary = players.chain((ids) =>
+        record({
+          ids: shuffledSubarray(ids, { minLength: ids.length }),
+          minutes: array(integer({ min: 0, max: 2 }), { minLength: 6, maxLength: 6 }),
+          attempts: array(
+            record({
+              accountId: constantFrom(...ids),
+              performance: constantFrom(0, 500, 1000),
+              minute: integer({ min: 0, max: 2 }),
+            }),
+            { maxLength: 20 },
+          ).chain((all) =>
+            record({
+              first: shuffledSubarray(all, { minLength: all.length }),
+              second: shuffledSubarray(all, { minLength: all.length }),
+            }),
+          ),
+        }),
+      );
+      await checkProperty("one order", { arbitrary }, ({ ids, minutes, attempts }) => {
+        const entrants = ids.map((id, index) => enter(id, minutes[index]));
+        const read = (all: typeof attempts.first) =>
+          all.map(({ accountId, performance, minute }) => attempt(accountId, performance, minute));
+        const places = rankEntrants(entrants, read(attempts.first));
+        expect(rankEntrants(entrants.toReversed(), read(attempts.second))).toEqual(places);
+        expect(places.map(({ place }) => place)).toEqual(places.map((_, index) => index + 1));
+        expect(places).toHaveLength(new Set(attempts.first.map(({ accountId }) => accountId)).size);
+      });
+    },
+  );
 });
