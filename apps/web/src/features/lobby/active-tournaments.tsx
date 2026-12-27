@@ -1,10 +1,10 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { lobbyTexts } from "../../texts/lobby.ts";
 import { Instant } from "../language/instant.tsx";
 import { useLanguage, useTexts } from "../language/texts.ts";
 import { describeAmount } from "../wallet/amounts.ts";
-import { PlatformLink } from "./platform-link.tsx";
 import type { Tournament } from "./tournaments.ts";
 
 interface ActiveTournamentsProps {
@@ -14,6 +14,7 @@ interface ActiveTournamentsProps {
 }
 
 /** The tournaments that are running, and those that come next. */
+// [impl:lobby-content/fr-009#1]
 export function ActiveTournaments({ tournaments, loadedAt }: ActiveTournamentsProps): ReactElement {
   const texts = useTexts(lobbyTexts);
   const language = useLanguage();
@@ -25,19 +26,16 @@ export function ActiveTournaments({ tournaments, loadedAt }: ActiveTournamentsPr
           className="rounded-patch bg-linen shadow-patch relative flex flex-col gap-1 p-4"
         >
           <h3 className="text-lg font-bold">
-            <PlatformLink
-              path={`/tournaments/${id}`}
+            <Link
+              to="/tournaments/$tournamentId"
+              params={{ tournamentId: id }}
               className="inline-flex min-h-11 items-center underline after:absolute after:inset-0"
             >
               {name}
-            </PlatformLink>
+            </Link>
           </h3>
           <p>{games.map(({ title }) => title).join(", ")}</p>
-          <p>
-            {entryBeads === 0
-              ? texts.freeEntry
-              : texts.entry(describeAmount(entryBeads, "beads", language))}
-          </p>
+          <p>{texts.entry(describeAmount(entryBeads, "beads", language))}</p>
           <p className="text-bark text-sm">
             {Date.parse(startsAt) > loadedAt ? (
               <>

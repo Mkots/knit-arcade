@@ -20,7 +20,7 @@ import {
 import type { Transaction } from "@knit-arcade/database";
 
 import { createRewards, MEDIA_URL } from "./daily-rewards/setup.ts";
-import { type Neighbours, startWallet } from "./wallet/fixture.ts";
+import { type Neighbours, startWallet, type WalletSettings } from "./wallet/fixture.ts";
 
 /** The item that the default track has for a level, by the number of the level. */
 export const defaultItem = (level: number): string =>
@@ -46,6 +46,7 @@ export function createModules(neighbours: Neighbours) {
   });
   return {
     progression,
+    grantBundle: rewards.grantBundle,
     /** Lets every bundle fail after everything in it was stored. */
     failBundles: (state: boolean): void => {
       isFailing = state;
@@ -66,12 +67,12 @@ const AMOUNTS: Readonly<Record<XpSource, number>> = {
 };
 
 /** The XP and levels with real accounts, wallet, shop, rewards and seasons, and a clock that only the test moves. */
-export async function startProgression() {
-  const platform = await startWallet({
-    addRoutes: (neighbours) => createModules(neighbours).progression.routes,
-  });
+export async function startProgression({
+  addRoutes = (neighbours) => createModules(neighbours).progression.routes,
+}: WalletSettings = {}) {
+  const platform = await startWallet({ addRoutes });
   const { database, clock, logger, run } = platform;
-  const { progression, failBundles } = createModules(platform);
+  const { progression, grantBundle, failBundles } = createModules(platform);
   for (const consumer of progression.consumers) platform.outbox.subscribe(consumer);
   const kinds = {
     item: createItemKind({ clock, logger }),
@@ -116,6 +117,7 @@ export async function startProgression() {
   return {
     ...platform,
     progression,
+    grantBundle,
     failBundles,
     moveTo: async (instant: string): Promise<void> => {
       clock.moveTo(new Date(instant));

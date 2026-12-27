@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { editorialTexts } from "../../texts/lobby.ts";
+import { editorialTexts } from "../../texts/editorial.ts";
 import { Instant } from "../language/instant.tsx";
 import { useTexts } from "../language/texts.ts";
 

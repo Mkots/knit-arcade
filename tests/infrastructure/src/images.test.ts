@@ -30,6 +30,9 @@ function collect(stages: ReturnType<typeof readStages>, name: string): string[] 
   return stage === undefined ? [] : [...collect(stages, stage.base), ...stage.instructions];
 }
 
+/** Vite refuses a build while another one of the same project holds its lock. These builds write into directories of their own. */
+const BUILD = ["exec", "vite", "build", "--bypass-lock"];
+
 describe("The images of the applications", () => {
   // [test:production-infrastructure/fr-009#1]
   it.each(["api", "game-server", "cms", "web"])(
@@ -68,7 +71,7 @@ describe("The images of the applications", () => {
     const directory = await mkdtemp(join(tmpdir(), "knit-names-"));
     const build = async (release: string) => {
       const target = join(directory, release);
-      const words = ["--filter=@knit-arcade/game-sandbox", "exec", "vite", "build"];
+      const words = ["--filter=@knit-arcade/game-sandbox", ...BUILD];
       await run("pnpm", [...words, `--outDir=${target}`], {
         environment: { VITE_RELEASE: release },
       });
@@ -85,7 +88,7 @@ describe("The images of the applications", () => {
     // An image is built without the rules of git. A directory that they do not name is the same for the build.
     const directory = await mkdtemp(fileURLToPath(new URL("apps/web/check-", repository)));
     try {
-      const words = ["--filter=@knit-arcade/web", "exec", "vite", "build"];
+      const words = ["--filter=@knit-arcade/web", ...BUILD];
       await run("pnpm", [...words, `--outDir=${directory}`]);
       const assets = await readdir(join(directory, "client/assets"));
       const server = join(directory, "server");

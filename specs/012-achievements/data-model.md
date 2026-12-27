@@ -52,7 +52,7 @@ Primary key: all four columns.
 | `account_id`, `achievement_id`, `period_key` | as above | |
 | `tier` | text | `bronze`, `silver` or `gold` |
 | `unlocked_at` | timestamptz | Instant of the cause |
-| `game_session_id` | uuid, null | The session that caused it, directly or through a level whose event names a session as the source |
+| `game_session_id` | uuid, null | The settled session of this account whose charge is the instant of the cause. This holds for a session itself and for every level that its XP led to, also through its active day or another tier. Null for a tournament and what follows from it |
 
 Primary key: (`account_id`, `achievement_id`, `period_key`, `tier`). Index: (`account_id`, `game_session_id`) for the news.
 
@@ -64,8 +64,9 @@ A season has no row of its own. A seasonal achievement is shown for each `period
 
 ## Retention
 
-- A daily job of the Platform API removes values and marks of a season or window that ended more than 62 days ago, in groups of 1000 rows. It removes nothing of a period
-  while `hasPendingEvents` of the outbox says that an event from before its end is waiting, because such an event still needs the value.
+- An hourly job of the Platform API removes values and marks of a season or window that ended more than 62 days ago, in groups of 1000 rows. It removes nothing
+  while `hasPendingEvents` of the outbox says that an event with a cause from before that is waiting, because such an event still needs the value.
+- The list then shows the threshold of the highest unlocked tier as the value of such a period.
 - Tiers stay as long as the account.
 
 ## Export and deletion of an account
@@ -91,7 +92,7 @@ The kind `achievement` of the [definitions](../../docs/design/foundations.md#def
 A document of `null` withdraws the achievement for good. A first version cannot be `null`.
 
 Reasons of a refusal use the [shared codes](../023-content-management/contracts/publications.md#reasons-of-a-refusal): `out_of_range` for thresholds and numbers, `unknown_reference` for a game,
-`not_changeable` for fixed rules and after a withdrawal, `limit_reached` for the number of achievements. Two codes are added: `not_allowed_for_metric` for a limit that the metric does not have, and `window_started`.
+`not_changeable` for fixed rules and after a withdrawal, `limit_reached` with the field `period` for the number of achievements. Two codes are added: `not_allowed_for_metric` for a limit that the metric does not have, and `window_started`.
 
 An example that is accepted before 10 January 2027:
 

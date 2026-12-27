@@ -90,6 +90,15 @@ export async function readPublishedGames(
   }));
 }
 
+export async function hasGame(database: Database, gameId: string): Promise<boolean> {
+  const row = await database
+    .selectFrom("platform.game")
+    .select("id")
+    .where("id", "=", gameId)
+    .executeTakeFirst();
+  return row !== undefined;
+}
+
 /** The names of games that players know, by their identifier. One that was never published is missing, like an unknown one. */
 export async function readGameTitles(
   database: Database,

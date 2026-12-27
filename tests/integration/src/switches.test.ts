@@ -63,6 +63,7 @@ describe("A part", () => {
     );
   });
 
+  // [test:content-management/fr-018#1]
   it.each(PARTS)("%s refuses new actions as soon as it is off, without a charge", async (part) => {
     const { id } = await platform.createPlayer();
     const answer = await change(part, false);
@@ -81,6 +82,7 @@ describe("A part", () => {
     expect(await register()).toBe("201");
   });
 
+  // [test:content-management/fr-018-running#1]
   it("lets a paid session that began before end with its payout", async () => {
     const { id } = await platform.createPlayer();
     expect(await start("paid_sessions", id)).toBe("started");

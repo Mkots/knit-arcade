@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import type { Page } from "@playwright/test";
 import { z } from "zod";
 
@@ -134,7 +136,15 @@ test("The site map and the rules for programs", async ({ request }) => {
   const failed = await request.get(`${OWN_WEB}/sitemap.xml`);
   expect(failed.status()).toBe(503);
   expect(failed.headers()["retry-after"]).toBe("30");
-  web.answer({ ...answerLobby([]), "/v1/site": answerSite(["help", "Help"]) });
+  const tournament = randomUUID();
+  const listed = { ...answerLobby([]), "/v1/site": answerSite(["help", "Help"]) };
+  web.answer({
+    ...listed,
+    "/v1/tournaments": (question: URLSearchParams) => ({
+      tournaments: question.get("state") === "scheduled" ? [{ id: tournament }] : [],
+      nextCursor: null,
+    }),
+  });
   await expect(async () => {
     const response = await request.get(`${OWN_WEB}/sitemap.xml`);
     expect(response.status()).toBe(200);
@@ -143,5 +153,6 @@ test("The site map and the rules for programs", async ({ request }) => {
     const text = await response.text();
     expect(text).toContain(`<loc>${OWN_WEB}/games/yarn-chase</loc>`);
     expect(text).toContain(`<loc>${OWN_WEB}/pages/help</loc>`);
+    expect(text).toContain(`<loc>${OWN_WEB}/tournaments/${tournament}</loc>`);
   }).toPass({ timeout: 10_000 });
 });

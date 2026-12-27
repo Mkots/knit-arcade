@@ -1,11 +1,9 @@
 export const catalogTexts = {
   en: {
-    description: "All games of Knit Arcade. Each one has a demo that you can play right away.",
     filter: "Categories",
     all: "All games",
     empty: "There are no games yet. Purl is still knitting the first one.",
     unavailable: "The arcade cannot show its games right now.",
-    retry: "Try again",
     outdated:
       "The arcade cannot reach its workshop at the moment. You can play demos, and playing with beads has to wait.",
   },
@@ -30,6 +28,8 @@ export const gamePageTexts = {
 export const launchTexts = {
   en: {
     title: "Play",
+    /** On a page with several games. */
+    titleOf: (game: string) => `Play ${game}`,
     demo: "Play the demo",
     demoOf: (game: string) => `Play the demo of ${game}`,
     demoLacks: "A demo has no rewards, no saved progress and no place in the rankings.",
@@ -59,17 +59,9 @@ export const launchTexts = {
 export const gameSectionTexts = {
   en: {
     ranking: "Best scores of this season",
-    noScores: "Nobody has a score in this season yet.",
-    formerPlayer: "Former player",
-    you: "You",
+    wholeRanking: "See the whole ranking",
     achievements: "Achievements",
     noAchievements: "This game has no achievements.",
-    progress: (value: string, threshold: string) => `${value} of ${threshold}`,
-    complete: "Complete",
-    bronze: "Bronze",
-    silver: "Silver",
-    gold: "Gold",
-    unlocked: "unlocked",
     tournaments: "Tournaments with this game",
     ends: "Ends",
   },

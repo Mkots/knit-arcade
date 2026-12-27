@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: a global ranking of the players by the XP of the season, and a ranking on the page of each game.
 
@@ -149,7 +149,7 @@ Needs: impl, test, req:player-profile/fr-017#*
 
 A player with a place MUST see it, together with up to 2 players directly before and up to 2 directly after them. If the place is within the first 100, it MUST be marked there instead. A player without a place MUST be told so.
 
-Needs: impl, test, test:leaderboards/fr-003-border, test:leaderboards/fr-003-none
+Needs: impl, test, test:leaderboards/fr-003-border, test:leaderboards/fr-003-last, test:leaderboards/fr-003-none
 
 #### FR-004: Current within 5 seconds
 
@@ -174,7 +174,7 @@ Needs: impl, test, test:leaderboards/fr-005-tie, test:leaderboards/fr-005-hidden
 Only the score of a settled paid session MUST count for the ranking of a game, in the season of its charge and if it is at least 1. An abandoned session that was settled MUST count. Demo sessions and refunded sessions MUST NOT.
 Sessions of the running season that were settled before this feature was introduced MUST count as well, also if taking them over was interrupted.
 
-Needs: impl, test, test:leaderboards/fr-006-fill, req:game-sessions/fr-019#*
+Needs: impl, test, test:leaderboards/fr-006-late, test:leaderboards/fr-006-fill, req:game-sessions/fr-019#*
 
 #### FR-007: Rankings are only a view
 
@@ -190,7 +190,7 @@ Needs: impl, test
 
 A stored season ranking that is missing or incomplete MUST be built again from the lasting data without a person, and also after every start of the platform. Changes during the rebuild MUST be part of the result. The new ranking MUST become visible in one step. The best scores of a game MUST NOT be lost with this store.
 
-Needs: impl, test, test:leaderboards/fr-008-partial
+Needs: impl, test, test:leaderboards/fr-008-partial, test:leaderboards/fr-008-rebuild
 
 #### FR-009: Reading during a rebuild
 

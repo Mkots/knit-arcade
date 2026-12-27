@@ -8,7 +8,8 @@ import { textsIn, useTexts } from "../features/language/texts.ts";
 import { getEditorialPage } from "../features/public-content/get-content.ts";
 import { describeListedPage } from "../features/search-engines/describe-page.ts";
 import { describeFreshness } from "../public-page.ts";
-import { editorialTexts } from "../texts/lobby.ts";
+import { editorialTexts } from "../texts/editorial.ts";
+import { headTexts } from "../texts/heads.ts";
 
 export const Route = createFileRoute("/pages/$slug")({
   loader: async ({ context: { language }, params: { slug } }) => {
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/pages/$slug")({
   },
   head: ({ loaderData, match: { context } }) => {
     if (loaderData === undefined || loaderData.status === "unavailable") {
-      return describePage(context.language, textsIn(editorialTexts, context.language).about);
+      return describePage(context.language, textsIn(headTexts, context.language).about);
     }
     const { slug, title, description, updatedAt } = loaderData.value;
     return describeListedPage(context, {
@@ -35,9 +36,10 @@ export const Route = createFileRoute("/pages/$slug")({
 
 function Page(): ReactElement {
   const answer = Route.useLoaderData();
-  const texts = useTexts(editorialTexts);
+  const { about } = useTexts(headTexts);
+  const { unavailable } = useTexts(editorialTexts);
   if (answer.status === "unavailable") {
-    return <Unavailable title={texts.about} text={texts.unavailable} />;
+    return <Unavailable title={about} text={unavailable} />;
   }
   return <Article page={answer.value} isOutdated={answer.status === "outdated"} />;
 }

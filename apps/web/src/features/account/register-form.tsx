@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { type ReactElement, useRef } from "react";
 
 import { registerTexts } from "../../texts/account.ts";
+import { headTexts } from "../../texts/heads.ts";
 import { askPlatform, PlatformError } from "../gateway/ask-platform.ts";
 import { addressIn } from "../language/languages.ts";
 import { useLanguage, useTexts } from "../language/texts.ts";
@@ -34,7 +35,7 @@ export function RegisterForm({ to }: { readonly to: string | undefined }): React
     }
   };
   return (
-    <AccountLayout title={texts.title}>
+    <AccountLayout title={useTexts(headTexts).register}>
       <p>{texts.intro}</p>
       <CredentialsForm
         submit={texts.submit}

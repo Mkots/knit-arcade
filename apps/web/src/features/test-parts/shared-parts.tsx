@@ -2,6 +2,7 @@ import { Button, Mascot, Parallax, YarnLine } from "@knit-arcade/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode, useId } from "react";
 
+import { headTexts } from "../../texts/heads.ts";
 import { testPartsTexts } from "../../texts/test-parts.ts";
 import { useNotices } from "../app-shell/notices.tsx";
 import { formatsFor } from "../language/formats.ts";
@@ -16,10 +17,9 @@ const SEASONS = ["classic", "spring", "summer", "autumn", "winter"] as const;
 const WAITING_NOTICES = ["1", "2", "3", "4", "5"];
 
 export function SharedParts(): ReactElement {
-  const texts = useTexts(testPartsTexts);
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold">{texts.title}</h1>
+      <h1 className="text-3xl font-bold">{useTexts(headTexts).testParts}</h1>
       <Address />
       <TestSections />
       <YarnLine />

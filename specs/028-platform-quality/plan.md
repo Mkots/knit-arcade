@@ -202,7 +202,7 @@ and 011.
 lobby takes 6 seconds" changes nothing if the other four are fast. `budgets.ts` has the tables of FR-012 and FR-013. Pages behind a sign-in get the cookie of the prepared player. The score for search engines is only judged for pages that 024 marks as indexable. The game in the frame of the play page is replaced by an
 empty one, because its files are not part of the budget. The laboratory starts only after its machine reached a fixed score in a short calculation; the score is in the report.
 
-`scripts.ts` reads the client manifest of the build and adds the compressed sizes for the first view. It runs in the workflow CI after the build.
+`scripts.ts` reads the list of scripts for each route, which the build leaves for the server, and adds the compressed sizes for the first view. A kilobyte has 1000 bytes. It runs in the workflow CI after the build.
 
 Routes that answer without a page, such as `/sitemap.xml`, `/robots.txt`, `/live`, `/api/$` and `/test/*`, are named in a list of exceptions beside the types. The types start with the first pages of 005, so that every later page gets its type when it is added.
 

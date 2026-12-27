@@ -10,11 +10,6 @@ import {
   WalletSymbol,
 } from "@knit-arcade/ui";
 
-import type { destinationTexts } from "../../texts/shell.ts";
-
-/** A part of the platform. The identifier is also the name of its text. */
-export type DestinationId = keyof typeof destinationTexts.en;
-
 /** The entries of the bar at the bottom of a small screen. */
 export const BAR_DESTINATIONS = [
   { id: "lobby", to: "/", Symbol: LobbySymbol },

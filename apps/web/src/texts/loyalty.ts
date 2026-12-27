@@ -1,6 +1,5 @@
 export const loyaltyTexts = {
   en: {
-    title: "Loyalty",
     introduction:
       "Stitches are the thank-you of the arcade for playing, whatever the result. Here you see how each of yours came about.",
     toLoyalty: "How you earn stitches",

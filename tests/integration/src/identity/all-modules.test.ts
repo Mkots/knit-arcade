@@ -34,6 +34,9 @@ const REMAINING = [
   "ledger_transaction",
   "outbox_delivery",
   "outbox_event",
+  "tournament_attempt",
+  "tournament_entry",
+  "tournament_result",
   "wallet",
 ];
 
@@ -133,6 +136,7 @@ async function createPlayerWithEverything() {
   const recorded = sql`(select id from platform.ledger_transaction
     where account_id = ${accountId} order by sequence limit 1)`;
   const [grantId, tournamentId, eventId] = [randomUUID(), randomUUID(), randomUUID()];
+  const achievementId = randomUUID();
   await run([
     sql`insert into platform.email_message
       values (${randomUUID()}, ${accountId}, 'confirm', ${email}, null, ${now}, ${later}, ${later}, 1, 'waiting')`,
@@ -160,11 +164,35 @@ async function createPlayerWithEverything() {
       values (${accountId}, 'session', ${session.id}, '2027-01', 200, 1000, 200, 200, ${now}, ${now})`,
     sql`insert into platform.level_reward
       values (${accountId}, '2027-01', 2, 'session', ${session.id}, null, false, ${now})`,
+    sql`insert into platform.game_best_score
+      values ('2027-01', 'meteor-rush', ${accountId}, 1728, ${now}, ${session.id})`,
+    sql`insert into platform.achievement_definition (id, version, metric, period, bronze, silver, gold,
+        title, description, counts_from, updated_at)
+      values (${achievementId}, 1, 'active_days', 'season', 1, 2, 3, '{"en": "Regular"}', '{"en": "Play"}', ${now}, ${now})`,
+    sql`insert into platform.achievement_progress
+      values (${accountId}, ${achievementId}, '2027-01', 1)`,
+    sql`insert into platform.achievement_mark
+      values (${accountId}, ${achievementId}, '2027-01', '2027-01-04')`,
+    sql`insert into platform.achievement_tier
+      values (${accountId}, ${achievementId}, '2027-01', 'bronze', ${now}, ${session.id})`,
+    sql`insert into platform.quest_day (account_id, day, created_at)
+      values (${accountId}, '2027-01-04', ${now})`,
+    sql`insert into platform.quest (id, account_id, day, difficulty, kind, target, reason, counts_from)
+      values (${randomUUID()}, ${accountId}, '2027-01-04', 'easy', 'play_sessions', 2, 'first_steps', ${now})`,
     sql`insert into platform.player_game_statistics
       values (${accountId}, 'meteor-rush', 3, 1728, 720)`,
     sql`insert into platform.player_counted_session values (${session.id}, ${accountId})`,
     sql`insert into platform.player_tournament_result
       values (${accountId}, ${tournamentId}, '{"en": "Winter Weekend"}', '{meteor-rush}', 2, 9, ${now})`,
+    sql`insert into platform.tournament
+      values (${tournamentId}, '{"name": {"en": "Winter Weekend"}}', 'free', 50, ${earlier}, ${now}, 'finalized', null, ${now}, ${earlier})`,
+    sql`insert into platform.tournament_game values (${tournamentId}, 'meteor-rush', 1)`,
+    sql`insert into platform.tournament_entry
+      values (${randomUUID()}, ${tournamentId}, ${accountId}, 50, ${earlier}, ${randomUUID()})`,
+    sql`insert into platform.tournament_attempt
+      values (${session.id}, ${tournamentId}, ${accountId}, 'meteor-rush', ${earlier}, 720)`,
+    sql`insert into platform.tournament_result
+      values (${tournamentId}, ${accountId}, 2, 720, 1, 30)`,
     sql`insert into platform.saved_game
       values (${accountId}, 'meteor-rush', 1, 1, ${JSON.stringify({ journal: nickname })}, ${now})`,
     sql`insert into platform.outbox_event (id, name, version, occurred_at, account_id, payload, stored_at)
@@ -202,6 +230,7 @@ it("An export has a part for every module with data of the player", async () => 
       bundles: [{ source: "calendar", stitches: 10 }],
       boosters: [{ kind: "xp" }],
     },
+    tournaments: [{ name: { en: "Winter Weekend" }, paidBeads: 50, place: 2, attempts: [{}] }],
     loyalty: [{ cause: "session", base: 50, amount: 50 }],
     progression: {
       seasons: [{ season: "2027-01", level: 2, xp: 200 }],
@@ -209,6 +238,12 @@ it("An export has a part for every module with data of the player", async () => 
       levelRewards: [{ level: 2 }],
     },
     savedGames: [{ gameId: "meteor-rush", revision: 1, document: { journal: expect.any(String) } }],
+    leaderboards: { bestScores: [{ season: "2027-01", gameId: "meteor-rush", score: 1728 }] },
+    achievements: {
+      progress: [{ achievement: "Regular", period: "2027-01", value: 1 }],
+      tiers: [{ achievement: "Regular", period: "2027-01", tier: "bronze" }],
+    },
+    quests: [{ day: "2027-01-04", kind: "play_sessions", progress: 0, state: "open" }],
   });
   expect(JSON.stringify(body)).not.toContain(accountId);
   expect(JSON.stringify(body)).not.toContain("wrote from");

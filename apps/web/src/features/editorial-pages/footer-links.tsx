@@ -2,13 +2,13 @@ import type { Site } from "@knit-arcade/contracts";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
-import { editorialTexts } from "../../texts/lobby.ts";
+import { headTexts } from "../../texts/heads.ts";
 import { useTexts } from "../language/texts.ts";
 import { FOOTER_SLUGS } from "./footer-slugs.ts";
 
 /** The links to the pages about the platform and its rules, each only while its page is published. */
 export function FooterLinks({ pages }: Pick<Site, "pages">): ReactElement {
-  const texts = useTexts(editorialTexts);
+  const texts = useTexts(headTexts);
   const published = FOOTER_SLUGS.flatMap((slug) => pages.find((page) => page.slug === slug) ?? []);
   return (
     <nav aria-label={texts.about} className="border-seam border-t px-4 py-2 lg:px-6">

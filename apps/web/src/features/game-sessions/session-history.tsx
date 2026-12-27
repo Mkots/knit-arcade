@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { sessionPageTexts, worthTexts } from "../../texts/game-sessions.ts";
+import { headTexts } from "../../texts/heads.ts";
 import { PagedList } from "../app-shell/paged-list.tsx";
 import { LoadedSection } from "../app-shell/section.tsx";
 import { formatsFor } from "../language/formats.ts";
@@ -21,7 +22,7 @@ export function SessionHistory(): ReactElement {
   const query = useInfiniteQuery(endedSessionsQuery(useLanguage()));
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold">{texts.title}</h1>
+      <h1 className="text-3xl font-bold">{useTexts(headTexts).sessions}</h1>
       <p className="text-bark max-w-[70ch]">{texts.intro}</p>
       <LoadedSection
         title={texts.list}

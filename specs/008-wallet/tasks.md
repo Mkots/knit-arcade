@@ -80,7 +80,7 @@ Every other feature that moves value needs phases 1 and 2 of this one.
 - [ ] T025 [P] [US4] Test the history in tests/integration/src/wallet/history.test.ts: "45 transactions are read in pages of 20, for both currencies or one, and never those of another player" as test:wallet/fr-013; "A filter without any entry" as test:wallet/fr-013-empty; "A new transaction appears between the first and the second page" as test:wallet/fr-013-paging; "Names follow the language of the page, and are English without a translation or for an unknown language" as test:wallet/fr-014-language (`req:wallet/fr-014#1`), (`req:wallet/fr-013#1`) (tag)
 - [ ] T026 [P] [US4] Test the entries of the page, with keyboard and 320 pixels, in tests/e2e/src/wallet-history.spec.ts: "An entry names kind, amount, balance, time and game, and a correction names no administrator" as test:wallet/fr-014 (`req:wallet/fr-014#1`) (tag)
 - [x] T027 [P] [US4] Read the history by the number of the transaction, with names from `SubjectNames` in the language of the request, in apps/api/src/modules/wallet/history.ts (depends on T025) (`req:wallet/fr-013#1`) (tag)
-- [ ] T028 [US4] Answer `GET /v1/wallet/transactions` in apps/api/src/modules/wallet/routes.ts, and pass the names of games, tournaments and items in apps/api/src/main.ts (depends on T022) (`req:wallet/fr-013#1`, `req:wallet/fr-014#1`)
+- [x] T028 [US4] Answer `GET /v1/wallet/transactions` in apps/api/src/modules/wallet/routes.ts, and pass the names of games, tournaments and items in apps/api/src/main.ts (depends on T022) (`req:wallet/fr-013#1`, `req:wallet/fr-014#1`)
 - [ ] T029 [US4] Show the history with filter, more entries and words for every kind in apps/web/src/features/wallet/history.tsx, apps/web/src/features/wallet/wallet-query.ts and apps/web/src/texts/wallet.ts (depends on T023) (`req:wallet/fr-014#1`) (tag)
 
 ## Phase 7: User Story 5 - Correct a mistake (P2)
@@ -113,13 +113,9 @@ Every other feature that moves value needs phases 1 and 2 of this one.
 - [ ] T040 Follow quickstart.md, and correct it where it is wrong
 - [ ] T041 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace`, and expect all three to pass
 
-## What Is Still Open
+## What Other Features Completed
 
-The code and the tests of this requirement exist, but a part of it belongs to features that are not built. It is in the list of [spec.md](spec.md) and has no tag yet.
-
-| Requirement | Missing | Tags to set then |
-|---|---|---|
-| FR-014 | The names of games (`gameTitles` of 005), tournaments (021) and items (015), passed as `names` in apps/api/src/main.ts, and a name in the test in the browser | `impl:wallet/fr-014` above `Entry` in apps/web/src/features/wallet/history.tsx, `test:wallet/fr-014` above the first test of tests/e2e/src/wallet-history.spec.ts, `test:wallet/fr-014-language` above "The name of what a transaction is about" in tests/integration/src/wallet/history.test.ts |
+The names of games (005), items (015) and tournaments (021) are passed as `names` in apps/api/src/main.ts, which completes FR-014.
 
 T013 is complete with the merge of 003. `hasOpenSessions` in apps/api/src/modules/game-sessions/queries.ts answers for one player from the table of 007. T029 of 007 extends it.
 

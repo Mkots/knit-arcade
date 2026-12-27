@@ -1,7 +1,5 @@
 # Quickstart: Leaderboards
 
-> **After implementation.** None of these commands has a result about this feature today.
-
 ## Check it with the tests
 
 1. `pnpm infra:up` and `pnpm db:migrate` create the tables `game_best_score` and `game_ranking_fill`.

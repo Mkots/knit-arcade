@@ -5,7 +5,7 @@ import { AccountPage } from "../features/account/account-page.tsx";
 import { loadVisitor } from "../features/account/account-query.ts";
 import { accountRoute } from "../features/account/account-route.ts";
 import { textsIn } from "../features/language/texts.ts";
-import { accountTexts } from "../texts/account.ts";
+import { headTexts } from "../texts/heads.ts";
 
 export const Route = createFileRoute("/account")({
   loader: async () => {
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/account")({
   },
   headers: accountRoute.headers,
   head: ({ match: { context } }) =>
-    accountRoute.describe(context.language, textsIn(accountTexts, context.language).title),
+    accountRoute.describe(context.language, textsIn(headTexts, context.language).account),
   component: Page,
 });
 

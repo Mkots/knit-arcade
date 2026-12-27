@@ -6,11 +6,13 @@ import { type ReactElement, useEffect, useState } from "react";
 
 import { resultTexts } from "../../texts/play.ts";
 import { refreshBoosters } from "../calendar/calendar-queries.ts";
+import { refreshQuests } from "../daily-quests/queries.ts";
 import { gameSessionQuery, isFinal } from "../game-sessions/session-queries.ts";
 import { GameNumbers, SessionWorth } from "../game-sessions/session-result.tsx";
 import { useTexts } from "../language/texts.ts";
 import { refreshProgression } from "../progression/progression-queries.ts";
 import { refreshWallet } from "../wallet/wallet-query.ts";
+import { ResultNews } from "./result-news.tsx";
 import { nextReadMs, RESULT_TIMEOUT_MS } from "./result-schedule.ts";
 
 const LINK = "inline-flex min-h-11 items-center underline";
@@ -45,6 +47,8 @@ export function PaidResult({
     void refreshWallet(queryClient);
     void refreshBoosters(queryClient);
     void refreshProgression(queryClient);
+    // Progress shows on the page of the rewards, also if nothing was completed.
+    void refreshQuests(queryClient);
   }, [isDecided, queryClient]);
 
   const waiting = isLate ? texts.late : texts.waiting;
@@ -58,6 +62,9 @@ export function PaidResult({
           <p>{waiting}</p>
         )}
       </div>
+      {session?.state === "settled" && (
+        <ResultNews sessionId={sessionId} chargedAt={session.chargedAt} />
+      )}
     </>
   );
 }

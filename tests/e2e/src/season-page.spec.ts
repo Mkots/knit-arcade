@@ -194,7 +194,8 @@ test("Page shows placeholders while it waits", async ({ page }) => {
     await release.promise;
     await route.continue();
   });
-  await open(page, "/rankings");
+  // This view has not asked for the season yet.
+  await open(page, "/rankings?game=yarn-chase");
   await page.getByRole("link", { name: "About the running season" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Season" })).toBeVisible();
   await expect(runningPart(page)).toContainText("Loading…");

@@ -32,7 +32,8 @@ test("A guest plays the demo in the platform with the real Game Server", async (
   await expect(game.getByRole("definition").first()).toHaveText("0 of 8");
   await expect(status).toHaveText("You are playing a demo. Nothing of it is kept.");
 
-  expect(requests.filter((path) => path.includes("game-sessions"))).toEqual([]);
+  // Scripts can have this name too, so only the addresses of the platform count.
+  expect(requests.filter((path) => path.startsWith("/api/v1/game-sessions"))).toEqual([]);
 
   // What a curious guest finds in the developer tools: a motif stands only beside a visible card.
   expect(views.length).toBeGreaterThan(16);

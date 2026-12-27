@@ -126,7 +126,7 @@ export async function readAuditPage(administration: Administration, query = "") 
   return auditPageSchema.parse(body);
 }
 
-/** Stands for the tournaments of 021. Each cancelling returns 10 entries. */
+/** Stands for the module of tournaments. Each cancelling returns 10 entries. */
 export function createTournaments() {
   let isAvailable = true;
   const cancelTournament: AdminOperations["cancelTournament"] = async (tx, { tournamentId }) => {

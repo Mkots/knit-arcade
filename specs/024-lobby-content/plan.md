@@ -164,7 +164,7 @@ If a second language is offered, each listed page names its other languages. Unt
 1. The migration creates two empty tables, which expands the schema only.
 2. The Platform API gets the module. Without content, the lobby shows the built-in banner.
 3. The web application replaces the start page. The tag of the requirement about the start page of engineering-foundation moves with its behaviour to the lobby. Its tests get the new texts and keep their statements.
-4. The texts of the interface are in `apps/web/src/texts/lobby.ts`. The sections for tournaments and the daily block appear when their features exist. Until then their source is not requested.
+4. The texts of the interface are in `apps/web/src/texts/lobby.ts`.
 5. The owner writes the five pages from the draft in `docs/content/starter-pages.md` and publishes them.
 
 An earlier release of the web application works with the newer schema and API, so it can return at any time.

@@ -168,7 +168,7 @@ wants to see after four weeks, come from a query over the stored 35 days.
 | Repeated, simultaneous and impossible replacement | Steps 1, 2 and 4 of the replacement |
 | Replacement with an open session | `counts_from` |
 | Late report | `QuestNews` without quests shows nothing, and the section is read again when it is opened |
-| Report that waits for 36 days | The daily job removes nothing while `hasPendingEvents` is true |
+| Report that waits for 36 days | The hourly removal removes nothing while `hasPendingEvents` is true |
 | First start with six templates | A kind without a row counts as on |
 
 ## Test strategy
@@ -198,7 +198,7 @@ specs/013-daily-quests/
 
 ```text
 apps/api/src/
-├── main.ts, app.ts              # wiring of the consumer, the participant and the routes
+├── main.ts                      # wiring of the consumer, the participant and the routes
 └── modules/daily-quests/
     ├── rules.ts                 # fixed trio, progress, rewards
     ├── choice.ts                # habits, targets, choice of kinds and games
@@ -209,15 +209,17 @@ apps/api/src/
     ├── replace-quest.ts
     ├── consume-event.ts
     ├── account-participant.ts   # export and deletion
-    ├── remove-old-days.ts       # daily job for the retention
+    ├── remove-old-days.ts       # hourly removal
     ├── routes.ts
     └── index.ts                 # what other modules may use
 apps/web/src/features/daily-quests/
 ├── quest-section.tsx, quest-card.tsx, replace-dialog.tsx, quest-news.tsx
-├── queries.ts, quest-text.ts, countdown.ts, index.ts
+├── queries.ts, read-quests.server.ts, replace-quest.ts, quest-text.ts, countdown.ts
+apps/web/src/features/play/result-news.tsx      # reads the news after a settlement
+apps/web/src/features/lobby/daily-block.tsx     # the quests in the lobby
 apps/web/src/texts/daily-quests.ts
 packages/contracts/src/daily-quests.ts
-packages/database/src/migrations/<next>-daily-quests.ts
+packages/database/src/migrations/0020-create-daily-quests.ts
 tests/integration/src/daily-quests-{day,progress,choice,replacement,midnight,templates,account}.test.ts
 tests/e2e/src/daily-quests.spec.ts, daily-quests-replacement.spec.ts
 ```

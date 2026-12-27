@@ -2,6 +2,7 @@ import type { Account } from "@knit-arcade/contracts";
 import type { ReactElement } from "react";
 
 import { accountTexts } from "../../texts/account.ts";
+import { headTexts } from "../../texts/heads.ts";
 import { addressIn } from "../language/languages.ts";
 import { useLanguage, useTexts } from "../language/texts.ts";
 import { AccountLayout } from "./account-layout.tsx";
@@ -13,7 +14,7 @@ export function AccountPage({ visitor }: { readonly visitor: Visitor }): ReactEl
   const texts = useTexts(accountTexts);
   const language = useLanguage();
   return (
-    <AccountLayout title={texts.title}>
+    <AccountLayout title={useTexts(headTexts).account}>
       {visitor.status === "known" ? (
         <AccountDetails initial={visitor.account} />
       ) : (

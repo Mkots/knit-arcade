@@ -13,11 +13,11 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 
 import type { ApiEnvironment } from "../../environment.ts";
+import { readCursor, writeCursor } from "../../instant-cursor.ts";
 import { Refusal } from "../../refusal.ts";
 import { readIdempotencyKey, requirePlayer } from "../../requests.ts";
 import { cancelSession } from "./cancel.ts";
 import { buyContinue } from "./continue.ts";
-import { readCursor, writeCursor } from "./cursor.ts";
 import type { Dependencies } from "./dependencies.ts";
 import {
   describeSessions,
