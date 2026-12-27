@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -29,6 +30,7 @@ export async function startApi(
       VALKEY_URL: valkeyUrl,
       API_PORT: "0",
       WEB_ORIGIN: "http://localhost:3000",
+      GATEWAY_KEY: randomUUID(),
     },
     stdio: ["ignore", "pipe", "inherit"],
   });

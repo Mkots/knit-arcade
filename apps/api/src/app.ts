@@ -1,11 +1,15 @@
 import type { ErrorEnvelope } from "@knit-arcade/contracts";
-import { Hono } from "hono";
+import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import type { Logger } from "pino";
 
+import type { ApiEnvironment } from "./environment.ts";
+import { requireGatewayKey } from "./gateway-key.ts";
 import type { Probe } from "./modules/health/readiness.ts";
 import { createHealthRoutes } from "./modules/health/routes.ts";
+import { Refusal, unavailable } from "./refusal.ts";
+import { isStoreFailure } from "./store-failure.ts";
 
 interface AppOptions {
   readonly logger: Logger;
@@ -13,10 +17,15 @@ interface AppOptions {
   readonly webOrigin: string;
   readonly probes: Readonly<Record<string, Probe>>;
   readonly reportError: (error: unknown, requestId: string) => void;
+  /** What only the web application may use, on behalf of a browser. */
+  readonly platform: PlatformOptions;
 }
 
-interface AppEnvironment {
-  Variables: { requestId: string };
+interface PlatformOptions {
+  readonly gatewayKeys: readonly string[];
+  readonly authenticate: MiddlewareHandler<ApiEnvironment>;
+  /** The routes of the modules, all of them below `/v1`. */
+  readonly routes: readonly Hono<ApiEnvironment>[];
 }
 
 export function createApp({
@@ -24,8 +33,9 @@ export function createApp({
   webOrigin,
   probes,
   reportError,
-}: AppOptions): Hono<AppEnvironment> {
-  const app = new Hono<AppEnvironment>();
+  platform,
+}: AppOptions): Hono<ApiEnvironment> {
+  const app = new Hono<ApiEnvironment>();
 
   app.use(async (context, next) => {
     const requestId = crypto.randomUUID();
@@ -45,9 +55,18 @@ export function createApp({
     );
   });
   app.use(secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
+  // Before everything that answers by itself, such as the next line.
+  app.use("/v1/*", requireGatewayKey(platform.gatewayKeys));
   app.use(cors({ origin: webOrigin, exposeHeaders: ["x-request-id"] }));
 
   app.route("/health", createHealthRoutes(probes));
+
+  app.use("/v1/*", async (context, next) => {
+    context.header("cache-control", "private, no-store");
+    await next();
+  });
+  app.use("/v1/*", platform.authenticate);
+  for (const routes of platform.routes) app.route("/v1", routes);
 
   // [impl:engineering-foundation/fr-009#1]
   app.notFound((context) =>
@@ -57,8 +76,11 @@ export function createApp({
     ),
   );
   app.onError((error, context) => {
+    if (error instanceof Refusal) return refuse(context, error);
     const requestId = context.get("requestId");
     logger.error({ requestId, err: error }, "unexpected error");
+    // A store that is down is seen by the monitoring, and heals without a change of the code.
+    if (isStoreFailure(error)) return refuse(context, unavailable());
     reportError(error, requestId);
     return context.json(failure("internal_error", "Something went wrong", requestId), 500);
   });
@@ -66,6 +88,17 @@ export function createApp({
   return app;
 }
 
-function failure(code: string, message: string, requestId: string): ErrorEnvelope {
-  return { error: { code, message, requestId } };
+function refuse(context: Context<ApiEnvironment>, refusal: Refusal): Response {
+  const { status, code, message, details, retryAfterSeconds } = refusal;
+  if (retryAfterSeconds !== undefined) context.header("retry-after", String(retryAfterSeconds));
+  return context.json(failure(code, message, context.get("requestId"), details), status);
+}
+
+function failure(
+  code: string,
+  message: string,
+  requestId: string,
+  details?: Refusal["details"],
+): ErrorEnvelope {
+  return { error: { code, message, requestId, ...(details !== undefined && { details }) } };
 }

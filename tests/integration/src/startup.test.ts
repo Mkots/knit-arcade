@@ -14,7 +14,14 @@ it("does not start the API with invalid settings, and names all of them without 
   });
   const output = stdout + stderr;
   expect(status).toBe(1);
-  for (const name of ["DATABASE_URL", "VALKEY_URL", "API_PORT", "WEB_ORIGIN", "LOG_LEVEL"]) {
+  for (const name of [
+    "DATABASE_URL",
+    "VALKEY_URL",
+    "API_PORT",
+    "WEB_ORIGIN",
+    "GATEWAY_KEY",
+    "LOG_LEVEL",
+  ]) {
     expect(output).toContain(name);
   }
   for (const value of Object.values(env)) expect(output).not.toContain(value);

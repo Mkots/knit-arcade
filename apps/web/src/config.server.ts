@@ -11,6 +11,9 @@ const originSchema = z
 
 const environmentSchema = z.object({
   API_URL: originSchema,
+  API_INTERNAL_URL: originSchema,
+  GATEWAY_KEY: z.string().min(32),
+  WEB_ORIGIN: originSchema,
   GAME_MANIFESTS_FILE: z.string().min(1),
   TRUSTED_GAME_ORIGINS: z
     .string()
@@ -20,7 +23,13 @@ const environmentSchema = z.object({
 });
 
 export interface WebConfig {
+  /** The address of the API for browsers. */
   readonly apiUrl: string;
+  /** The address of the API for this server. */
+  readonly apiInternalUrl: string;
+  readonly gatewayKey: string;
+  /** The only origin whose pages may change something. */
+  readonly webOrigin: string;
   readonly gameManifestsFile: string;
   readonly trustedGameOrigins: readonly string[];
   /** For the server and for the browser. */
@@ -38,6 +47,9 @@ export function readWebConfig(
   const { data } = parsed;
   return {
     apiUrl: data.API_URL,
+    apiInternalUrl: data.API_INTERNAL_URL,
+    gatewayKey: data.GATEWAY_KEY,
+    webOrigin: data.WEB_ORIGIN,
     gameManifestsFile: data.GAME_MANIFESTS_FILE,
     trustedGameOrigins: data.TRUSTED_GAME_ORIGINS,
     reports: readReportSettings(data),

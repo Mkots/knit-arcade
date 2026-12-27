@@ -12,6 +12,7 @@ function createTestApp(): ReturnType<typeof createApp> {
     webOrigin,
     probes: {},
     reportError: () => undefined,
+    platform: { gatewayKeys: [], authenticate: (_context, next) => next(), routes: [] },
   });
 }
 
