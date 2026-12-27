@@ -199,8 +199,11 @@ function playToTheEnd<State, Command, View>(
 ): readonly Event<Command>[] {
   const events: Event<Command>[] = [];
   const seen: State[] = [];
+  const isOver = (): boolean =>
+    seen.slice(-1).some((state) => module.status(state).kind !== "running");
   function* decide(): Generator<Event<Command>> {
-    for (let count = 0; count < MAX_EVENTS; count += 1) {
+    // `run` asks for the next event before it looks at the status, and a finished game may have no move left.
+    for (let count = 0; count < MAX_EVENTS && !isOver(); count += 1) {
       const [command] = seen.slice(-1).map((state) => player.play(module.view(state)));
       const event: Event<Command> = command === undefined ? "time" : { command };
       events.push(event);
