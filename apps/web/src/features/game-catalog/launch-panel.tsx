@@ -57,6 +57,7 @@ export function LaunchPanel({
   );
 }
 
+// [impl:game-catalog/fr-013#1]
 function Invitation(): ReactElement {
   const texts = useTexts(launchTexts);
   // The language of the page stays the same after the way through the account.

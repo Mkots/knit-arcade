@@ -18,7 +18,6 @@ export type GameVersion = GameRules & { readonly manifest: GameManifest };
  * Tells whether a paid session may start, and keeps the answer true until the transaction ends. A definition that withdraws
  * the game waits meanwhile. The other way round, this waits for the definition and then sees its state.
  */
-// [impl:game-catalog/fr-007#1]
 export async function requirePlayableGame(
   tx: Transaction,
   gameId: string,

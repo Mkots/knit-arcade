@@ -60,7 +60,6 @@ function createGate() {
   };
 }
 
-// [test:game-catalog/fr-007#1]
 it("refuses a paid session of a game that is not offered before anything is charged", async () => {
   await arcade.inTransaction(async (tx) => {
     expect(await arcade.catalog.requirePlayableGame(tx, "meteor-rush")).toEqual({
@@ -81,7 +80,6 @@ it("refuses a paid session of a game that is not offered before anything is char
   expect(await countCharges()).toBe(1);
 });
 
-// [test:game-catalog/fr-007-race#1]
 describe("A game is hidden while a paid session is being charged", () => {
   it("lets the session exist if its start came first, and other starts do not wait", async () => {
     const gate = createGate();
@@ -117,7 +115,6 @@ describe("A game is hidden while a paid session is being charged", () => {
   });
 });
 
-// [test:game-catalog/fr-007-open#1]
 it("keeps address, rules and limits of the version that an open session started with", async () => {
   const moved = describeGame("meteor-rush", {
     entryUrl: "https://moved.example/",
