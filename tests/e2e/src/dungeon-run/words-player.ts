@@ -13,14 +13,20 @@ const SIDES: readonly (readonly [string, Position])[] = [
 const NAMES = { up: "Up", right: "Right", down: "Down", left: "Left" } as const;
 
 /** Decides with nothing but the texts of the page, and presses only its buttons. */
-export async function playByWords(game: FrameLocator): Promise<number> {
-  const decide = createListener();
+export async function playByWords(
+  game: FrameLocator,
+  decide: (view: View) => Command = createListener(),
+): Promise<number> {
   const hero = game.getByText("Your hero:");
   const turns = game.locator("[data-field=turns] dd");
+  // A hero without health stays on the page while a continue is offered.
+  const isAlive = async (): Promise<boolean> =>
+    (await hero.isVisible()) &&
+    (await game.locator("[data-field=health] dd").textContent())?.startsWith("0") === false;
   let presses = 0;
   await expect(hero).toBeVisible();
   /* oxlint-disable eslint/no-await-in-loop -- one turn after the other */
-  while (await hero.isVisible()) {
+  while (await isAlive()) {
     const before = await turns.innerText();
     const name = nameOf(decide(await readFloor(game)));
     await game.getByRole("button", { name, exact: true }).click();
@@ -32,6 +38,19 @@ export async function playByWords(game: FrameLocator): Promise<number> {
   }
   /* oxlint-enable eslint/no-await-in-loop */
   return presses;
+}
+
+/** Lets the monsters come and does nothing against them. Where none can come, the hero walks on for a while. */
+export async function loseByWords(game: FrameLocator): Promise<void> {
+  const WAITING = 25;
+  const WALKING = 15;
+  const listen = createListener();
+  let turn = -1;
+  await playByWords(game, (view) => {
+    turn += 1;
+    const command = listen(view);
+    return turn % (WAITING + WALKING) < WAITING ? { kind: "wait" } : command;
+  });
 }
 
 function nameOf(command: Command): string {

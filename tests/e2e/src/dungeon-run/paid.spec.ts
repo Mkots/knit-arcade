@@ -10,6 +10,7 @@ import {
   sellGame,
 } from "../paid-games/session.ts";
 import { test } from "../player.ts";
+import { loseByWords } from "./words-player.ts";
 
 const TITLE = "Paid Dungeon Run";
 
@@ -20,16 +21,10 @@ const gameId = sellGame("dungeon-run", TITLE, {
 
 const field = (game: FrameLocator, name: string) => game.locator(`[data-field=${name}] dd`);
 
-/** The hero only waits, until the monsters have taken all health. */
+/** The monsters take all health of a hero that hardly defends itself. */
 async function waitForDefeat(game: FrameLocator): Promise<void> {
-  const wait = game.getByRole("button", { name: "Wait", exact: true });
-  /* oxlint-disable eslint/no-await-in-loop -- one turn after the other */
-  while ((await field(game, "health").innerText()) !== "0 of 10") {
-    const before = await field(game, "turns").innerText();
-    await wait.click();
-    await expect(field(game, "turns")).not.toHaveText(before);
-  }
-  /* oxlint-enable eslint/no-await-in-loop */
+  await game.getByText("The floor in words").click();
+  await loseByWords(game);
   // The offer comes after the state of the last turn.
   await expect(game.getByRole("heading", { name: "Your hero has no health left" })).toBeVisible();
 }

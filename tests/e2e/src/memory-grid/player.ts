@@ -8,8 +8,11 @@ const COLUMNS = 4;
 type Open = (card: number) => Promise<void>;
 
 /** Opens cards like somebody who listens to their names and forgets nothing, until all pairs are found. */
-export async function findAllPairs(game: FrameLocator, open: Open): Promise<void> {
-  const known = new Map<number, string>();
+export async function findAllPairs(
+  game: FrameLocator,
+  open: Open,
+  known = new Map<number, string>(),
+): Promise<void> {
   const found = new Set<number>();
   const partnerOf = (card: number): number | undefined =>
     CARDS.find((other) => other !== card && !found.has(other) && isPair(other, card));
@@ -22,13 +25,12 @@ export async function findAllPairs(game: FrameLocator, open: Open): Promise<void
   };
   const look = async (card: number): Promise<void> => {
     await open(card);
-    const button = cardOf(game, card);
-    await expect(button).toHaveAccessibleName(/, (open|found)$/);
-    const name = (await button.getAttribute("aria-label")) ?? "";
-    known.set(card, name.replace(/^.*: (.*), \w+$/, "$1"));
+    known.set(card, (await readCard(game, card)).motif);
   };
 
   /* oxlint-disable eslint/no-await-in-loop -- one card after the other */
+  for (const card of CARDS)
+    if ((await cardOf(game, card).getAttribute("aria-label"))?.endsWith(", found")) found.add(card);
   while (found.size < CARDS.length) {
     const first =
       CARDS.find((card) => !found.has(card) && partnerOf(card) !== undefined) ?? unknown();
@@ -38,6 +40,46 @@ export async function findAllPairs(game: FrameLocator, open: Open): Promise<void
     if (isPair(first, second)) found.add(first).add(second);
   }
   /* oxlint-enable eslint/no-await-in-loop */
+}
+
+async function readCard(
+  game: FrameLocator,
+  card: number,
+): Promise<{ readonly motif: string; readonly isFound: boolean }> {
+  const button = cardOf(game, card);
+  await expect(button).toHaveAccessibleName(/, (open|found)$/);
+  const name = (await button.getAttribute("aria-label")) ?? "";
+  return { motif: name.replace(/^.*: (.*), \w+$/, "$1"), isFound: name.endsWith(", found") };
+}
+
+/** Looks at every card, two at a time, and then opens wrong pairs until no mismatch is left. Returns what the cards show. */
+export async function useUpMismatches(game: FrameLocator): Promise<Map<number, string>> {
+  const known = new Map<number, string>();
+  const found = new Set<number>();
+  /* oxlint-disable eslint/no-await-in-loop -- one card after the other */
+  for (let card = 1; card < CARDS.length; card += 2) {
+    for (const one of [card, card + 1]) {
+      await cardOf(game, one).click();
+      known.set(one, (await readCard(game, one)).motif);
+    }
+    if ((await readCard(game, card)).isFound) found.add(card).add(card + 1);
+  }
+  // Of each pair the higher card, so that all of them are different. An open card cannot be selected, so the wrong pairs take turns.
+  const [first = 0, second = 0, third = 0, fourth = 0] = CARDS.filter(
+    (card) =>
+      !found.has(card) &&
+      CARDS.some((other) => other < card && known.get(other) === known.get(card)),
+  );
+  const mismatches = game.getByRole("definition").nth(1);
+  for (let left = Number(await mismatches.innerText()); left > 0; left -= 1) {
+    const [one, other] = left % 2 === 0 ? [first, second] : [third, fourth];
+    await cardOf(game, one).click();
+    await expect(cardOf(game, one)).toHaveAccessibleName(/, open$/);
+    await cardOf(game, other).click();
+    await expect(mismatches).toHaveText(String(left - 1));
+  }
+  /* oxlint-enable eslint/no-await-in-loop */
+  return known;
 }
 
 /** Moves the focus from card to card with the arrow keys. The focus has to be on the first card. */
