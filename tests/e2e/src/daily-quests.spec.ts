@@ -195,6 +195,8 @@ test("The settlement is processed 12 seconds after it was stored", async ({ page
   await expect(result).not.toContainText("Quest completed");
   await expect(result).toContainText("Won25 beads");
 
+  // A small screen has no navigation beside a game, so the way leads through the lobby.
+  await page.getByRole("banner").getByRole("link", { name: "Knit Arcade" }).click();
   await goToRewards(page);
   await expect(questCard(page, "Give Dungeon Run a try, 1 times")).toContainText(
     "Completed, and the reward is yours",

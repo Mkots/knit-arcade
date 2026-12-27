@@ -36,7 +36,7 @@ test("The board is played with arrow keys, Enter and Space", async ({ page }) =>
   }
 
   await keyboard.press("Enter");
-  await expect.poll(host.selections).toEqual([{ kind: "open", card: 1 }]);
+  await expect.poll(host.commands).toEqual([{ kind: "open", card: 1 }]);
   await host.show(FIRST_CARD);
   await expect(cardOf(game, 1)).toHaveAccessibleName("Row 1, column 1: Sheep, open");
   await expect(cardOf(game, 1)).toBeFocused();
@@ -44,8 +44,8 @@ test("The board is played with arrow keys, Enter and Space", async ({ page }) =>
   await keyboard.press("ArrowDown");
   await keyboard.press("ArrowRight");
   await keyboard.press("Space");
-  await expect.poll(host.selections).toHaveLength(2);
-  expect(host.selections()[1]).toEqual({ kind: "open", card: 6 });
+  await expect.poll(host.commands).toHaveLength(2);
+  expect(host.commands()[1]).toEqual({ kind: "open", card: 6 });
   await host.show(MISMATCH);
   await expect(cardOf(game, 6)).toHaveAccessibleName("Row 2, column 2: Hat, open");
   await expect(cardOf(game, 6)).toBeFocused();

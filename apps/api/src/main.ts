@@ -26,6 +26,7 @@ import { createExchange } from "./modules/exchange/index.ts";
 import { createGameSessions, hasOpenSessions } from "./modules/game-sessions/index.ts";
 import { createGameStorageRoutes } from "./modules/game-storage/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
+import { createLoyalty } from "./modules/loyalty/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile } from "./modules/player-profile/index.ts";
 import { createProgression, levelOf } from "./modules/progression/index.ts";
@@ -154,6 +155,17 @@ const progression = createProgression({
   presentItem: (item, locale) => presentItem(item, config, locale),
 });
 for (const consumer of progression.consumers) outbox.subscribe(consumer);
+const loyalty = createLoyalty({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+  lockAccount: (tx, accountId) => identity.accounts.lockAccount(tx, accountId),
+  lockWallets: wallet.lockWallets,
+  post: wallet.post,
+  levelOf,
+});
+for (const consumer of loyalty.consumers) outbox.subscribe(consumer);
 const dailyQuests = createDailyQuests({
   database,
   clock,
@@ -180,8 +192,8 @@ const gameSessions = createGameSessions({
     hold: () => Promise.resolve({ status: "refused", reason: "not_running" }),
     check: () => false,
   },
-  // In this order: loyalty (009), progression, tournaments (021). Each module adds its own.
-  participants: [progression.settlementParticipant],
+  // In this order: loyalty, progression, tournaments (021). Each module adds its own.
+  participants: [loyalty.settlementParticipant, progression.settlementParticipant],
   publish: outbox.publish,
   wake: outbox.wake,
   ticketKey: config.ticketKey,
@@ -254,6 +266,7 @@ const app = createApp({
       exchange.routes,
       playerProfile.routes,
       dailyRewards.routes,
+      loyalty.routes,
       progression.routes,
       dailyQuests.routes,
       createSeasonRoutes({ database, clock }),
@@ -291,6 +304,7 @@ const internalServer = startInternalServer({
 outbox.start();
 booksCheck.start();
 gameSessions.start();
+loyalty.start();
 content.start();
 const retention = startRetention({ database, clock, logger });
 const questRemoval = dailyQuests.start();
@@ -305,6 +319,7 @@ const shutdown = createShutdown({
     () => new Promise((resolve) => server.close(resolve)),
     internalServer.stop,
     gameSessions.stop,
+    loyalty.stop,
     // Waits for the deliveries in progress.
     outbox.stop,
     identity.stop,

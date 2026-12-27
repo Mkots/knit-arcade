@@ -60,3 +60,18 @@ export async function comeBack(page: Page): Promise<void> {
     document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
   );
 }
+
+const MOST_CONTROLS = 100;
+
+/** Presses Tab until this control has the focus. */
+export async function tabTo(page: Page, control: Locator): Promise<void> {
+  await expect(control).toBeVisible();
+  const isFocused = () => control.evaluate((element) => element === document.activeElement);
+  for (let count = 0; count < MOST_CONTROLS; count += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- one key after the other
+    await page.keyboard.press("Tab");
+    // oxlint-disable-next-line no-await-in-loop
+    if (await isFocused()) return;
+  }
+  await expect(control).toBeFocused();
+}

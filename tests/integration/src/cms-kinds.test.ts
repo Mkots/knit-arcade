@@ -4,10 +4,11 @@ import { settingsKind } from "@knit-arcade/api/administration";
 import { createContentKinds } from "@knit-arcade/api/content";
 import { createCalendarKind } from "@knit-arcade/api/daily-rewards";
 import { createCatalogKinds } from "@knit-arcade/api/game-catalog";
+import { createLevelTrackKind } from "@knit-arcade/api/progression";
 import { createSeasonKind } from "@knit-arcade/api/seasons";
 import { createItemKind } from "@knit-arcade/api/shop";
 import { documentKinds } from "@knit-arcade/cms";
-import { SETTINGS_ID } from "@knit-arcade/contracts";
+import { ITEM_LEVELS, SETTINGS_ID } from "@knit-arcade/contracts";
 import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -51,6 +52,9 @@ const shippedPicture = {
 };
 const shippedId = newId();
 const levelTrackId = newId();
+/** Accepted before all tests. Tracks refer to them. */
+const itemIds = ITEM_LEVELS.map(newId);
+const spareItemId = newId();
 
 interface Example {
   /** A complete document, which is in force before the CMS knows it. */
@@ -129,6 +133,14 @@ const examples: Readonly<Record<string, Example>> = {
     first: { name: "Frost and Fibre", theme: "classic" },
     second: { description: "", levelTrackId: "" },
   },
+  "level-tracks": {
+    inForce: {
+      title: "From before",
+      items: ITEM_LEVELS.map((level, index) => ({ level, itemId: itemIds[index] })),
+    },
+    first: { title: "Winter 2027" },
+    second: { items: { level60: spareItemId } },
+  },
   calendars: {
     inForce: {
       month: "2027-01",
@@ -174,6 +186,7 @@ beforeAll(async () => {
       settingsKind,
       createThingKind(),
       createCalendarKind({ clock: () => new Date() }),
+      createLevelTrackKind({ clock: () => new Date() }),
       createSeasonKind({
         clock: () => new Date(),
         levelTracks: { exists: (_tx, id) => Promise.resolve(id === levelTrackId) },
@@ -194,6 +207,10 @@ beforeAll(async () => {
   await createThings(environment.platform.database);
   mara = await environment.signIn("Owner", "Mara");
   caller = createCaller(environment.platform.url, environment.proofs);
+  await Promise.all(
+    [...itemIds, spareItemId].map((id) => caller.publish("item", id, 1, describeItem())),
+  );
+  await takeOver("items");
 });
 afterAll(async () => environment[Symbol.asyncDispose]());
 
@@ -401,6 +418,37 @@ describe("the kinds of documents", () => {
     expect(readPublication(await mara.publish("calendars", copy.id, 1))).toMatchObject({
       state: "refused",
       reasons: [{ field: "month", code: "not_unique" }],
+    });
+  });
+
+  it("give each level its item, and name the levels without one", async () => {
+    const [first = "", ...others] = itemIds;
+    const { id } = readSaved(
+      await mara.create("level-tracks", { title: "Short", items: { level5: first } }),
+    );
+    const short = readPublication(await mara.publish("level-tracks", id, 1));
+    expect(short.state).toBe("refused");
+    expect(short.reasons).toHaveLength(11);
+    expect(short.reasons).toContainEqual({
+      field: "items",
+      code: "level_missing",
+      message: "The item for level 60 is missing",
+    });
+
+    const rest = others.map((itemId, index) => [`level${ITEM_LEVELS[index + 1]}`, itemId]);
+    const items = { level5: first, ...Object.fromEntries(rest) };
+    readSaved(
+      await mara.save("level-tracks", id, { version: 1, items: { ...items, level60: first } }),
+    );
+    expect(readPublication(await mara.publish("level-tracks", id, 2))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "items.11.itemId", code: "item_repeated" }],
+    });
+    readSaved(await mara.save("level-tracks", id, { version: 2, items }));
+    expect(readPublication(await mara.publish("level-tracks", id, 3)).state).toBe("accepted");
+    expect((await readInForce("level-track", id))?.document).toEqual({
+      title: "Short",
+      items: ITEM_LEVELS.map((level, index) => ({ level, itemId: itemIds[index] })),
     });
   });
 

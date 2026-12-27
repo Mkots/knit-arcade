@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: players get loyalty points for what they spend and for regular activity, with a multiplier that follows
 from their level in the season before.
@@ -162,7 +162,7 @@ Needs: impl, test, req:game-sessions/fr-011#*, req:seasons/fr-011#*
 
 The stitches for the spend and for the active day MUST be committed together with the settlement of the session. If one of them fails, none of them may take effect.
 
-Needs: impl, test, req:game-sessions/fr-015#*, req:wallet/fr-006#*
+Needs: impl, test, test:loyalty/fr-002-failure, req:game-sessions/fr-015#*, req:wallet/fr-006#*
 
 #### FR-003: Nothing without spend
 
@@ -258,7 +258,7 @@ Needs: impl, test, test:loyalty/fr-013-largest, req:seasons/fr-011#*, req:progre
 
 The loyalty page MUST list the grants of the player, newest first, 20 at a time, each with its cause, base amount, factors, result and instant. A correction MUST be shown at the grant that it belongs to. A new grant during paging MUST NOT repeat or hide an entry on a later page.
 
-Needs: impl, test, test:loyalty/fr-014-paging
+Needs: impl, test, test:loyalty/fr-014-paging, test:loyalty/fr-014-cursor
 
 #### FR-015: Rules in words
 

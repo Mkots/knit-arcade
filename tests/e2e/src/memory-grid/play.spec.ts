@@ -4,13 +4,13 @@ import { cardOf, openInStandIn } from "./host-stand-in.ts";
 import { COMPLETED, FIRST_CARD, MISMATCH, PAIR } from "./views.ts";
 
 // [test:memory-grid/fr-010#1]
-test("A changed client cannot change the board, and the game only sends selections", async ({
+test("A changed client cannot change the board, and the game only sends commands", async ({
   page,
 }) => {
   const host = await openInStandIn(page);
   const { game } = host;
   await cardOf(game, 1).click();
-  await expect.poll(host.selections).toEqual([{ kind: "open", card: 1 }]);
+  await expect.poll(host.commands).toEqual([{ kind: "open", card: 1 }]);
   // Without an answer of the server, the card stays closed.
   await expect(cardOf(game, 1)).toHaveAccessibleName("Row 1, column 1: face down");
 
