@@ -32,6 +32,6 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [025-app-shell](../specs/025-app-shell/spec.md) | Design system, navigation, themes, localization | 001 | built |
 | [026-seasons](../specs/026-seasons/spec.md) | Monthly seasons and their closing | 007, 011, 016, 021 for the closing | in progress |
 | [027-fast-verification](../specs/027-fast-verification/spec.md) | Complete verification of a pull request in 3 minutes | 001, 002 | built |
-| [028-platform-quality](../specs/028-platform-quality/spec.md) | Capacity, budgets for pages, simulation of the economy, layers of tests | all | designed |
+| [028-platform-quality](../specs/028-platform-quality/spec.md) | Capacity, budgets for pages, simulation of the economy, layers of tests | all | in progress |
 
 The owner accepted the [records of the design](design/README.md#what-the-owner-decided) on 2026-12-27.
