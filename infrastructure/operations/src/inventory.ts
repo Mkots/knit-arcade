@@ -141,8 +141,8 @@ export const KNOWN_APPLICATIONS = [
 ] as const;
 export type ApplicationName = (typeof KNOWN_APPLICATIONS)[number];
 
-/** The betas of Payload that the owner accepted for production, such as `4.0.0-beta.15`. Only the owner adds one. */
-const ACCEPTED_BETAS: readonly string[] = [];
+/** The betas of Payload that the owner accepted for production. Each one needs a decision of the owner. */
+const ACCEPTED_BETAS: readonly string[] = ["4.0.0-beta.15"];
 
 /**
  * The applications of a release. The CMS stays out of it while its Payload is a beta that nobody accepted. The others do not

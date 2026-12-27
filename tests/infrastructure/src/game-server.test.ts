@@ -417,7 +417,8 @@ describe("The memory of the server in its container", () => {
     expect(await broken.waitFor("bye")).toMatchObject({ reason: "failed" });
     neighbour.send({ type: "command", seq: 1, body: { kind: "win" } });
     expect(await neighbour.waitFor("ended")).toMatchObject({ outcome: "completed" });
-    expect(logs.join("")).toContain("module_crash");
+    // Docker passes the log on later than the server answers the page.
+    await expect.poll(() => logs.join(""), { timeout: 10_000 }).toContain("module_crash");
   });
 });
 
