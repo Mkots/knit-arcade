@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: In implementation
+
+**Not implemented yet**: FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-012, FR-013, FR-014, FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, FR-021, SC-001, SC-002, SC-003
 
 **Input**: The brief of the owner: a season is a calendar month, after which level, XP and ranking start again while everything else stays,
 and the level reached decides the loyalty multiplier of the next season.

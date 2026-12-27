@@ -38,15 +38,15 @@ Stage A can be released before stage B, but not over the end of a month: without
 ## Phase 1: Setup
 
 - [ ] T001 [P] Add the Zod schemas of contracts/http-api.md and contracts/season-definition.md in packages/contracts/src/season.ts and export them in packages/contracts/src/index.ts
-- [ ] T002 [P] Create `season`, `season_definition` and `season_result` with its trigger as in data-model.md in packages/database/src/migrations/<next>-seasons.ts, list it in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts (`req:seasons/fr-010#1` (tag))
+- [x] T002 [P] Create `season`, `season_definition` and `season_result` with its trigger as in data-model.md in packages/database/src/migrations/<next>-seasons.ts, list it in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts (`req:seasons/fr-010#1` (tag))
 
 ## Phase 2: Foundational
 
 The calendar. Everything that has a season needs it.
 
 - [ ] T003 Create the fixture with a clock, seasons, standings and conditions in tests/integration/src/season-fixture.ts
-- [ ] T004 [P] Test "Months of 28, 29, 30 and 31 days start and end at midnight UTC" as `test:seasons/fr-001`, "Charge at 23:59:59.999 and charge at 00:00:00.000 belong to different seasons" as `test:seasons/fr-002`, "Tournament that ends on 1 February at 00:00:00.000" as `test:seasons/fr-002-tournament` in apps/api/src/modules/seasons/calendar.test.ts. With the property that each instant is in exactly one season (`req:seasons/fr-001#1` (tag), `req:seasons/fr-002#1` (tag))
-- [ ] T005 Implement `seasonOf`, `boundsOf`, `seasonBefore` and `seasonAfter` in apps/api/src/modules/seasons/calendar.ts (`req:seasons/fr-001#1` (tag), `req:seasons/fr-002#1` (tag))
+- [x] T004 [P] Test "Months of 28, 29, 30 and 31 days start and end at midnight UTC" as `test:seasons/fr-001`, "Charge at 23:59:59.999 and charge at 00:00:00.000 belong to different seasons" as `test:seasons/fr-002`, "Tournament that ends on 1 February at 00:00:00.000" as `test:seasons/fr-002-tournament` in apps/api/src/modules/seasons/calendar.test.ts. With the property that each instant is in exactly one season (`req:seasons/fr-001#1` (tag), `req:seasons/fr-002#1` (tag))
+- [x] T005 Implement `seasonOf`, `boundsOf`, `seasonBefore` and `seasonAfter` in apps/api/src/modules/seasons/calendar.ts (`req:seasons/fr-001#1` (tag), `req:seasons/fr-002#1` (tag))
 - [ ] T006 Return the definition in force or the defaults with `definitionOf` and `runningSeason` in apps/api/src/modules/seasons/definition.ts and export the module in apps/api/src/modules/seasons/index.ts (`req:seasons/fr-017#1` (tag))
 
 **Checkpoint**: 009, 011, 014, 016 and 021 can use the calendar.
@@ -91,9 +91,9 @@ The calendar. Everything that has a season needs it.
 
 **Independent Test**: finalize a season with known levels and ask for the multipliers.
 
-- [ ] T025 [P] [US3] Test "Levels 1, 21, 50, 51 and 60 give 1000, 1200, 1490, 1500 and 1500" as `test:seasons/fr-011` in apps/api/src/modules/seasons/multiplier-of-level.test.ts (`req:seasons/fr-011#1` (tag))
+- [x] T025 [P] [US3] Test "Levels 1, 21, 50, 51 and 60 give 1000, 1200, 1490, 1500 and 1500" as `test:seasons/fr-011` in apps/api/src/modules/seasons/multiplier-of-level.test.ts (`req:seasons/fr-011#1` (tag))
 - [ ] T026 [P] [US3] Test "First season of the platform has final multipliers of 1000" as `test:seasons/fr-012`, "Level 40 in January, no XP in February, session in March" as `test:seasons/fr-012-gap`, "Multiplier is 1000 and not final until the season before is finalized" as `test:seasons/fr-013` in tests/integration/src/season-multiplier.test.ts. One moment for all players, with two connections (`req:seasons/fr-012#1` (tag), `req:seasons/fr-013#1` (tag))
-- [ ] T027 [P] [US3] Implement `multiplierOfLevel` in apps/api/src/modules/seasons/multiplier-of-level.ts (`req:seasons/fr-011#1` (tag))
+- [x] T027 [P] [US3] Implement `multiplierOfLevel` in apps/api/src/modules/seasons/multiplier-of-level.ts (`req:seasons/fr-011#1` (tag))
 - [ ] T028 [P] [US3] Implement `seasonResults`, `isFinalized` and `seasonState` in apps/api/src/modules/seasons/results.ts (`req:seasons/fr-010#1`, `req:seasons/fr-011#1`)
 - [ ] T029 [US3] Implement `loyaltyMultiplier` with the shared lock in apps/api/src/modules/seasons/loyalty-multiplier.ts (`req:seasons/fr-012#1` (tag), `req:seasons/fr-013#1` (tag))
 
