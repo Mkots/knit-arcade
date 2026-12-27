@@ -18,6 +18,8 @@
     "@knit-arcade/game-protocol": "workspace:*",
     "@knit-arcade/game-sandbox": "workspace:*",
     "@knit-arcade/game-tickets": "workspace:*",
+    "@knit-arcade/memory-grid": "workspace:*",
+    "@knit-arcade/memory-grid-server": "workspace:*",
     "@knit-arcade/play-protocol": "workspace:*",
     "@knit-arcade/test-services": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",

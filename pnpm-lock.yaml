@@ -1210,6 +1210,12 @@ importers:
       '@knit-arcade/game-tickets':
         specifier: workspace:*
         version: link:../../packages/game-tickets
+      '@knit-arcade/memory-grid':
+        specifier: workspace:*
+        version: link:../../games/memory-grid
+      '@knit-arcade/memory-grid-server':
+        specifier: workspace:*
+        version: link:../../games/memory-grid/server
       '@knit-arcade/play-protocol':
         specifier: workspace:*
         version: link:../../packages/play-protocol

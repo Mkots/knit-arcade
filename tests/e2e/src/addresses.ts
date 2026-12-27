@@ -9,6 +9,7 @@ export const CMS = "http://localhost:3205";
 /** The platform as the CMS reaches it. A test can make it wait here. */
 export const CMS_PLATFORM = "http://localhost:3204";
 export const SANDBOX = "http://localhost:4200";
+export const MEMORY_GRID = "http://localhost:4202";
 export const CATALOG = "http://localhost:61200";
 
 /** The Game Server for the page. `play-stand-ins.ts` answers here, so nothing listens. */

@@ -7,7 +7,12 @@ entry = ["packages/ui/src/**/*.stories.tsx", "packages/ui/.ladle/*", "apps/cms/s
 ignorePatterns = ["!packages/ui/.ladle/**"]
 supportEntry = ["packages/database/scripts/*.ts", "packages/game-tickets/scripts/*.ts"]
 # Test suites start built applications. The dependencies order the tasks of Turborepo and are never imported.
-ignoreDependencies = ["@knit-arcade/api", "@knit-arcade/web", "@knit-arcade/game-sandbox"]
+ignoreDependencies = [
+  "@knit-arcade/api",
+  "@knit-arcade/web",
+  "@knit-arcade/game-sandbox",
+  "@knit-arcade/memory-grid",
+]
 rulePacks = ["tools/fallow-rules.jsonc"]
 
 # Every zone lists what it may import. Everything else is a violation, and so is a file outside of all zones.
@@ -125,6 +130,7 @@ allow = [
   "game-tickets",
   "game-server",
   "game-module",
+  "games/memory-grid/messages",
   "play-protocol",
   "jobs",
   "operations",

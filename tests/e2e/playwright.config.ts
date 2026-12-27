@@ -6,6 +6,7 @@ import {
   CATALOG,
   CMS,
   GATEWAY_KEY,
+  MEMORY_GRID,
   SANDBOX,
   TRACKER,
   WEB,
@@ -14,7 +15,7 @@ import { REGISTRY_FILE } from "./src/registry.ts";
 
 const CONTAINERS_START_MS = 180_000;
 const gracefulShutdown = { signal: "SIGTERM", timeout: 15_000 } as const;
-const sandboxBuild = "--outDir node_modules/.e2e";
+const gameBuild = "--outDir node_modules/.e2e";
 const chromium = process.env["CHROMIUM_PATH"];
 
 export default defineConfig({
@@ -72,7 +73,7 @@ export default defineConfig({
         GATEWAY_KEY,
         WEB_ORIGIN: WEB,
         GAME_MANIFESTS_FILE: REGISTRY_FILE,
-        TRUSTED_GAME_ORIGINS: `${SANDBOX},${WEB}`,
+        TRUSTED_GAME_ORIGINS: `${SANDBOX},${MEMORY_GRID},${WEB}`,
         WEB_TEST_PAGES: "true",
         SENTRY_DSN: TRACKER.replace("//", "//web@") + "/1",
         SENTRY_ENVIRONMENT: "test",
@@ -81,11 +82,19 @@ export default defineConfig({
       gracefulShutdown,
     },
     {
-      // The build contains the origin of the platform, so these tests need one of their own.
+      // The build of a game contains the origin of the platform, so these tests need one of their own.
       name: "sandbox",
-      command: `pnpm exec vite build ${sandboxBuild} && pnpm exec vite preview ${sandboxBuild} --port ${new URL(SANDBOX).port}`,
+      command: `pnpm exec vite build ${gameBuild} && pnpm exec vite preview ${gameBuild} --port ${new URL(SANDBOX).port}`,
       cwd: "../../apps/game-sandbox",
       url: SANDBOX,
+      env: { VITE_TRUSTED_HOST_ORIGINS: WEB },
+      gracefulShutdown,
+    },
+    {
+      name: "memory-grid",
+      command: `pnpm exec vite build ${gameBuild} && pnpm exec vite preview ${gameBuild} --port ${new URL(MEMORY_GRID).port}`,
+      cwd: "../../games/memory-grid",
+      url: MEMORY_GRID,
       env: { VITE_TRUSTED_HOST_ORIGINS: WEB },
       gracefulShutdown,
     },
