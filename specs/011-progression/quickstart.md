@@ -1,6 +1,6 @@
 # Quickstart: XP and levels of a season with their rewards
 
-> **After implementation.** None of these commands has a result about this feature today.
+XP from quests and achievements need 013 and 012, and those from tournaments 021. Everything else works.
 
 ## Check it with the tests
 
@@ -16,7 +16,7 @@ Each command ends with the exit code 0.
 1. Start everything with `pnpm dev`, register a player, and open `/progress`: level 1, 0 of 200 XP, and what gives XP.
 2. Play a paid session with a stake of 100. Its result names 100 XP and 50 XP for the active day. The page shows 150 of 200 XP.
 3. Play a second one with the same stake. The result names 100 XP and level 2 with 50 beads. `/wallet` shows a `level_reward` of 50.
-4. Leave out the API and reload: the page keeps its heading, says that the progress is unavailable, and offers another try.
+4. Stop the API and reload: the page keeps its heading, says that the progress is unavailable, and offers another try.
 
 ## Look into the data
 

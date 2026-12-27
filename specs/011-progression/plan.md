@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: designed, not built. Every path below is a future one, unless the text says that it exists.
+> **State**: built, except for what waits for other features. The list is at the end of [tasks.md](tasks.md#tags-that-are-still-to-be-set).
 
 ## Summary
 
@@ -24,7 +24,7 @@ participant of the settlement, tournaments through their event, quests and achie
 
 **Project Type**: Module of the modular monolith, and a feature of the web application
 
-**Performance Goals**: `awardXp` without a new level adds at most 6 statements to a settlement. The budgets for settlements and reading are those of
+**Performance Goals**: `awardXp` without a new level adds about 9 statements to a settlement, most of them by a primary key. The budgets for settlements and reading are those of
 the platform quality
 
 **Constraints**: Integers only. The clock is an argument. No statement outside of the transaction of the caller
@@ -38,7 +38,7 @@ Accepted: [ADR-0003](../../.specify/memory/adr/0003-render-the-web-application-w
 [ADR-0009](../../.specify/memory/adr/0009-settle-the-virtual-economy-on-the-server.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0020](../../.specify/memory/adr/0020-expand-the-schema-first-and-migrate-in-a-one-off-container.md).
-**Proposed, needs acceptance by the owner before implementation**:
+Also accepted:
 [ADR-0030](../../.specify/memory/adr/0030-publish-from-the-cms-as-versioned-commands-of-the-platform.md) for level tracks,
 [ADR-0032](../../.specify/memory/adr/0032-record-all-value-in-one-double-entry-ledger-with-two.md),
 [ADR-0033](../../.specify/memory/adr/0033-connect-modules-with-transaction-participants-and-an-outbox.md),
@@ -69,23 +69,23 @@ sessions are only settled and tracks only published after it is in force.
 
 ### Entrance `awardXp`
 
-`awardXp(tx, { accountId, source, sourceId, baseXp, occurredAt, boosted })` runs these steps:
+`awardXp(tx, { accountId, source, sourceId, baseXp, occurredAt })` runs these steps. Only the source `session` can be boosted, so no caller says it:
 
-1. Check that `baseXp` is an integer of at least 1, and for a fixed source the value of the table below. `boosted` is only allowed for `session`.
+1. Check that `baseXp` is an integer of at least 1, and for a fixed source one of the values of the table below. Otherwise throw `invalid_award`.
 2. `lockAccount(tx, accountId)`. A deleted account ends here with `account_closed`, and nothing is written. Then `lockWallets(tx, [accountId])`, always, because only a
    later step shows whether a level pays beads. Then read the clock.
 3. Read the award with the same account, source and source identifier. If it is there with the same `baseXp` and `occurredAt`, return it with
-   `repeated: true`. If they differ, throw `award_conflict`.
+   `repeated: true` and with the sum and the levels of that time. If they differ, throw `award_conflict`.
 4. `seasonOf(occurredAt)`. If `isFinalized(tx, seasonId)` of seasons is true, throw `season_final`.
-5. `xp = floor(baseXp × permille / 1000)`, with `effectiveBooster(tx, accountId, "xp", occurredAt)` for `boosted`, otherwise 1000.
-6. Read the progress `for update`, and compute the level before and after.
-7. Insert the award, and insert or raise the progress with the clock as `xp_reached_at`.
+5. `xp = floor(baseXp × permille / 1000)`, with `effectiveBooster(tx, accountId, "xp", occurredAt)` for `session`, otherwise 1000.
+6. Insert or raise the progress with the clock as `xp_reached_at`, and compute the level before and after from the new sum.
+7. Insert the award with this sum.
 8. For each level in between, in rising order: `grantBundle` with the source `level`, the key `level:<season>:<level>` and the bundle of the level, and a row in `level_reward`.
 9. Publish `xp.awarded`, and `level.reached` for each level.
 
 The result is `{ status: "awarded", xp, boosterPermille, seasonXp, level, levels, repeated }` or `{ status: "account_closed" }`.
 
-| Source | `sourceId` | `baseXp` | `boosted` | Caller |
+| Source | `sourceId` | `baseXp` | Boosted | Caller |
 |---|---|---|---|---|
 | `session` | Game session | Spend | yes | `settlement.ts` |
 | `active_day` | Day of the charge | 50 | no | `settlement.ts` |
@@ -134,7 +134,7 @@ item or its compensation was given, which is stored for the page. If anything in
 Seasons names a track for a season, and progression knows the tracks. Progression reads `definitionOf(tx, seasonId)` and `levelTrackInUse(tx, trackId, now)` of seasons. In the other direction there is no import: seasons
 defines the interfaces `LevelTracks` and `SeasonStandings`, progression implements them, and the composition root passes them in.
 
-`applyDefinition` for the kind `level-track` locks the row of the track, reads the clock, and refuses a new version with `track_in_use` if `levelTrackInUse` says
+`applyDefinition` for the kind `level-track` runs under the lock that the [publication](../023-content-management/contracts/publications.md) holds for each document. It reads the clock, and refuses a new version with `track_in_use` if `levelTrackInUse` says
 so. Seasons owns the exact moment, 60 seconds before the start, so that no change is committed after it. An accepted track of a future season can be replaced by a higher version. The default track is a constant with the fixed identifiers of
 the 12 items 6 to 17 of the [shop](../015-shop/data-model.md), in rising order of the levels. It is no definition, so nobody can withdraw or change it. The document is in [level-track.md](contracts/level-track.md).
 
@@ -144,9 +144,11 @@ the 12 items 6 to 17 of the [shop](../015-shop/data-model.md), in rising order o
 |---|---|---|
 | `levelForXp(xp)`, pure | 016 | Level for an amount of XP |
 | `levelOf(tx, accountId, seasonId)` | 004 | Level, 1 without a row |
-| `seasonXp(tx, { seasonId, accountIds?, after?, limit?, exclude? })` | 016 | Rows with account, XP and `xp_reached_at` in the order of the season ranking |
-| `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 016 | Place by counting those ahead, or null |
-| `seasonStandings.page(tx, seasonId, after, limit)` | 026, as its interface `SeasonStandings` | Rows with account, XP, level and `xp_reached_at`, by account |
+| Later: `seasonXp(tx, { seasonId, accountIds?, after?, limit?, exclude? })` | 016 | Rows with account, XP and `xp_reached_at` in the order of the season ranking |
+| Later: `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 016 | Place by counting those ahead, or null |
+| Later: `seasonStandings.page(tx, seasonId, after, limit)` | 026, as its interface `SeasonStandings` | Rows with account, XP, level and `xp_reached_at`, by account |
+
+The functions marked as later come with the feature that calls them, because nothing uses them before.
 
 `GET /v1/progression` is in [http-api.md](contracts/http-api.md). It reads the season of the clock, so at 00:00 on the first the page shows level 1, although
 awards for the season before may still arrive.
@@ -156,8 +158,8 @@ awards for the season before may still arrive.
 The page `/progress` is rendered on the server for a signed-in player. It has the level and a native `<progress>` with its value as text, the ordered list
 of 60 levels in groups of five, and the sums for each source. It is reached from the rewards page, the account menu and the result of a session. The result of a session gets a
 component `SessionProgress` from this feature. It gets `effects.progression` by props and never asks itself: the play page of 006 reads the session with the query of 007, on the
-one schedule for all parts of the result. So this part has no query of its own. The page passes the language of its address as `locale`. New levels are announced in an `<output>`.
-A movement only repeats what the text says, and is absent with reduced motion.
+one schedule for all parts of the result. So this part has no query of its own. The page passes the language of its address as `locale`. New levels are announced, because the
+whole result of a paid session is a live region. Nothing moves, so reduced motion changes nothing.
 
 ### Failure behaviour
 
@@ -246,15 +248,18 @@ apps/api/src/modules/progression/
 ├── default-track.ts
 ├── level-track.ts         # definitions of the kind level-track
 ├── season-xp.ts           # reading for 004, 016 and 026
-├── account-data.ts        # export and deletion
+├── account-participant.ts # export and deletion
 ├── read-progression.ts
 └── routes.ts
 packages/contracts/src/progression.ts
-packages/database/src/migrations/<next>-progression.ts
+packages/database/src/migrations/0014-create-progression.ts
 apps/web/src/features/progression/
 ├── progress-page.tsx
-└── session-progress.tsx
-apps/web/src/texts/en/progression.ts
+├── session-progress.tsx
+├── level-reward.ts
+├── progression-queries.ts
+└── read-progression.server.ts
+apps/web/src/texts/progression.ts
 apps/web/src/routes/progress.tsx
 tests/integration/src/progression-*.test.ts
 tests/e2e/src/progression.spec.ts
