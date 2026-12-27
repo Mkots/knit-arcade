@@ -2,6 +2,7 @@ import { bootstrap, createStack, type Pier, rotate } from "@knit-arcade/operatio
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startServer, type Server } from "./pier/server.ts";
+import { findAllImages } from "./platform.ts";
 
 const DATA = "pier-knit-arcade-data";
 const STACKS = ["knit-arcade-data", "knit-arcade-storage", "knit-arcade-errors"];
@@ -26,7 +27,7 @@ describe("Provisioning", () => {
   };
 
   beforeAll(async () => {
-    server = await startServer();
+    server = await startServer({ images: await findAllImages() });
     await provision();
   });
   afterAll(() => server[Symbol.asyncDispose]());
@@ -66,8 +67,8 @@ describe("Provisioning", () => {
     const before = await readAll();
     const values = before.flatMap((environment) => Object.values(environment));
 
-    expect(values).toHaveLength(21);
-    expect(new Set(values).size).toBe(21);
+    expect(values).toHaveLength(22);
+    expect(new Set(values).size).toBe(22);
     for (const value of values) expect(value).toMatch(/^[\da-f]{20,}$/);
     expect([...masked].toSorted()).toEqual(values.toSorted());
     await provision();

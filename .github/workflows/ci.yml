@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
 
+# [impl:fast-verification/fr-007#1]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -17,6 +18,7 @@ env:
   DO_NOT_TRACK: 1
 
 jobs:
+  # Nothing waits for another job except the verdict.
   static:
     name: Static checks
     runs-on: ubuntu-latest
@@ -24,23 +26,33 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The scan for secrets covers the history.
+          # The scan for secrets and the comparison with the base cover the history.
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm typecheck
-      - run: pnpm lint
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-types-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-types-${{ runner.os }}-
+      # All at the same time. Each one is reported, and one that fails stops no other one.
+      - run: >-
+          pnpm exec turbo run --continue
+          typecheck lint format:check analyze secrets secrets:history infra:validate spec:lint spec:report
+      # [impl:fast-verification/fr-008#1]
+      - run: .github/scripts/affected.sh
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+      # The verdict needs this and nothing else of the installation.
+      - run: .github/scripts/copy-specknit.sh reports/program
         if: ${{ !cancelled() }}
-      - run: pnpm format:check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
-      - run: pnpm analyze
-        if: ${{ !cancelled() }}
-      - run: pnpm secrets
-        if: ${{ !cancelled() }}
-      - run: pnpm infra:validate
-        if: ${{ !cancelled() }}
-      - run: pnpm secrets:history
-        if: ${{ !cancelled() }}
+        with:
+          name: specification
+          path: reports/
+          if-no-files-found: error
 
   test:
     name: Tests (${{ matrix.name }})
@@ -50,20 +62,65 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: unit
-            tasks: test:unit
-          - name: contract
-            tasks: test:contract test:tooling
+          # The longest ones come first, in case runners are scarce. The gate fails if one of the parts is missing.
+          - name: infrastructure 1 of 6
+            tasks: test:infrastructure
+            shard: 1/6
+          - name: infrastructure 2 of 6
+            tasks: test:infrastructure
+            shard: 2/6
+          - name: infrastructure 3 of 6
+            tasks: test:infrastructure
+            shard: 3/6
+          - name: infrastructure 4 of 6
+            tasks: test:infrastructure
+            shard: 4/6
+          - name: infrastructure 5 of 6
+            tasks: test:infrastructure
+            shard: 5/6
+          - name: infrastructure 6 of 6
+            tasks: test:infrastructure
+            shard: 6/6
           - name: integration
             tasks: test:integration
-          - name: infrastructure
-            tasks: test:infrastructure
+          - name: contract
+            tasks: test:contract test:tooling
+          - name: unit
+            tasks: test:unit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The operating system of the servers in the tests, without a state. Its name contains the hash of its sources.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ startsWith(matrix.name, 'infrastructure') }}
+        id: pier
+        with:
+          path: /tmp/pier.tar.zst
+          key: pier-${{ runner.os }}-${{ hashFiles('tests/infrastructure/src/pier/Dockerfile', 'tests/infrastructure/src/pier/start.sh') }}
+      # Continues while the dependencies are installed. The tests build the image if this fails.
+      - id: load
+        run: |
+          nohup sh -c 'zstd --decompress --stdout /tmp/pier.tar.zst | docker load' > /tmp/pier.log 2>&1 &
+          echo "pid=$!" >> "$GITHUB_OUTPUT"
+        if: ${{ steps.pier.outputs.cache-hit == 'true' }}
       - uses: ./.github/actions/setup
-      - run: pnpm exec turbo run ${{ matrix.tasks }} --continue
+      # Builds are restored if their inputs are the same. Tests never are.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ startsWith(matrix.name, 'infrastructure') }}
+        with:
+          path: .turbo/cache
+          key: turbo-build-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-build-${{ runner.os }}-
+      - run: tail --pid="$LOAD" --follow /dev/null && cat /tmp/pier.log
+        if: ${{ steps.pier.outputs.cache-hit == 'true' }}
+        env:
+          LOAD: ${{ steps.load.outputs.pid }}
+      - run: pnpm exec turbo run --continue ${{ matrix.tasks }}
+        env:
+          SHARD: ${{ matrix.shard }}
+      - run: docker images --format '{{.Repository}}:{{.Tag}}' knit-arcade-pier | xargs docker save | zstd -T0 --stdout > /tmp/pier.tar.zst
+        if: ${{ !cancelled() && startsWith(matrix.name, 'infrastructure') && steps.pier.outputs.cache-hit != 'true' }}
       # Also after failed tests, because the gate needs to see them.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -74,9 +131,19 @@ jobs:
           if-no-files-found: error
 
   e2e:
-    name: Build and end-to-end tests
+    name: Build and end-to-end tests (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: 1 of 3
+            shard: 1/3
+          - name: 2 of 3
+            shard: 2/3
+          - name: 3 of 3
+            shard: 3/3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,53 +153,71 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-
+          key: turbo-build-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-build-${{ runner.os }}-
       - run: pnpm build
-      - run: pnpm --filter @knit-arcade/e2e-tests browsers
+      # The runner has it already. The tests use no other browser.
+      - run: google-chrome --version | tee -a "$GITHUB_STEP_SUMMARY"
       - run: pnpm test:e2e
+        env:
+          SHARD: ${{ matrix.shard }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: results-e2e
+          name: results-e2e ${{ matrix.name }}
           path: .specknit/results/
           include-hidden-files: true
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-report ${{ matrix.name }}
           path: |
             tests/e2e/playwright-report/
             tests/e2e/test-results/
 
   specification:
     name: Specification and gate
-    needs: [test, e2e]
+    needs: [static, test, e2e]
     # Judges the results also after failed tests. A missing report is a failure, see specknit.toml.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      # For the durations of the jobs.
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: results-*
           path: .specknit/results/
           merge-multiple: true
-      - run: mkdir reports
-      - run: pnpm exec specknit --profile ci lint
-        if: ${{ !cancelled() }}
-      - run: pnpm spec:trace --profile ci --html-report reports/traceability.html
-        if: ${{ !cancelled() }}
-      - run: pnpm spec:gate --profile ci --html-report reports/gate.html
-        if: ${{ !cancelled() }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: specification
+          path: reports/
+      # What the check needs comes from the static checks, so nothing has to be installed here.
+      - run: |
+          mv reports/program/node_modules .
+          mv reports/program "$RUNNER_TEMP/program"
+          chmod +x "$RUNNER_TEMP/program/specknit"
+          echo "$RUNNER_TEMP/program" >> "$GITHUB_PATH"
+      - run: node tests/tooling/src/specification.ts gate --profile ci --html-report reports/gate.html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: specknit-reports
           path: reports/
           if-no-files-found: error
+      - run: .github/scripts/timings.sh
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # [impl:fast-verification/fr-002#1]
+      # So this job alone tells whether a pull request is ready.
+      - run: exit 1
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}

@@ -68,11 +68,11 @@ describe("The readiness", () => {
 
     databaseProxy.silence();
     valkeyProxy.silence();
-    expect((await readReadiness(api.url)).body.dependencies).toEqual({
-      database: "down",
-      valkey: "down",
-    });
-    // Each question finds one of the silent connections, and every module of the API may have opened some.
+    // More questions than the pool has connections, so that none of them is left.
+    const answers = await Promise.all(Array.from({ length: 12 }, () => readReadiness(api.url)));
+    for (const { body } of answers) {
+      expect(body.dependencies).toEqual({ database: "down", valkey: "down" });
+    }
     await vi.waitFor(async () => expect((await readReadiness(api.url)).status).toBe(200), {
       timeout: 45_000,
     });
