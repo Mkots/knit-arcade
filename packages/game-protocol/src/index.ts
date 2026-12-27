@@ -31,6 +31,11 @@ export {
   type SessionEndReason,
   SUPPORTED_VERSIONS,
 } from "./messages.ts";
-export { checkDocument, type SavedDocument } from "./saved-document.ts";
+export {
+  checkDocument,
+  type SavedDocument,
+  savedDocumentSchema,
+  saveSchema,
+} from "./saved-document.ts";
 export type { IncomingMessage, MessageReceiver, MessageTarget } from "./transport.ts";
 export { negotiateVersion } from "./versions.ts";

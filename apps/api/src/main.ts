@@ -27,6 +27,7 @@ import {
   hasOpenSessions,
   sessionsParticipant,
 } from "./modules/game-sessions/index.ts";
+import { createGameStorageRoutes, savedGamesParticipant } from "./modules/game-storage/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile, createProfileParticipant } from "./modules/player-profile/index.ts";
@@ -114,6 +115,7 @@ const identity = createIdentity({
     shopParticipant,
     exchangeParticipant,
     rewardsParticipant,
+    savedGamesParticipant,
     createAuditParticipant(clock),
   ],
   requirePartOpen,
@@ -242,6 +244,13 @@ const app = createApp({
       playerProfile.routes,
       dailyRewards.routes,
       createSeasonRoutes({ database, clock }),
+      createGameStorageRoutes({
+        database,
+        clock,
+        gameTitles: gameCatalog.gameTitles,
+        requireActiveAccount: (tx, accountId) =>
+          identity.accounts.requireActiveAccount(tx, accountId),
+      }),
     ],
   },
 });
