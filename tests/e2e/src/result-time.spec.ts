@@ -78,8 +78,11 @@ test("A completed quest is named and announced with the result of the session", 
   );
   await expect(news).toContainText("You received 90 stitches and 50 XP.");
   await expect(news).toContainText("You received 150 stitches and 50 XP.");
-  // The page never loaded again, and its header knows the rewards.
-  await expect(page.getByRole("banner")).toContainText(/2\d\d stitches/);
+  // The page never loaded again, and its header knows the rewards. The session and the day give stitches as well.
+  await expect(async () => {
+    const header = await page.getByRole("banner").textContent();
+    expect(Number(/(\d+) stitches/.exec(header ?? "")?.[1])).toBeGreaterThanOrEqual(90 + 150);
+  }).toPass({ timeout: 5000 });
   await open(page, "/rewards");
   await expect(page.getByRole("region", { name: "Daily quests" })).toContainText("1 of 2");
 });
