@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { createAchievementKind } from "@knit-arcade/api/achievements";
 import { settingsKind } from "@knit-arcade/api/administration";
 import { createContentKinds } from "@knit-arcade/api/content";
+import { createQuestTemplateKind } from "@knit-arcade/api/daily-quests";
 import { createCalendarKind } from "@knit-arcade/api/daily-rewards";
 import { createCatalogKinds } from "@knit-arcade/api/game-catalog";
 import { createLevelTrackKind } from "@knit-arcade/api/progression";
@@ -54,6 +55,8 @@ interface Example {
   /** Values of the form that can be published, and other ones. */
   readonly first: object;
   readonly second: object;
+  /** A complete document beside it, for a kind that does not allow the same one twice. */
+  readonly other?: object;
 }
 
 const everyBlock = [
@@ -157,6 +160,12 @@ const examples: Readonly<Record<string, Example>> = {
     first: { name: "Pairs in a row", gameIds: ["meteor-rush", "memory-grid"] },
     second: { kind: "free", endsAt: utcDay(20), entryBeads: 50 },
   },
+  "quest-templates": {
+    inForce: { kind: "different_games", enabled: true, text: { en: "Finish {target} games" } },
+    first: { text: "Finish {target} different games" },
+    second: { enabled: false },
+    other: { kind: "play_sessions", enabled: true, text: { en: "Finish {target} games" } },
+  },
   calendars: {
     inForce: {
       month: "2027-01",
@@ -209,6 +218,7 @@ beforeAll(async () => {
         },
       }),
       createCalendarKind({ clock: () => new Date() }),
+      createQuestTemplateKind({ clock: () => new Date() }),
       createLevelTrackKind({ clock: () => new Date() }),
       createTournamentKind({
         clock: () => new Date(),
@@ -247,6 +257,7 @@ const takeOver = async (collection: string) =>
   takenOverSchema.parse((await mara.write("POST", `/${collection}/take-over`)).body).takenOver;
 
 describe("the kinds of documents", () => {
+  // [test:content-management/fr-012#1]
   it.each(kinds)(
     "of $slug can be taken over, edited and published",
     async ({ kind, slug, onlyId }) => {
@@ -294,6 +305,7 @@ describe("the kinds of documents", () => {
     expect(other.status).toBeGreaterThanOrEqual(400);
   });
 
+  // [test:content-management/fr-012-shipped#1]
   it("keep the picture of a shipped document until another one is chosen", async () => {
     const { picture } = describeItem();
     await caller.publish("item", shippedId, 1, describeItem());
@@ -355,7 +367,7 @@ describe("the kinds of documents", () => {
     "of $slug are refused by the platform with an amount of the economy",
     async ({ kind, slug, onlyId }) => {
       const id = onlyId ?? newId();
-      const { inForce: valid } = readExample(slug);
+      const { inForce, other: valid = inForce } = readExample(slug);
       const before = await readInForce(kind, id);
       for (const amount of ["price", "beads", "multiplier", "limit"]) {
         const refused = await caller.publish(kind, id, 50, { ...valid, [amount]: 500 });
@@ -551,6 +563,27 @@ describe("the kinds of documents", () => {
     expect((await readInForce("achievement", copy.id))?.document).toMatchObject({
       period: { kind: "season" },
     });
+  });
+
+  it("give a kind of quests its text, and switch it off", async () => {
+    const values = { kind: "rare_game", text: "Reach {target} points" };
+    const { id } = readSaved(await mara.create("quest-templates", values));
+    expect(readPublication(await mara.publish("quest-templates", id, 1))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "text.en", code: "placeholder_missing" }],
+    });
+    const text = "Play {game} {target} times";
+    readSaved(await mara.save("quest-templates", id, { version: 1, text }));
+    expect(readPublication(await mara.publish("quest-templates", id, 2)).state).toBe("accepted");
+    // A new template is on, without a click.
+    expect((await readInForce("quest-template", id))?.document).toEqual({
+      kind: "rare_game",
+      enabled: true,
+      text: { en: text },
+    });
+    readSaved(await mara.save("quest-templates", id, { version: 2, enabled: false }));
+    expect(readPublication(await mara.publish("quest-templates", id, 3)).state).toBe("accepted");
+    expect((await readInForce("quest-template", id))?.document).toMatchObject({ enabled: false });
   });
 
   it("give a season its character, and name what the platform does not allow", async () => {

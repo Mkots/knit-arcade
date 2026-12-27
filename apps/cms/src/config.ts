@@ -21,6 +21,7 @@ import { items } from "./documents/kinds/items.ts";
 import { levelTracks } from "./documents/kinds/level-tracks.ts";
 import { pages } from "./documents/kinds/pages.ts";
 import { promotions } from "./documents/kinds/promotions.ts";
+import { questTemplates } from "./documents/kinds/quest-templates.ts";
 import { seasons } from "./documents/kinds/seasons.ts";
 import { settings } from "./documents/kinds/settings.ts";
 import { tournaments } from "./documents/kinds/tournaments.ts";
@@ -46,6 +47,7 @@ export const documentKinds: readonly DocumentKind[] = [
   levelTracks,
   calendars,
   tournaments,
+  questTemplates,
   settings,
 ];
 

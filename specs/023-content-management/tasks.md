@@ -174,20 +174,3 @@ The other features need T003, T004, T007 and the module `administration` of user
 ## Smallest Useful Delivery
 
 Phases 1 to 4: one kind, the settings, can be published safely, by administrators with limited rights. User stories 3 to 6 follow in any order, and production comes with phase 9.
-
-## Tags that are still to be set
-
-The mechanism of these requirements exists, and so do their tests, with stand-ins for what belongs to other features. They stay in the list of [spec.md](spec.md) and have no
-tags until the last part of them is connected in apps/api/src/main.ts. The pull request that connects it sets the tags and removes the requirement from the list.
-
-| Requirement | Missing |
-|---|---|
-| FR-012 | The kinds of 012 and 013, each added by its feature. Items, banners, promo tiles, pages, reward calendars, seasons, level tracks and tournaments have their forms |
-
-| Tag | Place |
-|---|---|
-| `impl:content-management/fr-012` | `createTakeOverEndpoint` in apps/cms/src/documents/take-over.ts |
-| `test:content-management/fr-012` | "of $slug can be taken over, edited and published" in tests/integration/src/cms-kinds.test.ts |
-| `test:content-management/fr-012-shipped` | "keep the picture of a shipped document until another one is chosen" in tests/integration/src/cms-kinds.test.ts |
-
-The page for tournaments asks for the identifier. It can show the name with the form for tournaments, which is a part of FR-012.

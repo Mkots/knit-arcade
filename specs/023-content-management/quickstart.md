@@ -1,7 +1,5 @@
 # Quickstart: Content Management and Administration
 
-> Achievements and quests need their features. Everything else works on the computer of a developer.
-
 ## Start
 
 1. `pnpm infra:up` and `pnpm db:migrate` start the services and create both schemas.

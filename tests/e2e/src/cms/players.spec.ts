@@ -152,7 +152,7 @@ test("A part is switched off, a tournament is cancelled, and both are in the aud
   await expect(page.getByRole("button", { name: "Switch on: Exchange" })).toBeVisible();
   expect(await findAccessibilityViolations(page, CONTENT)).toEqual([]);
 
-  await page.getByRole("link", { name: "Tournaments" }).click();
+  await page.getByRole("link", { name: "Cancel a tournament" }).click();
   await page.getByLabel("Identifier of the tournament").fill(PLAYER.id);
   await page.getByRole("button", { name: "Continue" }).click();
   await confirm("Cancel the tournament");
