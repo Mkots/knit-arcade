@@ -120,5 +120,5 @@ Phases 1 to 3: every player has a public page with the starter set. The editor f
 
 ## For other features
 
-The history of tournaments (FR-011) already takes the event `tournament.finalized`, which 021 has to publish as packages/contracts/src/domain-events.ts describes it. Rankings and tournaments
+The history of tournaments (FR-011) already takes the event `tournament.finalized`, which 021 publishes as packages/contracts/src/domain-events.ts describes it. Rankings and tournaments
 (016, 021) show players with `publicPlayers` and `PlayerBadge`.

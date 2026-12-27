@@ -226,6 +226,51 @@ const INVARIANTS: readonly Invariant[] = [
     },
   },
   {
+    owner: "021 tournaments",
+    rule: "each entry, prize and returned entry is in the ledger with its amount, and nothing else is",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        with entry as (
+          select entry.*, state from platform.tournament_entry as entry
+          join platform.tournament on tournament.id = tournament_id
+          where tournament_id in (
+            select tournament_id from platform.tournament_entry
+            where account_id = any(${players}::uuid[])
+          )
+        )
+        select * from (
+          select recorded.key, posting.amount
+          from platform.ledger_transaction as recorded
+          join platform.ledger_posting as posting on posting.transaction_id = recorded.id
+          where posting.side = 'escrow' and posting.tournament_id in (select tournament_id from entry)
+        ) as recorded
+        full join (
+          select 'tournament:' || tournament_id || ':entry:' || account_id as key, paid_beads as expected
+          from entry
+          union all
+          select 'tournament:' || tournament_id || ':refund:' || id, -paid_beads
+          from entry where state = 'cancelled'
+          union all
+          select 'tournament:' || tournament_id || ':prize:' || place, -prize_beads
+          from platform.tournament_result
+          where prize_beads > 0 and tournament_id in (select tournament_id from entry)
+        ) as expected using (key)
+        where amount is distinct from expected`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "021 tournaments",
+    rule: "a tournament that ended holds nothing",
+    findBreaches: async (database) => {
+      const { rows } = await sql`
+        select id, state, beads from platform.tournament
+        join platform.ledger_escrow on tournament_id = id
+        where state in ('finalized', 'cancelled') and beads <> 0`.execute(database);
+      return rows;
+    },
+  },
+  {
     owner: "012 achievements",
     rule: "a tier is unlocked exactly if the value reached its threshold",
     findBreaches: async (database, players) => {

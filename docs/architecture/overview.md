@@ -97,8 +97,8 @@ functions it exports, not through its tables. `identity` has the accounts, `wall
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
 their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `loyalty` the
 stitches for play, `player-profile` the
-looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
-levels of a season, `achievements` goals in three tiers, `game-storage` one document for each player and game, with the rules that it shares with the demos through
+looks and results that everybody sees, `tournaments` entries, standings and prizes, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
+levels of a season, `achievements` goals in three tiers, `leaderboards` the rankings of seasons and games, `game-storage` one document for each player and game, with the rules that it shares with the demos through
 `packages/game-protocol`, and `game-sessions` the paid sessions from their charge to their settlement or refund.
 
 `game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
@@ -127,12 +127,21 @@ because it follows from the XP. The items of the levels come from the definition
 transaction. `rules.ts` decides what counts, without the database. The definitions of kind `achievement` come from the CMS and from `first-set.ts`, and their rules never change once they are
 accepted. The profile reads `highestTiers`.
 
+`leaderboards` only reads what others decided, and nothing depends on it except for the closing of a season, which takes its `seasonOrder`. The ranking of a season lives in Valkey and
+[survives its loss](data.md#rankings).
+
 `exchange` posts both currencies in one transaction of the ledger, with a daily limit that only counts its own table. Its rate and limit are constants
 in `rules.ts`, which has no other dependency, and there is no function for the other direction.
 
 `player-profile` counts settled sessions and keeps the places in tournaments, both from events. The sessions stay the truth, and
 `pnpm --filter @knit-arcade/api statistics:rebuild` calculates the statistics again, with `--account <id>` for one player. Every other list that shows
 players gets nickname, avatar and frame from `publicPlayers`, with one call for up to 100 of them, and shows them with `PlayerBadge`.
+
+`tournaments` takes part in a paid session as guard and as participant. An entry holds the tournament with a shared lock, and whatever ends or changes it takes the lock alone,
+so nobody enters or starts an attempt while it closes. The entries lie in an account of the ledger with the identifier of the tournament until they become prizes or are returned. A loop
+looks every 5 seconds for tournaments whose time is over, waits for their open sessions, and pays all prizes in one transaction. Attempts are the truth for the standings, and Valkey only
+keeps a copy for 3 seconds. The order of the locks is account, tournament, start of a session, entry, wallet. `openTournaments`, `tournamentNames` and `hasOpenTournaments` answer
+other modules.
 
 ## The catalog of games
 
@@ -228,6 +237,14 @@ have the details.
 Memory Grid is the first game. Its client in `games/memory-grid` draws the last view that it got and sends the numbers of selected cards. Its rules in
 `games/memory-grid/server` never send the motif of a closed card. `pnpm --filter @knit-arcade/memory-grid demo` plays it without the platform.
 
+Meteor Rush in `games/meteor-rush` draws with Phaser between the two latest views, and knows only two commands: a target for the ship, and a stop. Its rules in
+`games/meteor-rush/server` move everything in steps of 50 milliseconds. Texts, buttons and questions are elements of the page above the field. The rules also export
+`./reference-players`, three programs that play at different levels of skill.
+
+Dungeon Run has the same two parts in `games/dungeon-run`. Its client draws the floor with PixiJS and has all texts and buttons beside the picture, so the
+picture is never needed. Its rules send the current floor and nothing about the next ones. It is the first game that saves something: a journal, which
+decides nothing. `pnpm --filter @knit-arcade/dungeon-run demo` plays it without the platform.
+
 [games/README.md](../../games/README.md) says how to add one.
 
 ## Designed and not built
@@ -236,7 +253,6 @@ The head of each specification says what is not implemented yet. What is left ch
 
 | Today | Designed | Record, proposed |
 |---|---|---|
-| The Game Server runs Memory Grid | It runs a module for each game. The API stays one modular monolith and never imports a game | [ADR-0026](../../.specify/memory/adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
 | The CMS only runs on the computers of developers and in tests | It is in production at `cms.knit-arcade.win`, in a network that only the API shares | [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
 | The browser may call the API | It calls the web application, which passes requests on | [ADR-0031](../../.specify/memory/adr/0031-keep-accounts-in-the-platform-api-and-their-sessions-in-a.md) |
 

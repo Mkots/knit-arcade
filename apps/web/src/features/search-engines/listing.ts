@@ -6,7 +6,10 @@ const LISTED = new Map<string, readonly string[]>([
   // Only for a game on offer. Its loader hides a withdrawn one.
   ["/games/$gameId", []],
   ["/tournaments/", []],
-  ["/rankings", []],
+  // The ranking of a game or of a season asked for by name is no page of its own for them.
+  ["/rankings", ["game", "season"]],
+  // Only as long as somebody can take part. Its loader hides an ended one.
+  ["/tournaments/$tournamentId", []],
   ["/season", []],
   ["/pages/$slug", []],
 ]);

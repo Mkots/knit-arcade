@@ -141,9 +141,10 @@ Setup, then Foundational, then the stories. Story 2 changes the file of story 1,
 
 ## What waits for other features
 
-Everything of this feature is built. These parts have nothing to do until another feature connects them:
+Everything of this feature is built. One part has nothing to do until another feature connects it:
 
 | Part | Waits for | What connects it |
 |---|---|---|
 | Correction after a season | 026-seasons, stage B | Publishes `season.finalized`, whose schema is in packages/contracts/src/domain-events.ts |
-| Stitches for tournament entries | 021-tournaments | Publishes `tournament.finalized` with all paid entries. The list can link to the tournament as soon as it has a page |
+
+021-tournaments publishes `tournament.finalized` with all paid entries. The list could link to the page of the tournament, which exists now.

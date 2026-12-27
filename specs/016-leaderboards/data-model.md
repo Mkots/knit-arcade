@@ -47,7 +47,7 @@ Rough size, computed and not measured: 10 000 players with about 200 bytes in ea
 
 **After a loss**: rebuilt from `season_progress`. No player loses anything, and nothing is granted from here.
 
-States of a stored ranking: `missing` → `building` → `current` → `incomplete` → `building`. Only `current` is read. A generation without `meta`, or with a `count` that differs from the size of one of the other two
+States of a stored ranking: `missing` → `building` → `current` → `incomplete` → `building`. After an hour, another one is built beside the current one. Only `current` is read. A generation without `meta`, or with a `count` that differs from the size of one of the other two
 keys, is `incomplete`: it takes no further entry, cannot become `current`, and is replaced by a rebuild. With `count` 0 the other two keys do not exist.
 
 ## Entry of a finished season

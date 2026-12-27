@@ -23,9 +23,15 @@ import {
 } from "./modules/administration/index.ts";
 import { createDailyRewards } from "./modules/daily-rewards/index.ts";
 import { createExchange } from "./modules/exchange/index.ts";
-import { createGameSessions, hasOpenSessions } from "./modules/game-sessions/index.ts";
+import {
+  createGameSessions,
+  hasOpenSessions,
+  settledSessionCount,
+  settledSessions,
+} from "./modules/game-sessions/index.ts";
 import { createGameStorageRoutes } from "./modules/game-storage/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
+import { createLeaderboards } from "./modules/leaderboards/index.ts";
 import { createLoyalty } from "./modules/loyalty/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile } from "./modules/player-profile/index.ts";
@@ -40,13 +46,13 @@ import {
   ownsItem,
   presentItem,
 } from "./modules/shop/index.ts";
+import { attempts, createTournaments, tournamentNames } from "./modules/tournaments/index.ts";
 import {
   createBooksCheck,
   createWallet,
   createWalletRoutes,
   type SubjectNames,
 } from "./modules/wallet/index.ts";
-import { unavailable } from "./refusal.ts";
 import { createShutdown } from "./shutdown.ts";
 
 const config = readConfig(process.env);
@@ -82,7 +88,7 @@ const { gameCatalog, content, runningSeason, kinds } = createDefinitionModules({
   config,
 });
 
-/** What the history of a wallet calls its games. Tournaments (021) add their line. */
+/** What the history of a wallet calls its games. */
 const names: SubjectNames = {
   game: async (tx, ids) => {
     const games = await gameCatalog.gameTitles(tx, ids);
@@ -92,6 +98,7 @@ const names: SubjectNames = {
     const items = await itemsById(tx, ids);
     return new Map(Array.from(items, ([id, { name }]) => [id, name]));
   },
+  tournament: tournamentNames,
 };
 const wallet = createWallet({ clock, names });
 
@@ -186,13 +193,13 @@ const gameSessions = createGameSessions({
   wallet,
   catalog: gameCatalog,
   requirePartOpen,
-  // There are no tournaments yet (021), so none of them is running.
-  guard: {
-    hold: () => Promise.resolve({ status: "refused", reason: "not_running" }),
-    check: () => false,
-  },
-  // In this order: loyalty, progression, tournaments (021). Each module adds its own.
-  participants: [loyalty.settlementParticipant, progression.settlementParticipant],
+  guard: attempts.guard,
+  // In this order: loyalty, progression, tournaments. Each module adds its own.
+  participants: [
+    loyalty.settlementParticipant,
+    progression.settlementParticipant,
+    attempts.participant,
+  ],
   publish: outbox.publish,
   wake: outbox.wake,
   ticketKey: config.ticketKey,
@@ -208,17 +215,6 @@ const exchange = createExchange({
   post: wallet.post,
   prices: ITEM_PRICES,
 });
-/** For what a module that does not exist yet will do. The CMS shows that it is not possible at the moment. */
-const notYet = () => Promise.reject(unavailable());
-const operations: AdminOperations = {
-  ...identity.accounts,
-  balances: wallet.balances,
-  adjustBalance: wallet.adjustBalance,
-  transactionsForAdmin: wallet.transactionsForAdmin,
-  sessionsForAdmin: gameSessions.sessionsForAdmin,
-  cancelTournament: notYet, // 021
-  levelOf: (tx, accountId) => levelOf(tx, accountId, seasonOf(clock())),
-};
 const playerProfile = createPlayerProfile({
   database,
   clock,
@@ -237,6 +233,42 @@ const playerProfile = createPlayerProfile({
   highestTiers,
 });
 for (const consumer of playerProfile.consumers) outbox.subscribe(consumer);
+const tournaments = createTournaments({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+  valkey,
+  mediaUrl: config.mediaUrl,
+  accounts: identity.accounts,
+  wallet,
+  gameTitles: gameCatalog.gameTitles,
+  publicPlayers: playerProfile.publicPlayers,
+  sessions: { settledSessionCount, hasOpenSessions },
+  requirePartOpen,
+  publish: outbox.publish,
+  wake: outbox.wake,
+});
+const operations: AdminOperations = {
+  ...identity.accounts,
+  balances: wallet.balances,
+  adjustBalance: wallet.adjustBalance,
+  transactionsForAdmin: wallet.transactionsForAdmin,
+  sessionsForAdmin: gameSessions.sessionsForAdmin,
+  cancelTournament: tournaments.cancelTournament,
+  levelOf: (tx, accountId) => levelOf(tx, accountId, seasonOf(clock())),
+};
+const leaderboards = createLeaderboards({
+  database,
+  valkey,
+  clock,
+  logger,
+  accounts: identity.accounts,
+  publicPlayers: playerProfile.publicPlayers,
+  gameTitles: gameCatalog.gameTitles,
+  settledSessions,
+});
+for (const consumer of leaderboards.consumers) outbox.subscribe(consumer);
 const booksCheck = createBooksCheck({
   database,
   clock,
@@ -267,6 +299,8 @@ const app = createApp({
       dailyRewards.routes,
       loyalty.routes,
       progression.routes,
+      tournaments.routes,
+      leaderboards.routes,
       achievements.routes,
       createSeasonRoutes({ database, clock }),
       createGameStorageRoutes({
@@ -304,7 +338,9 @@ outbox.start();
 booksCheck.start();
 gameSessions.start();
 loyalty.start();
+tournaments.start();
 content.start();
+leaderboards.start();
 achievements.start();
 const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
@@ -319,8 +355,10 @@ const shutdown = createShutdown({
     internalServer.stop,
     gameSessions.stop,
     loyalty.stop,
+    tournaments.stop,
     // Waits for the deliveries in progress.
     outbox.stop,
+    leaderboards.stop,
     identity.stop,
     booksCheck.stop,
     achievements.stop,

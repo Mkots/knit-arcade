@@ -40,9 +40,17 @@ describe("Backups", () => {
     await expect
       .poll(read, { timeout: 60_000, interval: 1000 })
       .toEqual(
-        ["game-server", "cms-migrations", "cms", "web", "sandbox", "memory-grid", "ui"].map(
-          (name) => `knit-arcade-${name}: not deployed`,
-        ),
+        [
+          "game-server",
+          "cms-migrations",
+          "cms",
+          "web",
+          "sandbox",
+          "memory-grid",
+          "meteor-rush",
+          "dungeon-run",
+          "ui",
+        ].map((name) => `knit-arcade-${name}: not deployed`),
       );
 
     const starts = await platform.readStart(API);

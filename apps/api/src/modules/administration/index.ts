@@ -8,6 +8,7 @@ export {
   type PreviewResult,
   publishDefinition,
 } from "./definitions.ts";
+export { documentRule } from "./document-rule.ts";
 export type { AdminOperations } from "./operations.ts";
 export { checkProof, isProofOf, type ProofKeys, proofKeysSchema } from "./proof.ts";
 export { parseDocument } from "./reasons.ts";

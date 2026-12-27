@@ -5,6 +5,7 @@ import type { Valkey } from "iovalkey";
 import type { Logger } from "pino";
 
 import { Refusal } from "../../refusal.ts";
+import { withinTime } from "../../within-time.ts";
 
 const MINUTE_MS = 60_000;
 
@@ -117,23 +118,16 @@ return false`;
 function createSharedCounter(valkey: Valkey): Counter {
   return {
     add: async (key, id, { attempts, windowMs }, now) => {
-      const oldest = await withinTime(valkey.eval(ADD, 1, key, now, windowMs, attempts, id));
+      const oldest = await withinTime(
+        valkey.eval(ADD, 1, key, now, windowMs, attempts, id),
+        TIMEOUT_MS,
+      );
       return oldest === null ? undefined : Number(oldest) + windowMs;
     },
     remove: async (key, id) => {
-      await withinTime(valkey.zrem(key, id));
+      await withinTime(valkey.zrem(key, id), TIMEOUT_MS);
     },
   };
-}
-
-async function withinTime<Result>(command: Promise<Result>): Promise<Result> {
-  const { promise: timeout, reject } = Promise.withResolvers<never>();
-  const timer = setTimeout(() => reject(new Error("Valkey did not answer in time")), TIMEOUT_MS);
-  try {
-    return await Promise.race([command, timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 const MAX_KEYS = 10_000;
