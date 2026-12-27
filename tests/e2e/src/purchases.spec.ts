@@ -109,15 +109,16 @@ test.describe("The confirmation is protected", () => {
     await ask(page);
     await isReady(page);
     const before = server.received.length;
-    // Beside the question, where the buttons of the game are.
-    await page.mouse.click(frame.x + 5, frame.y + 5);
     // A game may take the focus by itself, which an inert frame does not prevent.
     await gameIn(page)
       .getByRole("button", { name: "Leave the session", includeHidden: true })
       .evaluate((button) => button.focus());
-    await page.keyboard.press("Enter");
+    await expect(refuse(page)).toBeFocused();
+    // Beside the question, where the buttons of the game are.
+    await page.mouse.click(frame.x + 5, frame.y + 5);
+    await expect(question(page)).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(question(page)).toHaveCount(0);
-    // Enter refused, because the focus never left the question.
     await expect(answer(page)).toContainText("cancelled");
     expect(server.received).toHaveLength(before);
   });
