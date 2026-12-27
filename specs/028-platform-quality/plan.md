@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> Designed, not built. No load test, page measurement or simulation has run.
+> Built: phases 1 and 2 of [tasks.md](tasks.md), and the release without the ephemeral store. The rest is designed. No load test, page measurement or simulation has run.
 
 ## Summary
 
