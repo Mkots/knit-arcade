@@ -180,3 +180,19 @@ The code of FR-020 and two of its tests exist, and only the rows of the table fo
 | `test:player-identity/fr-020-store` | "goes on with the limits in the process …" in tests/integration/src/identity/limits.test.ts |
 | `test:player-identity/fr-020-repeat` | "The limit for registrations" in tests/integration/src/identity/registration.test.ts |
 | `test:player-identity/fr-020` | The test of all rows, which T014 still has to write |
+
+The code of FR-001, FR-002 and SC-003 and all their tests exist. Two things are missing in the platform itself: the switch for the registration, which the tests
+replace, and the wallet with its starting balance, for which the tests use a participant of their own. The tags follow in the pull request that connects the last
+of them in apps/api/src/main.ts, `requirePartOpen` of 023 for FR-001 and the participant of 008 for the other two:
+
+| Tag | Place |
+|---|---|
+| `impl:player-identity/fr-001` | `RegisterForm` in apps/web/src/features/account/register-form.tsx |
+| `test:player-identity/fr-001` | "A guest registers with address and password and is a player with a nickname" in tests/e2e/src/registration.spec.ts |
+| `test:player-identity/fr-001-pending` | "The button is busy while a registration runs, …" in tests/e2e/src/registration.spec.ts |
+| `test:player-identity/fr-001-closed` | "refuses a registration while it is switched off, …" in tests/integration/src/identity/registration.test.ts |
+| `impl:player-identity/fr-002` | `register` in apps/api/src/modules/identity/register.ts |
+| `test:player-identity/fr-002` | "creates account, nickname, wallet and starting balance together" in the same file of tests |
+| `test:player-identity/fr-002-replay` | "A repeated registration" in the same file of tests |
+| `test:player-identity/fr-002-rollback` | "leaves nothing behind if the starting balance cannot be written" in the same file of tests |
+| `test:player-identity/sc-003` | "leaves one account after 20 simultaneous registrations with one address" in the same file of tests |
