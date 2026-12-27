@@ -92,7 +92,7 @@ apps/api/src/modules/<capability>/
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
-their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `player-profile` the
+their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `loyalty` the stitches for play, `player-profile` the
 looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, and `game-sessions` the paid
 sessions from their charge to their settlement or refund.
 
@@ -108,6 +108,11 @@ Only `daily-rewards` grants a reward of stitches, boosters, beads or items. Anot
 is rewarded. The bundle locks the account and then the wallet, so the caller must not hold a wallet without the account. The same key never pays twice, and
 each source may only contain what the specification lists for it. `effectiveBooster` answers which booster counted at an instant. Amounts and prices are
 rules in the code. The definition of kind `calendar` only has texts and pictures.
+
+`loyalty` grants the stitches for play: as the first participant of a settlement for the spend and the active day, and as a consumer of
+`tournament.finalized` for the entries. Each grant keeps its base and its factors, so its amount can be calculated again from the row alone, and the same cause
+never pays twice. While the season before is not final, a grant counts with the smallest multiplier and is marked as provisional. `season.finalized` creates a
+run, and a loop pays the differences afterwards, one account in each transaction.
 
 `exchange` posts both currencies in one transaction of the ledger, with a daily limit that only counts its own table. Its rate and limit are constants
 in `rules.ts`, which has no other dependency, and there is no function for the other direction.
