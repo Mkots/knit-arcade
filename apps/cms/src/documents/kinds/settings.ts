@@ -1,54 +1,23 @@
-import { SETTINGS_ID, settingsDocumentSchema } from "@knit-arcade/contracts";
-import { z } from "zod";
+import { SETTINGS_ID } from "@knit-arcade/contracts";
 
-import type { DocumentKind } from "../kind.ts";
-import { keepPicture, pictureFields, readPicture } from "../picture-field.ts";
+import { createDocumentKind } from "../kind.ts";
+import { localizedText, picture, text } from "../parts.ts";
 
-const rowSchema = z.object({
-  contactEmail: z.string().trim().nullish(),
-  notice: z.object({ en: z.string().trim().nullish() }).nullish(),
-});
-
-export const settings: DocumentKind = {
+export const settings = createDocumentKind({
   kind: "settings",
   slug: "settings",
   labels: { singular: "Global settings", plural: "Global settings" },
   onlyId: SETTINGS_ID,
-  fields: [
-    {
-      name: "contactEmail",
-      type: "text",
+  parts: {
+    contactEmail: text({
       label: "Contact address",
-      admin: { description: "An email address of at most 254 characters, or empty" },
-    },
-    {
-      name: "notice",
-      type: "textarea",
-      localized: true,
+      description: "An email address of at most 254 characters, or empty",
+    }),
+    notice: localizedText({
       label: "Notice on every page",
-      admin: { description: "At most 200 characters, or empty" },
-    },
-    ...pictureFields("sharePicture", "Picture for shared links"),
-  ],
-  toDocument(row) {
-    const { contactEmail, notice } = rowSchema.parse(row);
-    const { picture, reasons } = readPicture(row, "sharePicture");
-    const text = notice?.en ?? "";
-    return {
-      document: {
-        contactEmail: contactEmail === undefined || contactEmail === "" ? null : contactEmail,
-        sharePicture: picture,
-        notice: text === "" ? null : { en: text },
-      },
-      reasons,
-    };
+      description: "At most 200 characters, or empty",
+      isLong: true,
+    }),
+    sharePicture: picture({ label: "Picture for shared links" }),
   },
-  fromDocument(document) {
-    const { contactEmail, notice, sharePicture } = settingsDocumentSchema.parse(document);
-    return {
-      contactEmail,
-      notice: notice?.en ?? null,
-      ...keepPicture("sharePicture", sharePicture),
-    };
-  },
-};
+});

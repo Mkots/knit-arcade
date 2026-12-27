@@ -8,6 +8,9 @@ export const TRACKER = "http://localhost:3202";
 export const CMS = "http://localhost:3205";
 /** The platform as the CMS reaches it. A test can make it wait here. */
 export const CMS_PLATFORM = "http://localhost:3204";
+/** A web application that a test starts for itself, and the stand-in for the API behind it. */
+export const OWN_WEB = "http://localhost:3206";
+export const OWN_API = "http://localhost:3207";
 export const SANDBOX = "http://localhost:4200";
 export const MEMORY_GRID = "http://localhost:4202";
 /** The game of the tests. Only the test that plays it starts it. */

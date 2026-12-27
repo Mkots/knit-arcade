@@ -10,7 +10,8 @@
     scroll-behavior: auto !important;
   }
 
-  .lift {
+  .lift,
+  .cover-drift {
     transform: none !important;
   }
 }
@@ -26,7 +27,8 @@
     scroll-behavior: auto !important;
   }
 
-  &.lift {
+  &.lift,
+  &.cover-drift {
     transform: none !important;
   }
 }

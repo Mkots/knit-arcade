@@ -164,7 +164,7 @@ allow = ["contracts", "error-reports", "game-host", "game-protocol", "ui"]
 
 [[boundaries.rules]]
 from = "api"
-allow = ["contracts", "database", "error-reports", "game-tickets", "properties"]
+allow = ["contracts", "database", "error-reports", "game-protocol", "game-tickets", "properties"]
 
 [[boundaries.rules]]
 from = "game-server"

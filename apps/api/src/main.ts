@@ -8,15 +8,12 @@ import { sql } from "kysely";
 
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
+import { createDefinitionModules } from "./definition-modules.ts";
 import { startErrorReports } from "./error-reports.ts";
 import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
-import {
-  applyShippedDefinitions,
-  type DefinitionKind,
-  settingsKind,
-} from "./modules/administration/index.ts";
+import { applyShippedDefinitions } from "./modules/administration/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createShutdown } from "./shutdown.ts";
@@ -62,8 +59,7 @@ const identity = createIdentity({
   requirePartOpen: () => Promise.resolve(),
 });
 
-/** Everything that the CMS can publish. Each module adds its kinds. */
-const kinds: readonly DefinitionKind[] = [settingsKind];
+const { gameCatalog, kinds } = createDefinitionModules({ database, logger, clock, config });
 
 const app = createApp({
   logger,
@@ -76,7 +72,7 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
-    routes: [identity.routes],
+    routes: [identity.routes, gameCatalog.routes],
   },
 });
 
@@ -95,6 +91,7 @@ const internalServer = startInternalServer({
 });
 outbox.start();
 void applyShippedDefinitions({ database, clock, logger }, kinds);
+void gameCatalog.warnAboutUntrustedGames();
 
 const shutdown = createShutdown({
   logger,

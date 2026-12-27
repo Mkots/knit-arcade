@@ -3,7 +3,7 @@
 **Version** 1. **Sender** CMS. **Receiver** Platform API, module `game-catalog`. **Kinds** `game` and `game-category`.
 
 Path, proof, versions, time limits, repetition, the form of the answer and the shared fields belong to the
-[publications](../../023-content-management/contracts/publications.md). This page has only the documents and the reasons for a refusal. **Rights**: `catalog.publish`. The schemas will be in
+[publications](../../023-content-management/contracts/publications.md). This page has only the documents and the reasons for a refusal. **Rights**: `catalog.publish`. The schemas are in
 `packages/contracts/src/game-catalog.ts`. The kinds cannot be withdrawn: a game has the states hidden and retired, a category stays. The receiver of
 publications refuses a withdrawal before the module is asked.
 

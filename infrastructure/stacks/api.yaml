@@ -20,6 +20,9 @@ services:
       SENTRY_ENVIRONMENT: production
       VALKEY_URL: redis://:${VALKEY_PASSWORD}@10.87.10.3:6379
       WEB_ORIGIN: https://knit-arcade.win
+      # The web application checks the origin again before it opens a game, so its list has to change together with this one.
+      TRUSTED_GAME_ORIGINS: https://sandbox.knit-arcade.win
+      MEDIA_PUBLIC_URL: https://assets.knit-arcade.win
     ports:
       - "127.0.0.1:18082:4000"
     # A free address could be the one of a store that is down, which could then never start again.

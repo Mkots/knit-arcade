@@ -60,7 +60,7 @@ beads. Without a ticket, the Game Server offers a demo that nobody else hears of
 ```mermaid
 flowchart TD
   web[apps/web] --> contracts & host[game-host] & protocol[game-protocol] & ui & reports[error-reports]
-  api[apps/api] --> contracts & database & reports & tickets[game-tickets]
+  api[apps/api] --> contracts & database & protocol & reports & tickets[game-tickets]
   rules[apps/game-server] --> contracts & reports & tickets & play[play-protocol] & module[game-module] & modules
   demo[apps/game-demo] --> host & rules
   sandbox[apps/game-sandbox] --> sdk[game-sdk] & reports

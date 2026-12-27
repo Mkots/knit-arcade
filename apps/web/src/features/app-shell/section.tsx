@@ -18,8 +18,8 @@ interface SectionProps<T> {
   /** The size of the content, in lines of text. */
   readonly lines: number;
   readonly isEmpty: (content: T) => boolean;
-  /** What is missing, and the next step if there is one. */
-  readonly empty: { readonly text: string; readonly step?: ReactNode };
+  /** What is missing, and the next step if there is one. A section that nobody misses is left out. */
+  readonly empty: { readonly text: string; readonly step?: ReactNode } | "left_out";
   readonly children: (content: T) => ReactNode;
 }
 
@@ -33,7 +33,7 @@ export function Section<T>({
   isEmpty,
   empty,
   children,
-}: SectionProps<T>): ReactElement {
+}: SectionProps<T>): ReactElement | null {
   const headingId = useId();
   const { data, error, isFetching, refetch } = useQuery({
     queryKey,
@@ -49,6 +49,7 @@ export function Section<T>({
   else if (data === undefined) {
     content = <Failed failure={describeFailure(error)} onRetry={() => void refetch()} />;
   } else if (isEmpty(data)) {
+    if (empty === "left_out") return null;
     content = (
       <SectionState mood="sleeping" text={empty.text}>
         {empty.step}

@@ -115,6 +115,30 @@ export interface PlatformEmailMessage {
   state: string;
 }
 
+export interface PlatformGame {
+  accepted_at: Timestamp;
+  accepted_by: string | null;
+  category_id: string | null;
+  definition: Json | null;
+  document_id: string | null;
+  first_published_at: Timestamp | null;
+  id: string;
+  imported_manifest: Json | null;
+  position: number;
+  state: string;
+  version: number;
+}
+
+export interface PlatformGameCategory {
+  accepted_at: Timestamp;
+  accepted_by: string | null;
+  definition: Json;
+  document_id: string;
+  id: string;
+  position: number;
+  version: number;
+}
+
 export interface PlatformGameSession {
   account_id: string;
   cancel_key: string | null;
@@ -174,6 +198,14 @@ export interface PlatformGameSessionReport {
   session_id: string;
 }
 
+export interface PlatformGameVersion {
+  accepted_at: Timestamp;
+  accepted_by: string | null;
+  definition: Json;
+  game_id: string;
+  version: number;
+}
+
 export interface PlatformOutboxDelivery {
   account_id: string | null;
   attempts: Generated<number>;
@@ -226,9 +258,12 @@ export interface DB {
   "platform.email_change": PlatformEmailChange;
   "platform.email_link": PlatformEmailLink;
   "platform.email_message": PlatformEmailMessage;
+  "platform.game": PlatformGame;
+  "platform.game_category": PlatformGameCategory;
   "platform.game_session": PlatformGameSession;
   "platform.game_session_continue": PlatformGameSessionContinue;
   "platform.game_session_report": PlatformGameSessionReport;
+  "platform.game_version": PlatformGameVersion;
   "platform.outbox_delivery": PlatformOutboxDelivery;
   "platform.outbox_event": PlatformOutboxEvent;
   "platform.part_switch": PlatformPartSwitch;

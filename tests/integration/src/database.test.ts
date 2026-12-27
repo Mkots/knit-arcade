@@ -46,7 +46,7 @@ function verifyTypes(): { status: number | null; output: string } {
 it("applies each migration once, also if several processes migrate at the same time", async () => {
   const runs = await Promise.all([runMigrations(), runMigrations(), runMigrations()]);
   expect(runs.toSorted()).toEqual([
-    "Applied 0001-create-platform-schema, 0002-create-outbox, 0003-create-game-sessions, 0004-create-identity, 0005-create-administration",
+    "Applied 0001-create-platform-schema, 0002-create-outbox, 0003-create-game-sessions, 0004-create-identity, 0005-create-administration, 0007-create-game-catalog",
     "The schema is current",
     "The schema is current",
   ]);
