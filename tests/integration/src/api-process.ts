@@ -38,6 +38,8 @@ export async function startApi(
       TICKET_KEY_ID: "test",
       GAME_SERVER_CREDENTIAL: randomUUID(),
       WEB_ORIGIN: "http://localhost:3000",
+      TRUSTED_GAME_ORIGINS: "http://localhost:4100",
+      MEDIA_PUBLIC_URL: "http://localhost:9000/assets",
       GATEWAY_KEY: randomUUID(),
       ...settings,
     },

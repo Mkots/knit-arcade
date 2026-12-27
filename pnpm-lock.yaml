@@ -434,6 +434,9 @@ importers:
       '@knit-arcade/error-reports':
         specifier: workspace:*
         version: link:../../packages/error-reports
+      '@knit-arcade/game-protocol':
+        specifier: workspace:*
+        version: link:../../packages/game-protocol
       '@knit-arcade/game-tickets':
         specifier: workspace:*
         version: link:../../packages/game-tickets

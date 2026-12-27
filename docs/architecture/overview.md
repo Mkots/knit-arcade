@@ -48,7 +48,7 @@ the sender, the shape and the capability of each message.
 ```mermaid
 flowchart TD
   web[apps/web] --> contracts & host[game-host] & protocol[game-protocol] & ui & reports[error-reports]
-  api[apps/api] --> contracts & database & reports
+  api[apps/api] --> contracts & database & protocol & reports
   sandbox[apps/game-sandbox] --> sdk[game-sdk] & reports
   games[games/*] --> sdk
   sdk --> protocol

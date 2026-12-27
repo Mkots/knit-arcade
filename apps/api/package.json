@@ -6,6 +6,7 @@
   "exports": {
     "./administration": "./src/modules/administration/index.ts",
     "./app": "./src/app.ts",
+    "./game-catalog": "./src/modules/game-catalog/index.ts",
     "./identity": "./src/modules/identity/index.ts",
     "./identity/email-queue": "./src/modules/identity/email-queue.ts",
     "./internal-server": "./src/internal-server.ts",
@@ -18,6 +19,7 @@
     "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
     "build": "tsdown",
     "start": "node --env-file-if-exists=../../.env dist/main.mjs",
+    "definitions:apply": "node --env-file-if-exists=../../.env src/apply-definitions.ts",
     "typecheck": "tsc",
     "test:unit": "vitest run"
   },
@@ -26,6 +28,7 @@
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/database": "workspace:*",
     "@knit-arcade/error-reports": "workspace:*",
+    "@knit-arcade/game-protocol": "workspace:*",
     "@knit-arcade/game-tickets": "workspace:*",
     "@sentry/node": "catalog:",
     "hono": "catalog:",
