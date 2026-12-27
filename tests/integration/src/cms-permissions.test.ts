@@ -343,6 +343,7 @@ it("has no address that does more without a permission than show documents", asy
     "promotions",
     "pages",
     "calendars",
+    "seasons",
     "settings",
     "achievements",
     "tournaments",
