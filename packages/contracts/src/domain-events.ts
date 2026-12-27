@@ -68,6 +68,15 @@ export const tournamentFinalizedSchema = z.object({
   ),
 });
 
+/** The results of a season are final. See specs/026-seasons/data-model.md. */
+export const seasonFinalizedSchema = z.object({
+  seasonId: seasonIdSchema,
+  nextSeasonId: seasonIdSchema,
+  finalizedAt: instant,
+  /** How many players have a result. */
+  participants: z.int().nonnegative(),
+});
+
 /** An award of XP. `seasonXp` is the sum after it, and may be outdated when the event arrives. See specs/011-progression/data-model.md. */
 const xpAwardedSchema = z.object({
   seasonId: seasonIdSchema,
@@ -96,6 +105,7 @@ export const domainEventPayloads: Readonly<
   "game_session.settled": { 1: gameSessionSettledSchema },
   "game_session.refunded": { 1: gameSessionRefundedSchema },
   "level.reached": { 1: levelReachedSchema },
+  "season.finalized": { 1: seasonFinalizedSchema },
   "tournament.finalized": { 1: tournamentFinalizedSchema },
   "xp.awarded": { 1: xpAwardedSchema },
 };
@@ -103,4 +113,5 @@ export const domainEventPayloads: Readonly<
 export type DomainEvent = z.infer<typeof domainEventSchema>;
 export type GameSessionSettled = z.infer<typeof gameSessionSettledSchema>;
 export type GameSessionRefunded = z.infer<typeof gameSessionRefundedSchema>;
+export type SeasonFinalized = z.infer<typeof seasonFinalizedSchema>;
 export type TournamentFinalized = z.infer<typeof tournamentFinalizedSchema>;

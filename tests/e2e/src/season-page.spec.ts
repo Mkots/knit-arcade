@@ -8,8 +8,9 @@ import { findAccessibilityViolations } from "./accessibility.ts";
 import { DATABASE_FILE, OWN_WEB, WEB } from "./addresses.ts";
 import { answerSite } from "./content.ts";
 import { startOwnWeb } from "./own-web.ts";
+import { playSeasons, removePastSeasons } from "./past-seasons.ts";
 import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow } from "./shell.ts";
+import { open, readOverflow, tabTo } from "./shell.ts";
 
 const RESULTS = "**/api/v1/season/results?*";
 const running = seasonOf(new Date());
@@ -20,11 +21,9 @@ test.beforeAll(async () => {
   database = createDatabase({ url: await readFile(DATABASE_FILE, "utf8"), onError: () => {} });
 });
 test.afterAll(() => database.destroy());
-// The platform of the suite began with the running season.
 test.afterEach(async () => {
-  await database.deleteFrom("platform.season_result").execute();
+  await removePastSeasons(database);
   await database.deleteFrom("platform.season_definition").execute();
-  await database.deleteFrom("platform.season").where("id", "<", running).execute();
 });
 
 const nameOf = (seasonId: string): string =>
@@ -34,42 +33,6 @@ const nameOf = (seasonId: string): string =>
 const runningPart = (page: Page): Locator =>
   page.getByRole("region", { name: "The running season" });
 const pastPart = (page: Page): Locator => page.getByRole("region", { name: "Your past seasons" });
-
-interface PastSeason {
-  readonly seasonId: string;
-  /** Without it, the season is still being closed. */
-  readonly result?: { readonly level: number; readonly xp: number; readonly place: number | null };
-}
-
-/** Registers a player who took part in these seasons. The closing itself is no part of this page. */
-async function playSeasons(page: Page, seasons: readonly PastSeason[]): Promise<void> {
-  const email = await registerPlayer(page);
-  const { id } = await database
-    .selectFrom("platform.account")
-    .select("id")
-    .where("email", "=", email)
-    .executeTakeFirstOrThrow();
-  for (const { seasonId, result } of seasons) {
-    const { startsAt, endsAt } = boundsOf(seasonId);
-    // oxlint-disable-next-line no-await-in-loop -- a season is final after its results
-    await database
-      .insertInto("platform.season")
-      .values({ id: seasonId, starts_at: startsAt, ends_at: endsAt })
-      .execute();
-    if (result === undefined) continue;
-    // oxlint-disable-next-line no-await-in-loop
-    await database
-      .insertInto("platform.season_result")
-      .values({ season_id: seasonId, account_id: id, ...result })
-      .execute();
-    // oxlint-disable-next-line no-await-in-loop
-    await database
-      .updateTable("platform.season")
-      .set({ finalized_at: endsAt })
-      .where("id", "=", seasonId)
-      .execute();
-  }
-}
 
 async function defineRunning(): Promise<void> {
   await database
@@ -241,14 +204,6 @@ test("Page shows placeholders while it waits", async ({ page }) => {
   await expect(runningPart(page)).not.toContainText("Loading…");
 });
 
-/** Presses Tab until this control has the focus. */
-async function tabTo(page: Page, control: Locator): Promise<void> {
-  await expect(async () => {
-    await page.keyboard.press("Tab");
-    await expect(control).toBeFocused({ timeout: 100 });
-  }).toPass({ intervals: [0] });
-}
-
 // [test:seasons/fr-018-keyboard#1]
 test("Page works with the keyboard alone", async ({ page }) => {
   await open(page, "/season");
@@ -259,7 +214,8 @@ test("Page works with the keyboard alone", async ({ page }) => {
   const seasonIds = [last];
   while (seasonIds.length < 14) seasonIds.push(seasonBefore(seasonIds.at(-1) ?? last));
   await playSeasons(
-    page,
+    database,
+    await registerPlayer(page),
     seasonIds.map((seasonId) => ({ seasonId, result: { level: 2, xp: 100, place: 1 } })),
   );
   await open(page, "/season");
@@ -280,7 +236,7 @@ test("Page works with the keyboard alone", async ({ page }) => {
 // [test:seasons/fr-018-phone#1]
 test("Page fits a phone and a width of 320 pixels", async ({ page }) => {
   await defineRunning();
-  await playSeasons(page, [
+  await playSeasons(database, await registerPlayer(page), [
     { seasonId: last, result: { level: 60, xp: 1_234_567, place: 10_000 } },
   ]);
   for (const size of [page.viewportSize(), { width: 320, height: 568 }]) {
@@ -295,7 +251,7 @@ test("Page fits a phone and a width of 320 pixels", async ({ page }) => {
 
 // [test:seasons/fr-019#1]
 test("Player sees two past seasons with level, XP, place and multiplier", async ({ page }) => {
-  await playSeasons(page, [
+  await playSeasons(database, await registerPlayer(page), [
     { seasonId: seasonBefore(last), result: { level: 60, xp: 98_000, place: null } },
     { seasonId: last, result: { level: 21, xp: 13_600, place: 14 } },
   ]);
@@ -336,7 +292,9 @@ const fail = (route: Route) =>
 
 // [test:seasons/fr-019-failure#1]
 test("Failed list offers a repeat, and the running season stays", async ({ page }) => {
-  await playSeasons(page, [{ seasonId: last, result: { level: 3, xp: 200, place: 2 } }]);
+  await playSeasons(database, await registerPlayer(page), [
+    { seasonId: last, result: { level: 3, xp: 200, place: 2 } },
+  ]);
   await page.route(RESULTS, fail);
   await open(page, "/season");
   const past = pastPart(page);

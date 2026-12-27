@@ -19,6 +19,7 @@
     "./internal-server": "./src/internal-server.ts",
     "./logger": "./src/logger.ts",
     "./mailer": "./src/mailer.ts",
+    "./loyalty": "./src/modules/loyalty/index.ts",
     "./outbox": "./src/modules/outbox/index.ts",
     "./player-profile": "./src/modules/player-profile/index.ts",
     "./progression": "./src/modules/progression/index.ts",

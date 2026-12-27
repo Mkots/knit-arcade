@@ -1,6 +1,6 @@
 # Roadmap
 
-001, 002, 014, 015, 025 and 027 are built. An entry **in progress** names in its specification what is missing. One that is **designed** has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
+001, 002, 009, 014, 015, 025 and 027 are built. An entry **in progress** names in its specification what is missing. One that is **designed** has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
 everything that blocks it, is in the [implementation graph](design/implementation-graph.md).
 
 | Feature | Subject | Builds on | State |
@@ -13,7 +13,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [006-game-integration](../specs/006-game-integration/spec.md) | Functions of the protocol, SDK and host for playing, saving, purchases, progress | 005, 022 | designed |
 | [007-game-sessions](../specs/007-game-sessions/spec.md) | Paid sessions from the charge to the settlement or refund | 003, 005, 008, 022 | designed |
 | [008-wallet](../specs/008-wallet/spec.md) | Ledger and balances of both currencies, daily refill | 003 | designed |
-| [009-loyalty](../specs/009-loyalty/spec.md) | Stitches for spend and activity | 007, 008, 026 | designed |
+| [009-loyalty](../specs/009-loyalty/spec.md) | Stitches for spend and activity | 007, 008, 026 | built |
 | [010-currency-exchange](../specs/010-currency-exchange/spec.md) | From stitches to beads | 008 | built |
 | [011-progression](../specs/011-progression/spec.md) | XP and levels | 007, 014, 026 | in progress |
 | [012-achievements](../specs/012-achievements/spec.md) | Tiered, seasonal and time-limited achievements | 007, 011, 014 | built |
