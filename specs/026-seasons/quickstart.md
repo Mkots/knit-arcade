@@ -1,14 +1,12 @@
 # Quickstart: Seasons
 
-> Stage A works. The closing, its interruptions and the 10 000 players follow with stage B.
-
 ## Automated
 
 | Command | Expected |
 |---|---|
 | `pnpm test:unit` | Boundaries and multipliers pass |
 | `pnpm test:contract` | Accepted and refused definitions pass |
-| `pnpm test:integration` | Definitions, multipliers, the start of the backend and the API pass. After stage B also closing, interruptions and 10 000 players |
+| `pnpm test:integration` | Definitions, multipliers, the start of the backend, the API, the closing with its interruptions and 10 000 players pass |
 | `pnpm test:e2e` | The page passes in `desktop` and `phone` |
 | `pnpm spec:trace` | Exit 0 |
 
@@ -24,5 +22,4 @@
 
 ## The first closing in production
 
-On the first of the month at 00:30 UTC, look at the logs of the API for `season finalized`. If it is missing at 01:00 UTC, the error tracking has an alarm that names the condition. Then follow the section about seasons in the
-[runbook](../../docs/infrastructure/deployment.md).
+On the first of the month at 00:30 UTC, look at the logs of the API for `season finalized`. If it is missing at 01:00 UTC, the error tracking has an alarm that names the condition. Then follow [A season is not closed](../../docs/infrastructure/deployment.md#a-season-is-not-closed) in the runbook.

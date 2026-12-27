@@ -40,9 +40,6 @@ const REMAINING = [
   "wallet",
 ];
 
-/** Tables that nothing fills yet. Whoever writes the first row removes the line, and adds a participant: 026, stage B. */
-const EMPTY_SO_FAR = new Set(["season_result"]);
-
 /** Participants without a part in the export. The wallet has all exchanges, and the audit belongs to the administrators. */
 const NOT_EXPORTED = new Set(["exchange", "administration"]);
 
@@ -92,7 +89,7 @@ async function findTablesWithAccounts(): Promise<string[]> {
   const { rows } = await sql<{ name: string }>`
     select table_name as name from information_schema.columns
     where table_schema = 'platform' and column_name = 'account_id'`.execute(platform.database);
-  return rows.map(({ name }) => name).filter((name) => !EMPTY_SO_FAR.has(name));
+  return rows.map(({ name }) => name);
 }
 
 /** A player with a row in every table that knows accounts. A new table needs a line here. */
@@ -159,6 +156,12 @@ async function createPlayerWithEverything() {
     sql`insert into platform.loyalty_grant
       values (${randomUUID()}, ${accountId}, 'session', ${session.id}, ${session.id}, '2027-01', ${now},
         50, 1000, 1000, 50, false, null, null, ${now})`,
+    // A result is only possible before the season is final.
+    sql`insert into platform.season (id, starts_at, ends_at) values ('2026-12', '2026-12-01Z', '2027-01-01Z')
+      on conflict (id) do update set finalized_at = null`,
+    sql`insert into platform.season_result
+      select '2026-12', ${accountId}, 21, 13600, coalesce(max(place), 0) + 1 from platform.season_result`,
+    sql`update platform.season set finalized_at = ends_at where id = '2026-12'`,
     sql`insert into platform.season_progress values (${accountId}, '2027-01', 200, ${now})`,
     sql`insert into platform.xp_award
       values (${accountId}, 'session', ${session.id}, '2027-01', 200, 1000, 200, 200, ${now}, ${now})`,
@@ -243,6 +246,9 @@ it("An export has a part for every module with data of the player", async () => 
       progress: [{ achievement: "Regular", period: "2027-01", value: 1 }],
       tiers: [{ achievement: "Regular", period: "2027-01", tier: "bronze" }],
     },
+    seasons: [
+      { season: "2026-12", level: 21, xp: 13_600, place: expect.any(Number), nextMultiplier: 1200 },
+    ],
     quests: [{ day: "2027-01-04", kind: "play_sessions", progress: 0, state: "open" }],
   });
   expect(JSON.stringify(body)).not.toContain(accountId);

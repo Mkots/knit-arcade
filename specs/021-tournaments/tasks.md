@@ -25,7 +25,7 @@ The owner accepted the records that [plan.md](./plan.md#technical-context) names
 | 023 content-management | `DefinitionKind`, `AdminOperations`, `requirePartOpen` | Runtime | The tests call the functions of this module directly |
 | 025 app-shell | Dialog, states of sections, texts, navigation | Runtime, only for phase 5 | None |
 | 024 lobby-content | `describe-page.ts`, `listing.ts` | Runtime, only for search engines | The pages work without them |
-| 026 seasons | The interface that asks for open tournaments | Runtime, for the closing of a season only | The function is exported and not connected |
+| 026 seasons | The interface that asks for open tournaments | Runtime, for the closing of a season only | The closing asks it |
 | 018 and 019 | Two real games | Development, for the check by hand | Results sent by the tests as the Game Server does |
 | 028 platform-quality | `fast-check` and its settings | Development | Added by the first feature that needs it |
 
@@ -114,7 +114,7 @@ The owner accepted the records that [plan.md](./plan.md#technical-context) names
 - [x] T048 [US2] Lock the accounts and leave out blocked and deleted ones in apps/api/src/modules/tournaments/finalize.ts (depends on T025, T029) (`req:tournaments/fr-013#1`) (tag)
 - [x] T049 [US2] Lock the wallets with `lockWallets`, and write results, prizes and state in one transaction in apps/api/src/modules/tournaments/finalize.ts (`req:tournaments/fr-015#1`) (tag)
 - [x] T050 [US2] Write the event `tournament.finalized` in apps/api/src/modules/tournaments/finalize.ts (`req:tournaments/fr-018#1`) (tag)
-- [ ] T051 [US2] Export `hasOpenTournaments` in apps/api/src/modules/tournaments/index.ts, and pass it to the closing of seasons in apps/api/src/main.ts (`req:tournaments/fr-018#1`). The function is exported. The closing comes with stage B of 026, which connects it
+- [x] T051 [US2] Export `hasOpenTournaments` in apps/api/src/modules/tournaments/index.ts, and pass it to the closing of seasons in apps/api/src/main.ts (`req:tournaments/fr-018#1`)
 
 **Checkpoint**: A tournament runs from its definition to the prizes without a person.
 
@@ -176,7 +176,6 @@ The owner accepted the records that [plan.md](./plan.md#technical-context) names
 
 ## What Is Still Open
 
-- T051: stage B of [026](../026-seasons/tasks.md) passes `hasOpenTournaments` to the closing of a season.
 - T075, and the review of the tests by somebody who did not write them.
 
 ## Dependencies and Execution Order

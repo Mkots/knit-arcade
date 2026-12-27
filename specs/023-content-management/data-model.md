@@ -79,6 +79,7 @@ An accepted publication with `operation` `withdraw` is shown as withdrawn. Takin
 ### pictures
 
 `path` (unique, `public/cms/<random UUID>/<random UUID>.<ending>`), `type`, `bytes`, `width`, `height`, `alt` (localized) or `decorative`, `uploadedBy`. The file never changes; another picture is another row.
+The columns below `variants_small` describe the smaller version, and are empty without one.
 
 A document refers to a row here. A picture that was taken over with a shipped item has no row: the document keeps its object with `path`, `width`, `height`, `type`, `bytes` and `alt` until another
 picture is chosen. The latest accepted publication of a document that is not a withdrawal is never removed.

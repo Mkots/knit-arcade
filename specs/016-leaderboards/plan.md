@@ -158,7 +158,7 @@ harm for the same reason. Accounts are locked one at a time, and a deletion eith
 
 ### Finished and closing seasons
 
-This module reads `seasonState` and `seasonResults(tx, …)` of seasons, the latter for the places up to 100 and for one account. Seasons does not import this module: the composition root will pass `seasonOrder` to its closing (026, stage B).
+This module reads `seasonState` and `seasonResults(tx, …)` of seasons, the latter for the places up to 100 and for one account. Seasons does not import this module: the composition root passes `seasonOrder` to its closing (026, stage B).
 
 - From 00:00 on the first, the clock leads to the new season, whose ranking is empty. The one before is `closing`: its ranking is still kept current and carries the mark `provisional`.
 - The consumer `leaderboards.final` of `season.finalized` removes the rows of `game_best_score` and `game_ranking_fill` for this season and earlier ones. The loop drops the keys
@@ -233,7 +233,7 @@ Log lines: `season ranking rebuilt` (info, with season, players and duration), `
 | Properties, in the integration suite | SC-002: generated sequences of awards, repetitions, blocks and rebuilds against sorting in the test | `fast-check` with a printed seed. Keys have a prefix for each run |
 | End to end, `tests/e2e` | Page and section in the browser, with axe, keyboard and 320 pixels | Players prepared through the modules, failure by a proxy in front of the API |
 
-The integration tests use the real modules. Only the closing of a season has a stand-in, which writes the results and `season.finalized`, until stage B of 026 exists. How the platform behaves with 100 people at the same time is measured by 028.
+The integration tests use the real modules. Only the closing of a season has a stand-in, which writes the results that a test needs and `season.finalized`. The tests of 026 have the real one. How the platform behaves with 100 people at the same time is measured by 028.
 
 ## Project Structure
 

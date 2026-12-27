@@ -26,7 +26,8 @@ import {
 } from "./store.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const HISTORY_DAYS = 14;
+/** The days before a day that decide about its quests. */
+export const HISTORY_DAYS = 14;
 
 type QuestDependencies = Pick<
   DailyQuestsOptions,

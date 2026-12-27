@@ -108,14 +108,19 @@ const pathSchema = z
   );
 const sideSchema = z.int().min(1).max(4096);
 
+const storedFileSchema = z.strictObject({
+  path: pathSchema,
+  width: sideSchema,
+  height: sideSchema,
+  type: z.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
+  bytes: z.int().min(1).max(5_000_000),
+});
+
 /** A picture as a document carries it. A feature sets the limits of its text alternative. */
 export function pictureSchema({ maxAlt }: { readonly maxAlt: number }) {
-  return z.strictObject({
-    path: pathSchema,
-    width: sideSchema,
-    height: sideSchema,
-    type: z.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
-    bytes: z.int().min(1).max(5_000_000),
+  return storedFileSchema.extend({
+    /** The version for small screens. Without it, every screen gets the picture itself. */
+    small: storedFileSchema.nullable().exactOptional(),
     /** `null` marks a decoration. */
     alt: localizedText({ max: maxAlt }).nullable(),
   });

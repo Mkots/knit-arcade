@@ -184,6 +184,9 @@ An auditor reads which administrator did something, when, why and with which res
 - A file has the ending of a picture and another content: refused (FR-019).
 - A picture that is used in a published version is deleted: refused, and the places that use it are named (FR-019).
 - The picture of a withdrawn item is deleted: refused, because owners still see it (FR-019).
+- A picture is 639 pixels wide: it is stored without a smaller version (FR-022).
+- A picture has a right header and is cut off behind it: refused, and nothing is stored (FR-022).
+- A phone shows a picture that was uploaded before smaller versions existed: it loads the picture itself (FR-023).
 - An item that the platform ships with gets a new text only: accepted with its old picture (FR-012).
 - A command is refused by the platform: it is in the audit with its reason (FR-020).
 - An older version arrives and is refused: it is in the audit (FR-020).
@@ -362,6 +365,22 @@ Needs: impl, test, test:content-management/fr-020-outdated, test:content-managem
 The deletion of the account of a player MUST erase the reason, and any nickname or address, in every audit entry of the platform about this account, together with the deletion or not at all. Action, amount, time, result, the administrator and the account identifier MUST stay. The audit MUST show that the reason was erased. An entry in the CMS about a player MUST NOT contain a reason, a nickname or an address from the start.
 
 Needs: impl, test, test:content-management/fr-021-failed, req:player-identity/fr-018#*
+
+#### FR-022: Smaller version of a picture
+
+`req:content-management/fr-022#1`
+
+The upload of a picture that is at least 640 pixels wide MUST also store a version of it that is 640 pixels wide, with the same proportions. A document that uses the picture MUST name this version too, unless it is not lighter than the picture. Both MUST be deleted together. A picture that was uploaded before, or that a document was taken over with, has no such version and MUST stay usable. A picture that cannot be read behind its header MUST be refused, and nothing may be stored.
+
+Needs: impl, test, test:content-management/fr-022-narrow, test:content-management/fr-022-damaged
+
+#### FR-023: Smaller pictures on small screens
+
+`req:content-management/fr-023#1`
+
+In windows narrower than 640 pixels, the web application MUST load the smaller version, and not the picture itself, for covers and pictures of games, promo tiles, tournaments and editorial pages. In wider windows, and without a smaller version, it MUST load the picture itself. Banners have a picture of their own for phones.
+
+Needs: impl, test, test:content-management/fr-023-without, req:content-management/fr-022#*
 
 ### Permissions and Start Roles
 

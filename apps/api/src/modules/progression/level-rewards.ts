@@ -45,7 +45,7 @@ export async function grantLevels(
       accountId,
       source: "level",
       sourceKey: `level:${seasonId}:${level}`,
-      bundle: describeBundle(itemId),
+      bundle: bundleOfLevel(itemId),
       occurredAt,
     });
     if (granted.status !== "granted") throw new Error("A level of a closed account was reached");
@@ -71,7 +71,7 @@ export async function grantLevels(
 }
 
 /** Beads for every level, and for one with an item also a booster. */
-function describeBundle(itemId: string | undefined): BundleGrant["bundle"] {
+export function bundleOfLevel(itemId: string | undefined): BundleGrant["bundle"] {
   return {
     // [impl:progression/fr-009#1]
     beads: LEVEL_BEADS,

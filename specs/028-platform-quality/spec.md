@@ -6,12 +6,13 @@
 
 **Status**: In implementation. Review by a person is open
 
-**Not implemented yet**: FR-001, FR-004, FR-005, FR-017, FR-018, FR-019, FR-020, SC-002
+**Not implemented yet**: FR-001, FR-004, FR-005
 
 **Input**: The brief of the owner: one server carries 100 people who play at the same time, pages have budgets for Core Web Vitals and
 Lighthouse, and the economy is checked with properties, simulations and load tests.
 
-> No complete load test and no simulation of this specification has run yet. Their limits are targets, and the descriptions of players are hypotheses.
+> No complete load test of this specification has run yet, so its limits are targets. The first full simulation broke two limits, and the
+> [proposed corrections](../../docs/design/economy.md#proposed-corrections) wait for the owner. The descriptions of players are hypotheses.
 
 ## Goal and Scope
 

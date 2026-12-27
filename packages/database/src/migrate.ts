@@ -22,7 +22,7 @@ import * as createTournaments from "./migrations/0017-create-tournaments.ts";
 import * as createLeaderboards from "./migrations/0018-create-leaderboards.ts";
 import * as createAchievements from "./migrations/0019-create-achievements.ts";
 import * as createDailyQuests from "./migrations/0020-create-daily-quests.ts";
-import * as createWebVitalCount from "./migrations/0022-create-web-vital-count.ts";
+import * as createWebVitalCount from "./migrations/0021-create-web-vital-count.ts";
 
 /** A change of the schema. */
 export interface SchemaChange extends Migration {
@@ -52,7 +52,7 @@ export const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
   "0018-create-leaderboards": createLeaderboards,
   "0019-create-achievements": createAchievements,
   "0020-create-daily-quests": createDailyQuests,
-  "0022-create-web-vital-count": createWebVitalCount,
+  "0021-create-web-vital-count": createWebVitalCount,
 };
 
 /**

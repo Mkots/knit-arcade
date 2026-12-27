@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 
 import { gamePageTexts } from "../../texts/games.ts";
 import { useTexts } from "../language/texts.ts";
+import { Picture } from "../pictures/picture.tsx";
 import { GameSections } from "./game-sections.tsx";
 import { LaunchPanel } from "./launch-panel.tsx";
 import { OpenSession } from "./open-session.tsx";
@@ -26,7 +27,7 @@ export function GamePage({ game, isOutdated }: GamePageProps): ReactElement {
         <p className="max-w-[70ch] text-lg">{shortDescription}</p>
       </header>
       <div className="grid items-start gap-8 lg:grid-cols-[2fr_1fr]">
-        <Picture picture={cover.landscape} isFirst />
+        <GamePicture picture={cover.landscape} isFirst />
         <LaunchPanel game={game} isOutdated={isOutdated} />
       </div>
       <Paragraphs text={description} />
@@ -58,7 +59,7 @@ export function GamePage({ game, isOutdated }: GamePageProps): ReactElement {
           <ul className="grid gap-4 sm:grid-cols-2">
             {game.screenshots.map((picture) => (
               <li key={picture.url}>
-                <Picture picture={picture} />
+                <GamePicture picture={picture} />
               </li>
             ))}
           </ul>
@@ -90,8 +91,8 @@ export function WithdrawnGame({
   );
 }
 
-function Picture({
-  picture: { url, width, height, alt },
+function GamePicture({
+  picture,
   isFirst = false,
 }: {
   readonly picture: PublicPicture;
@@ -99,11 +100,8 @@ function Picture({
   readonly isFirst?: boolean;
 }): ReactElement {
   return (
-    <img
-      src={url}
-      width={width}
-      height={height}
-      alt={alt ?? ""}
+    <Picture
+      picture={picture}
       loading={isFirst ? "eager" : "lazy"}
       className="rounded-patch bg-season-soft shadow-patch h-auto w-full"
     />
