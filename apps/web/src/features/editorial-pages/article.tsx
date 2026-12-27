@@ -1,7 +1,7 @@
 import type { EditorialPage } from "@knit-arcade/contracts";
 import type { ReactElement } from "react";
 
-import { editorialTexts } from "../../texts/lobby.ts";
+import { editorialTexts } from "../../texts/editorial.ts";
 import { useTexts } from "../language/texts.ts";
 import { PageText } from "./page-text.tsx";
 

@@ -87,7 +87,7 @@ const xpAwardedSchema = z.object({
 });
 
 /** A level that an award reached. An award of several levels has one event for each. */
-const levelReachedSchema = z.object({
+export const levelReachedSchema = z.object({
   seasonId: seasonIdSchema,
   level: z.int().min(2),
   source: xpSourceSchema,

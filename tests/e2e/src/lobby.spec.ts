@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import type { Wallet } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
 import { findAccessibilityViolations } from "./accessibility.ts";
@@ -15,7 +16,9 @@ import { giveXp } from "./experience.ts";
 import { createGame, publish, showPictures } from "./games.ts";
 import { broken, startOwnWeb } from "./own-web.ts";
 import { expect, registerPlayer, test } from "./player.ts";
-import { comeBack, readOverflow } from "./shell.ts";
+import { describeQuests } from "./quests.ts";
+import { describeCalendar } from "./rewards.ts";
+import { comeBack, readOverflow, showEverything } from "./shell.ts";
 
 const LOBBY = `${OWN_WEB}/`;
 /** The session of nobody. The stand-in answers for whom the test wants. */
@@ -30,7 +33,7 @@ const builtIn = (page: Page) =>
 
 const at = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
 const tournament = (name: string, startsIn: number, endsIn: number) => ({
-  id: name.toLowerCase(),
+  id: randomUUID(),
   name,
   games: [{ id: "yarn-chase", title: "Yarn Chase", offered: true }],
   startsAt: at(startsIn),
@@ -46,11 +49,76 @@ const answerTournaments = {
   }),
 };
 
+const NO_TOURNAMENTS = { tournaments: [], nextCursor: null };
+
+// [test:lobby-content/fr-009#1]
+test("Running tournaments come before scheduled ones, at most four", async ({ page }) => {
+  const running = [tournament("Weekly", -60, 600), tournament("Daily", -60, 60)];
+  const scheduled = [
+    tournament("In two days", 2880, 4320),
+    tournament("Tomorrow", 1440, 2880),
+    tournament("In three days", 4320, 5760),
+  ];
+  await using _ = await startOwnWeb({
+    ...answerLobby([]),
+    "/v1/tournaments": (question: URLSearchParams) => ({
+      tournaments: question.get("state") === "running" ? running : scheduled,
+      nextCursor: null,
+    }),
+  });
+  await page.goto(LOBBY);
+  const tournaments = section(page, "Tournaments");
+  await expect(tournaments.getByRole("link")).toHaveText([
+    "Daily",
+    "Weekly",
+    "Tomorrow",
+    "In two days",
+  ]);
+  const first = tournaments.getByRole("listitem").first();
+  await expect(first).toContainText("Yarn Chase");
+  await expect(first).toContainText("Entry: 100 beads");
+  await expect(first).toContainText("Ends");
+  await expect(tournaments.getByRole("listitem").last()).toContainText("Starts");
+  await expect(first.getByRole("link")).toHaveAttribute("href", `/tournaments/${running[1]?.id}`);
+});
+
+// [test:lobby-content/fr-009-closing#1]
+test("A tournament ended a minute ago and is still being closed", async ({ page }) => {
+  // The platform names only running and scheduled ones. A kept answer may still have one that has ended since.
+  const questions: (string | null)[] = [];
+  await using _ = await startOwnWeb({
+    ...answerLobby([]),
+    "/v1/tournaments": (question: URLSearchParams) => {
+      questions.push(question.get("state"));
+      const isRunning = question.get("state") === "running";
+      return {
+        tournaments: isRunning ? [tournament("Over", -60, -1), tournament("Daily", -60, 60)] : [],
+        nextCursor: null,
+      };
+    },
+  });
+  await page.goto(LOBBY);
+  await expect(section(page, "Tournaments").getByRole("link")).toHaveText(["Daily"]);
+  expect(new Set(questions)).toEqual(new Set(["running", "scheduled"]));
+});
+
+/** What a player gets in place of a guest. */
+const answerPlayer = {
+  "/v1/quests": describeQuests(),
+  "/v1/calendar": describeCalendar(),
+  "/v1/wallet": {
+    beads: 4,
+    stitches: 400,
+    refill: { state: "available", belowBeads: 10, fillsUpTo: 100, nextAt: null },
+  } satisfies Wallet,
+};
+
+// [test:lobby-content/fr-001#1]
 test("A guest sees banners, tournaments, games and promo tiles in this order, without scripts", async ({
   browser,
 }) => {
   const answers = { ...answerLobby(["First", "Second", "Third"], ["Hats"]), ...answerTournaments };
-  await using web = await startOwnWeb(answers, { testPages: true });
+  await using web = await startOwnWeb(answers);
   await using context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(LOBBY);
@@ -76,6 +144,26 @@ test("A guest sees banners, tournaments, games and promo tiles in this order, wi
   await expect(announcements(page).getByRole("button")).toHaveCount(0);
   await section(page, "All games").getByRole("link", { name: "Yarn Chase" }).click();
   await expect(page).toHaveURL(`${OWN_WEB}/games/yarn-chase`);
+
+  // A player sees the same, and the day after it.
+  const lobby = answerLobby(["First"], ["Hats"]);
+  web.answer({
+    ...lobby,
+    ...answerTournaments,
+    ...answerPlayer,
+    "/v1/lobby": { ...lobby["/v1/lobby"], viewer: "player" },
+  });
+  await page.setExtraHTTPHeaders({ cookie: `${SESSION.name}=${SESSION.value}` });
+  await page.goto(LOBBY);
+  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText([
+    "First",
+    "Tournaments",
+    "All games",
+    "More from the arcade",
+    "Daily quests",
+    "Reward of today",
+    "Free refill",
+  ]);
   web.answer(undefined);
 });
 
@@ -235,16 +323,22 @@ test.describe("A visitor scrolls past a banner, once without and once with reduc
   });
 });
 
+// [test:lobby-content/sc-003#1]
 test("Everything in the lobby is reachable at 320 pixels with the keyboard only", async ({
   page,
 }) => {
+  const lobby = answerLobby(["First", "Second"], ["Hats"]);
   const answers = {
-    ...answerLobby(["First", "Second"], ["Hats"]),
+    ...lobby,
+    // Players see everything that guests see, and their day.
+    "/v1/lobby": { ...lobby["/v1/lobby"], viewer: "player" },
+    ...answerPlayer,
     ...answerTournaments,
     "/v1/site": answerSite(["privacy", "Privacy"], ["help", "Help"], ["other", "Not here"]),
   };
-  await using _ = await startOwnWeb(answers, { testPages: true });
+  await using _ = await startOwnWeb(answers);
   await page.setViewportSize({ width: 320, height: 568 });
+  await page.setExtraHTTPHeaders({ cookie: `${SESSION.name}=${SESSION.value}` });
   await page.goto(LOBBY);
   await expect(position(page)).toBeVisible();
   expect(await readOverflow(page)).toBe(0);
@@ -270,14 +364,72 @@ test("Everything in the lobby is reachable at 320 pixels with the keyboard only"
     "Tomorrow",
     "Yarn Chase",
     "Hats",
+    "All about your quests",
+    "Claim it in the calendar",
+    "Take the refill",
     "Help",
     "Privacy",
   ]);
 });
 
+const today = (page: Page) => section(page, "Your day");
+
+// [test:lobby-content/fr-010#1]
+test.describe("A player sees quests, calendar and refill of today, and a guest sees no daily block", () => {
+  test("at the real platform, and nothing is claimed", async ({ page }) => {
+    await page.goto("/");
+    await expect(section(page, "All games")).toBeVisible();
+    await expect(today(page)).toHaveCount(0);
+
+    await registerPlayer(page);
+    await page.goto("/");
+    const parts = today(page).getByRole("region");
+    await expect(parts).toHaveCount(3);
+    await expect(section(page, "Daily quests").getByRole("listitem")).toHaveCount(3);
+    await expect(section(page, "Daily quests")).toContainText("0 of 1,000");
+    await expect(section(page, "Reward of today")).toContainText("has a reward for you");
+    await expect(section(page, "Free refill")).toContainText(
+      "A free refill is possible once a day",
+    );
+    await today(page).getByRole("link", { name: "Claim it in the calendar" }).click();
+    await expect(page).toHaveURL("/rewards");
+    // Only now the player claims it.
+    await page.getByRole("button", { name: /^Claim / }).click();
+    await expect(page.getByText("Claimed", { exact: true })).toBeVisible();
+    await page.goto("/");
+    await expect(section(page, "Reward of today")).toContainText("You have the reward of today.");
+  });
+
+  test("and each part fails and recovers alone", async ({ page }) => {
+    const { name, value } = SESSION;
+    const lobby = answerLobby(["First"]);
+    const answers = {
+      ...lobby,
+      ...answerPlayer,
+      "/v1/lobby": { ...lobby["/v1/lobby"], viewer: "player" },
+    };
+    await using web = await startOwnWeb({ ...answers, "/v1/quests": broken });
+    await page.setExtraHTTPHeaders({ cookie: `${name}=${value}` });
+    await page.goto(LOBBY);
+    await expect(section(page, "Free refill").getByRole("link")).toHaveText("Take the refill");
+    await expect(section(page, "Reward of today").getByRole("link")).toHaveText(
+      "Claim it in the calendar",
+    );
+    const quests = section(page, "Daily quests");
+    await expect(quests).toContainText("The arcade cannot reach this part at the moment.");
+    web.answer(answers);
+    await quests.getByRole("button", { name: "Try again" }).click();
+    await expect(quests.getByRole("listitem")).toHaveCount(3);
+    await expect(quests).toContainText("720 of 1,550");
+    await showEverything(page);
+    expect(await findAccessibilityViolations(page)).toEqual([]);
+  });
+});
+
+// [test:lobby-content/fr-009-empty#1]
 test("No tournament is running or scheduled", async ({ page }) => {
-  const answers = { ...answerLobby([]), "/v1/tournaments": { tournaments: [] } };
-  await using _ = await startOwnWeb(answers, { testPages: true });
+  const answers = { ...answerLobby([]), "/v1/tournaments": NO_TOURNAMENTS };
+  await using _ = await startOwnWeb(answers);
   await page.goto(LOBBY);
   const tournaments = section(page, "Tournaments");
   await expect(tournaments).toContainText("No tournament is running or planned");
@@ -319,7 +471,7 @@ const answerLate = () =>
 // [test:lobby-content/fr-013-slow#1]
 test("The tournaments answer after 5 seconds", async ({ page }) => {
   const answers = { ...answerLobby(["First"], ["Hats"]), "/v1/tournaments": answerLate };
-  await using web = await startOwnWeb(answers, { testPages: true });
+  await using web = await startOwnWeb(answers);
   const start = performance.now();
   const response = await page.request.get(LOBBY);
   expect(performance.now() - start).toBeLessThan(4000);
@@ -344,7 +496,9 @@ test("The backend is down: a guest sees the last content with a remark, and a pl
 }) => {
   test.setTimeout(90_000);
   const remark = page.getByText("what you see here may be out of date");
-  await using web = await startOwnWeb(answerLobby(["For guests"], ["Hats"]));
+  // Without the tournaments, the page would never be complete.
+  const answers = { ...answerLobby(["For guests"], ["Hats"]), "/v1/tournaments": NO_TOURNAMENTS };
+  await using web = await startOwnWeb(answers);
   // Not with the page, whose browser would keep what it got for a minute.
   await fetch(LOBBY);
   web.answer(undefined);

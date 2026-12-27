@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { signInTexts } from "../../texts/account.ts";
+import { headTexts } from "../../texts/heads.ts";
 import { askPlatform } from "../gateway/ask-platform.ts";
 import { useTexts } from "../language/texts.ts";
 import { AccountLayout } from "./account-layout.tsx";
@@ -22,7 +23,7 @@ interface SignInFormProps {
 export function SignInForm({ to, isAfterReset }: SignInFormProps): ReactElement {
   const texts = useTexts(signInTexts);
   return (
-    <AccountLayout title={texts.title}>
+    <AccountLayout title={useTexts(headTexts).signIn}>
       {isAfterReset ? <output>{texts.afterReset}</output> : <p>{texts.intro}</p>}
       <CredentialsForm
         submit={texts.submit}

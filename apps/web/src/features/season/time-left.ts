@@ -1,13 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
+import { usePassedTime } from "../app-shell/use-passed-time.ts";
 import { formatsFor } from "../language/formats.ts";
 import type { Language } from "../language/languages.ts";
 import { SEASON_KEY } from "./season-query.ts";
 
 const MINUTE_SECONDS = 60;
 const DAY_SECONDS = 24 * 60 * MINUTE_SECONDS;
-const TICK_MS = 1000;
 const REPEAT_MS = 10_000;
 
 /** Days, hours and minutes. A minute that has begun counts. */
@@ -38,16 +38,7 @@ export function useTimeLeft({
 }): number {
   const client = useQueryClient();
   const total = Date.parse(endsAt) - Date.parse(now);
-  const [passed, setPassed] = useState({ since: now, milliseconds: 0 });
-  useEffect(() => {
-    const answeredAt = performance.now();
-    const timer = setInterval(() => {
-      setPassed({ since: now, milliseconds: performance.now() - answeredAt });
-    }, TICK_MS);
-    return () => clearInterval(timer);
-  }, [now]);
-  // What passed since an older answer says nothing about this one.
-  const left = Math.max(0, total - (passed.since === now ? passed.milliseconds : 0));
+  const left = Math.max(0, total - usePassedTime(now));
 
   const isOver = left === 0;
   useEffect(() => {

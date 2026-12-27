@@ -1,13 +1,3 @@
-/** Amounts of both currencies, wherever they appear. */
-export const currencyTexts = {
-  en: {
-    beads: "beads",
-    bead: "bead",
-    stitches: "stitches",
-    stitch: "stitch",
-  },
-};
-
 export const walletTexts = {
   en: {
     balances: "Your balance",

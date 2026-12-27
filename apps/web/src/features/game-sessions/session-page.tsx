@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { continueStateTexts, sessionPageTexts } from "../../texts/game-sessions.ts";
+import { headTexts } from "../../texts/heads.ts";
 import { LoadedSection } from "../app-shell/section.tsx";
 import { formatsFor } from "../language/formats.ts";
 import { Instant } from "../language/instant.tsx";
@@ -20,11 +21,12 @@ const LINK = "inline-flex min-h-11 items-center self-start underline";
 /** One paid session: what it cost, how it ended, and what came back. */
 export function SessionPage({ id }: { readonly id: string }): ReactElement {
   const texts = useTexts(sessionPageTexts);
+  const heads = useTexts(headTexts);
   const query = useQuery(sessionPageQuery({ id, language: useLanguage() }));
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold wrap-anywhere">
-        {query.data?.game.title ?? texts.session}
+        {query.data?.game.title ?? heads.session}
       </h1>
       <LoadedSection title={texts.details} query={query} lines={LINES}>
         {(session) => <Details session={session} />}

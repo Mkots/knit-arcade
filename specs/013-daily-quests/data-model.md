@@ -69,11 +69,11 @@ Expired is no stored state: an open quest whose day is over. It can still become
 | `text` | jsonb | Text for each language, `en` always |
 | `updated_at` | timestamptz | |
 
-The first start of the Platform API fills all six rows from the shipped definitions. A missing row would be a defect, and the kind is then not chosen.
+The first start of the Platform API fills all six rows from the shipped definitions. A kind without a row counts as switched on and has its built-in text.
 
 ## Retention
 
-A daily job of the Platform API removes days older than 35 days with their quests, in groups of 1000 rows. It removes nothing while
+Once an hour the Platform API removes days older than 35 days with their quests, in groups of 1000 rows. It removes nothing while
 `hasPendingEvents` of the outbox says that an event from before the end of the newest of these days is waiting. Otherwise such an event would create its day again, with new quests and new keys for their rewards. The entries in the ledger and the XP stay with their owners.
 
 ## Export and deletion of an account
@@ -93,7 +93,7 @@ The kind `quest-template` of the [definitions](../../docs/design/foundations.md#
 Quests of the fixed trio always use built-in texts, because the performance in one session names no game there.
 
 A template cannot be withdrawn, only switched off. Reasons of a refusal use the [shared codes](../023-content-management/contracts/publications.md#reasons-of-a-refusal): `not_changeable` for another kind, `not_unique` for a
-second document of a kind, `withdrawal_not_possible`. Three codes are added: `placeholder_missing`, `placeholder_unknown` and `too_few_kinds`.
+second document of a kind, `withdrawal_not_possible`. Three codes are added: `placeholder_missing`, `placeholder_unknown`, also for one that is there twice, and `too_few_kinds`.
 
 ```json
 { "kind": "favourite_game", "enabled": true, "text": { "en": "Play your favourite {game}, {target} times" } }

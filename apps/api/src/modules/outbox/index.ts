@@ -6,7 +6,7 @@ import { createLoop, type DeliveryLoop } from "./loop.ts";
 import { createPublish, type EventPayloads, type Publish } from "./publish.ts";
 
 export type { AfterCommit, EventConsumer } from "./consumer.ts";
-export { hasPendingEvents } from "./pending.ts";
+export { hasPendingEvents, storedAt } from "./pending.ts";
 export type { Publish } from "./publish.ts";
 
 interface OutboxOptions {

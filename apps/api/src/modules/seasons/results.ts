@@ -34,6 +34,18 @@ export async function seasonState(
   return now < season.ends_at ? "running" : "closing";
 }
 
+/** The seasons that have begun and are not finalized, the oldest first. */
+export async function openSeasons(tx: Transaction, now: Date): Promise<string[]> {
+  const seasons = await tx
+    .selectFrom("platform.season")
+    .select("id")
+    .where("starts_at", "<=", now)
+    .where("finalized_at", "is", null)
+    .orderBy("id")
+    .execute();
+  return seasons.map(({ id }) => id);
+}
+
 export async function isFinalized(tx: Transaction, seasonId: string): Promise<boolean> {
   const season = await tx
     .selectFrom("platform.season")
@@ -42,6 +54,16 @@ export async function isFinalized(tx: Transaction, seasonId: string): Promise<bo
     .where("finalized_at", "is not", null)
     .executeTakeFirst();
   return season !== undefined;
+}
+
+/** The last place that somebody still has, or 0. The accounts behind the places before it may have been deleted. */
+export async function lastPlace(tx: Transaction, seasonId: string): Promise<number> {
+  const last = await tx
+    .selectFrom("platform.season_result")
+    .select((query) => query.fn.max("place").as("place"))
+    .where("season_id", "=", seasonId)
+    .executeTakeFirst();
+  return last?.place ?? 0;
 }
 
 /** The final results in the order of their places. A season that is not finalized has none. */

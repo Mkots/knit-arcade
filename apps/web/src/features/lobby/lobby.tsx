@@ -16,6 +16,7 @@ import type { LobbyAnswer, Part } from "../public-content/load-lobby.server.ts";
 import { ActiveTournaments } from "./active-tournaments.tsx";
 import { Banners } from "./banners.tsx";
 import { BuiltInBanner } from "./built-in-banner.tsx";
+import { DailyBlock } from "./daily-block.tsx";
 import { Promotions } from "./promotions.tsx";
 import {
   chooseTournaments,
@@ -33,8 +34,9 @@ interface LobbyProps {
 
 /** The start page. Its sections and their order are fixed, and the editors only fill them. */
 // [impl:engineering-foundation/fr-007#1]
+// [impl:lobby-content/fr-001#1]
 export function Lobby({ apiUrl, lobby }: LobbyProps): ReactElement {
-  const { viewer, content, tournaments, games, loadedAt } = lobby;
+  const { viewer, content, tournaments, games, daily, loadedAt } = lobby;
   const { brand } = useTexts(shellTexts);
   const texts = useTexts(lobbyTexts);
   const language = useLanguage();
@@ -64,6 +66,7 @@ export function Lobby({ apiUrl, lobby }: LobbyProps): ReactElement {
           {({ promotions }) => <Promotions promotions={promotions} />}
         </LoadedSection>
       )}
+      {daily !== undefined && <DailyBlock parts={daily} loadedAt={loadedAt} />}
     </div>
   );
 }

@@ -1,7 +1,5 @@
 export const publicProfileTexts = {
   en: {
-    /** The name of the page while nobody knows the player. */
-    player: "Player",
     unavailable: "The arcade cannot show this player at the moment.",
     since: (month: string) => `In the arcade since ${month}`,
     noPicture: "This picture is not here right now",

@@ -16,6 +16,7 @@ interface GameSectionProps<Answer> extends Omit<
 }
 
 /** A part of the page of a game with a request of its own, for which nothing else on the page waits. */
+// [impl:game-catalog/fr-016#1]
 export function GameSection<Answer>({
   path,
   question,

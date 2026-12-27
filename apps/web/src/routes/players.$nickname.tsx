@@ -9,6 +9,7 @@ import { textsIn, useTexts } from "../features/language/texts.ts";
 import { getPublicProfile } from "../features/player-profile/get-profile.ts";
 import { PublicProfilePage, WaitingProfile } from "../features/player-profile/public-profile.tsx";
 import { describeFreshness } from "../public-page.ts";
+import { headTexts } from "../texts/heads.ts";
 import { publicProfileTexts } from "../texts/player-profile.ts";
 
 const PLACEHOLDER_AFTER_MS = 200;
@@ -36,16 +37,17 @@ export const Route = createFileRoute("/players/$nickname")({
       context.language,
       loaderData?.status === "current"
         ? loaderData.profile.nickname
-        : textsIn(publicProfileTexts, context.language).player,
+        : textsIn(headTexts, context.language).player,
     ),
   component: Page,
 });
 
 function Page(): ReactElement {
   const answer = Route.useLoaderData();
-  const texts = useTexts(publicProfileTexts);
+  const { player } = useTexts(headTexts);
+  const { unavailable } = useTexts(publicProfileTexts);
   if (answer.status === "unavailable") {
-    return <Unavailable title={texts.player} text={texts.unavailable} />;
+    return <Unavailable title={player} text={unavailable} />;
   }
   return <PublicProfilePage profile={answer.profile} />;
 }

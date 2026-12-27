@@ -9,6 +9,7 @@ import { textsIn, useTexts } from "../features/language/texts.ts";
 import { describeListedPage } from "../features/search-engines/describe-page.ts";
 import { describeFreshness } from "../public-page.ts";
 import { catalogTexts } from "../texts/games.ts";
+import { headTexts } from "../texts/heads.ts";
 import { destinationTexts } from "../texts/shell.ts";
 
 export const Route = createFileRoute("/games/")({
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/games/")({
     describeListedPage(context, {
       path: "/games",
       name: textsIn(destinationTexts, context.language).games,
-      description: textsIn(catalogTexts, context.language).description,
+      description: textsIn(headTexts, context.language).gamesDescription,
     }),
   component: Page,
 });

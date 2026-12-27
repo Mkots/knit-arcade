@@ -183,21 +183,11 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 | Requirement | Missing |
 |---|---|
 | FR-012 | The kinds of 012, 013 and 021, each added by its feature. Items, banners, promo tiles, pages, reward calendars, seasons and level tracks have their forms |
-| FR-015 | `cancelTournament` of 021 |
-| FR-018 | The use of `requirePartOpen` by tournament entries (021). The registration, paid sessions, the shop and the exchange use it |
 
 | Tag | Place |
 |---|---|
 | `impl:content-management/fr-012` | `createTakeOverEndpoint` in apps/cms/src/documents/take-over.ts |
 | `test:content-management/fr-012` | "of $slug can be taken over, edited and published" in tests/integration/src/cms-kinds.test.ts |
 | `test:content-management/fr-012-shipped` | "keep the picture of a shipped document until another one is chosen" in tests/integration/src/cms-kinds.test.ts |
-| `impl:content-management/fr-015` | `addCommandRoutes` in apps/api/src/modules/administration/command-routes.ts |
-| `test:content-management/fr-015` | "work once, with a reason" in tests/integration/src/admin-commands.test.ts |
-| `test:content-management/fr-015-twice` | "have one effect if the same command arrives twice at the same time" in tests/integration/src/admin-commands.test.ts |
-| `test:content-management/fr-015-unavailable` | "leave no trace if they are not possible for the moment, …" in tests/integration/src/admin-commands.test.ts |
-| `test:content-management/fr-015-confirm` | "A command names its target and effect and is confirmed without a mouse" in tests/e2e/src/cms/players.spec.ts |
-| `impl:content-management/fr-018` | `requirePartOpen` in apps/api/src/modules/administration/switches.ts |
-| `test:content-management/fr-018` | "%s refuses new actions as soon as it is off, without a charge" in tests/integration/src/switches.test.ts |
-| `test:content-management/fr-018-running` | "lets a paid session that began before end with its payout" in tests/integration/src/switches.test.ts |
 
-The page for tournaments asks for the identifier. 021 can show the name, as soon as its definitions are there.
+The page for tournaments asks for the identifier. It can show the name with the form for tournaments, which is a part of FR-012.

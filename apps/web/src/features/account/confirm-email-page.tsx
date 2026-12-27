@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { confirmEmailTexts } from "../../texts/account.ts";
+import { headTexts } from "../../texts/heads.ts";
 import { ActionButton } from "../app-shell/action-button.tsx";
 import { askPlatform, PlatformError } from "../gateway/ask-platform.ts";
 import { useTexts } from "../language/texts.ts";
@@ -17,7 +18,7 @@ export function ConfirmEmailPage(): ReactElement {
   const texts = useTexts(confirmEmailTexts);
   const token = useLinkToken();
   return (
-    <AccountLayout title={texts.title}>
+    <AccountLayout title={useTexts(headTexts).confirmEmail}>
       {typeof token === "string" && isLinkToken(token) ? (
         <Confirmation key={token} token={token} />
       ) : (

@@ -1,0 +1,23 @@
+{
+  "name": "@knit-arcade/page-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test:quality": "vitest run",
+    "quality:scripts": "node src/check-scripts.ts"
+  },
+  "dependencies": {
+    "@knit-arcade/web": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@mkots/specknit-vitest": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

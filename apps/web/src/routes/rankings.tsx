@@ -1,30 +1,52 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import type { ReactElement } from "react";
+import { z } from "zod";
 
-import { NotOpenYet } from "../features/app-shell/not-open-yet.tsx";
-import { textsIn, useTexts } from "../features/language/texts.ts";
+import { describePage } from "../features/app-shell/page-title.ts";
+import { getGames } from "../features/game-catalog/get-catalog.ts";
+import { textsIn } from "../features/language/texts.ts";
+import { loadRankings } from "../features/leaderboards/ranking-queries.ts";
+import { RankingsPage } from "../features/leaderboards/rankings-page.tsx";
 import { describeListedPage } from "../features/search-engines/describe-page.ts";
-import { seasonTexts } from "../texts/season.ts";
-import { destinationTexts, pageTexts } from "../texts/shell.ts";
+import { hideFromSearch } from "../public-page.ts";
+import { headTexts } from "../texts/heads.ts";
+import { destinationTexts } from "../texts/shell.ts";
 
+const choiceSchema = z.string().max(100).optional().catch(undefined);
+
+// [impl:leaderboards/fr-018#1]
 export const Route = createFileRoute("/rankings")({
-  head: ({ match: { context } }) =>
-    describeListedPage(context, {
+  validateSearch: z.object({ game: choiceSchema, season: choiceSchema }),
+  loaderDeps: ({ search: { game, season } }) => ({ game, season }),
+  loader: async ({ context: { language }, deps }) => {
+    const [rankings, catalog] = await Promise.all([
+      loadRankings(deps, language),
+      getGames({ data: language }),
+    ]);
+    if (rankings.status === "missing") throw notFound();
+    if (rankings.status === "unavailable") hideFromSearch();
+    const games = "value" in catalog ? catalog.value.games : [];
+    return { rankings, games: games.map(({ id, title }) => ({ id, title })) };
+  },
+  // The places from before are never shown.
+  gcTime: 0,
+  // They belong to one moment, and the own one to one player.
+  headers: () => ({ "cache-control": "private, no-store" }),
+  head: ({ match: { context, search } }) => {
+    const { rankings } = textsIn(destinationTexts, context.language);
+    if (search.game !== undefined || search.season !== undefined) {
+      return describePage(context.language, rankings);
+    }
+    return describeListedPage(context, {
       path: "/rankings",
-      name: textsIn(destinationTexts, context.language).rankings,
-      description: textsIn(pageTexts, context.language).notOpenYet,
-    }),
-  component: RankingsPage,
+      name: rankings,
+      description: textsIn(headTexts, context.language).rankingsDescription,
+    });
+  },
+  component: Page,
 });
 
-function RankingsPage(): ReactElement {
-  const texts = useTexts(seasonTexts);
-  return (
-    <div className="flex flex-col items-start gap-6">
-      <NotOpenYet part="rankings" />
-      <Link to="/season" className="inline-flex min-h-11 items-center underline">
-        {texts.toSeason}
-      </Link>
-    </div>
-  );
+function Page(): ReactElement {
+  const { rankings, games } = Route.useLoaderData();
+  return <RankingsPage view={Route.useSearch()} initial={rankings} games={games} />;
 }

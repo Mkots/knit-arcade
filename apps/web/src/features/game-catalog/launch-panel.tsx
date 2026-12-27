@@ -35,7 +35,7 @@ export function LaunchPanel({
       className="stitched rounded-patch bg-linen shadow-patch flex flex-col items-start gap-4 p-6"
     >
       <h2 id={titleId} className="text-xl font-bold">
-        {texts.title}
+        {tournamentId === undefined ? texts.title : texts.titleOf(title)}
       </h2>
       <Link
         to="/play/$gameId"

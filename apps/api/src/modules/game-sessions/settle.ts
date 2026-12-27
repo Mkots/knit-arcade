@@ -54,6 +54,7 @@ interface AcceptedResult {
 }
 
 /** The one transaction with everything that a session is worth. An error of any part undoes all of it. */
+// [impl:game-sessions/fr-015#1]
 async function settle(
   tx: Transaction,
   { wallet, participants, publish }: Dependencies,
