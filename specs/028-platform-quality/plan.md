@@ -119,7 +119,7 @@ flowchart LR
 ```
 
 **Environment**: `tests/load/compose.yaml` runs the images of PostgreSQL, Valkey, API, web and Game Server on processors 0 to 3, with the memory limits of `infrastructure/stacks`. A test compares both, so they cannot drift apart. The other services of production are idle during play. Their
-memory limits are left out of the 5.4 GB. `--target` names the web address, and `DOCKER_HOST` the computer of the environment. `prepare.ts` creates 130 accounts for the 100 players and the 30 of the overload, with their starting balance and a sign-in session through the functions of 003.
+memory limits are left out of the 5.4 GB. Before the run, the program asks the kernel inside of each service for its processors and its memory, because not every Docker applies the processors that it accepts. `--target` names the web address, and `DOCKER_HOST` the computer of the environment. `prepare.ts` creates 130 accounts for the 100 players and the 30 of the overload, with their starting balance and a sign-in session through the functions of 003.
 
 **Way of a request**: the generator has exactly two addresses, the web application and the Game Server. Every request for data goes through the [gateway](../003-player-identity/contracts/gateway.md) as `/api/v1/…`, with the cookie `__Host-knit_session`, and with the `Origin` of the environment if it changes
 something. The Platform API answers `/v1` with 404 without `GATEWAY_KEY`, and the generator does not have this key. `environment.ts` creates a random one for each run and gives it to the web application and the API only, with `API_INTERNAL_URL` and `WEB_ORIGIN`. So the load on the web application is that of
@@ -128,7 +128,7 @@ production: 10 pages and 10 requests for data a second from visitors, and all re
 No proxy stands in front of the web application here, so all requests have the network address of the generator. This is no problem, because only signing in, registering and a reset are limited by the address, and the run does none of them. The encryption and forwarding by the proxy of production are not measured, and the report says so.
 
 **A player** (`player.ts`): start a session with stake 10 and a new key, get the ticket, connect with the `Origin` of the platform, play, read the settled session, wait 5 to 15 seconds. The commands come from the reference player of the game, which only sees the view. Its clock gives
-the rate of FR-006. If its game would last longer than planned, it leaves with `exit`; the planned lengths are distributed around the mean of FR-006. An empty balance leads to `/wallet/refill`.
+the rate of FR-006. How often it waits was chosen so that the mean length is that of FR-006, and a test measures this with the real rules. An empty balance leads to `/wallet/refill`.
 
 **Phases** (`phases.ts`): 2 minutes ramp, 10 minutes steady, burst, 2 minutes steady, overload for 2 minutes, 3 minutes steady, kill, recovery up to 5 minutes. Before the burst, 30 players wait after their session and then start within one second.
 
@@ -146,17 +146,19 @@ the rate of FR-006. If its game would last longer than planned, it leaves with `
 session", the player gets `insufficient_balance`, takes the refill and starts again.
 
 **Overload** (`overload.ts`): 30 prepared players and 40 guests come within 10 seconds. With the pauses of FR-006, 130 players would have only about 118 sessions open on average and rarely meet the limit of 120, so nobody pauses during these 2 minutes. The run is `invalid` if no `arena_full` and no `demo_limit` or `server_full` was seen, because then nothing was tested. The guests open demos directly at the Game Server, as a page does. No proxy stands before it, so the generator writes the last entry of `X-Forwarded-For` itself and spreads the guests over 10 addresses, 4 on each. Otherwise the limit of 5 demos for each
-address would decide before that of 30. Expected refusals are `arena_full` for the players, and `demo_limit` or `server_full` for the guests. They count as refusals and not as errors. The time of a refusal goes from the request, or the `hello`, to the answer. For each refused start, the balance is compared before and after.
-The program knows every open session, and each has to end by its game, by `exit` or by its planned length; any other end is counted against FR-021. With 120 paid sessions and 30 demos the Game Server has all its 150 places, so "A 31st demo asks for a place while 120 paid sessions run" happens many times. A try every 10 seconds
+address would decide before that of 30. Expected refusals are `arena_full` for the players, and `demo_limit` or `server_full` for the guests. They count as refusals and not as errors. The time of a refusal goes from the request, or the `hello`, to the answer. At the end, every session in the database has to be one that a player was told about, so a refused start that was charged is found. Only a start without any answer may have such a session.
+The program knows every open session, and each has to end by its game or by `exit`. Any other end is counted against FR-021. With 120 paid sessions and 30 demos the Game Server has all its 150 places, so "A 31st demo asks for a place while 120 paid sessions run" happens many times. A try every 10 seconds
 stays below the 10 starts within 60 seconds that an account has.
 
 **Kill and recovery**: `docker kill --signal KILL`, then a start after 10 seconds. The program watches all sessions that were open. A started one is refunded after its lease of 60 seconds and at most 15 more, and one that had not started after 120 and at most 15 more. Both are below 150 seconds.
 "The Game Server is killed 2 seconds after 10 stakes were charged" holds back the connection of 10 players to test the second kind. At the end, `reconcile.ts` compares sessions, ledger and balances (SC-001).
 
+**Rehearsal**: `--rehearsal` runs all phases with all players in about 8 minutes, with sessions of at most 15 seconds. `--processors` names others than 0 to 3 for a smaller computer. Both show whether the program works, and their verdict is always `invalid`.
+
 **Verdict** (`verdict.ts`): `invalid` if a limit of the environment differs, the generator runs on processors of the environment, less than 99 percent of the commands were sent within 50 ms of their plan, or the overload refused nothing. Otherwise `failed` or `passed` by the limits in `limits.ts`. So "The load generator sends 97
 percent of its commands in time" is `invalid` before any limit is looked at. "The load test gets https://knit-arcade.win as its target" stops in `refuseProduction` with exit code 2.
 
-**Small run**: 5 players of all three games, 30 seconds, a burst of 3, 6 demos from one address, and a kill, with processes instead of containers for our applications. For the limit of 120, a test of its own fills 120 sessions through the functions of 007 without playing them, and then asks for one more over HTTP. It waits for the real lease, so it takes about 3 minutes. Its verdict is about the program and never about capacity.
+**Small run**: 5 players of all three games, 30 seconds, a burst of 3 and a kill, with processes instead of containers for our applications. For the limits, 130 players of Memory Grid ask for a session at once, and 31 guests for a demo beside the 120 who got one. The runs with a kill wait for the real lease, so each takes about 2 minutes. Their verdict is about the program and never about capacity.
 
 ### Simulation
 
@@ -293,7 +295,7 @@ tests/integration/src/properties/{operations,invariants}.ts, economy.property.te
 tests/integration/src/{simultaneously.ts,concurrency.test.ts,isolation.test.ts,web-vitals.test.ts,web-vitals-report.test.ts,simulation-agreement.test.ts}
 tests/simulation/src/{profiles,limits,random,day,season,book,measures,report,variants,reference-games,worker,main}.ts
 tests/load/compose.yaml
-tests/load/src/{environment,prepare,player,visitors,phases,overload,samples,resources,limits,verdict,reconcile,report,main}.ts
+tests/load/src/{environment,conditions,prepare,games,player,population,visitors,phases,overload,recovery,samples,watch-services,resources,limits,verdict,reconcile,report,conclude,main}.ts
 tests/pages/src/{content,measure,budgets,scripts,verdict,main}.ts
 tests/e2e/src/web-vitals.spec.ts
 .github/workflows/nightly.yml

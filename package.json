@@ -49,6 +49,7 @@
     "infra:release": "node infrastructure/operations/src/main.ts",
     "quality:pages": "pnpm --filter @knit-arcade/page-tests quality:pages",
     "quality:scripts": "pnpm --filter @knit-arcade/page-tests quality:scripts",
+    "quality:load": "pnpm --filter @knit-arcade/load-tests quality:load",
     "quality:evidence": "node tests/evidence/src/main.ts",
     "graph:index": "gortex track .",
     "graph:overview": "gortex init --yes --analyze --no-skills --no-hooks --agents claude-code",
