@@ -97,6 +97,7 @@
     },
     "test:e2e": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["SHARD"],
       "cache": false
     }
   }

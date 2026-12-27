@@ -31,7 +31,13 @@ const jobSchema = z.object({
     .object({
       matrix: z.object({
         include: z
-          .array(z.object({ name: z.string(), tasks: z.string(), shard: z.string().optional() }))
+          .array(
+            z.object({
+              name: z.string(),
+              tasks: z.string().default("test:e2e"),
+              shard: z.string().optional(),
+            }),
+          )
           .optional(),
       }),
     })
@@ -122,20 +128,23 @@ describe("The checks of a pull request", () => {
   // [test:fast-verification/fr-001-parts#1]
   it("run every suite, and all parts of a divided one", async () => {
     const { jobs } = await readWorkflow("ci.yml");
-    const entries = jobs["test"]?.strategy?.matrix.include ?? [];
-    const parts = entries.filter(({ shard }) => shard !== undefined);
-    expect(parts.map(({ tasks, shard }) => `${tasks} ${shard}`)).toEqual(
-      parts.map((_, index) => `test:infrastructure ${index + 1}/${parts.length}`),
-    );
+    // The job with the browser has no other tasks, so its entries do not name them.
+    const entries = ["test", "e2e"].flatMap((id) => jobs[id]?.strategy?.matrix.include ?? []);
+    const divided = entries.filter(({ shard }) => shard !== undefined);
+    const parts = Map.groupBy(divided, ({ tasks }) => tasks);
+    expect([...parts.keys()]).toEqual(["test:infrastructure", "test:e2e"]);
+    for (const part of parts.values()) {
+      expect(part.map(({ shard }) => shard)).toEqual(
+        part.map((_, index) => `${index + 1}/${part.length}`),
+      );
+    }
     const suites = new Set(
       (await findPackages())
         .flatMap(({ scripts }) => Object.keys(scripts))
         .filter((name) => name.startsWith("test:")),
     );
-    const started = [
-      ...entries.filter((entry) => entry.shard === undefined || entry === parts[0]),
-      { tasks: "test:e2e" },
-    ].flatMap(({ tasks }) => tasks.split(" "));
+    const whole = entries.filter(({ shard }) => shard === undefined);
+    const started = [...parts.keys(), ...whole.flatMap(({ tasks }) => tasks.split(" "))];
     expect(started.toSorted()).toEqual([...suites].toSorted());
     expect(jobs["e2e"]?.steps.map(({ run }) => run)).toContain("pnpm test:e2e");
   });

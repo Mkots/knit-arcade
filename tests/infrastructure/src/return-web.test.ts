@@ -21,7 +21,10 @@ describe("A release of the web application that fails", () => {
     const [web] = await Promise.all([
       buildStandIn(server, { image: "web:2" }),
       buildStandIn(server, { image: "web:sick", healthy: false }),
-      provideStacks(server, { "knit-arcade-errors": "credentials" }),
+      provideStacks(server, {
+        "knit-arcade-data": "credentials",
+        "knit-arcade-errors": "credentials",
+      }),
     ]);
     await operator.prepare(createRelease("v1.1.0", { web }), ["web"]);
   });

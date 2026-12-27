@@ -18,7 +18,7 @@ request. The repository is public, so its runners are free, and at most 20 of th
 
 - Every run executes every suite. Time comes from parallel runners and from preparation that is not repeated, and never from tests that do
   not run.
-- The infrastructure tests are divided between six runners by their duration. All jobs start at once, and one last job judges.
+- The infrastructure tests are divided between six runners by their duration, and the end-to-end tests between three by their number. All jobs start at once, and one last job judges.
 - The end-to-end tests use the stable Google Chrome that the runner already has, as desktop and phone.
 - Dependencies, builds, type checks and the image of the test server come from the cache of GitHub. Results of tests never do.
 - What a change affects is shown as advice. It selects nothing in CI.

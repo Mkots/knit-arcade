@@ -21,7 +21,10 @@ describe("A release of the web application that fails on a stack without a tag",
     operator = createOperator(server);
     await Promise.all([
       buildStandIn(server, { image: "web:1" }),
-      provideStacks(server, { "knit-arcade-errors": "credentials" }),
+      provideStacks(server, {
+        "knit-arcade-data": "credentials",
+        "knit-arcade-errors": "credentials",
+      }),
     ]);
     await runWithoutTag(server, "web:1");
   });
