@@ -34,6 +34,7 @@ export type Serving = z.infer<typeof servingSchema>;
 export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>;
 
 export * from "./admin-api.ts";
+export * from "./daily-rewards.ts";
 export * from "./domain-events.ts";
 export * from "./game-catalog.ts";
 export * from "./game-sessions.ts";

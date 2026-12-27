@@ -10,6 +10,7 @@ import * as createAdministration from "./migrations/0005-create-administration.t
 import * as createLedger from "./migrations/0006-create-ledger.ts";
 import * as createGameCatalog from "./migrations/0007-create-game-catalog.ts";
 import * as createShop from "./migrations/0008-create-shop.ts";
+import * as createDailyRewards from "./migrations/0009-create-daily-rewards.ts";
 
 /** A change of the schema. */
 export interface SchemaChange extends Migration {
@@ -27,6 +28,7 @@ export const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
   "0006-create-ledger": createLedger,
   "0007-create-game-catalog": createGameCatalog,
   "0008-create-shop": createShop,
+  "0009-create-daily-rewards": createDailyRewards,
 };
 
 /**

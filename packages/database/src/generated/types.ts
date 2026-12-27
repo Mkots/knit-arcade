@@ -72,6 +72,33 @@ export interface PlatformAdminCommand {
   status: number;
 }
 
+export interface PlatformBooster {
+  account_id: string;
+  ends_at: Timestamp;
+  grant_id: string;
+  id: string;
+  kind: string;
+  starts_at: Timestamp;
+}
+
+export interface PlatformCalendarDay {
+  account_id: string;
+  day: Timestamp;
+  grant_id: string;
+  operation_key: string;
+  price: number | null;
+  received_at: Timestamp;
+  way: string;
+}
+
+export interface PlatformCalendarTheme {
+  accepted_at: Timestamp;
+  document: Json;
+  id: string;
+  month: string;
+  version: number;
+}
+
 export interface PlatformDefinition {
   accepted_at: Timestamp;
   administrator_id: string | null;
@@ -315,6 +342,19 @@ export interface PlatformRegistrationKey {
   key: string;
 }
 
+export interface PlatformRewardGrant {
+  account_id: string;
+  beads: number;
+  boosters: string[];
+  granted_at: Timestamp;
+  id: string;
+  items: Json;
+  occurred_at: Timestamp;
+  source: string;
+  source_key: string;
+  stitches: number;
+}
+
 export interface PlatformSignInSession {
   account_id: string;
   last_used_at: Timestamp;
@@ -348,6 +388,9 @@ export interface DB {
   "platform.account_block": PlatformAccountBlock;
   "platform.admin_audit_entry": PlatformAdminAuditEntry;
   "platform.admin_command": PlatformAdminCommand;
+  "platform.booster": PlatformBooster;
+  "platform.calendar_day": PlatformCalendarDay;
+  "platform.calendar_theme": PlatformCalendarTheme;
   "platform.definition": PlatformDefinition;
   "platform.email_change": PlatformEmailChange;
   "platform.email_link": PlatformEmailLink;
@@ -369,6 +412,7 @@ export interface DB {
   "platform.owned_item": PlatformOwnedItem;
   "platform.part_switch": PlatformPartSwitch;
   "platform.registration_key": PlatformRegistrationKey;
+  "platform.reward_grant": PlatformRewardGrant;
   "platform.sign_in_session": PlatformSignInSession;
   "platform.wallet": PlatformWallet;
   "platform.wallet_correction": PlatformWalletCorrection;
