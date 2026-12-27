@@ -68,6 +68,15 @@ export const tournamentFinalizedSchema = z.object({
   ),
 });
 
+/** The results of a season are final. See specs/026-seasons/data-model.md. */
+export const seasonFinalizedSchema = z.object({
+  seasonId: seasonIdSchema,
+  nextSeasonId: seasonIdSchema,
+  finalizedAt: instant,
+  /** How many players have a result. */
+  participants: z.int().nonnegative(),
+});
+
 /** An award of XP. `seasonXp` is the sum after it, and may be outdated when the event arrives. See specs/011-progression/data-model.md. */
 const xpAwardedSchema = z.object({
   seasonId: seasonIdSchema,
@@ -83,15 +92,6 @@ const levelReachedSchema = z.object({
   level: z.int().min(2),
   source: xpSourceSchema,
   sourceId: z.string(),
-});
-
-/** The results of a season cannot change any more. See specs/026-seasons/data-model.md. */
-export const seasonFinalizedSchema = z.object({
-  seasonId: seasonIdSchema,
-  nextSeasonId: seasonIdSchema,
-  finalizedAt: instant,
-  /** The number of results. */
-  participants: z.int().nonnegative(),
 });
 
 /** The envelope says everything. Nothing about the person is left at this time. */
