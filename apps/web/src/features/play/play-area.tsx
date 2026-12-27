@@ -1,4 +1,5 @@
 import {
+  type ConfirmPurchase,
   type GameSession,
   type GameSessionState,
   openGame,
@@ -14,10 +15,12 @@ import { type ReactElement, useEffect, useRef, useState } from "react";
 import { sessionTexts } from "../../texts/play.ts";
 import { gameSessionQuery } from "../game-sessions/session-queries.ts";
 import { useTexts } from "../language/texts.ts";
+import { refreshWallet } from "../wallet/wallet-query.ts";
 import type { Launch } from "./launch-choice.ts";
 import { LeaveDialog, useLeaveQuestion } from "./leave-dialog.tsx";
 import { createPaidSession } from "./platform-services.ts";
 import { PlayMessage } from "./play-message.tsx";
+import { PurchaseDialog, usePurchaseQuestion } from "./purchase-dialog.tsx";
 
 interface PlayAreaProps {
   readonly launch: Exclude<Launch, { kind: "game_page" | "withdrawn" }>;
@@ -43,7 +46,8 @@ interface PlayFrameProps extends PlayAreaProps {
 function PlayFrame(props: PlayFrameProps): ReactElement {
   const { launch, manifest, isGuest, onReopen } = props;
   const texts = useTexts(sessionTexts);
-  const { area, container, message, session, game, play, sessionId } = usePlay(props);
+  const { question: purchase, confirm } = usePurchaseQuestion();
+  const { area, container, message, session, game, play, sessionId } = usePlay(props, confirm);
   const isPaid = launch.kind !== "demo";
   const isOpen = game.status === "loading" || game.status === "connected";
   const isRunning = isOpen && ["active", "paused", "offered"].includes(play.status);
@@ -67,6 +71,7 @@ function PlayFrame(props: PlayFrameProps): ReactElement {
       <div ref={area} hidden={!isOpen} className="flex w-full flex-col items-start gap-6">
         <div
           ref={container}
+          inert={purchase !== undefined}
           className="bg-linen sm:rounded-patch shadow-patch -mx-4 h-120 w-[calc(100%+2rem)] overflow-hidden *:size-full sm:mx-0 sm:aspect-video sm:h-auto sm:w-full"
         />
         {isOpen && (
@@ -90,12 +95,16 @@ function PlayFrame(props: PlayFrameProps): ReactElement {
         signInTo={isGuest ? `/play/${manifest.id}` : undefined}
       />
       <LeaveDialog {...question} />
+      <PurchaseDialog question={purchase} game={manifest.title} />
     </>
   );
 }
 
 /** Opens the game, and follows what happens in its frame. */
-function usePlay({ launch, manifest, trustedOrigins, gameServerUrl }: PlayAreaProps) {
+function usePlay(
+  { launch, manifest, trustedOrigins, gameServerUrl }: PlayAreaProps,
+  confirmPurchase: ConfirmPurchase,
+) {
   const queryClient = useQueryClient();
   /** The frame and its control, which disappear together. */
   const area = useRef<HTMLDivElement>(null);
@@ -118,6 +127,7 @@ function usePlay({ launch, manifest, trustedOrigins, gameServerUrl }: PlayAreaPr
       play: {
         openSocket: openWebSocket(gameServerUrl),
         onPlayChange: setPlay,
+        confirmPurchase,
         ...(launch.kind !== "demo" && {
           paid: createPaidSession({
             launch,
@@ -125,6 +135,8 @@ function usePlay({ launch, manifest, trustedOrigins, gameServerUrl }: PlayAreaPr
             onSession: (known) => {
               queryClient.setQueryData(gameSessionQuery(known.id).queryKey, known);
               setSessionId(known.id);
+              // The stake is charged, or given back.
+              void refreshWallet(queryClient);
             },
           }),
         }),
@@ -137,7 +149,7 @@ function usePlay({ launch, manifest, trustedOrigins, gameServerUrl }: PlayAreaPr
     });
     session.current = opened;
     return () => void opened.close();
-  }, [launch, manifest, trustedOrigins, gameServerUrl, queryClient]);
+  }, [launch, manifest, trustedOrigins, gameServerUrl, queryClient, confirmPurchase]);
 
   // The frame would take the focus with it. The message in its place gets it, and any other focus stays.
   // [impl:game-integration/fr-021#1]

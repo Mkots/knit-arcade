@@ -1,6 +1,6 @@
 import type { GameResult } from "@knit-arcade/game-host";
 import { Button } from "@knit-arcade/ui";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, useEffect, useState } from "react";
 
@@ -8,6 +8,7 @@ import { resultTexts } from "../../texts/play.ts";
 import { gameSessionQuery, isFinal } from "../game-sessions/session-queries.ts";
 import { GameNumbers, SessionWorth } from "../game-sessions/session-result.tsx";
 import { useTexts } from "../language/texts.ts";
+import { refreshWallet } from "../wallet/wallet-query.ts";
 import { nextReadMs, RESULT_TIMEOUT_MS } from "./result-schedule.ts";
 
 const LINK = "inline-flex min-h-11 items-center underline";
@@ -33,6 +34,12 @@ export function PaidResult({
     const timer = setTimeout(() => setIsLate(true), RESULT_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, []);
+
+  const queryClient = useQueryClient();
+  const isDecided = isFinal(session);
+  useEffect(() => {
+    if (isDecided) void refreshWallet(queryClient);
+  }, [isDecided, queryClient]);
 
   const waiting = isLate ? texts.late : texts.waiting;
   return (

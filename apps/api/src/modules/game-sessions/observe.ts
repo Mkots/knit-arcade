@@ -34,9 +34,13 @@ export function logRefund(logger: Logger, { session, reason, now }: Refunded): v
 /** The sweeper refunds a session a moment after its last lease has ended, so this is only an alarm if it does not. */
 const TOLERANCE_MS = 30_000;
 
+/** No refund comes later after the charge, unless the platform itself was down. It only lets the database skip old sessions. */
+const LONGEST_REFUND_MS = 24 * 60 * 60 * 1000;
+
 /** Writes the numbers of this moment, and raises an alarm once for each session that is open for too long. */
 export function createNumbers(logger: Logger) {
   const alarmed = new Set<string>();
+  let countedAt: Date | undefined;
   return async (database: Database, now: Date): Promise<void> => {
     const open = await database
       .selectFrom("platform.game_session")
@@ -46,7 +50,10 @@ export function createNumbers(logger: Logger) {
     const states = Object.fromEntries(
       OPEN_STATES.map((state) => [state, open.filter((session) => session.state === state).length]),
     );
-    logger.info({ open: states }, "open sessions");
+    const refunds = await countRefunds(database, { after: countedAt ?? now, until: now });
+    countedAt = now;
+    // The refunds since the numbers before.
+    logger.info({ open: states, refunds }, "session numbers");
 
     const limit = after(now, -(LONGEST_LEASE_MS + TOLERANCE_MS));
     const late = open.filter(({ charged_at: chargedAt }) => chargedAt <= limit);
@@ -56,4 +63,21 @@ export function createNumbers(logger: Logger) {
     alarmed.clear();
     for (const { id } of late) alarmed.add(id);
   };
+}
+
+/** The refunds of a span of time, by their reason. */
+async function countRefunds(
+  database: Database,
+  span: { readonly after: Date; readonly until: Date },
+): Promise<Readonly<Record<string, number>>> {
+  const rows = await database
+    .selectFrom("platform.game_session")
+    .select(({ fn }) => ["refund_reason as reason", fn.countAll<string>().as("count")])
+    .where("state", "=", "refunded")
+    .where("charged_at", ">", after(span.after, -LONGEST_REFUND_MS))
+    .where("ended_at", ">", span.after)
+    .where("ended_at", "<=", span.until)
+    .groupBy("refund_reason")
+    .execute();
+  return Object.fromEntries(rows.map(({ reason, count }) => [reason ?? "unknown", Number(count)]));
 }

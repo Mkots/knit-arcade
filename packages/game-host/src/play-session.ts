@@ -4,6 +4,13 @@ import type { ServerMessage } from "@knit-arcade/play-protocol";
 import { createDemoStorage } from "./demo-storage.ts";
 import { type PlayClient, type StartFailure, startPlayClient } from "./play-client.ts";
 import type { OpenSocket } from "./play-socket.ts";
+import {
+  type ConfirmPurchase,
+  createPurchases,
+  type Occasion,
+  type PurchaseKind,
+  type Purchases,
+} from "./purchases.ts";
 import { type Answer, type GameFunctions, type PaidSession, refuse, succeed } from "./services.ts";
 
 /** How long a connected game may take until it is ready. */
@@ -33,6 +40,8 @@ export interface PlaySessionOptions {
   readonly openSocket: OpenSocket;
   /** Without it, the frame only plays demos. It never changes while the frame is open. */
   readonly paid?: PaidSession;
+  /** Asks the player about a purchase. Without it, a paid frame offers none. */
+  readonly confirmPurchase?: ConfirmPurchase;
   readonly onPlayChange: (state: PlayState) => void;
 }
 
@@ -67,7 +76,7 @@ interface Running {
 // [impl:game-integration/fr-007#1]
 // [impl:game-integration/fr-008#1]
 export function createPlaySession(options: PlaySessionOptions, channel: Channel): PlaySession {
-  const { paid } = options;
+  const { paid, confirmPurchase } = options;
   const { now } = channel;
   const mode = paid === undefined ? "demo" : "paid";
   let state: PlayState = { status: "preparing" };
@@ -79,6 +88,8 @@ export function createPlaySession(options: PlaySessionOptions, channel: Channel)
   /** The stake is charged and no game has begun, so it can be given back. */
   let isCancellable = false;
   let isClosed = false;
+  /** Counts the sessions of this frame, so that a refused purchase belongs to one of them. */
+  let sessionNumber = 0;
   let readyTimer: ReturnType<typeof setTimeout> | undefined;
 
   const change = (next: PlayState): void => {
@@ -94,6 +105,7 @@ export function createPlaySession(options: PlaySessionOptions, channel: Channel)
 
   const close = (): void => {
     isClosed = true;
+    purchases?.dismiss();
     clearTimeout(readyTimer);
     client?.close();
     if (isCancellable) void paid?.cancel();
@@ -105,6 +117,8 @@ export function createPlaySession(options: PlaySessionOptions, channel: Channel)
   };
 
   const finish = (result: GameResult | undefined): void => {
+    // A question about a continue has lost its offer.
+    purchases?.dismiss();
     running = undefined;
     isCancellable = false;
     if (result !== undefined) tell("play.ended", result);
@@ -137,6 +151,7 @@ export function createPlaySession(options: PlaySessionOptions, channel: Channel)
   };
 
   const play = (version: string, tickets?: Parameters<typeof startPlayClient>[0]["paid"]): void => {
+    sessionNumber += 1;
     client = startPlayClient({
       gameId: options.gameId,
       clientVersion: version,
@@ -195,6 +210,38 @@ export function createPlaySession(options: PlaySessionOptions, channel: Channel)
     change({ status: "idle", reason, canRetry: isTemporary });
   };
 
+  const findOccasion = (kind: PurchaseKind): Occasion | undefined => {
+    const id = `${sessionNumber} ${kind}`;
+    if (kind === "extra_attempt") return is("ended") ? { id } : undefined;
+    const open = running?.offer;
+    if (open === undefined || !is("offered") || open.endsAt <= now()) return undefined;
+    return { id: `${id} ${open.continuesLeft}`, endsAt: open.endsAt };
+  };
+
+  const handleBought = (session: PaidSession, kind: PurchaseKind, ticket: string | null): void => {
+    if (kind === "continue") {
+      if (ticket !== null) client?.goOn(ticket);
+      return;
+    }
+    isCancellable = true;
+    // The visitor left while the new session was paid.
+    if (isClosed || clientVersion === undefined) return close();
+    if (ticket === null) return finish(undefined);
+    change({ status: "starting" });
+    play(clientVersion, { tickets: { ticket, continueTicket: null }, renew: session.renew });
+  };
+
+  const purchases: Purchases | undefined =
+    paid === undefined || confirmPurchase === undefined
+      ? undefined
+      : createPurchases({
+          quote: paid.quote,
+          confirm: confirmPurchase,
+          now,
+          findOccasion,
+          onBought: (kind, ticket) => handleBought(paid, kind, ticket),
+        });
+
   const timeUntil = (instant: number): number => Math.max(0, Math.round(instant - now()));
 
   /** Tells a game that was loaded again where the session stands. */
@@ -234,6 +281,9 @@ export function createPlaySession(options: PlaySessionOptions, channel: Channel)
       isPlaying: () => is("active"),
       methods: {
         ...(mode === "demo" ? createDemoFunctions(now) : {}),
+        ...(purchases === undefined
+          ? {}
+          : { "purchase.request": async ({ kind }) => succeed(await purchases.request(kind)) }),
         "play.ready": handleReady,
         "play.command": (command) => {
           client?.command(command);
@@ -245,6 +295,8 @@ export function createPlaySession(options: PlaySessionOptions, channel: Channel)
     },
     handleConnected: () => {
       isListening = false;
+      // Nobody waits for the answer any more.
+      purchases?.dismiss();
       client?.restartNumbers();
       if (is("preparing") && clientVersion === undefined) {
         // [impl:game-integration/fr-004#1]

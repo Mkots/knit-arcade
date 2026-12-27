@@ -83,3 +83,20 @@ export const resultTexts = {
     signIn: "Sign in to play for beads",
   },
 };
+
+/** The question before a game may charge something. */
+export const purchaseTexts = {
+  en: {
+    continue: "Buy another try?",
+    continueText: (game: string) => `The same game of ${game} goes on where you were defeated.`,
+    extra_attempt: "Buy another attempt?",
+    extra_attemptText: (game: string) =>
+      `A new game of ${game} begins with the same stake as the one before.`,
+    price: "Price",
+    balance: "Your balance",
+    confirm: (price: string) => `Buy for ${price}`,
+    refuse: "No, thanks",
+    tooExpensive: "You do not have enough beads for this.",
+    close: "Close",
+  },
+};

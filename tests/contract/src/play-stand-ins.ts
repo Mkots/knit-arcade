@@ -1,4 +1,5 @@
 import {
+  type ConfirmPurchase,
   connectPlayableGame,
   type OpenSocket,
   type PaidSession,
@@ -83,7 +84,12 @@ interface PlatformStandIn extends PaidSession {
   readonly begin: ReturnType<typeof vi.fn<PaidSession["begin"]>>;
   readonly renew: ReturnType<typeof vi.fn<PaidSession["renew"]>>;
   readonly cancel: ReturnType<typeof vi.fn<PaidSession["cancel"]>>;
+  readonly quote: ReturnType<typeof vi.fn<PaidSession["quote"]>>;
+  /** Pays what was offered. Its first argument is the key. */
+  readonly buy: ReturnType<typeof vi.fn<Buy>>;
 }
+
+type Buy = Extract<Awaited<ReturnType<PaidSession["quote"]>>, { status: "offered" }>["buy"];
 
 /** The platform for one paid session. A test counts its calls, and changes its answers. */
 export function standInForPlatform(): PlatformStandIn {
@@ -92,7 +98,15 @@ export function standInForPlatform(): PlatformStandIn {
     tickets += 1;
     return { status: "open", ticket: `ticket-${tickets}`, continueTicket: null } as const;
   };
+  const buy = vi.fn<Buy>(async () => ({ status: "bought", ticket: "ticket-bought" }));
   return {
+    buy,
+    quote: vi.fn<PaidSession["quote"]>(async () => ({
+      status: "offered",
+      price: 25,
+      balance: 950,
+      buy,
+    })),
     begin: vi.fn<PaidSession["begin"]>(async () => open()),
     renew: vi.fn<PaidSession["renew"]>(async () => open()),
     cancel: vi.fn<PaidSession["cancel"]>(async () => "cancelled"),
@@ -134,7 +148,7 @@ interface Frame {
 const GROUPS = ["play", "purchases", "storage", "progress"] as const;
 
 /** A frame with a game that can play sessions. Without a platform, it plays demos. */
-export function openFrame(paid?: PaidSession): Frame {
+export function openFrame(paid?: PaidSession, confirmPurchase?: ConfirmPurchase): Frame {
   const windows = createWindowPair();
   const server = standInForGameServer();
   const states: PlayState[] = [];
@@ -152,6 +166,7 @@ export function openFrame(paid?: PaidSession): Frame {
       gameId: "sandbox",
       openSocket: server.openSocket,
       ...(paid === undefined ? {} : { paid }),
+      ...(confirmPurchase === undefined ? {} : { confirmPurchase }),
       onPlayChange: (state) => states.push(state),
     },
   );
@@ -176,8 +191,12 @@ export async function proceed(ms = 0): Promise<void> {
 }
 
 /** A frame whose session runs. */
-export async function openRunningFrame(paid?: PaidSession, fields: Partial<Welcome> = {}) {
-  const frame = openFrame(paid);
+export async function openRunningFrame(
+  paid?: PaidSession,
+  fields: Partial<Welcome> = {},
+  confirmPurchase?: ConfirmPurchase,
+) {
+  const frame = openFrame(paid, confirmPurchase);
   const game = await frame.load();
   const play = expectPlay(game);
   await play.ready("1.2.0");
@@ -196,4 +215,21 @@ export function expectPlay({ play }: GameConnection): NonNullable<GameConnection
 /** Expects the events with these names, in this order, and nothing else. */
 export function expectNames(events: readonly TestEvent[], names: readonly EventName[]): void {
   expect(events.map(([name]) => name)).toEqual(names);
+}
+
+/** The player in front of a question about a purchase. */
+export function standInForPlayer() {
+  const answers: PromiseWithResolvers<boolean>[] = [];
+  const confirm = vi.fn<ConfirmPurchase>(() => {
+    const answer = Promise.withResolvers<boolean>();
+    answers.push(answer);
+    return answer.promise;
+  });
+  return {
+    confirm,
+    decide: async (isConfirmed: boolean) => {
+      answers.at(-1)?.resolve(isConfirmed);
+      await proceed();
+    },
+  };
 }
