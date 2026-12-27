@@ -77,7 +77,7 @@ const examples: Readonly<Record<string, Example>> = {
   games: {
     inForce: describeGame("from-before", { screenshots: [describeGame("any").cover.landscape] }),
     first: { title: "Meteor Rush", maxScore: 9000, inputs: ["touch"] },
-    second: { state: "hidden", capabilities: [], module: { identifier: "meteor-rush", major: 2 } },
+    second: { state: "hidden", capabilities: [], module: { identifier: "from-before", major: 2 } },
   },
 };
 
