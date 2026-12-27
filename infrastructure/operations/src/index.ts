@@ -7,6 +7,7 @@ export {
   type ApplicationName,
   insertConfigHash,
   insertImage,
+  PUBLIC_NAMES,
   readDefinition,
 } from "./inventory.ts";
 export { createNetwork } from "./network.ts";

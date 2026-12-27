@@ -950,6 +950,9 @@ importers:
       '@knit-arcade/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@knit-arcade/operations':
+        specifier: workspace:*
+        version: link:../../infrastructure/operations
       '@testcontainers/postgresql':
         specifier: 'catalog:'
         version: 12.2.3(bare-buffer@3.7.4)(supports-color@7.2.0)
