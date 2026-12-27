@@ -102,7 +102,10 @@ export function localizedText({ min = 1, max }: { readonly min?: number; readonl
 
 const pathSchema = z
   .string()
-  .regex(/^public\/cms\/[\w-]+\.(?:jpe?g|png|webp|avif)$/, "Must be a picture of the CMS");
+  .regex(
+    /^public\/cms\/(?:[\w-]+\/)*[\w-]+\.(?:jpe?g|png|webp|avif)$/,
+    "Must be a picture of the CMS",
+  );
 const sideSchema = z.int().min(1).max(4096);
 
 /** A picture as a document carries it. A feature sets the limits of its text alternative. */

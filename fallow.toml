@@ -1,8 +1,8 @@
 # Dead code, dependencies, duplication, complexity and architecture. See ADR-0011.
 "$schema" = "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json"
 
-# Ladle finds its settings and the stories by itself.
-entry = ["packages/ui/src/**/*.stories.tsx", "packages/ui/.ladle/*"]
+# Ladle finds its settings and the stories by itself, and Payload every file in the directory of its migrations.
+entry = ["packages/ui/src/**/*.stories.tsx", "packages/ui/.ladle/*", "apps/cms/src/migrations/*.ts"]
 # Hidden directories are skipped otherwise.
 ignorePatterns = ["!packages/ui/.ladle/**"]
 supportEntry = ["packages/database/scripts/*.ts"]
@@ -22,6 +22,10 @@ patterns = ["apps/web/**"]
 [[boundaries.zones]]
 name = "api"
 patterns = ["apps/api/**"]
+
+[[boundaries.zones]]
+name = "cms"
+patterns = ["apps/cms/**"]
 
 [[boundaries.zones]]
 name = "game-sandbox"
@@ -83,6 +87,7 @@ patterns = ["tests/**"]
 from = "tests"
 allow = [
   "api",
+  "cms",
   "contracts",
   "database",
   "game-protocol",
@@ -99,6 +104,10 @@ allow = ["contracts", "error-reports", "game-host", "game-protocol", "ui"]
 [[boundaries.rules]]
 from = "api"
 allow = ["contracts", "database", "error-reports"]
+
+[[boundaries.rules]]
+from = "cms"
+allow = ["contracts"]
 
 [[boundaries.rules]]
 from = "game-sandbox"

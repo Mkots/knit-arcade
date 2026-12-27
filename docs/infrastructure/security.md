@@ -24,6 +24,7 @@ panel.
 | `POSTGRES_MIGRATIONS_PASSWORD` | data | Changes the schema, restores | migrations, jobs | command |
 | `POSTGRES_API_PASSWORD` | data | Reads and writes rows | api | command |
 | `POSTGRES_BACKUP_PASSWORD` | data | Reads everything | jobs | command |
+| `POSTGRES_CMS_PASSWORD` | data | Owns the schema `cms`, and has no right in another one | | command |
 | `VALKEY_PASSWORD` | data | Ephemeral store | api | command |
 | `STORAGE_ADMIN_USER`, `STORAGE_ADMIN_PASSWORD` | storage | Creates buckets and users | nobody | by hand |
 | `STORAGE_BACKUP_USER` | storage | Name of the user for backups | jobs | not needed |

@@ -10,7 +10,12 @@ import { once } from "node:events";
 import { serve } from "@hono/node-server";
 import type { DefinitionKind } from "@knit-arcade/api/administration";
 import { createInternalApp } from "@knit-arcade/api/internal-server";
-import { errorEnvelopeSchema, type Permission, PERMISSIONS } from "@knit-arcade/contracts";
+import {
+  errorEnvelopeSchema,
+  type Permission,
+  PERMISSIONS,
+  pictureSchema,
+} from "@knit-arcade/contracts";
 import { createDatabase, type Database } from "@knit-arcade/database";
 import { sql } from "kysely";
 import { pino } from "pino";
@@ -29,9 +34,12 @@ export async function readThings(database: Database): Promise<string[]> {
   return rows.map(({ name }) => name);
 }
 
+const picture = pictureSchema({ maxAlt: 125 });
 const thingSchema = z.strictObject({
   name: z.string().trim().min(1).max(40),
   rarity: z.enum(["common", "rare"]),
+  // The second one is a picture that the platform ships with.
+  picture: z.union([picture, picture.extend({ path: z.literal("items/cap.png") })]).nullish(),
 });
 
 /** A kind of another feature. It stores first and refuses afterwards, so a refusal has something to undo. */
