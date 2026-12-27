@@ -30,7 +30,7 @@ async function publish(id: string, version: number, document: object | null): Pr
   return result.reasons.map(({ field, code }) => `${field} ${code}`);
 }
 
-// [test:tournaments/fr-002-past]
+// [test:tournaments/fr-002-past#1]
 it("Publish at 09:00 a daily tournament that began at 00:00 of the same day", async () => {
   const id = randomUUID();
   platform.clock.moveTo(new Date("2027-01-05T09:00:00.000Z"));
@@ -176,7 +176,7 @@ const prepare = async () => {
   return { id, player, change, release: await platform.holdTournament(id) };
 };
 
-// [test:tournaments/fr-003-race]
+// [test:tournaments/fr-003-race#1]
 describe("The first entry and a change of the end arrive at the same time", () => {
   it("and a window that has begun stays as the player saw it", async () => {
     const { id, player, change, release } = await prepare();

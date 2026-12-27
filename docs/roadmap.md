@@ -12,7 +12,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [005-game-catalog](../specs/005-game-catalog/spec.md) | Published games, page of a game. Replaces the file with manifests | 001, 025 | in progress |
 | [006-game-integration](../specs/006-game-integration/spec.md) | Functions of the protocol, SDK and host for playing, saving, purchases, progress | 005, 022 | designed |
 | [007-game-sessions](../specs/007-game-sessions/spec.md) | Paid sessions from the charge to the settlement or refund | 003, 005, 008, 022 | designed |
-| [008-wallet](../specs/008-wallet/spec.md) | Ledger and balances of both currencies, daily refill | 003 | designed |
+| [008-wallet](../specs/008-wallet/spec.md) | Ledger and balances of both currencies, daily refill | 003 | built |
 | [009-loyalty](../specs/009-loyalty/spec.md) | Stitches for spend and activity | 007, 008, 026 | designed |
 | [010-currency-exchange](../specs/010-currency-exchange/spec.md) | From stitches to beads | 008 | built |
 | [011-progression](../specs/011-progression/spec.md) | XP and levels | 007, 014, 026 | designed |
@@ -25,7 +25,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [018-meteor-rush](../specs/018-meteor-rush/spec.md) | Arcade game with Phaser | 006, 022 | designed |
 | [019-memory-grid](../specs/019-memory-grid/spec.md) | Puzzle with vanilla TypeScript | 006, 022 | in progress |
 | [020-dungeon-run](../specs/020-dungeon-run/spec.md) | Roguelike with PixiJS | 006, 017, 022 | designed |
-| [021-tournaments](../specs/021-tournaments/spec.md) | Daily, weekly and multi-game tournaments | 003, 005, 007, 008 | designed |
+| [021-tournaments](../specs/021-tournaments/spec.md) | Daily, weekly and multi-game tournaments | 003, 005, 007, 008 | built |
 | [022-game-server](../specs/022-game-server/spec.md) | Rules of all games in one process, standalone demo | 001 | designed |
 | [023-content-management](../specs/023-content-management/spec.md) | Payload CMS, roles, audit, commands | 001 | in progress |
 | [024-lobby-content](../specs/024-lobby-content/spec.md) | Lobby, banners, targeting, pages, search engines | 005, 023, 025 | in implementation |

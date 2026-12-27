@@ -93,7 +93,7 @@ const prepare = async () => {
   return { id, players };
 };
 
-// [test:tournaments/fr-017-race]
+// [test:tournaments/fr-017-race#1]
 describe("An administrator cancels while the finalization runs", () => {
   it("and is refused, if the finalization was first", async () => {
     const { id, players } = await prepare();
@@ -131,7 +131,7 @@ describe("An administrator cancels while the finalization runs", () => {
   });
 });
 
-// [test:tournaments/fr-017-deleted]
+// [test:tournaments/fr-017-deleted#1]
 it("A participant deletes the account and the tournament is cancelled", async () => {
   const id = await platform.open();
   const [gone = "", other = ""] = await platform.createEntrants(id, 2);

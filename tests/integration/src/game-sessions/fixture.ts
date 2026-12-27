@@ -41,7 +41,7 @@ interface Answer {
 type Catalog = ReturnType<typeof createCatalog>["catalog"];
 
 /** A real module that takes part in sessions, in place of the stand-ins. */
-export interface JoinedModule extends Pick<GameSessionsOptions, "guard" | "participants"> {
+interface JoinedModule extends Pick<GameSessionsOptions, "guard" | "participants"> {
   readonly routes: ReturnType<NonNullable<WalletSettings["addRoutes"]>>;
 }
 

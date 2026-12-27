@@ -39,6 +39,7 @@ const countKeys = async (key: string) => {
 };
 
 describe("Block, adjustment and cancelling", () => {
+  // [test:content-management/fr-015#1]
   it("work once, with a reason", async () => {
     const endsAt = new Date(platform.now().getTime() + 86_400_000).toISOString();
     const blocked = await command(`/players/${player}/block`, { endsAt });
@@ -73,6 +74,7 @@ describe("Block, adjustment and cancelling", () => {
     ]);
   });
 
+  // [test:content-management/fr-015-twice#1]
   it("have one effect if the same command arrives twice at the same time", async () => {
     const key = randomUUID();
     const answers = await platform.database.transaction().execute(async (tx) => {
@@ -95,6 +97,7 @@ describe("Block, adjustment and cancelling", () => {
     expect(await readEntries()).toHaveLength(1);
   });
 
+  // [test:content-management/fr-015-unavailable#1]
   it("leave no trace if they are not possible for the moment, and succeed later with the same key", async () => {
     const [key, tournament] = [randomUUID(), tournaments.newTournament()];
     tournaments.setAvailable(false);

@@ -1,18 +1,16 @@
+import { tournamentSummarySchema } from "@knit-arcade/contracts";
 import { z } from "zod";
 
-// What the lobby reads of the answer of 021. The complete contract comes to packages/contracts with that feature.
-
-const instant = z.iso.datetime();
-
+/** What the lobby reads of the answer. */
 export const tournamentListSchema = z.object({
   tournaments: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      games: z.array(z.object({ id: z.string(), title: z.string() })),
-      startsAt: instant,
-      endsAt: instant,
-      entryBeads: z.int(),
+    tournamentSummarySchema.pick({
+      id: true,
+      name: true,
+      games: true,
+      startsAt: true,
+      endsAt: true,
+      entryBeads: true,
     }),
   ),
 });

@@ -175,25 +175,16 @@ from the features below. `hasOpenSessions`, `settledSessions` and `sessionsForAd
 
 ## Tags that are still to be set
 
-FR-004, FR-012, FR-015 and FR-020 are built and tested, but the running platform does not have their neighbours yet. Their tags follow, and the
+FR-015 and FR-020 are built and tested, but the running platform does not have their neighbours yet. Their tags follow, and the
 requirement leaves the list in spec.md, as soon as apps/api/src/main.ts passes the real ones:
 
 | Requirement | Waits for |
 |---|---|
-| FR-004 | The `SessionStartGuard` of 021. Until then a start for a tournament is refused with `not_running`. The switch of 023 is connected |
-| FR-012 | The guard of 021, because an extra attempt belongs to the tournament of its session |
-| FR-015 | The participants of 009, 011 and 021. Until then a settlement grants no stitches, XP or tournament score |
+| FR-015 | The participants of 009 and 011. Until then a settlement grants no stitches and no XP. The one of 021 is connected |
 | FR-020 | The stitches and XP of 009 and 011, and the loyalty page of 009, to which the note about provisional stitches leads |
 
 | Tag | Place |
 |---|---|
-| `impl:game-sessions/fr-004` | `start` in apps/api/src/modules/game-sessions/start.ts |
-| `test:game-sessions/fr-004` | "is only started for a player who may act, and for a published game" in tests/integration/src/game-sessions/conditions.test.ts |
-| `test:game-sessions/fr-004-tournament` | "needs an entry, a game of the tournament, …" in the same file |
-| `test:game-sessions/fr-004-finalizing` | "waits for a tournament that is being finalized …" in the same file |
-| `test:game-sessions/fr-004-switch` | "is not started while an administrator has switched them off, …" in the same file |
-| `impl:game-sessions/fr-012` | `readAttempt` in apps/api/src/modules/game-sessions/start.ts |
-| `test:game-sessions/fr-012` | "is a new session with the game, stake and tournament of the ended one, …" in tests/integration/src/game-sessions/extra-attempt.test.ts |
 | `impl:game-sessions/fr-015` | `settle` in apps/api/src/modules/game-sessions/settle.ts |
 | `test:game-sessions/fr-015` | "records the result, pays, and grants stitches, XP and tournament score together" in tests/integration/src/game-sessions/settlement.test.ts |
 | `test:game-sessions/fr-015-blocked` | "does not depend on a block of the account or a withdrawal of the game" in the same file |

@@ -286,11 +286,14 @@ apps/api/src/modules/tournaments/
 ├── finalize.ts                            # final transaction
 ├── return-entries.ts
 ├── cancel.ts
-├── read.ts                                # list and page
+├── read-list.ts                           # list, and the summary of both
+├── read-page.ts
+├── lookups.ts                             # answers for other modules
+├── tables.ts                              # rows and locks
 ├── export.ts
 └── *.test.ts
 packages/contracts/src/tournaments.ts
-packages/database/src/migrations/<next>-create-tournaments.ts
+packages/database/src/migrations/0014-create-tournaments.ts
 apps/web/src/routes/tournaments.index.tsx
 apps/web/src/routes/tournaments.$tournamentId.tsx
 apps/web/src/features/tournaments/

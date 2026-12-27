@@ -45,7 +45,7 @@ beforeEach(() => {
   sources = {
     askForPlayer: () => Promise.resolve(undefined),
     content: () => content("/lobby"),
-    tournaments: undefined,
+    tournaments: () => Promise.resolve({ status: "missing" }),
     games: () => games("/games"),
   };
   vi.spyOn(console, "error").mockImplementation(() => {});

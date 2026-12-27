@@ -81,7 +81,7 @@ describe("A player without an entry, or with another game, starts an attempt", (
   });
 });
 
-// [test:tournaments/fr-006-extra]
+// [test:tournaments/fr-006-extra#1]
 it("Buy an extra attempt one second after the end", async () => {
   const { id, player } = await openWithEntrant();
   await platform.moveToEnd(id, -SECOND);
@@ -95,7 +95,7 @@ it("Buy an extra attempt one second after the end", async () => {
   expect(await askFor(player, { tournamentId: null })).toBe("started");
 });
 
-// [test:tournaments/fr-006-race]
+// [test:tournaments/fr-006-race#1]
 describe("Start an attempt in the instant in which the closing begins", () => {
   it("and the closing waits for one that came first", async () => {
     const { id, player } = await openWithEntrant();
@@ -171,7 +171,7 @@ describe("Settled, abandoned and continued attempts count once each", () => {
   });
 });
 
-// [test:tournaments/fr-007-refund]
+// [test:tournaments/fr-007-refund#1]
 it("Settle 300, refund the second attempt, settle 400", async () => {
   const { id, player } = await openWithEntrant();
   await platform.play(player, id, 300);

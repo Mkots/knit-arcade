@@ -74,7 +74,7 @@ describe("A player with 4 settled paid sessions tries to enter", () => {
   });
 });
 
-// [test:tournaments/fr-004-end]
+// [test:tournaments/fr-004-end#1]
 it("Enter at the exact instant of the end", async () => {
   const id = await platform.schedule();
   const { startsAt, endsAt } = await platform.readPage(id);
@@ -101,7 +101,7 @@ it("Enter at the exact instant of the end", async () => {
   });
 });
 
-// [test:tournaments/fr-004-off]
+// [test:tournaments/fr-004-off#1]
 it("Enter while an administrator has switched entries off", async () => {
   const id = await platform.open();
   const [participant] = await platform.createEntrants(id, 1);
@@ -188,7 +188,7 @@ describe("A player pays the entry and is a participant", () => {
   });
 });
 
-// [test:tournaments/fr-005-tabs]
+// [test:tournaments/fr-005-tabs#1]
 it("Confirm the same entry in two tabs at the same time", async () => {
   const id = await platform.open();
   const player = await platform.createEligible();
@@ -199,7 +199,7 @@ it("Confirm the same entry in two tabs at the same time", async () => {
   expect(await platform.readPage(id)).toMatchObject({ participants: 1, poolBeads: 100 });
 });
 
-// [test:tournaments/fr-020-price]
+// [test:tournaments/fr-020-price#1]
 it("Confirm an entry of 50 after the price was changed to 100", async () => {
   const id = await platform.open();
   const player = await platform.createEligible();

@@ -6,7 +6,7 @@
 
 **Status**: In implementation. Review by a person is open
 
-**Not implemented yet**: FR-004, FR-012, FR-015, FR-020
+**Not implemented yet**: FR-015, FR-020
 
 **Input**: The brief of the owner: players choose a stake, the payout follows from stake and result, continues and extra attempts can be bought, a
 confirmed technical failure is refunded automatically, and guests play the same games without rewards.

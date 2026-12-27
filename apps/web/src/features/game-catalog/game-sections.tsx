@@ -1,4 +1,4 @@
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { gameSectionTexts } from "../../texts/games.ts";
@@ -19,7 +19,9 @@ const PLACES = 10;
 const TOURNAMENTS = 3;
 
 /** The feature behind a section adds its name here, and the section appears. Until then, only pages for tests have it. */
-const OPEN_SECTIONS: ReadonlySet<string> = new Set<"ranking" | "achievements" | "tournaments">();
+const OPEN_SECTIONS: ReadonlySet<string> = new Set<"ranking" | "achievements" | "tournaments">([
+  "tournaments",
+]);
 
 interface GameSectionsProps {
   readonly gameId: string;
@@ -166,7 +168,14 @@ function TournamentList({
     <ul className="flex flex-col gap-2">
       {tournaments.map(({ id, name, endsAt }) => (
         <li key={id}>
-          <span className="font-bold">{name}</span> {texts.ends} <Instant value={endsAt} isEnd />
+          <Link
+            to="/tournaments/$tournamentId"
+            params={{ tournamentId: id }}
+            className="inline-flex min-h-11 items-center font-bold underline"
+          >
+            {name}
+          </Link>{" "}
+          {texts.ends} <Instant value={endsAt} isEnd />
         </li>
       ))}
     </ul>

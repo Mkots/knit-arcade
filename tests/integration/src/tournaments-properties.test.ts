@@ -54,43 +54,46 @@ interface Course {
 
 const ignoreRefusal = (): undefined => undefined;
 
+/** A player leaves for good. An account with an open session cannot be deleted. */
+async function leave({ open, gone }: Course, accountId: string, name: string): Promise<void> {
+  if (gone.has(accountId) || (name === "delete" && open.has(accountId))) return;
+  gone.add(accountId);
+  await (name === "block" ? platform.block(accountId) : platform.deleteAccount(accountId));
+}
+
+/** Plays with a session, or with the one that has begun already. */
+async function play(
+  { id, open }: Course,
+  accountId: string,
+  { name, performance }: { readonly name: string; readonly performance: number },
+): Promise<void> {
+  const begun = open.get(accountId);
+  if (name === "play") {
+    if (begun === undefined) await platform.play(accountId, id, performance).catch(ignoreRefusal);
+    return;
+  }
+  if (name === "begin") {
+    const attempt = await platform.begin(accountId, id).catch(ignoreRefusal);
+    if (attempt !== undefined) open.set(accountId, attempt);
+    return;
+  }
+  if (begun === undefined) return;
+  await (name === "refund" ? begun.server.failure() : begun.server.result({ performance }));
+  open.delete(accountId);
+}
+
 /** What one player does. Whatever is not possible at the moment is refused by the platform, which must not change anything. */
 async function act(
-  { id, open, gone }: Course,
+  course: Course,
   accountId: string,
   { name, performance = 700 }: { readonly name: string; readonly performance?: number },
 ): Promise<void> {
-  const begun = open.get(accountId);
-  if (name === "block" || name === "delete") {
-    // An account with an open session cannot be deleted.
-    if (gone.has(accountId) || (name === "delete" && begun !== undefined)) return;
-    gone.add(accountId);
-    await (name === "block" ? platform.block(accountId) : platform.deleteAccount(accountId));
-    return;
+  if (name === "block" || name === "delete") return leave(course, accountId, name);
+  if (name !== "enter" && name !== "enter twice") {
+    return play(course, accountId, { name, performance });
   }
-  switch (name) {
-    case "enter":
-      await platform.enter(accountId, id);
-      return;
-    case "enter twice":
-      await Promise.all([platform.enter(accountId, id), platform.enter(accountId, id)]);
-      return;
-    case "play":
-      if (begun === undefined) await platform.play(accountId, id, performance).catch(ignoreRefusal);
-      return;
-    case "begin": {
-      const attempt = await platform.begin(accountId, id).catch(ignoreRefusal);
-      if (attempt !== undefined) open.set(accountId, attempt);
-      return;
-    }
-    case "refund":
-      await begun?.server.failure();
-      open.delete(accountId);
-      return;
-    case "settle":
-      await begun?.server.result({ performance });
-      open.delete(accountId);
-  }
+  const tabs = name === "enter" ? 1 : 2;
+  await Promise.all(Array.from({ length: tabs }, () => platform.enter(accountId, course.id)));
 }
 
 async function carryOut(course: Course, step: Operation): Promise<void> {

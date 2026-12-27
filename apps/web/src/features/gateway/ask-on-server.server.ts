@@ -11,6 +11,17 @@ interface ServerQuestion<Schema extends z.ZodType> {
   readonly timeoutMs?: number;
 }
 
+/** The platform answered, but not with a success. */
+export class UnexpectedStatus extends Error {
+  override readonly name = "UnexpectedStatus";
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`The platform answered ${status}`);
+    this.status = status;
+  }
+}
+
 /**
  * Asks the Platform API for the player of the page that is being rendered. A visitor without a session is a guest, about whom nobody has to
  * be asked. Rejects if the platform does not answer.
@@ -36,6 +47,6 @@ export async function askForVisitor<Schema extends z.ZodType>(
     ...readWebConfig(),
     ...(timeoutMs !== undefined && { timeoutMs }),
   });
-  if (!response.ok) throw new Error(`The platform answered ${response.status}`);
+  if (!response.ok) throw new UnexpectedStatus(response.status);
   return schema.parse(await response.json());
 }

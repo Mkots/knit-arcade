@@ -4,9 +4,8 @@
 
 **Tests**: Every requirement whose `Needs:` line lists `test` has a test task. A case is quoted by its name from [scenarios.md](scenarios.md).
 
-**State**: in implementation. The Platform API and the web application are built with stand-ins, and an open task says what it waits for. The stand-ins are in
-`apps/api/src/definition-modules.ts`: `openTournaments` (021) knows no tournament, and `readLevel` (011) answers 1. In
-the web application, `guestSources` in `load-lobby.server.ts` asks for tournaments on pages for tests only.
+**State**: in implementation. The Platform API and the web application are built with stand-ins, and an open task says what it waits for. The stand-in is in
+`apps/api/src/definition-modules.ts`: `readLevel` (011) answers 1.
 
 ## Prerequisites
 
@@ -49,9 +48,9 @@ The proposed decision records that the [plan](plan.md#technical-context) names h
 
 **Goal**: The start page is the lobby with its fixed sections. **Independent test**: open it as a guest and a player on both projects, and reach a game with the keyboard only.
 
-- [ ] T013 [US1] Test "A guest sees banners, tournaments, games and promo tiles in this order, without scripts", test:lobby-content/fr-001, "Without any published banner, the built-in one leads to the games", test:lobby-content/fr-004, and "A visitor moves through the banners with the keyboard and hears the position", also with a single banner, test:lobby-content/fr-007, in tests/e2e/src/lobby.spec.ts (`req:lobby-content/fr-001#1`, `req:lobby-content/fr-004#1`, `req:lobby-content/fr-007#1`) (tag). **Waits for** tournaments and the daily block. The tests exist, and the one of the order has no tag
+- [ ] T013 [US1] Test "A guest sees banners, tournaments, games and promo tiles in this order, without scripts", test:lobby-content/fr-001, "Without any published banner, the built-in one leads to the games", test:lobby-content/fr-004, and "A visitor moves through the banners with the keyboard and hears the position", also with a single banner, test:lobby-content/fr-007, in tests/e2e/src/lobby.spec.ts (`req:lobby-content/fr-001#1`, `req:lobby-content/fr-004#1`, `req:lobby-content/fr-007#1`) (tag). **Waits for** the daily block. The tests exist, and the one of the order has no tag
 - [x] T014 [US1] Test "The picture of a banner answers with 404", test:lobby-content/fr-005-picture, and "A visitor scrolls past a banner, once without and once with reduced motion", also that the text stands still, test:lobby-content/fr-005-motion, in tests/e2e/src/lobby.spec.ts (`req:lobby-content/fr-005#1`)
-- [ ] T015 [US1] Test "Running tournaments come before scheduled ones, at most four", test:lobby-content/fr-009, "No tournament is running or scheduled", test:lobby-content/fr-009-empty, "A tournament ended a minute ago and is still being closed", test:lobby-content/fr-009-closing, and "A player sees quests, calendar and refill of today, and a guest sees no daily block", also that nothing was claimed, test:lobby-content/fr-010, in tests/e2e/src/lobby.spec.ts (`req:lobby-content/fr-009#1`, `req:lobby-content/fr-010#1`) (tag). **Waits for** tournaments, daily quests, daily rewards and wallet
+- [ ] T015 [US1] Test "Running tournaments come before scheduled ones, at most four", test:lobby-content/fr-009, "No tournament is running or scheduled", test:lobby-content/fr-009-empty, "A tournament ended a minute ago and is still being closed", test:lobby-content/fr-009-closing, and "A player sees quests, calendar and refill of today, and a guest sees no daily block", also that nothing was claimed, test:lobby-content/fr-010, in tests/e2e/src/lobby.spec.ts (`req:lobby-content/fr-009#1`, `req:lobby-content/fr-010#1`) (tag). **Waits for** the daily block. The tests of the tournaments are done
 - [ ] T016 [US1] Test "Everything in the lobby is reachable at 320 pixels with the keyboard only" in tests/e2e/src/lobby.spec.ts, test:lobby-content/sc-003 (`req:lobby-content/sc-003#1`) (tag). **Waits for** the daily block. The test exists without its tag
 - [x] T017 [P] [US1] Show the built-in banner in apps/web/src/features/lobby/built-in-banner.tsx (`req:lobby-content/fr-004#1`) (tag)
 - [x] T018 [P] [US1] Show banners as a list that scrolls and snaps, with both pictures, their parallax and controls, in apps/web/src/features/lobby/banners.tsx (`req:lobby-content/fr-007#1`) (tag), as (`req:lobby-content/fr-005#1`) demands
@@ -66,7 +65,7 @@ The proposed decision records that the [plan](plan.md#technical-context) names h
 
 **Goal**: Content appears and disappears without a release. **Independent test**: publish with different conditions, set the clock, and compare visitors.
 
-- [ ] T023 [US2] Test "A banner with an address of another site as its target is refused", test:lobby-content/fr-006, and "The first of six banners leads to a cancelled tournament", test:lobby-content/fr-006-replacement, in tests/integration/src/content.test.ts (`req:lobby-content/fr-006#1`) (tag). **Waits for** tournaments. The tests exist without their tags
+- [x] T023 [US2] Test "A banner with an address of another site as its target is refused", test:lobby-content/fr-006, and "The first of six banners leads to a cancelled tournament", test:lobby-content/fr-006-replacement, in tests/integration/src/content.test.ts (`req:lobby-content/fr-006#1`) (tag).
 - [ ] T024 [US2] Test "A player reaches level 10 while the lobby is open, with a banner for levels 10 to 20", test:lobby-content/fr-002-level, "The only banner leads to a game that was hidden an hour ago", test:lobby-content/fr-004-target, and "Four of five promo tiles are shown, and without any the section is left out", test:lobby-content/fr-008, in tests/e2e/src/lobby.spec.ts (`req:lobby-content/fr-008#1`) (tag), also for (`req:lobby-content/fr-002#1`, `req:lobby-content/fr-004#1`). **Waits for** progression, for the case of the level. The other two are done
 - [x] T025 [P] [US2] Test "A withdrawn banner is gone for a player at the next load and for a guest after 90 seconds at most" with a clock, one request for many visitors and the pause after a failure, in apps/web/src/features/public-content/load-lobby.server.test.ts, test:lobby-content/fr-012 (`req:lobby-content/fr-012#1`) (tag)
 - [x] T026 [US2] Test "A new banner reaches players at the next load and guests within 90 seconds without a restart" in tests/e2e/src/lobby.spec.ts, test:lobby-content/sc-002 (`req:lobby-content/sc-002#1`) (tag)

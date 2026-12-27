@@ -6,6 +6,8 @@ import { LISTED_PATHS } from "./listing.ts";
 interface SitemapSources {
   readonly games: PublicAnswer<GameList>;
   readonly site: PublicAnswer<Site>;
+  /** The identifiers of the scheduled and the running ones. */
+  readonly tournaments: PublicAnswer<readonly string[]>;
 }
 
 interface Entry {
@@ -15,14 +17,18 @@ interface Entry {
 
 /**
  * The addresses of all listed pages, or `undefined` if one of the sources is missing: a list without a part of the pages would say that
- * these are gone. Tournaments (021) bring their pages with their feature.
+ * these are gone.
  */
 // [impl:lobby-content/fr-019#1]
-export function buildSitemap(origin: string, { games, site }: SitemapSources): string | undefined {
-  if (!hasValue(games) || !hasValue(site)) return undefined;
+export function buildSitemap(
+  origin: string,
+  { games, site, tournaments }: SitemapSources,
+): string | undefined {
+  if (!hasValue(games) || !hasValue(site) || !hasValue(tournaments)) return undefined;
   const entries: Entry[] = [
     ...LISTED_PATHS.map((path) => ({ path })),
     ...games.value.games.map(({ id, updatedAt }) => ({ path: `/games/${id}`, updatedAt })),
+    ...tournaments.value.map((id) => ({ path: `/tournaments/${id}` })),
     ...site.value.pages.map(({ slug, updatedAt }) => ({ path: `/pages/${slug}`, updatedAt })),
   ];
   // Identifiers and dates have no character that XML would read as its own.

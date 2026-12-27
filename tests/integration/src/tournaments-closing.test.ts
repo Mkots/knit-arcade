@@ -90,7 +90,7 @@ describe("A tournament ends without an open attempt", () => {
   });
 });
 
-// [test:tournaments/fr-012-late]
+// [test:tournaments/fr-012-late#1]
 it("An attempt charged one second before the end is settled 14 minutes later", async () => {
   const id = await platform.open();
   const [first = "", ...others] = await platform.createEntrants(id, 3);
@@ -193,7 +193,7 @@ describe("The finalization is started twice at the same time", () => {
   });
 });
 
-// [test:tournaments/fr-015-interrupted]
+// [test:tournaments/fr-015-interrupted#1]
 it("The platform stops between the first and the second prize", async () => {
   const { id, players } = await playToEnd([900, 800, 700]);
   const { wallet } = platform.tournamentOptions;
@@ -250,7 +250,7 @@ it("Two ranked participants when the closing is complete", async () => {
   expect(await beadsOf(c)).toBe(1000);
 });
 
-// [test:tournaments/fr-016-block]
+// [test:tournaments/fr-016-block#1]
 it("One of three ranked participants is blocked at the finalization", async () => {
   const { id, players, a } = await playToEnd([900, 800, 700]);
   const before = await Promise.all(players.map(beadsOf));

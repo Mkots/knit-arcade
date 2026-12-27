@@ -60,6 +60,7 @@ export async function startSession(
  * up those of other players.
  */
 // [impl:game-sessions/fr-001#1]
+// [impl:game-sessions/fr-004#1]
 async function start(
   tx: Transaction,
   dependencies: Dependencies,
@@ -138,6 +139,7 @@ function replay(
 }
 
 /** An extra attempt repeats the choice of an earlier session, whose end the player has seen. */
+// [impl:game-sessions/fr-012#1]
 async function readAttempt(
   tx: Transaction,
   accountId: string,

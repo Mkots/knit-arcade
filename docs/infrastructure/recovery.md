@@ -50,6 +50,15 @@ each day. The check never changes anything, and a person decides:
 
 "The daily check of the books is missing" means that the check could not run until 04:00 UTC. It tries again every minute. Its cause is in the log line, mostly a database that does not answer.
 
+## A tournament does not end
+
+A tournament waits for the paid sessions that were charged before its end, for at most 17 minutes. If it is not over after 30 minutes, the API writes "tournament close overdue" as an error with
+`tournamentId` and `waitedMs`, and repeats it every 30 minutes. Players see "Counting the results" until then, and no entry is lost.
+
+1. Look for "tournament close failed" with the same `tournamentId` in the log of the API. `failure` has the cause, and the error tracking has the report. The API tries again every 5 seconds, so nothing has to be started after the cause is gone.
+2. Without such a line, a paid session of the tournament is still open. Look at the reports of the Game Server about it.
+3. If the tournament cannot be saved, an administrator cancels it in the CMS. Every entry is returned.
+
 ## Deleted or damaged data
 
 1. If the damage goes on, stop its cause first, for example with a rollback of the API.

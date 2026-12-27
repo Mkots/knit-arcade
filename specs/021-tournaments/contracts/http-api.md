@@ -3,7 +3,7 @@
 **Sender**: the browser, through the [same-origin gateway](../../003-player-identity/contracts/gateway.md), and the web application while it
 renders. **Receiver**: Platform API. **Version**: 1. **Owner**: 021.
 
-> **State**: designed, not built.
+> **State**: built.
 
 The [shared rules](../../../docs/design/contracts.md#shared-rules) and the
 [error envelope](../../001-engineering-foundation/contracts/http-api.md) apply. Answers have `Cache-Control: private, no-store`. Both reads take the optional
@@ -49,10 +49,11 @@ Answer 200: all fields of Summary, and:
 
 | Field | Rule |
 |---|---|
+| `now` | The time of the platform when it answered. A countdown starts from it, because the clock of a device may be wrong |
 | `cancelReason` | `too_few_participants`, `administrator` or null |
 | `standings` | `{ provisional, places }`, or null while it is scheduled and after it was cancelled. `provisional` is false once it is finalized |
-| `standings.places` | At most 100 of `{ place, player, score, attempts, prizeBeads }`. `player` is `{ nickname, avatar, frame }`, where `avatar` and `frame` are `{ url, width, height, alt }`, or null for a deleted or blocked player in a finalized tournament. `prizeBeads` is null while provisional |
-| `mine` | Null for a guest and without an entry, otherwise `{ enteredAt, paidBeads, returned, score, attempts, place, prizeBeads }`. `place` and `prizeBeads` can be null |
+| `standings.places` | At most 100 of `{ place, player, score, attempts, prizeBeads, isOwn }`. `isOwn` says whether it is the player who asks. `player` is `{ nickname, avatar, frame }`, where `avatar` and `frame` are `{ name, picture }` as in the public profile or null. `player` is null for a deleted or blocked player in a finalized tournament. `prizeBeads` is null while provisional |
+| `mine` | Null for a guest and without an entry, otherwise `{ enteredAt, paidBeads, returned, score, attempts, place, prizeBeads }`. `place` is null without a valid attempt and after it was cancelled. `prizeBeads` is null until it is finalized, and then 0 without a prize |
 | `eligibility` | Null for a guest, otherwise `{ allowed, reason, missingSessions }`. `reason` is one of the error codes below or null |
 
 Standings are at most 5 seconds old. No field contains an account identifier.
