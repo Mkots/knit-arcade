@@ -28,6 +28,10 @@ name = "game-server"
 patterns = ["apps/game-server/**"]
 
 [[boundaries.zones]]
+name = "game-demo"
+patterns = ["apps/game-demo/**"]
+
+[[boundaries.zones]]
 name = "cms"
 patterns = ["apps/cms/**"]
 
@@ -116,6 +120,7 @@ allow = [
   "game-host",
   "game-tickets",
   "game-server",
+  "game-demo",
   "game-module",
   "play-protocol",
   "jobs",
@@ -134,6 +139,11 @@ allow = ["contracts", "database", "error-reports", "game-tickets", "properties"]
 [[boundaries.rules]]
 from = "game-server"
 allow = ["contracts", "error-reports", "game-module", "game-tickets", "play-protocol"]
+
+# A tool for developers. No release contains it.
+[[boundaries.rules]]
+from = "game-demo"
+allow = ["game-host", "game-server"]
 
 [[boundaries.rules]]
 from = "cms"
