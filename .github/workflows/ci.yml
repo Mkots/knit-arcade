@@ -102,7 +102,7 @@ jobs:
         if: ${{ steps.pier.outputs.cache-hit == 'true' }}
       - run: pnpm exec turbo run --continue ${{ matrix.tasks }}
       - run: docker images --format '{{.Repository}}:{{.Tag}}' knit-arcade-pier | xargs docker save | zstd -T0 --stdout > /tmp/pier.tar.zst
-        if: ${{ !cancelled() && steps.pier.outputs.cache-hit == 'false' }}
+        if: ${{ !cancelled() && startsWith(matrix.name, 'infrastructure') && steps.pier.outputs.cache-hit != 'true' }}
       # Also after failed tests, because the gate needs to see them.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
