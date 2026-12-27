@@ -3,9 +3,9 @@ import { Writable } from "node:stream";
 
 import { createApp } from "@knit-arcade/api/app";
 import { hasOpenSessions } from "@knit-arcade/api/game-sessions";
-import { createIdentity } from "@knit-arcade/api/identity";
+import { createIdentity, type Identity } from "@knit-arcade/api/identity";
 import { createLogger } from "@knit-arcade/api/logger";
-import { createOutbox } from "@knit-arcade/api/outbox";
+import { createOutbox, type Outbox } from "@knit-arcade/api/outbox";
 import {
   createWallet,
   createWalletRoutes,
@@ -20,7 +20,7 @@ import { Valkey } from "iovalkey";
 import { sql } from "kysely";
 import { expect } from "vitest";
 
-import { describeCharge } from "../game-sessions/fixture.ts";
+import { describeCharge } from "../game-sessions/charge.ts";
 
 const START = new Date("2027-01-04T18:00:00.000Z");
 const GATEWAY_KEY = "test-gateway-key-".padEnd(32, "x");
@@ -33,10 +33,30 @@ type Work<Result> = (tx: Transaction) => Promise<Result>;
 interface RequestSettings {
   readonly player?: string;
   readonly key?: string;
+  readonly body?: object;
+}
+
+type AppOptions = Parameters<typeof createApp>[0];
+
+interface WalletSettings {
+  readonly names?: SubjectNames;
+  /** The routes of other modules, which work with the same players. */
+  readonly createRoutes?: (parts: PlatformParts) => AppOptions["platform"]["routes"];
+}
+
+/** What other modules get from the composition root. */
+interface PlatformParts {
+  readonly database: Database;
+  readonly clock: ReturnType<typeof createClock>;
+  readonly wallet: ReturnType<typeof createWallet>;
+  readonly accounts: Identity["accounts"];
+  readonly outbox: Outbox;
+  readonly logger: ReturnType<typeof createLogger>;
+  readonly reportError: (error: unknown, id: string) => void;
 }
 
 /** A platform with its own PostgreSQL and a clock that only the test moves. */
-export async function startWallet({ names = {} }: { readonly names?: SubjectNames } = {}) {
+export async function startWallet({ names = {}, createRoutes = () => [] }: WalletSettings = {}) {
   await using stack = new AsyncDisposableStack();
   const postgres = await startPostgres("wallet");
   stack.defer(async () => {
@@ -69,6 +89,9 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
   );
   const wallet = createWallet({ clock, names });
 
+  const outbox = createOutbox({ database, logger, now: clock, payloads: domainEventPayloads });
+  stack.defer(outbox.stop);
+
   // Only the limits of a sign-in would use it, and nobody signs in here.
   const valkey = new Valkey({ lazyConnect: true });
   const identity = createIdentity({
@@ -83,9 +106,11 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
     participants: [wallet.walletParticipant],
     requirePartOpen: () => Promise.resolve(),
     grantEmailBonus: wallet.grantEmailBonus,
-    publish: createOutbox({ database, logger, now: clock, payloads: domainEventPayloads }).publish,
+    publish: outbox.publish,
   });
   stack.defer(identity.stop);
+  const { accounts } = identity;
+  const parts = { database, clock, wallet, accounts, outbox, logger, reportError };
 
   const app = createApp({
     logger,
@@ -111,6 +136,7 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
             identity.accounts.requireActiveAccount(tx, accountId),
           hasOpenSessions,
         }),
+        ...createRoutes(parts),
       ],
     },
   });
@@ -131,15 +157,10 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
   const owned = stack.move();
   return {
     url,
-    database,
     /** Another pool, by default to the same database. */
     connect,
     migrate,
-    clock,
-    wallet,
-    accounts: identity.accounts,
-    logger,
-    reportError,
+    ...parts,
     logs: () => lines.join(""),
     reports,
     /** Stores a paid session that was just charged, as its module does. */
@@ -209,11 +230,19 @@ export async function startWallet({ names = {} }: { readonly names?: SubjectName
           return rows.length;
         })
         .toBeGreaterThanOrEqual(count),
-    request: async (method: string, path: string, { player, key }: RequestSettings = {}) => {
+    request: async (
+      method: string,
+      path: string,
+      { player, key, body: sent }: RequestSettings = {},
+    ) => {
       const headers = new Headers({ "x-gateway-key": GATEWAY_KEY });
       if (player !== undefined) headers.set(PLAYER_HEADER, player);
       if (key !== undefined) headers.set("idempotency-key", key);
-      const response = await app.request(path, { method, headers });
+      const response = await app.request(path, {
+        method,
+        headers,
+        ...(sent !== undefined && { body: JSON.stringify(sent) }),
+      });
       const body: unknown = await response.json();
       return { status: response.status, headers: response.headers, body };
     },

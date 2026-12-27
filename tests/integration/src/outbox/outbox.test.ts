@@ -23,7 +23,7 @@ import {
   describeSettlement,
   lockAccount,
   startTestDatabase,
-} from "../game-sessions/fixture.ts";
+} from "../game-sessions/test-database.ts";
 import { createEffects, payloads, readEffects, recordEffect } from "./effects.ts";
 
 const FATAL_SCORE = 666;
