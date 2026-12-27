@@ -17,6 +17,7 @@ import { calendars } from "./documents/kinds/calendars.ts";
 import { gameCategories } from "./documents/kinds/game-categories.ts";
 import { games } from "./documents/kinds/games.ts";
 import { items } from "./documents/kinds/items.ts";
+import { levelTracks } from "./documents/kinds/level-tracks.ts";
 import { pages } from "./documents/kinds/pages.ts";
 import { promotions } from "./documents/kinds/promotions.ts";
 import { seasons } from "./documents/kinds/seasons.ts";
@@ -39,6 +40,7 @@ export const documentKinds: readonly DocumentKind[] = [
   promotions,
   pages,
   seasons,
+  levelTracks,
   calendars,
   settings,
 ];

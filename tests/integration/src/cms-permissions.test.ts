@@ -344,6 +344,7 @@ it("has no address that does more without a permission than show documents", asy
     "pages",
     "calendars",
     "seasons",
+    "level-tracks",
     "settings",
     "achievements",
     "tournaments",

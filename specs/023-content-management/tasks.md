@@ -182,7 +182,7 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 
 | Requirement | Missing |
 |---|---|
-| FR-012 | The kinds of 011 to 013 and 021, each added by its feature. Items, banners, promo tiles, pages, reward calendars and seasons have their forms |
+| FR-012 | The kinds of 012, 013 and 021, each added by its feature. Items, banners, promo tiles, pages, reward calendars, seasons and level tracks have their forms |
 | FR-015 | `cancelTournament` of 021 |
 | FR-018 | The use of `requirePartOpen` by tournament entries (021). The registration, paid sessions, the shop and the exchange use it |
 | SC-002 | T058 |
