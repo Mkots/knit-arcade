@@ -1,6 +1,8 @@
 export {
+  getMailpitUrls,
   getValkeyUrl,
   migrate,
+  startMailpit,
   startPostgres,
   startProductionValkey,
   startValkey,

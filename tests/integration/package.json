@@ -21,6 +21,7 @@
     "@types/node": "catalog:",
     "@types/ws": "catalog:",
     "fast-check": "catalog:",
+    "iovalkey": "catalog:",
     "kysely": "catalog:",
     "pino": "catalog:",
     "typescript": "catalog:",

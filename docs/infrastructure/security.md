@@ -27,6 +27,7 @@ panel.
 | `VALKEY_PASSWORD` | data | Ephemeral store | api | command |
 | `TICKET_PRIVATE_KEY` | data | Signs the tickets for the Game Server | api | not yet |
 | `GAME_SERVER_CREDENTIAL` | data | Proves the Game Server to the API | api | command |
+| `GATEWAY_KEY` | data | Lets the web application pass requests on to the API | api, web | command |
 | `STORAGE_ADMIN_USER`, `STORAGE_ADMIN_PASSWORD` | storage | Creates buckets and users | nobody | by hand |
 | `STORAGE_BACKUP_USER` | storage | Name of the user for backups | jobs | not needed |
 | `STORAGE_BACKUP_PASSWORD` | storage | Writes backups, reads assets | jobs | command |

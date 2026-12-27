@@ -5,6 +5,7 @@ import type { Database } from "./connection.ts";
 import * as createPlatformSchema from "./migrations/0001-create-platform-schema.ts";
 import * as createOutbox from "./migrations/0002-create-outbox.ts";
 import * as createGameSessions from "./migrations/0003-create-game-sessions.ts";
+import * as createIdentity from "./migrations/0004-create-identity.ts";
 
 /** A change of the schema. */
 export interface SchemaChange extends Migration {
@@ -17,6 +18,7 @@ const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
   "0001-create-platform-schema": createPlatformSchema,
   "0002-create-outbox": createOutbox,
   "0003-create-game-sessions": createGameSessions,
+  "0004-create-identity": createIdentity,
 };
 
 /**

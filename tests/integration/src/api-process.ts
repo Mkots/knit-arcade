@@ -37,6 +37,7 @@ export async function startApi(
       TICKET_KEY_ID: "test",
       GAME_SERVER_CREDENTIAL: randomUUID(),
       WEB_ORIGIN: "http://localhost:3000",
+      GATEWAY_KEY: randomUUID(),
     },
     stdio: ["ignore", "pipe", "inherit"],
   });

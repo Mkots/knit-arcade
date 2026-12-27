@@ -98,7 +98,7 @@ describe("The toolchain", () => {
       .object({ services: z.record(z.string(), z.object({ image: z.string() })) })
       .parse(parse(await read("compose.yaml")));
     for (const [name, { image }] of Object.entries(services)) {
-      expect(image, name).toMatch(/:\d+\.\d+(\.\d+)?-alpine$/);
+      expect(image, name).toMatch(/:(\d+\.\d+(\.\d+)?-alpine|v\d+\.\d+\.\d+)$/);
     }
   });
 });
