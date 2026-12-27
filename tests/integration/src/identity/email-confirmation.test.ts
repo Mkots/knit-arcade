@@ -61,7 +61,6 @@ async function registerWithLink() {
   return { ...player, link };
 }
 
-// [test:player-identity/fr-012#1]
 describe("The link for confirmation", () => {
   it("confirms the address on another device without a sign-in, and says so when it is repeated", async () => {
     const { link, token } = await registerWithLink();
@@ -126,7 +125,6 @@ describe("The link for confirmation", () => {
   });
 });
 
-// [test:player-identity/fr-013#1]
 describe("The bonus for a confirmed address", () => {
   it("is granted once by two simultaneous confirmations", async () => {
     const { email, link } = await registerWithLink();

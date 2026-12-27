@@ -121,7 +121,6 @@ async function createHistory() {
   return { ...player, accountId, pending, nickname: await readNickname(token) };
 }
 
-// [test:player-identity/fr-017#1]
 describe("A deletion", () => {
   it("with the password takes effect at once in all browsers", async () => {
     const { email, token } = await registerPlayer(platform);
@@ -188,7 +187,6 @@ describe("A deletion", () => {
   });
 });
 
-// [test:player-identity/fr-017-race#1]
 it("never lets a deletion and the start of a paid session both succeed", async () => {
   const outcomes: string[] = [];
   for (let round = 0; round < 4; round += 1) {
@@ -204,7 +202,6 @@ it("never lets a deletion and the start of a paid session both succeed", async (
   for (const outcome of outcomes) expect(["204,401", "409,201"]).toContain(outcome);
 });
 
-// [test:player-identity/fr-018#1]
 describe("After a deletion", () => {
   it("only records of value remain, and the address is free", async () => {
     const { email, token, accountId, nickname } = await createHistory();

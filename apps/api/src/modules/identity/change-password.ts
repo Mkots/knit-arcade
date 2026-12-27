@@ -9,7 +9,6 @@ import { findBrokenRule } from "./password-rules.ts";
 import { replacePassword } from "./replace-password.ts";
 
 /** Replaces the password of a player, who stays signed in only here. */
-// [impl:player-identity/fr-011#1]
 export async function changePassword(
   dependencies: Dependencies,
   player: Player,

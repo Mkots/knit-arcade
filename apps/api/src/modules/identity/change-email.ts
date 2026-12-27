@@ -19,7 +19,6 @@ import { refuseFields } from "./fields.ts";
 import { requireAccount } from "./open-session.ts";
 
 /** Asks for a new address. It takes effect when the link that is sent to it was confirmed, and the old address is told now. */
-// [impl:player-identity/fr-014#1]
 export async function requestEmailChange(
   dependencies: Dependencies,
   player: Player,

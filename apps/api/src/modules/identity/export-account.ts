@@ -14,7 +14,6 @@ interface ExportFile {
 }
 
 /** Collects what all modules know about a player, as of one moment. Without the data of one of them, there is no file. */
-// [impl:player-identity/fr-016#1]
 export async function exportAccount(
   { database, clock, limits, participants, logger, reportError }: Dependencies,
   { accountId }: Player,

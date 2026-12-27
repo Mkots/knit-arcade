@@ -62,7 +62,6 @@ afterAll(async () => {
 const exportAccount = (token: string | undefined) =>
   platform.send("POST", "/v1/account/export", { token });
 
-// [test:player-identity/fr-016#1]
 describe("An export", () => {
   it("has the data of all modules in one file, and no secret", async () => {
     const { email } = await registerPlayer(platform);
@@ -147,7 +146,6 @@ describe("An export", () => {
   });
 });
 
-// [test:player-identity/fr-016-incomplete#1]
 it("fails as a whole if one module cannot deliver its data", async () => {
   const { email, token } = await registerPlayer(platform);
   const failures: (typeof deliver)[] = [

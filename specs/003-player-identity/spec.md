@@ -6,7 +6,7 @@
 
 **Status**: In implementation. Review by a person is open
 
-**Not implemented yet**: FR-001, FR-010, FR-011, FR-012, FR-013, FR-014, FR-016, FR-017, FR-018, FR-019, FR-020, SC-002
+**Not implemented yet**: FR-001, FR-010, FR-011, FR-012, FR-013, FR-014, FR-016, FR-017, FR-018, FR-019, SC-002
 
 **Input**: The brief of the owner: accounts with an email address and a password only, a generated nickname, recovery, voluntary
 confirmation of the address with a bonus, change of address and password, export and deletion.

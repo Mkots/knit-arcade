@@ -31,7 +31,6 @@ export async function requestReset(
 }
 
 /** Sets a new password with a link. Of several requests with one link, the first one wins. */
-// [impl:player-identity/fr-010#1]
 export async function resetPassword(
   { database, clock, passwords }: Dependencies,
   { token, newPassword }: { readonly token: string; readonly newPassword: string },

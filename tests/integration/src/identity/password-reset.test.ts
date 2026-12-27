@@ -59,7 +59,6 @@ const isQueueEmpty = async () => {
   return rows.length === 0;
 };
 
-// [test:player-identity/fr-010#1]
 describe("A reset of the password", () => {
   it("with a link ends all sessions and signs nobody in", async () => {
     const { email, token: session } = await registerPlayer(platform);
@@ -194,7 +193,6 @@ describe("A reset of the password", () => {
   });
 });
 
-// [test:player-identity/fr-010-race#1]
 it("sets one password when two requests use one link at the same instant", async () => {
   const { email } = await registerPlayer(platform);
   await waitForMessage(mailbox, email);
