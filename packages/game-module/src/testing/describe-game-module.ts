@@ -168,13 +168,16 @@ function* run<State, Command, View>(
   const stepMs = module.tickRate === undefined ? WAITING_MS : 1000 / module.tickRate;
   let moment: Moment<State> = { state: pass(module.create({ seed })) };
   let elapsedMs = 0;
+  const isOver = () => statusSchema.parse(module.status(moment.state)).kind !== "running";
   yield moment;
+  if (isOver()) return;
   for (const event of events) {
-    if (statusSchema.parse(module.status(moment.state)).kind !== "running") return;
     if (event === "time") elapsedMs += stepMs;
     const { state, ...rest } = play(module, moment.state, event, elapsedMs);
     moment = { state: pass(state), ...rest };
     yield moment;
+    // Before the next event is asked for, since nobody can decide anything in a game that is over.
+    if (isOver()) return;
   }
 }
 

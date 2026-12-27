@@ -68,8 +68,8 @@ function sum(values: readonly number[]): number {
 }
 
 /** The names of the rules that a module breaks. */
-async function findBrokenRules(module: Dice): Promise<string[]> {
-  const rules = listRules(module, player);
+async function findBrokenRules(module: Dice, played = player): Promise<string[]> {
+  const rules = listRules(module, played);
   const broken: string[] = [];
   for (const { name, check } of rules) {
     // One after the other, because a check watches what everything else in the process uses.
@@ -176,4 +176,15 @@ it("finds a module whose rate does not divide a second", async () => {
   expect(await findBrokenRules({ ...dice, tickRate: 3 })).toContain(
     "says who it is, and how its time passes",
   );
+});
+
+it("asks the player for no command after the game is over", async () => {
+  const strict = {
+    ...player,
+    play: ({ dice: rolled, lives }: View): Command => {
+      if (sum(rolled) >= 20 || lives === 0) throw new Error("The game is over");
+      return { kind: "roll" };
+    },
+  };
+  expect(await findBrokenRules(dice, strict)).toEqual([]);
 });
