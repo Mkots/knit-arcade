@@ -22,7 +22,7 @@ test("The connection of a paid attempt returns after 20 seconds", async ({ page 
   await expect(cardOf(game, 11)).toBeDisabled();
   await cardOf(game, 16).focus();
   await page.keyboard.press("Enter");
-  expect(host.selections()).toEqual([]);
+  expect(host.commands()).toEqual([]);
 
   // A selection from before the loss was handled in the meantime.
   await host.emit("play.resumed", {});
@@ -30,7 +30,7 @@ test("The connection of a paid attempt returns after 20 seconds", async ({ page 
   await expect(game.getByText("The connection is interrupted", { exact: true })).toBeHidden();
   await expect(cardOf(game, 6)).toHaveAccessibleName("Row 2, column 2: Hat, open");
   await cardOf(game, 11).click();
-  await expect.poll(host.selections).toEqual([{ kind: "open", card: 11 }]);
+  await expect.poll(host.commands).toEqual([{ kind: "open", card: 11 }]);
 });
 
 // [test:memory-grid/fr-020-demo#1]

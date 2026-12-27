@@ -1,0 +1,28 @@
+{
+  "name": "@knit-arcade/dungeon-run",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vite preview",
+    "demo": "node ../../apps/game-demo/src/main.ts dungeon-run",
+    "typecheck": "tsc",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@knit-arcade/dungeon-run-server": "workspace:*",
+    "@knit-arcade/game-sdk": "workspace:*",
+    "pixi.js": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@mkots/specknit-vitest": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
