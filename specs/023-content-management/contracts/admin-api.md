@@ -3,7 +3,7 @@
 How administrators act on players, tournaments and switches, and read histories. The requirements are in the
 [specification](../spec.md). The schemas are in `packages/contracts/src/admin-api.ts`.
 
-> **State**: built. the cancelling of a tournament answers 503 until 021 is connected, and `level` is left out until 011 is.
+> **State**: built. The cancelling of a tournament answers 503 until 021 is connected, and `level` is left out until 011 is.
 
 | | |
 |---|---|

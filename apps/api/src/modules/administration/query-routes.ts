@@ -92,6 +92,7 @@ export function addQueryRoutes(
   });
 }
 
+// [impl:content-management/fr-017#1]
 function addHistoryRoutes(
   routes: Hono<AdministrationEnvironment>,
   { database, clock, operations }: CommandOptions,

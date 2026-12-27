@@ -185,9 +185,8 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 | FR-012 | The kinds of 011 to 014, 021, 024 and 026, each added by its feature. Items have their form |
 | FR-015 | `cancelTournament` of 021 |
 | FR-016 | `levelOf` of 011 |
-| FR-017 | `sessionsForAdmin` of 007 |
-| FR-018 | The use of `requirePartOpen` by paid sessions (007) and tournament entries (021). The registration, the shop and the exchange use it |
-| SC-002 | An arcade with paid sessions (007), and T058 |
+| FR-018 | The use of `requirePartOpen` by tournament entries (021). The registration, paid sessions, the shop and the exchange use it |
+| SC-002 | T058 |
 
 | Tag | Place |
 |---|---|
@@ -201,9 +200,6 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 | `test:content-management/fr-015-confirm` | "A command names its target and effect and is confirmed without a mouse" in tests/e2e/src/cms/players.spec.ts |
 | `impl:content-management/fr-016` | `findPlayer` in apps/api/src/modules/administration/players.ts |
 | `test:content-management/fr-016` | "is found by each exact value, …" in tests/integration/src/admin-queries.test.ts |
-| `impl:content-management/fr-017` | `addHistoryRoutes` in apps/api/src/modules/administration/query-routes.ts |
-| `test:content-management/fr-017` | "appear 50 at a time, and a player without any gets an empty list" in tests/integration/src/admin-queries.test.ts |
-| `test:content-management/fr-017-border` | "have both movements of an exchange at the border of a page" in tests/integration/src/admin-queries.test.ts |
 | `impl:content-management/fr-018` | `requirePartOpen` in apps/api/src/modules/administration/switches.ts |
 | `test:content-management/fr-018` | "%s refuses new actions as soon as it is off, without a charge" in tests/integration/src/switches.test.ts |
 | `test:content-management/fr-018-running` | "lets a paid session that began before end with its payout" in tests/integration/src/switches.test.ts |
