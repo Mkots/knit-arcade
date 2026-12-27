@@ -75,6 +75,21 @@ apps/api/src/modules/<capability>/
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `health` is the only module today.
 
+## The frame of the pages
+
+The root route of the web application renders `AppShell` once around every page: header, navigation, `<main>`, notices and the message about a lost
+connection. A page only renders its content, with one `<h1>`.
+
+| Part | Where |
+|---|---|
+| Layout, navigation, notices, sections with their states, buttons for actions | `apps/web/src/features/app-shell` |
+| Choices of the visitor, in one cookie. The server never reads it, so a page is the same for every guest | `apps/web/src/features/preferences` |
+| Language of the address, typed texts, formats of numbers and times | `apps/web/src/features/language`, `apps/web/src/texts` |
+| Themes and parts without texts and data | `packages/ui` |
+
+A destination whose feature does not exist yet has a page that says so. With `WEB_TEST_PAGES=true`, `/test/parts` shows every shared part, and `/en-XA`
+shows the pages in a language that marks each text. Both are refused in production. The design is in [the plan of the feature](../../specs/025-app-shell/plan.md).
+
 ## Games
 
 [The life of a frame](../../specs/001-engineering-foundation/contracts/game-protocol.md) is: create, handshake, connected, closed. The
@@ -86,7 +101,8 @@ message.
 
 ## Designed and not built
 
-The features 003 to 026 and 028 have specifications, plans and tasks, and no code. They change this picture as follows:
+The features 003 to 024, 026 and 028 have specifications, plans and tasks, and no code. Feature 025 is built except for the account area, the notice of the operator
+and its contact address. They change this picture as follows:
 
 | Today | Designed | Record, proposed |
 |---|---|---|

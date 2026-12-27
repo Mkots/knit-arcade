@@ -46,6 +46,12 @@ A new variable goes into the schema of the application, `.env.example`, and `glo
 ## Interfaces
 
 - Native elements first: a button is a `<button>`, a status is an `<output>`.
-- Colors come from the theme in `packages/ui`, whose pairs have a contrast of at least 4.5:1.
+- Colors, sizes of text, radius and shadow come from the theme in `packages/ui`. Its pairs of text and background have a contrast of at least 4.5:1, and
+  text on an accent is `wool`. Give a new color for both themes, and add its pairs to `theme.test.ts`.
+- Every text is in `apps/web/src/texts`, one file for each area, and is read with `useTexts()`. A text with values is a function. Numbers and times come from
+  `formatsFor()` and `<Instant>`. Parts in `packages/ui` get their texts as properties.
+- A part of a page that loads something is a `Section`. An action for the backend has an `ActionButton`, and tells its result with `useNotices()`.
+- A control has a target of at least 44 by 44 pixels (`min-h-11 min-w-11`).
+- Animate only `transform` and `opacity`, for 150 to 300 milliseconds.
 - A component moves to `packages/ui` when a second feature needs it. It gets a story there.
 - TanStack Query owns server state. Local React state comes next. Zustand is for client state that distant components share.
