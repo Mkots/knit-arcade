@@ -60,7 +60,7 @@ Quests (013), achievements (012), rankings (016), the profile (004) and the clos
 - [x] T020 [P] [US2] Write the default track with the items of the shop in apps/api/src/modules/progression/default-track.ts (`req:progression/fr-016#1`)
 - [x] T021 [US2] Build and grant the bundle of a level in apps/api/src/modules/progression/level-rewards.ts (`req:progression/fr-009#1`, `req:progression/fr-010#1`) (tag)
 - [x] T022 [US2] Grant every level between the XP before and after, in the transaction of the caller, in apps/api/src/modules/progression/award-xp.ts, and name them in the answer of apps/api/src/modules/progression/settlement.ts (depends on T011, T012) (`req:progression/fr-011#1`, `req:progression/fr-012#1`, `req:progression/fr-013#1`) (tag)
-- [x] T023 [US2] Offer `levelOf` to other modules in apps/api/src/modules/progression/season-xp.ts (`req:progression/fr-008#1`). `seasonXp` and `seasonXpPlace` come with 016, and the standings for the closing with stage B of 026, because nothing calls them before
+- [x] T023 [US2] Offer `levelOf` to other modules in apps/api/src/modules/progression/season-xp.ts (`req:progression/fr-008#1`). `seasonXp` and `seasonXpPlace` came with 016, and the standings for the closing with stage B of 026, because nothing calls them before
 
 ## Phase 5: User Story 3 - See the progress (P1)
 

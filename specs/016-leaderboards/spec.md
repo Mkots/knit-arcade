@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: a global ranking of the players by the XP of the season, and a ranking on the page of each game.
 

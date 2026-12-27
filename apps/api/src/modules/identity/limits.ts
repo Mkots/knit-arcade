@@ -103,6 +103,8 @@ export function createLimits({ valkey, clock, logger }: LimitsOptions): Limits {
   };
 }
 
+const TIMEOUT_MS = 200;
+
 /** One step, so that parallel attempts cannot pass a limit together. */
 const ADD = `
 redis.call("zremrangebyscore", KEYS[1], "-inf", ARGV[1] - ARGV[2])
@@ -116,11 +118,14 @@ return false`;
 function createSharedCounter(valkey: Valkey): Counter {
   return {
     add: async (key, id, { attempts, windowMs }, now) => {
-      const oldest = await withinTime(valkey.eval(ADD, 1, key, now, windowMs, attempts, id));
+      const oldest = await withinTime(
+        valkey.eval(ADD, 1, key, now, windowMs, attempts, id),
+        TIMEOUT_MS,
+      );
       return oldest === null ? undefined : Number(oldest) + windowMs;
     },
     remove: async (key, id) => {
-      await withinTime(valkey.zrem(key, id));
+      await withinTime(valkey.zrem(key, id), TIMEOUT_MS);
     },
   };
 }

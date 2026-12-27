@@ -25,7 +25,7 @@ export const levelOf = async (
   seasonId: string,
 ): Promise<number> => levelForXp(await readSeasonXp(tx, accountId, seasonId));
 
-export interface SeasonXp {
+interface SeasonXp {
   readonly accountId: string;
   readonly xp: number;
   /** When the present XP were reached. */

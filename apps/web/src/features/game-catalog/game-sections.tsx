@@ -1,16 +1,17 @@
-import { useRouter } from "@tanstack/react-router";
+import { gameRankingSchema } from "@knit-arcade/contracts";
+import { Link, useRouter } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { gameSectionTexts } from "../../texts/games.ts";
 import { formatsFor } from "../language/formats.ts";
 import { Instant } from "../language/instant.tsx";
 import { useLanguage, useTexts } from "../language/texts.ts";
+import { GamePlaces } from "../leaderboards/game-ranking.tsx";
+import { REFRESH_MS } from "../leaderboards/ranking-queries.ts";
 import { GameSection } from "./game-section.tsx";
 import {
   type Achievement,
   achievementsSchema,
-  type Ranking,
-  rankingSchema,
   type Tournament,
   tournamentsSchema,
 } from "./section-answers.ts";
@@ -19,7 +20,9 @@ const PLACES = 10;
 const TOURNAMENTS = 3;
 
 /** The feature behind a section adds its name here, and the section appears. Until then, only pages for tests have it. */
-const OPEN_SECTIONS: ReadonlySet<string> = new Set<"ranking" | "achievements" | "tournaments">();
+const OPEN_SECTIONS: ReadonlySet<string> = new Set<"ranking" | "achievements" | "tournaments">([
+  "ranking",
+]);
 
 interface GameSectionsProps {
   readonly gameId: string;
@@ -44,34 +47,23 @@ function RankingSection({ gameId }: GameSectionsProps): ReactElement {
       title={texts.ranking}
       path={`/leaderboards/games/${gameId}`}
       question={{ limit: String(PLACES) }}
-      schema={rankingSchema}
-      lines={PLACES}
-      isEmpty={({ entries }) => entries.length === 0}
-      empty={{ text: texts.noScores }}
+      schema={gameRankingSchema}
+      lines={PLACES * 2}
+      refreshEvery={REFRESH_MS}
     >
-      {({ entries }) => <RankingList entries={entries.slice(0, PLACES)} />}
+      {(ranking) => (
+        <>
+          <GamePlaces ranking={ranking} />
+          <Link
+            to="/rankings"
+            search={{ game: gameId }}
+            className="inline-flex min-h-11 items-center self-start underline"
+          >
+            {texts.wholeRanking}
+          </Link>
+        </>
+      )}
     </GameSection>
-  );
-}
-
-function RankingList({ entries }: Ranking): ReactElement {
-  const texts = useTexts(gameSectionTexts);
-  const { number } = formatsFor(useLanguage());
-  return (
-    <ol className="flex max-w-lg flex-col gap-1">
-      {entries.map(({ place, player, score, isOwn }) => (
-        <li
-          key={place}
-          className={`flex flex-wrap justify-between gap-x-4 ${isOwn ? "font-bold" : ""}`}
-        >
-          <span>
-            {`${number(place)}. ${player?.nickname ?? texts.formerPlayer}`}
-            {isOwn && ` (${texts.you})`}
-          </span>
-          <span>{number(score)}</span>
-        </li>
-      ))}
-    </ol>
   );
 }
 

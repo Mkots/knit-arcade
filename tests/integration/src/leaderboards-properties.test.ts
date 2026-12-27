@@ -19,7 +19,7 @@ beforeAll(async () => {
 afterAll(() => platform[Symbol.asyncDispose]());
 
 const player = nat(PLAYERS - 1);
-const step = oneof(
+const stepArbitrary = oneof(
   // Few amounts and few instants, so that many players are equal.
   {
     weight: 6,
@@ -35,7 +35,7 @@ const step = oneof(
   { weight: 1, arbitrary: record({ kind: constantFrom("lift" as const), player }) },
   { weight: 1, arbitrary: record({ kind: constantFrom("lose" as const, "keep" as const) }) },
 );
-type Step = Parameters<Parameters<typeof step.map>[0]>[0];
+type Step = Parameters<Parameters<typeof stepArbitrary.map>[0]>[0];
 
 const consumer = () => {
   const found = platform.leaderboards.consumers.find(({ name }) => name === "leaderboards.season");
@@ -63,52 +63,58 @@ interface Player {
   isBlocked: boolean;
 }
 
+type PlayerStep = Extract<Step, { readonly player: number }>;
+
+/** Changes a player in the lasting data, and in what the test expects. */
+async function change(step: PlayerStep, id: string, state: Player): Promise<void> {
+  switch (step.kind) {
+    case "award":
+      platform.clock.moveBy(step.later);
+      state.xp += step.xp;
+      state.reachedAt = platform.clock().getTime();
+      await storeXp(id, state.xp);
+      break;
+    case "block":
+      state.isBlocked = true;
+      await platform.blockUntil(id, null);
+      return;
+    case "lift":
+      state.isBlocked = false;
+      await platform.database
+        .deleteFrom("platform.account_block")
+        .where("account_id", "=", id)
+        .execute();
+      return;
+    case "report":
+  }
+  await report(id);
+}
+
+async function storeXp(accountId: string, xp: number): Promise<void> {
+  const reached = { xp, xp_reached_at: platform.clock() };
+  await platform.database
+    .insertInto("platform.season_progress")
+    .values({ account_id: accountId, season_id: "2027-01", ...reached })
+    .onConflict((conflict) => conflict.columns(["account_id", "season_id"]).doUpdateSet(reached))
+    .execute();
+}
+
 async function play(steps: readonly Step[], players: readonly string[]): Promise<void> {
   const known = new Map<string, Player>(
     players.map((id) => [id, { xp: 0, reachedAt: 0, isBlocked: false }]),
   );
-  for (const each of steps) {
-    /* oxlint-disable no-await-in-loop -- one step after the other */
-    if (!("player" in each)) {
-      await (each.kind === "keep" ? platform.leaderboards.keepOnce() : platform.lose());
-    } else {
-      const id = players[each.player] ?? "";
+  /* oxlint-disable no-await-in-loop -- one step after the other */
+  for (const step of steps) {
+    if (step.kind === "keep") await platform.leaderboards.keepOnce();
+    else if (step.kind === "lose") await platform.lose();
+    else if ("player" in step) {
+      const id = players[step.player] ?? "";
       const state = known.get(id);
       if (state === undefined) throw new Error("Nobody has this number");
-      if (each.kind === "award") {
-        platform.clock.moveBy(each.later);
-        await platform.database
-          .insertInto("platform.season_progress")
-          .values({
-            account_id: id,
-            season_id: platform.clock().toISOString().slice(0, 7),
-            xp: each.xp,
-            xp_reached_at: platform.clock(),
-          })
-          .onConflict((conflict) =>
-            conflict.columns(["account_id", "season_id"]).doUpdateSet({
-              xp: state.xp + each.xp,
-              xp_reached_at: platform.clock(),
-            }),
-          )
-          .execute();
-        state.xp += each.xp;
-        state.reachedAt = platform.clock().getTime();
-        await report(id);
-      } else if (each.kind === "report") await report(id);
-      else if (each.kind === "block") {
-        await platform.blockUntil(id, null);
-        state.isBlocked = true;
-      } else {
-        await platform.database
-          .deleteFrom("platform.account_block")
-          .where("account_id", "=", id)
-          .execute();
-        state.isBlocked = false;
-      }
+      await change(step, id, state);
     }
-    /* oxlint-enable no-await-in-loop */
   }
+  /* oxlint-enable no-await-in-loop */
 
   const expected = [...known]
     .filter(([, { xp, isBlocked }]) => xp > 0 && !isBlocked)
@@ -130,7 +136,7 @@ it(
   { timeout: 900_000 },
   async () => {
     const options = {
-      arbitrary: array(step, { minLength: 1, maxLength: 20, size: "max" }),
+      arbitrary: array(stepArbitrary, { minLength: 1, maxLength: 20, size: "max" }),
       cases: SEQUENCES,
       instant: platform.clock(),
     };

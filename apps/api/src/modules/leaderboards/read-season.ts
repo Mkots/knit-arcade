@@ -12,7 +12,7 @@ import { findPlayers, readPlaces, type ShownPlayers } from "./shown-players.ts";
 /** The players on each side of the own place. */
 const NEIGHBOURS = 2;
 
-export interface SeasonQuestion {
+interface SeasonQuestion {
   /** Without it, the running season. */
   readonly seasonId: string | undefined;
   /** Nobody for a guest. */

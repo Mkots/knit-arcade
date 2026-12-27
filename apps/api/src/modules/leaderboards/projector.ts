@@ -13,6 +13,8 @@ import { createRankingStore, type Generation } from "./ranking-store.ts";
 const RUN_EVERY_MS = 500;
 /** Every fourth run also looks for blocks and seasons, and builds what is missing. */
 const LOOK_EVERY_RUNS = 4;
+/** PostgreSQL answers a reader that would wait longer. */
+const READ_TIMEOUT_MS = 200;
 const RENEW_AFTER_MS = 60 * 60 * 1000;
 
 type Store = ReturnType<typeof createRankingStore>;
@@ -207,7 +209,7 @@ export function createProjector({
       const current = seasons.get(seasonId)?.current;
       if (current === undefined) return undefined;
       try {
-        const ranking = await withinTime(store.read(current, question));
+        const ranking = await withinTime(store.read(current, question), READ_TIMEOUT_MS);
         if (ranking === undefined) forget(seasonId, current);
         return ranking;
       } catch {

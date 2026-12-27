@@ -9,7 +9,7 @@ type FillOptions = Pick<
   "database" | "clock" | "logger" | "accounts" | "settledSessions"
 >;
 
-export interface ScoreFill {
+interface ScoreFill {
   readonly start: () => void;
   readonly stop: () => Promise<void>;
 }

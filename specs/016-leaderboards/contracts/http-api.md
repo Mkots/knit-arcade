@@ -20,14 +20,14 @@ Both requests take the shared optional parameter `locale`. It only decides the l
 | `entries` | list, up to 100 | Places from 1 without gaps |
 | `own` | object or null | Null for a guest |
 | `own.place` | integer or null | Null without a place |
-| `own.neighbours` | list, up to 5 | The own entry with up to 2 before and 2 after it. Empty without a place, for a place up to 100, and in a `final` season, where the list has only the own entry |
+| `own.neighbours` | list, up to 5 | The own entry with up to 2 before and 2 after it. Empty without a place and for a place up to 100. In a `final` season, a place behind 100 has only the own entry |
 
 An entry:
 
 | Field | Type | Rule |
 |---|---|---|
 | `place` | integer | At least 1 |
-| `player` | object or null | `nickname`, `avatar`, `frame`. Both pictures have the shared form `{ url, width, height, alt }`. Null for a former player, only in a `final` season |
+| `player` | object or null | `nickname`, `avatar`, `frame`. Both of these are null, or have a `name` and a `picture` with the shared form `{ url, width, height, alt }`, as in the profile of 004. `player` is null for a former player, only in a `final` season |
 | `level`, `xp` | integer or null | Null together with `player` |
 | `isOwn` | boolean | True for the entry of the reader |
 
@@ -51,7 +51,6 @@ Always the current season.
 |---|---|
 | 400 `invalid_request` | `limit` is out of range |
 | 404 `not_found` | The season is malformed, in the future or before the platform. The game is unknown or not offered |
-| 429 `rate_limited` | Too many requests |
 | 503 `unavailable` | The lasting data cannot be read |
 
 A failure of the ephemeral store is no error of these requests. The caller waits 5 seconds, the section on the page of a game 10 seconds, as [game-catalog](../../005-game-catalog/spec.md) demands in FR-016. Reading has no effect and may be repeated.
@@ -69,8 +68,8 @@ GET /v1/leaderboards/season?season=2027-01
     {
       "place": 1,
       "player": { "nickname": "MossyOtter4821", 
-        "avatar": { "url": "https://assets.example/a1.webp", "width": 512, "height": 512, "alt": "A knitted fox with button eyes" },
-        "frame": { "url": "https://assets.example/f1.webp", "width": 512, "height": 512, "alt": "A plain knitted border" } },
+        "avatar": { "name": "Button Fox", "picture": { "url": "https://assets.example/a1.webp", "width": 512, "height": 512, "alt": "A knitted fox with button eyes" } },
+        "frame": { "name": "Plain Hem", "picture": { "url": "https://assets.example/f1.webp", "width": 512, "height": 512, "alt": "A plain knitted border" } } },
       "level": 19, "xp": 12000, "isOwn": false
     }
   ],

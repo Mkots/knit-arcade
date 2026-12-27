@@ -7,7 +7,7 @@ const json =
   (route) =>
     route.fulfill({ json: body });
 
-/** The features behind these paths do not exist yet, so a test answers in their place, by their contracts. */
+/** A test answers in the place of the features behind these paths, by their contracts. Achievements and tournaments do not exist yet. */
 async function answer(page: Page, path: string, respond: Respond): Promise<void> {
   const pattern = `**/api/v1${path}?**`;
   await page.unroute(pattern);
@@ -23,7 +23,7 @@ export const ranking = (count: number): Respond =>
     season: { id: "2027-01", endsAt: "2027-02-01T00:00:00.000Z" },
     entries: Array.from({ length: count }, (_, index) => ({
       place: index + 1,
-      player: index === 2 ? null : { nickname: `MossyOtter${1000 + index}` },
+      player: { nickname: `MossyOtter${1000 + index}`, avatar: null, frame: null },
       score: 5000 - index * 100,
       isOwn: index === 1,
     })),

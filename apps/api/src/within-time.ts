@@ -1,14 +1,9 @@
-const TIMEOUT_MS = 200;
-
-/** Does not wait longer for the ephemeral store than it is worth. The command itself may still have its effect. */
-export async function withinTime<Result>(
-  command: Promise<Result>,
-  timeoutMs = TIMEOUT_MS,
-): Promise<Result> {
+/** The result of a work, or an error if it takes too long. The work itself goes on. */
+export async function withinTime<Result>(work: Promise<Result>, limitMs: number): Promise<Result> {
   const { promise: timeout, reject } = Promise.withResolvers<never>();
-  const timer = setTimeout(() => reject(new Error("Valkey did not answer in time")), timeoutMs);
+  const timer = setTimeout(() => reject(new Error("The work took too long")), limitMs);
   try {
-    return await Promise.race([command, timeout]);
+    return await Promise.race([work, timeout]);
   } finally {
     clearTimeout(timer);
   }
