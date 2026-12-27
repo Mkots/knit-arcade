@@ -17,7 +17,7 @@ Checked on 2026-12-27 with `npm view` and the documentation of the projects. Not
 
 ## Pages: lighthouse 13.9.1
 
-- **Decision**: the Node.js interface of `lighthouse` with the Chromium of Playwright, five runs, and the median of each measure.
+- **Decision**: the Node.js interface of `lighthouse` with the browser of the end-to-end tests, five runs, and the median of each measure.
 - **Checked**: it needs Node.js 22.19 or newer. Its simulated network of a phone is 1638.4 Kbit/s with 150 ms and a processor slowed down four times, and that of a desktop 10 240 Kbit/s with 40 ms. These are the conditions of FR-012. The audits
   `total-byte-weight` and `total-blocking-time` exist.
 - **Rationale**: the owner named Lighthouse. Simulated throttling varies less than an applied one. Its documentation gives a confidence interval of about 8 points for five runs, measured with applied throttling, so budgets need some distance from the typical value.
