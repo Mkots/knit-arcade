@@ -15,7 +15,7 @@ import {
 import { APPLICATION_NAMES, type ApplicationName } from "./inventory.ts";
 import { createNetwork } from "./network.ts";
 import { createPier, type Pier } from "./pier.ts";
-import { findAffected, parseRelease } from "./release.ts";
+import { findAffected, findApplications, parseRelease } from "./release.ts";
 import { rotate } from "./rotate.ts";
 import type { Run } from "./run.ts";
 import { readSettings } from "./settings.ts";
@@ -192,7 +192,7 @@ async function provision(context: Context): Promise<void> {
 function prepareDeployment(words: readonly string[]): Action {
   expectWords(words, 1, 1 + APPLICATION_NAMES.length);
   const [version = "", ...names] = words;
-  const applications = names.length > 0 ? names.map(parseApplication) : APPLICATION_NAMES;
+  const applications = names.length > 0 ? names.map(parseApplication) : undefined;
   return createDeployment(parseVersion(version), applications);
 }
 
@@ -203,12 +203,13 @@ function prepareRollback(words: readonly string[]): Action {
   return createDeployment(parseVersion(version), [parseApplication(name)]);
 }
 
-function createDeployment(version: string, applications: readonly ApplicationName[]): Action {
+function createDeployment(version: string, applications?: readonly ApplicationName[]): Action {
   return async (context) => {
     const { run, mask, report } = context;
     const release = await fetchRelease(version, run);
     await requireTag(version, run);
-    const deployments = await deploy({ pier: connect(context), release, applications, mask });
+    const selection = applications === undefined ? {} : { applications };
+    const deployments = await deploy({ pier: connect(context), release, ...selection, mask });
     for (const { application, commit, image, time, result, reason = "" } of deployments) {
       report(
         `${time} ${application} ${version} ${commit} ${image}: ${result}\n${reason}`.trimEnd(),
@@ -298,6 +299,9 @@ function prepareManifest(words: readonly string[]): Action {
     const content = JSON.stringify({ version, commit, applications }, undefined, 2);
     // Refuses an incomplete manifest, for example after a build was lost.
     const release = parseRelease(content);
+    const known = findApplications(release);
+    const missing = APPLICATION_NAMES.filter((application) => !known.includes(application));
+    if (missing.length > 0) throw new Error(`The release has no ${missing.join(", ")}`);
     await writeFile("release.json", content);
     // The manifest says that the release is complete, so it comes last.
     await createTag(release, run);

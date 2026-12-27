@@ -1,4 +1,4 @@
-# The API and the web application, each as a target. The context is the repository.
+# The API, the Game Server and the web application, each as a target. The context is the repository.
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 WORKDIR /app
 
@@ -13,6 +13,11 @@ FROM source AS build-api
 RUN pnpm install --frozen-lockfile --filter '@knit-arcade/api...' \
   && pnpm --filter @knit-arcade/api build \
   && pnpm --filter @knit-arcade/api deploy --prod --legacy /out
+
+FROM source AS build-game-server
+RUN pnpm install --frozen-lockfile --filter '@knit-arcade/game-server...' \
+  && pnpm --filter @knit-arcade/game-server build \
+  && pnpm --filter @knit-arcade/game-server deploy --prod --legacy /out
 
 FROM source AS build-web
 RUN pnpm install --frozen-lockfile --filter '@knit-arcade/web...' \
@@ -36,6 +41,12 @@ FROM runtime AS api
 COPY --from=build-api /out/package.json ./
 COPY --from=build-api /out/node_modules ./node_modules
 COPY --from=build-api /out/dist ./dist
+CMD ["node", "dist/main.mjs"]
+
+FROM runtime AS game-server
+COPY --from=build-game-server /out/package.json ./
+COPY --from=build-game-server /out/node_modules ./node_modules
+COPY --from=build-game-server /out/dist ./dist
 CMD ["node", "dist/main.mjs"]
 
 FROM runtime AS web

@@ -24,14 +24,18 @@ export function Connection(): ReactElement {
   const isOnline = useIsOnline();
   return (
     <output className="sticky top-0 z-20 block">
-      {isOnline ? null : (
-        <span className="bg-linen border-seam flex items-center gap-4 border-b px-4 py-1">
-          <Mascot mood="sad" />
+      <span
+        hidden={isOnline}
+        className="bg-linen border-seam flex items-center gap-4 border-b px-4 py-1"
+      >
+        {/* Always there, because without a connection it is too late to load the picture. */}
+        <Mascot mood="sad" />
+        {!isOnline && (
           <span id={CONNECTION_ID} className="min-w-0 flex-1 wrap-anywhere">
             {texts.offline}
           </span>
-        </span>
-      )}
+        )}
+      </span>
     </output>
   );
 }

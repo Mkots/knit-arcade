@@ -170,6 +170,7 @@ export const SILENCE = new Promise<never>(() => undefined);
 function createWorkerStandIn(module: AnyGameModule, events: WorkerEvents) {
   const received: string[] = [];
   let isReady = true;
+  events.onStart();
   let handle = createRuntime();
   function createRuntime() {
     return createWorkerRuntime({
@@ -187,6 +188,7 @@ function createWorkerStandIn(module: AnyGameModule, events: WorkerEvents) {
     },
     recover: () => {
       isReady = true;
+      events.onStart();
       handle = createRuntime();
     },
     worker: {

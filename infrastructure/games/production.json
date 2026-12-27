@@ -5,5 +5,12 @@
     "entryUrl": "https://sandbox.knit-arcade.win/",
     "protocolVersions": [1],
     "capabilities": ["diagnostics"]
+  },
+  {
+    "id": "memory-grid",
+    "title": "Memory Grid",
+    "entryUrl": "https://memory.knit-arcade.win/",
+    "protocolVersions": [1],
+    "capabilities": ["play", "purchases", "progress", "preferences"]
   }
 ]

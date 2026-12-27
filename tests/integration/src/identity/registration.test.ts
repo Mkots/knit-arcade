@@ -71,7 +71,6 @@ async function countAccounts(email: string): Promise<number> {
   return rows.length;
 }
 
-// [test:player-identity/fr-001-closed#1]
 it("refuses a registration while it is switched off, and changes nothing else", async () => {
   const player = await registerPlayer(platform);
   const key = randomUUID();
@@ -98,7 +97,6 @@ it("refuses a registration while it is switched off, and changes nothing else", 
   expect((await register(email)).status).toBe(201);
 });
 
-// [test:player-identity/fr-002#1]
 it("creates account, nickname, wallet and starting balance together", async () => {
   const email = createEmail();
   const answer = await register(` ${email} `);
@@ -118,7 +116,6 @@ it("creates account, nickname, wallet and starting balance together", async () =
   expect(state.body).toEqual({ account });
 });
 
-// [test:player-identity/fr-002-replay#1]
 describe("A repeated registration", () => {
   it("answers with the same account and a new session, and with one starting balance", async () => {
     const email = createEmail();
@@ -171,7 +168,6 @@ describe("A repeated registration", () => {
   });
 });
 
-// [test:player-identity/fr-002-rollback#1]
 it("leaves nothing behind if the starting balance cannot be written", async () => {
   const email = createEmail();
   const key = randomUUID();
@@ -326,7 +322,6 @@ describe("The limit for registrations", () => {
   });
 });
 
-// [test:player-identity/sc-003#1]
 it("leaves one account after 20 simultaneous registrations with one address", async () => {
   const email = createEmail();
   const postings = await wallet.countPostings();

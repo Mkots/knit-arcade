@@ -13,8 +13,10 @@ import type { PlaySocket } from "./outbox.ts";
 import { createPlay, type Play } from "./play.ts";
 import { createProcessStarter, superviseWorker } from "./supervisor.ts";
 
-interface ServerOptions {
+export interface ServerOptions {
   readonly settings: Omit<GameServerConfig, "reports" | "logLevel">;
+  /** The only address of this computer that is listened on. Without it, every one is. */
+  readonly host?: string;
   /** The file that runs the module of a game, whose identifier it gets as argument. */
   readonly workerEntry: string;
   /** The identifiers of the games. */
@@ -23,7 +25,7 @@ interface ServerOptions {
   readonly logger: Logger;
 }
 
-interface GameServer {
+export interface GameServer {
   readonly port: number;
   /** Refuses new connections at once and ends every session, within 8 seconds. */
   readonly stop: () => Promise<void>;
@@ -60,7 +62,7 @@ export async function startGameServer(options: ServerOptions): Promise<GameServe
       connect(webSocket, play, readAddress(request)),
     );
   });
-  http.listen(settings.port);
+  http.listen(settings.port, options.host);
   await once(http, "listening");
   const address = http.address();
   if (address === null || typeof address === "string") throw new Error("No port");

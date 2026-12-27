@@ -33,6 +33,12 @@ const RECIPES: Readonly<Record<ApplicationName, Recipe>> = {
     context: ".",
     options: ["--target=api"],
   },
+  "game-server": {
+    workspace: "@knit-arcade/game-server",
+    dockerfile: "application.Dockerfile",
+    context: ".",
+    options: ["--target=game-server"],
+  },
   web: {
     workspace: "@knit-arcade/web",
     dockerfile: "application.Dockerfile",
@@ -48,6 +54,14 @@ const RECIPES: Readonly<Record<ApplicationName, Recipe>> = {
     options: staticOptions("sandbox"),
     files: [`${SCRIPTS}/publish.sh`, `${SCRIPTS}/take-maps.sh`],
     maps: { directory: "dist/assets" },
+    environment: { VITE_TRUSTED_HOST_ORIGINS: "https://knit-arcade.win" },
+  },
+  "memory-grid": {
+    workspace: "@knit-arcade/memory-grid",
+    dockerfile: "static.Dockerfile",
+    context: "games/memory-grid/dist",
+    options: staticOptions("memory-grid"),
+    files: [`${SCRIPTS}/publish.sh`],
     environment: { VITE_TRUSTED_HOST_ORIGINS: "https://knit-arcade.win" },
   },
   ui: {
@@ -170,7 +184,7 @@ export async function pushImage(
   image: string,
   commit: string,
   run: Run,
-): Promise<Release["applications"][ApplicationName]> {
+): Promise<Release["applications"]["api"]> {
   const push = () => run("docker", ["push", "--quiet", image]);
   // GHCR creates a package during its first push, and refuses the rest of that push.
   await push().catch(push);

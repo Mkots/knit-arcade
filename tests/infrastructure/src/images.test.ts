@@ -32,26 +32,31 @@ function collect(stages: ReturnType<typeof readStages>, name: string): string[] 
 
 describe("The images of the applications", () => {
   // [test:production-infrastructure/fr-009#1]
-  it.each(["api", "web"])("run %s without rights, from the committed lock file", async (name) => {
-    const stages = readStages(await read("infrastructure/docker/application.Dockerfile"));
-    // Docker reserves this name for a stage without any content.
-    const names = new Set(["scratch", ...stages.map((stage) => stage.name)]);
-    const bases = stages.map(({ base }) => base).filter((base) => !names.has(base));
-    for (const base of bases) expect(base).toMatch(/@sha256:[\da-f]{64}$/);
+  it.each(["api", "game-server", "web"])(
+    "run %s without rights, from the committed lock file",
+    async (name) => {
+      const stages = readStages(await read("infrastructure/docker/application.Dockerfile"));
+      // Docker reserves this name for a stage without any content.
+      const names = new Set(["scratch", ...stages.map((stage) => stage.name)]);
+      const bases = stages.map(({ base }) => base).filter((base) => !names.has(base));
+      for (const base of bases) expect(base).toMatch(/@sha256:[\da-f]{64}$/);
 
-    const build = collect(stages, `build-${name}`).join("\n");
-    expect(build).toContain("pnpm install --frozen-lockfile");
-    expect(build).toContain("deploy --prod");
+      const build = collect(stages, `build-${name}`).join("\n");
+      expect(build).toContain("pnpm install --frozen-lockfile");
+      expect(build).toContain("deploy --prod");
 
-    const final = collect(stages, name);
-    expect(final.findLast((line) => line.startsWith("USER"))).toBe("USER 1000:1000");
-    // Everything comes from the output of the build, or is named here.
-    const copied = final.filter((line) => line.startsWith("COPY"));
-    for (const line of copied) {
-      expect(line).toMatch(new RegExp(`^COPY (--from=build-${name} /out/|infrastructure/games/)`));
-    }
-    expect(await read(`infrastructure/stacks/${name}.yaml`)).toMatch(/^ {4}read_only: true$/m);
-  });
+      const final = collect(stages, name);
+      expect(final.findLast((line) => line.startsWith("USER"))).toBe("USER 1000:1000");
+      // Everything comes from the output of the build, or is named here.
+      const copied = final.filter((line) => line.startsWith("COPY"));
+      for (const line of copied) {
+        expect(line).toMatch(
+          new RegExp(`^COPY (--from=build-${name} /out/|infrastructure/games/)`),
+        );
+      }
+      expect(await read(`infrastructure/stacks/${name}.yaml`)).toMatch(/^ {4}read_only: true$/m);
+    },
+  );
 
   it("take the source maps away from the files for the browser", async () => {
     const stages = readStages(await read("infrastructure/docker/application.Dockerfile"));

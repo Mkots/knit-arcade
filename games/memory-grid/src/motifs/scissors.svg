@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="var(--motif-line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="var(--motif-steel)" d="M15 4c7 5 16 20 22 34l-7 4C23 29 14 14 15 4z" />
+  <path fill="var(--motif-steel)" d="M49 4c-7 5-16 20-22 34l7 4C41 29 50 14 49 4z" />
+  <path fill="var(--motif-moss)" fill-rule="evenodd" d="M27 36c-4-1-17 2-17 13 0 14 21 12 21-1 0-4-1-10-4-12zM22 42c4 0 4 12-2 12s-6-10 2-12z" />
+  <path fill="var(--motif-moss)" fill-rule="evenodd" d="M37 36c4-1 17 2 17 13 0 14-21 12-21-1 0-4 1-10 4-12zM42 42c-4 0-4 12 2 12s6-10-2-12z" />
+  <circle cx="32" cy="32" r="2" fill="var(--motif-line)" />
+</svg>

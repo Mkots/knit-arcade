@@ -1,0 +1,23 @@
+{
+  "name": "@knit-arcade/game-demo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./run": "./src/run.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@knit-arcade/game-host": "workspace:*",
+    "@knit-arcade/game-server": "workspace:*",
+    "pino": "catalog:",
+    "vite": "catalog:"
+  },
+  "devDependencies": {
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

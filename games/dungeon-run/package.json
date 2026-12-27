@@ -7,6 +7,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "start": "vite preview",
+    "demo": "node ../../apps/game-demo/src/main.ts dungeon-run",
     "typecheck": "tsc",
     "test:unit": "vitest run"
   },
