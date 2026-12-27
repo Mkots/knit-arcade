@@ -3,6 +3,7 @@ import { questsParticipant } from "./modules/daily-quests/index.ts";
 import { rewardsParticipant } from "./modules/daily-rewards/index.ts";
 import { exchangeParticipant } from "./modules/exchange/index.ts";
 import { sessionsParticipant } from "./modules/game-sessions/index.ts";
+import { savedGamesParticipant } from "./modules/game-storage/index.ts";
 import type { AccountParticipant } from "./modules/identity/index.ts";
 import { createProfileParticipant } from "./modules/player-profile/index.ts";
 import { progressionParticipant } from "./modules/progression/index.ts";
@@ -29,6 +30,7 @@ export function createAccountParticipants({
     exchangeParticipant,
     rewardsParticipant,
     progressionParticipant,
+    savedGamesParticipant,
     questsParticipant,
     createAuditParticipant(clock),
   ];

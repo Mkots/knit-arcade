@@ -24,6 +24,7 @@ import { createDailyQuests } from "./modules/daily-quests/index.ts";
 import { createDailyRewards } from "./modules/daily-rewards/index.ts";
 import { createExchange } from "./modules/exchange/index.ts";
 import { createGameSessions, hasOpenSessions } from "./modules/game-sessions/index.ts";
+import { createGameStorageRoutes } from "./modules/game-storage/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import { createPlayerProfile } from "./modules/player-profile/index.ts";
@@ -256,6 +257,13 @@ const app = createApp({
       progression.routes,
       dailyQuests.routes,
       createSeasonRoutes({ database, clock }),
+      createGameStorageRoutes({
+        database,
+        clock,
+        gameTitles: gameCatalog.gameTitles,
+        requireActiveAccount: (tx, accountId) =>
+          identity.accounts.requireActiveAccount(tx, accountId),
+      }),
     ],
   },
 });

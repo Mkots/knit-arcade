@@ -10,6 +10,7 @@ import {
   sendCredentials,
   test,
 } from "./player.ts";
+import { showEverything } from "./shell.ts";
 
 /** The sandbox under another host, as games have in production. Cookies do not tell ports of one host apart. */
 const GAME = SANDBOX.replace("localhost", "sandbox.localhost");
@@ -120,5 +121,6 @@ test("The pages of accounts have no known barrier", async ({ page }) => {
   await expect(page.getByRole("alert")).toBeFocused();
   expect(await findAccessibilityViolations(page)).toEqual([]);
   await registerPlayer(page);
+  await showEverything(page);
   expect(await findAccessibilityViolations(page)).toEqual([]);
 });

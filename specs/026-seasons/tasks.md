@@ -132,7 +132,7 @@ The calendar. Everything that has a season needs it.
 ## Phase 8: Polish
 
 - [x] T048 [P] Describe the module and its state in docs/architecture/overview.md and docs/roadmap.md
-- [ ] T049 [P] Follow quickstart.md and correct specs/026-seasons/quickstart.md where it differs
+- [ ] T049 [P] Follow quickstart.md and correct specs/026-seasons/quickstart.md where it differs. It is up to date for stage A, but was not followed by hand
 - [ ] T050 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature seasons`, and expect all three to pass
 
 ## Dependencies and order
