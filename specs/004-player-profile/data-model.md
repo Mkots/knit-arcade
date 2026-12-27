@@ -5,7 +5,7 @@ others. The [deletion of an account](#deletion-and-export) keeps them consistent
 
 ## player_profile
 
-One row for each account, created with it.
+One row for each open account, created with it. The migration creates it for accounts from before.
 
 | Column | Type | Rule |
 |---|---|---|

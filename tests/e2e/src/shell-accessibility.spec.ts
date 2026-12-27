@@ -1,14 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { findAccessibilityViolations } from "./accessibility.ts";
 import { answer, content, failure } from "./sections.ts";
-import { open, PARTS } from "./shell.ts";
-
-/** Makes the window as high as the page. The check takes a control for too small while the bar at the bottom covers a part of it. */
-async function showEverything(page: Page): Promise<void> {
-  const width = await page.evaluate(() => innerWidth);
-  await page.setViewportSize({ width, height: 3000 });
-}
+import { open, PARTS, showEverything } from "./shell.ts";
 
 // [test:app-shell/sc-001#1]
 test.describe("The shell has no violation of WCAG that an automated check finds", () => {

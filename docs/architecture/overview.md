@@ -92,7 +92,8 @@ apps/api/src/modules/<capability>/
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
-their prices and owners, `exchange` the way from stitches to beads, and `game-sessions` so far only the question whether a paid session is open.
+their prices and owners, `exchange` the way from stitches to beads, `player-profile` the looks and results that everybody sees,
+and `game-sessions` so far only the question whether a paid session is open.
 
 Only `shop` decides who owns an item. Another module that gives one calls `grantItem` in its own transaction, after it has locked the account and then
 the wallet. Whoever has the item gets stitches instead. The starter set and the rewards of the first levels come with the platform, as definitions in
@@ -100,6 +101,10 @@ the wallet. Whoever has the item gets stitches instead. The starter set and the 
 
 `exchange` posts both currencies in one transaction of the ledger, with a daily limit that only counts its own table. Its rate and limit are constants
 in `rules.ts`, which has no other dependency, and there is no function for the other direction.
+
+`player-profile` counts settled sessions and keeps the places in tournaments, both from events. The sessions stay the truth, and
+`pnpm --filter @knit-arcade/api statistics:rebuild` calculates the statistics again, with `--account <id>` for one player. Every other list that shows
+players gets nickname, avatar and frame from `publicPlayers`, with one call for up to 100 of them, and shows them with `PlayerBadge`.
 
 ## The frame of the pages
 

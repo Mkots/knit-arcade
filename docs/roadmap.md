@@ -8,7 +8,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [001-engineering-foundation](../specs/001-engineering-foundation/spec.md) | Repository, applications without business features, connection of games, verification | | built |
 | [002-production-infrastructure](../specs/002-production-infrastructure/spec.md) | Server, releases, backups, error tracking | 001 | built |
 | [003-player-identity](../specs/003-player-identity/spec.md) | Sign up, sign in, recovery, confirmation, export, deletion | 001 | designed |
-| [004-player-profile](../specs/004-player-profile/spec.md) | Public profile, cosmetics in use, statistics | 003, 007, 015 | designed |
+| [004-player-profile](../specs/004-player-profile/spec.md) | Public profile, cosmetics in use, statistics | 003, 007, 015 | in progress |
 | [005-game-catalog](../specs/005-game-catalog/spec.md) | Published games, page of a game. Replaces the file with manifests | 001, 025 | designed |
 | [006-game-integration](../specs/006-game-integration/spec.md) | Functions of the protocol, SDK and host for playing, saving, purchases, progress | 005, 022 | designed |
 | [007-game-sessions](../specs/007-game-sessions/spec.md) | Paid sessions from the charge to the settlement or refund | 003, 005, 008, 022 | designed |

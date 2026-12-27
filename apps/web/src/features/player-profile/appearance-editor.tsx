@@ -173,7 +173,7 @@ function Group({ type, items, storedId, selectedId, onSelect }: GroupProps): Rea
                 value={id}
                 checked={id === selectedId}
                 onChange={() => onSelect(id)}
-                className="accent-berry size-5 shrink-0"
+                className="accent-berry size-6 shrink-0"
               />
               <span className="min-w-0 font-bold">{name}</span>
             </span>
