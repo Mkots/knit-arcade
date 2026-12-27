@@ -28,7 +28,6 @@ interface JournalKeeperOptions {
 }
 
 /** Keeps the unsaved changes apart from the last known journal, so that they fit to whatever another device saved. */
-// The tag of FR-017 belongs here.
 export function createJournalKeeper({ storage, onChange }: JournalKeeperOptions): JournalKeeper {
   let stored = readJournal({});
   let revision = 0;

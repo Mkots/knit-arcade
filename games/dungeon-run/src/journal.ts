@@ -10,7 +10,6 @@ const heroColourSchema = z.enum(HERO_COLOURS);
 export type HeroColour = z.infer<typeof heroColourSchema>;
 
 /** Every field that is missing or invalid gets its default, and the others stay. */
-// The tag of FR-016 belongs here.
 const journalSchema = z.object({
   runs: z.int().min(0).max(MAX_RUNS).catch(0),
   deepestFloor: z.int().min(0).max(5).catch(0),

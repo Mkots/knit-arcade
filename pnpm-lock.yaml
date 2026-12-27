@@ -1315,6 +1315,9 @@ importers:
       '@knit-arcade/game-demo':
         specifier: workspace:*
         version: link:../../apps/game-demo
+      '@knit-arcade/game-module':
+        specifier: workspace:*
+        version: link:../../packages/game-module
       '@knit-arcade/game-protocol':
         specifier: workspace:*
         version: link:../../packages/game-protocol

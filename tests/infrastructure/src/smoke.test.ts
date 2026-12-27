@@ -32,6 +32,10 @@ const answers: Readonly<Record<string, RequestListener>> = {
     response
       .setHeader("content-security-policy", `frame-ancestors ${PLATFORM}`)
       .end("<title>Memory Grid</title>"),
+  "dungeon.knit-arcade.win": (_, response) =>
+    response
+      .setHeader("content-security-policy", `frame-ancestors ${PLATFORM}`)
+      .end("<title>Dungeon Run</title>"),
   "ui.knit-arcade.win": (_, response) =>
     response.setHeader("content-security-policy", "frame-ancestors 'none'").end(),
 };
@@ -122,7 +126,7 @@ describe("The check of production", () => {
   // [test:production-infrastructure/fr-037#1]
   it("passes if everything works, and names each thing that does not", async () => {
     await expect(check()).resolves.toEqual([]);
-    expect(lines).toHaveLength(21);
+    expect(lines).toHaveLength(23);
 
     changed = {
       "www.knit-arcade.win": (_, response) => response.end(),
@@ -135,6 +139,7 @@ describe("The check of production", () => {
       // Without the header, any page could embed them.
       "sandbox.knit-arcade.win": (_, response) => response.end(),
       "memory.knit-arcade.win": (_, response) => response.end(),
+      "dungeon.knit-arcade.win": (_, response) => response.end(),
       "ui.knit-arcade.win": (_, response) => response.end(),
     };
     const failed = await check({ isPortOpen: async (_, port) => port === 5432 });
@@ -148,6 +153,7 @@ describe("The check of production", () => {
       "error tracking",
       "game sandbox",
       "Memory Grid",
+      "Dungeon Run",
       "component catalog",
       "private ports",
     ]);
@@ -180,7 +186,7 @@ describe("The check of production", () => {
       "errors.knit-arcade.win",
       "ui.knit-arcade.win",
     ]);
-    expect(lines).toHaveLength(21);
+    expect(lines).toHaveLength(23);
     expect(lines).toContain("ok      start page");
   });
 });

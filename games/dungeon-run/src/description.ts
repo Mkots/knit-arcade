@@ -13,7 +13,7 @@ export const STEPS: Readonly<Record<Direction, Position>> = {
 };
 
 /** The current floor in words, one line for each thing: the hero, the four cells around it, and the way to everything else. */
-// The tag of FR-015 belongs here.
+// [impl:dungeon-run/fr-015#1]
 export function describeFloor(view: View, texts: Texts): readonly string[] {
   const { floor } = texts;
   const { hero, stairs, chest, chestOpen, monsters } = view;

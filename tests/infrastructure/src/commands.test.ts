@@ -22,6 +22,7 @@ const NAMES = [
   "web",
   "sandbox",
   "memory-grid",
+  "dungeon-run",
   "ui",
   "jobs",
 ] as const satisfies ApplicationName[];
@@ -270,9 +271,17 @@ describe("A release", () => {
       .object({ tree: z.array(z.object({ path: z.string(), content: z.string() })) })
       .parse(tree);
     expect(files.map(({ path }) => path).toSorted()).toEqual(
-      ["api", "game-server", "jobs", "memory-grid", "migrations", "sandbox", "ui", "web"].map(
-        (name) => `knit-arcade-${name}/docker-compose.yml`,
-      ),
+      [
+        "api",
+        "dungeon-run",
+        "game-server",
+        "jobs",
+        "memory-grid",
+        "migrations",
+        "sandbox",
+        "ui",
+        "web",
+      ].map((name) => `knit-arcade-${name}/docker-compose.yml`),
     );
     for (const { path, content } of files) {
       expect(content, path).not.toContain("{{image}}");

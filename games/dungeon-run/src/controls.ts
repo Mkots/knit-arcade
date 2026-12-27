@@ -42,7 +42,7 @@ export interface Controls {
 }
 
 /** Turns every kind of input into one command at a time. Input before the answer to the last one is dropped. */
-// The tag of FR-013 belongs here.
+// [impl:dungeon-run/fr-013#1]
 export function createControls({ send, canPlay, now, wait }: ControlsOptions): Controls {
   /** The number of the command that waits for its answer. */
   let onItsWay: number | undefined;

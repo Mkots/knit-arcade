@@ -1,42 +1,13 @@
-import { type ChildProcess, spawn } from "node:child_process";
-import { once } from "node:events";
-import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
-
 import { expect, type Page, test } from "@playwright/test";
 
+import { ALONE, runAlone } from "../game-alone.ts";
 import { cardOf } from "./host-stand-in.ts";
 import { createKeyboardPlayer, findAllPairs } from "./player.ts";
 
-const DIRECTORY = fileURLToPath(new URL("../../../../games/memory-grid/", import.meta.url));
-const PAGE = "http://127.0.0.1:4110/";
-
-let demo: ChildProcess;
-
-test.beforeEach(async () => {
-  // The command of the package. Nothing about the platform is known: no address, no key.
-  const child = spawn("pnpm", ["--silent", "demo"], {
-    cwd: DIRECTORY,
-    env: { PATH: process.env["PATH"] ?? "", HOME: process.env["HOME"] ?? "" },
-    stdio: ["ignore", "pipe", "inherit"],
-    detached: true,
-  });
-  demo = child;
-  const [line] = await once(createInterface(child.stdout), "line", {
-    signal: AbortSignal.timeout(15_000),
-  });
-  expect(line).toContain("http://127.0.0.1:4110");
-});
-
-test.afterEach(async () => {
-  const exited = once(demo, "exit");
-  // The command starts a process of its own, so the whole group has to end.
-  if (demo.pid !== undefined) process.kill(-demo.pid);
-  await exited;
-});
+runAlone("memory-grid");
 
 async function openAlone(page: Page) {
-  await page.goto(PAGE);
+  await page.goto(ALONE);
   const game = page.frameLocator("iframe");
   await expect(cardOf(game, 1)).toHaveAccessibleName("Row 1, column 1: face down");
   return game;

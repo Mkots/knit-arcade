@@ -19,6 +19,7 @@
     "@knit-arcade/dungeon-run": "workspace:*",
     "@knit-arcade/dungeon-run-server": "workspace:*",
     "@knit-arcade/game-demo": "workspace:*",
+    "@knit-arcade/game-module": "workspace:*",
     "@knit-arcade/game-protocol": "workspace:*",
     "@knit-arcade/game-sandbox": "workspace:*",
     "@knit-arcade/game-server": "workspace:*",

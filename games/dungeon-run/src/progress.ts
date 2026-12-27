@@ -8,7 +8,7 @@ type Quest = GameProgress["quests"][number];
 type Achievement = GameProgress["achievements"][number];
 
 /** The quests and achievements that the platform names for this game. Without any, there is nothing to see. */
-// The tag of FR-018 belongs here.
+// [impl:dungeon-run/fr-018#1]
 export function createProgress(): Part {
   const quests = createList();
   const achievements = createList();

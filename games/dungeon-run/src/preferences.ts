@@ -11,7 +11,7 @@ export const DEFAULT_PREFERENCES: GamePreferences = {
 };
 
 /** Puts theme, motion and language on the page. The scene and the sounds get theirs from the caller. */
-// The tag of FR-020 belongs here.
+// [impl:dungeon-run/fr-020#1]
 export function applyPreferences(
   root: HTMLElement,
   { locale, theme, reducedMotion }: GamePreferences,

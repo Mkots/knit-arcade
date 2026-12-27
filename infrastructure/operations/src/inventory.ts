@@ -77,6 +77,7 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
         "www.knit-arcade.win",
         "sandbox.knit-arcade.win",
         "memory.knit-arcade.win",
+        "dungeon.knit-arcade.win",
         "ui.knit-arcade.win",
       ],
     },
@@ -130,6 +131,7 @@ export const APPLICATION_NAMES = [
   "web",
   "sandbox",
   "memory-grid",
+  "dungeon-run",
   "ui",
   "jobs",
 ] as const;
@@ -199,6 +201,7 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
     },
   ],
   "memory-grid": [{ name: "knit-arcade-memory-grid", file: "memory-grid.yaml", job: "publish" }],
+  "dungeon-run": [{ name: "knit-arcade-dungeon-run", file: "dungeon-run.yaml", job: "publish" }],
   ui: [{ name: "knit-arcade-ui", file: "ui.yaml", job: "publish" }],
   jobs: [
     {

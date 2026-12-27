@@ -16,7 +16,6 @@ interface Line {
 }
 
 /** The last screen: how the score came about, and another attempt. */
-// The tag of FR-019 belongs here.
 export function createResult(actions: { again: () => void; toStart: () => void }): Part {
   const title = heading("h1");
   const reason = element("p");

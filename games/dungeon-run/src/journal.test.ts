@@ -62,7 +62,6 @@ class StandIn {
   }
 }
 
-// The tag of the test FR-016 belongs here.
 it("is there again after the next start", async () => {
   const platform = new StandIn();
   const first = await platform.open();
@@ -82,14 +81,12 @@ it("is there again after the next start", async () => {
   expect(second.hasFailed()).toBe(false);
 });
 
-// The tag of the test FR-016 empty belongs here.
 it("has its defaults for a player without a journal", async () => {
   const keeper = await new StandIn().open();
   expect(keeper.journal()).toEqual(DEFAULTS);
   expect(keeper.hasFailed()).toBe(false);
 });
 
-// The tag of the test FR-016 invalid belongs here.
 it.each<[Record<string, unknown>, Partial<Journal>]>([
   [
     { runs: 4, deepestFloor: 5, tutorialClosed: true, heroColour: "tartan" },
@@ -106,7 +103,6 @@ it.each<[Record<string, unknown>, Partial<Journal>]>([
   expect((await platform.open()).journal()).toEqual({ ...DEFAULTS, ...expected });
 });
 
-// The tag of the test FR-017 belongs here.
 it("keeps the game playable if the journal cannot be loaded or saved, and says so", async () => {
   const platform = new StandIn();
   platform.isBroken = true;
@@ -131,7 +127,6 @@ it("keeps the game playable if the journal cannot be loaded or saved, and says s
   expect(platform.saved.document).toMatchObject({ runs: 2, deepestFloor: 4 });
 });
 
-// The tag of the test FR-017 newer belongs here.
 it("never saves over a journal in a format that it does not know", async () => {
   const platform = new StandIn();
   const newer = save({ runs: 9, badge: "gold" }, 7, 2);
@@ -153,7 +148,6 @@ it("never saves over a journal in a format that it does not know", async () => {
   expect(older.hasFailed()).toBe(true);
 });
 
-// The tag of the test FR-017 conflict belongs here.
 it("joins its own run with 3 runs that another device saved in between", async () => {
   const platform = new StandIn();
   platform.saved = save({ runs: 5, deepestFloor: 2, tutorialClosed: false, heroColour: "berry" });

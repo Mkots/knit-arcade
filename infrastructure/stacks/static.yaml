@@ -124,6 +124,10 @@ configs:
         import application memory-grid https://knit-arcade.win
       }
 
+      http://dungeon.knit-arcade.win:8080 {
+        import application dungeon-run https://knit-arcade.win
+      }
+
       http://ui.knit-arcade.win:8080 {
         import application ui 'none'
       }

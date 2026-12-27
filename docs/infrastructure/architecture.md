@@ -21,14 +21,14 @@ flowchart LR
     traefik -->|api| api[api]
     traefik -->|play| games[game-server]
     games -->|internal port| api
-    traefik -->|www, sandbox, memory, ui| caddy[Caddy]
+    traefik -->|www, sandbox, memory, dungeon, ui| caddy[Caddy]
     traefik -->|s3| rustfs[(RustFS)]
     traefik -->|errors| rustrak[(Rustrak)]
     api --> pg[(PostgreSQL)]
     api --> vk[(Valkey)]
     migrations[migrations<br/>once per release] --> pg
     jobs[jobs<br/>daily backup] --> pg & rustfs & rustrak
-    publishers[publishers of sandbox, memory-grid and ui<br/>once per release] --> caddy
+    publishers[publishers of sandbox, memory-grid, dungeon-run and ui<br/>once per release] --> caddy
   end
   ghcr -->|pulls| server
   rustfs -.->|optional copy| elsewhere[(Storage at another place)]
@@ -50,7 +50,7 @@ the tag `deploy/<version>` of a release.
 | `knit-arcade-static` | `caddy` | `infra:bootstrap` |
 | `knit-arcade-migrations` | none, runs once | a release |
 | `knit-arcade-api`, `knit-arcade-game-server`, `knit-arcade-web` | `api`, `game-server`, `web` | a release |
-| `knit-arcade-sandbox`, `knit-arcade-memory-grid`, `knit-arcade-ui` | none, copies its files once | a release |
+| `knit-arcade-sandbox`, `knit-arcade-memory-grid`, `knit-arcade-dungeon-run`, `knit-arcade-ui` | none, copies its files once | a release |
 | `knit-arcade-jobs` | `schedule` | a release |
 
 Most stacks end with the service `ready`. It only waits for the others, so that Pier answers when the stack works or failed.

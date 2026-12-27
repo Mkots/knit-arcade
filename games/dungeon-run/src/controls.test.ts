@@ -31,7 +31,7 @@ function start(): Session {
 
 const RIGHT: Command = { kind: "move", direction: "right" };
 
-// The tag of the test FR-013 held belongs here.
+// [test:dungeon-run/fr-013-held#1]
 it("sends one step in a second for a held key, if each answer takes a second", async () => {
   const { controls, sent } = start();
   expect(controls.keyDown("ArrowRight")).toBe(true);

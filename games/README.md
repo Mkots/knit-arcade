@@ -1,6 +1,6 @@
 # Games
 
-Memory Grid can be played. The other two get their directories when their features are implemented.
+Memory Grid and Dungeon Run can be played. Meteor Rush gets its directory when its feature is implemented.
 
 | Game | Directory | Technology | Feature |
 |---|---|---|---|
@@ -10,10 +10,11 @@ Memory Grid can be played. The other two get their directories when their featur
 
 Their assets will be original.
 
-Meteor Rush and Dungeon Run are [designed](../docs/design/README.md) and not built. Every game has a server part, `games/<id>/server`, with its rules, and a demo mode
+Meteor Rush is [designed](../docs/design/README.md) and not built. Every game has a server part, `games/<id>/server`, with its rules, and a demo mode
 without the platform.
 
-`pnpm --filter @knit-arcade/memory-grid demo` plays Memory Grid alone. In the platform it is at `/play/memory-grid`, and needs the Game Server.
+`pnpm --filter @knit-arcade/memory-grid demo` plays Memory Grid alone, and `pnpm --filter @knit-arcade/dungeon-run demo` plays Dungeon Run. In the platform they are at
+`/play/memory-grid` and `/play/dungeon-run`, and need the Game Server.
 
 ## Rules
 

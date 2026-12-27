@@ -12,5 +12,12 @@
     "entryUrl": "https://memory.knit-arcade.win/",
     "protocolVersions": [1],
     "capabilities": ["play", "purchases", "progress", "preferences"]
+  },
+  {
+    "id": "dungeon-run",
+    "title": "Dungeon Run",
+    "entryUrl": "https://dungeon.knit-arcade.win/",
+    "protocolVersions": [1],
+    "capabilities": ["play", "purchases", "storage", "progress", "preferences"]
   }
 ]

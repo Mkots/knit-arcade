@@ -10,6 +10,7 @@ export const CMS = "http://localhost:3205";
 export const CMS_PLATFORM = "http://localhost:3204";
 export const SANDBOX = "http://localhost:4200";
 export const MEMORY_GRID = "http://localhost:4202";
+export const DUNGEON_RUN = "http://localhost:4204";
 /** The game of the tests. Only the test that plays it starts it. */
 export const COUNTER = "http://localhost:4104";
 export const CATALOG = "http://localhost:61200";

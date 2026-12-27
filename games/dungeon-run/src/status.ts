@@ -11,7 +11,7 @@ const FIELDS = ["floor", "health", "score", "turns", "time"] as const;
 type Field = (typeof FIELDS)[number];
 
 /** Floor, health, score, and what is left, as text. The two warnings are read out when they appear. */
-// The tag of FR-014 belongs here.
+// [impl:dungeon-run/fr-014#1]
 export function createStatus(): Part {
   const names = new Map(FIELDS.map((field) => [field, element("dt")]));
   const values = new Map(FIELDS.map((field) => [field, element("dd")]));
