@@ -69,6 +69,7 @@ describe("The public profile", () => {
     );
   });
 
+  // [test:player-profile/fr-004-empty#1]
   it("of a new player has the first level and empty lists", async () => {
     const player = await platform.createPlayer();
     expect(await platform.readProfile(await platform.nicknameOf(player))).toMatchObject({

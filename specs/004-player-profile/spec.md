@@ -160,7 +160,7 @@ Needs: impl, test, test:player-profile/fr-003-place, test:player-profile/fr-003-
 
 A public profile MUST consist of exactly these fields: nickname, avatar, frame, background, level in the current season, month and year of the registration, statistics for each game (FR-008), history of tournaments (FR-011) and achievements (FR-012). It MUST NOT contain or hint at anything else, in particular no email address, balance, identifier of the account, sign-in, last activity, stake or payout.
 
-Needs: impl, test
+Needs: impl, test, test:player-profile/fr-004-empty
 
 #### FR-005: Level on the profile
 
