@@ -110,7 +110,7 @@ One function decides the header `Cache-Control` of every page, in `apps/web/src/
 | The request has the cookie of a sign-in session, whatever it contains | `private, no-store` |
 | The route is not marked as shareable, or the status is not 200 | `private, no-store` |
 | A section is `kept` or `failed` | `private, no-store`, so that the return of the backend is visible at once |
-| Otherwise | `public, max-age=N` and `Vary: Cookie`. `N` is 60, or a smaller number that the route gives. 0 means `private, no-store` |
+| Otherwise | `public, max-age=N` and `Vary: Cookie`, to which the compression of the page adds `Accept-Encoding`. `N` is 60, or a smaller number that the route gives. 0 means `private, no-store` |
 
 Shareable are the lobby, the editorial pages, the site map and the rules for programs. Other features mark their own routes, and their loader may give a smaller `N`. The page of the season does this shortly before the season ends. For a shareable route without a session cookie, the loader gets no other cookie: it reads a request object that has only the address. So neither theme nor language nor
 sound can reach the page. app-shell applies them in the browser before the first frame.

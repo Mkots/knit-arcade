@@ -33,7 +33,7 @@ curl -sI http://localhost:3000/settings | grep -i 'x-robots-tag'
 curl -s http://localhost:3000/sitemap.xml
 ```
 
-Expected: `public, max-age=60` with `Vary: Cookie` and no `X-Robots-Tag`. Then `private, no-store`. Then `noindex`. Then the lobby, the games, the tournaments and the pages with absolute addresses.
+Expected: `public, max-age=60` with `Vary: Cookie, Accept-Encoding` and no `X-Robots-Tag`. Then `private, no-store`. Then `noindex`. Then the lobby, the games, the tournaments and the pages with absolute addresses.
 
 ## Check by tests
 
