@@ -1,6 +1,6 @@
 # Quickstart: Game storage
 
-How to check the feature end to end **after the implementation**. Nothing here works yet.
+How to check the feature end to end. Step 1 by hand needs paid sessions (007) and a game that saves (020).
 
 ## Prepare
 
@@ -15,9 +15,10 @@ pnpm db:migrate
 | Command | Expected |
 |---|---|
 | `pnpm test:unit` | Rules of a document and the rate limit pass |
+| `pnpm test:contract` | A game in a frame loads and saves its own document |
 | `pnpm test:integration` | Saves, conflicts, deletion, export and privacy pass against a real PostgreSQL |
 | `pnpm test:e2e` | The list of saved games works on `desktop` and `phone` |
-| `pnpm db:codegen --verify` | The generated types fit the schema |
+| `pnpm --filter @knit-arcade/database db:codegen:check` | The generated types fit the schema |
 
 ## By hand
 

@@ -157,6 +157,47 @@ const INVARIANTS: readonly Invariant[] = [
       return rows;
     },
   },
+  {
+    owner: "011 progression",
+    rule: "the XP of a season are the sum of its awards",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select account_id, season_id, progress.xp, awarded.xp as awarded
+        from (select * from platform.season_progress where account_id = any(${players}::uuid[]))
+          as progress
+        full join (
+          select account_id, season_id, sum(xp) as xp from platform.xp_award
+          where account_id = any(${players}::uuid[]) group by account_id, season_id
+        ) as awarded using (account_id, season_id)
+        where progress.xp is distinct from awarded.xp`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "011 progression",
+    rule: "each reached level has one reward with its bundle, and no other level has one",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select * from (
+          select account_id, season_id, level from platform.season_progress
+          cross join generate_series(2, 60) as level
+          where account_id = any(${players}::uuid[])
+            and xp >= 200 * (level - 1) + 25 * (level - 1) * (level - 2)
+        ) as reached
+        full join (
+          select account_id, season_id, level::integer from platform.level_reward
+          where account_id = any(${players}::uuid[])
+        ) as rewarded using (account_id, season_id, level)
+        full join (
+          select account_id, split_part(source_key, ':', 2) as season_id,
+            split_part(source_key, ':', 3)::integer as level, beads
+          from platform.reward_grant
+          where source = 'level' and account_id = any(${players}::uuid[])
+        ) as granted using (account_id, season_id, level)
+        where reached is null or rewarded is null or beads is distinct from 50`.execute(database);
+      return rows;
+    },
+  },
 ];
 
 /** Every broken rule with what breaks it. Nothing if all of them hold. */

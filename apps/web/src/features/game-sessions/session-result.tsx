@@ -5,6 +5,7 @@ import type { ReactElement, ReactNode } from "react";
 import { refundTexts, worthTexts } from "../../texts/game-sessions.ts";
 import { formatsFor } from "../language/formats.ts";
 import { useLanguage, useTexts } from "../language/texts.ts";
+import { SessionProgress } from "../progression/session-progress.tsx";
 import { describeAmount } from "../wallet/amounts.ts";
 
 interface Numbers {
@@ -70,9 +71,9 @@ export function SessionWorth({
         <Fact name={texts.payout}>{beads(result.payout)}</Fact>
         {result.returned > 0 && <Fact name={texts.returned}>{beads(result.returned)}</Fact>}
         {loyalty !== null && <Fact name={texts.stitches}>{number(loyalty.stitches)}</Fact>}
-        {progression !== null && <Fact name={texts.xp}>{number(progression.xp)}</Fact>}
       </Facts>
       {loyalty?.provisional === true && <Provisional />}
+      {progression !== null && <SessionProgress progress={progression} />}
     </>
   );
 }

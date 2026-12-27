@@ -1573,6 +1573,9 @@ importers:
       '@knit-arcade/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@knit-arcade/game-protocol':
+        specifier: workspace:*
+        version: link:../../packages/game-protocol
       '@knit-arcade/game-server':
         specifier: workspace:*
         version: link:../../apps/game-server

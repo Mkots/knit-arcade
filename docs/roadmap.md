@@ -15,13 +15,13 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [008-wallet](../specs/008-wallet/spec.md) | Ledger and balances of both currencies, daily refill | 003 | designed |
 | [009-loyalty](../specs/009-loyalty/spec.md) | Stitches for spend and activity | 007, 008, 026 | designed |
 | [010-currency-exchange](../specs/010-currency-exchange/spec.md) | From stitches to beads | 008 | built |
-| [011-progression](../specs/011-progression/spec.md) | XP and levels | 007, 014, 026 | designed |
+| [011-progression](../specs/011-progression/spec.md) | XP and levels | 007, 014, 026 | in progress |
 | [012-achievements](../specs/012-achievements/spec.md) | Tiered, seasonal and time-limited achievements | 007, 011, 014 | designed |
 | [013-daily-quests](../specs/013-daily-quests/spec.md) | Personal quests | 007, 011, 014 | designed |
 | [014-daily-rewards](../specs/014-daily-rewards/spec.md) | Calendar, reward bundles, boosters | 008, 015 | built |
 | [015-shop](../specs/015-shop/spec.md) | Items, purchases, inventory | 003, 008 | built |
 | [016-leaderboards](../specs/016-leaderboards/spec.md) | Season ranking and ranking of each game | 007, 011, 026 | designed |
-| [017-game-storage](../specs/017-game-storage/spec.md) | Saved games, separated by game and player | 003, 006 | designed |
+| [017-game-storage](../specs/017-game-storage/spec.md) | Saved games, separated by game and player | 003, 006 | built |
 | [018-meteor-rush](../specs/018-meteor-rush/spec.md) | Arcade game with Phaser | 006, 022 | in progress |
 | [019-memory-grid](../specs/019-memory-grid/spec.md) | Puzzle with vanilla TypeScript | 006, 022 | in progress |
 | [020-dungeon-run](../specs/020-dungeon-run/spec.md) | Roguelike with PixiJS | 006, 017, 022 | in progress |

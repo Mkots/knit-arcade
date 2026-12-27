@@ -5,7 +5,7 @@ interface RefusalOptions {
   readonly logged?: Readonly<Record<string, string>>;
 }
 
-type RefusalStatus = 400 | 401 | 403 | 404 | 409 | 410 | 422 | 429 | 503;
+type RefusalStatus = 400 | 401 | 403 | 404 | 409 | 410 | 413 | 422 | 429 | 503;
 
 /**
  * An operation that was not carried out, with the stable code for the caller. It is thrown, so that a transaction around it is

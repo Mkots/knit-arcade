@@ -6,6 +6,7 @@ import type { AdminOperations, FoundAccount } from "./operations.ts";
 type Reading = Pick<AdminOperations, "findAccount" | "balances" | "levelOf">;
 
 /** Finds one player by a whole value, and leaves out what the administrator may not see. */
+// [impl:content-management/fr-016#1]
 export async function findPlayer(
   tx: Transaction,
   operations: Reading,
