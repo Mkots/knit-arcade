@@ -342,6 +342,7 @@ it("has no address that does more without a permission than show documents", asy
     "banners",
     "promotions",
     "pages",
+    "calendars",
     "settings",
     "achievements",
     "tournaments",
