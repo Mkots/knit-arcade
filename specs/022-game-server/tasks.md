@@ -136,3 +136,10 @@ Nothing starts before the owner has accepted the amendment 2.0.0 of the constitu
 ## Smallest Useful Delivery
 
 Phases 1 to 3 with user story 2: a guest can play a game by rules on the server, without the economy. For stakes, user stories 3 and 5 are needed as well, because without them a player loses beads through a failure.
+
+## What is still to be shown
+
+- **T055**: the memory is measured in the Linux container. The test "is released alone, and keeps a connection for more than 60 seconds" needs the image of Pier, and has
+  not run yet. The task is done when it passes in CI.
+- **T058**: "Together with the platform" and "In production" of the quickstart need a real game in the registry.
+- **T059**: follows after both.
