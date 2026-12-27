@@ -30,7 +30,7 @@ import { describeCharge, describeSettlement } from "./game-sessions/fixture.ts";
 import { MEDIA_URL, startShop, WEB_ORIGIN } from "./shop-support.ts";
 import type { Neighbours } from "./wallet/fixture.ts";
 
-export type SessionResult = Partial<Pick<GameSessionSettled, "gameId" | "score" | "performance">>;
+type SessionResult = Partial<Pick<GameSessionSettled, "gameId" | "score" | "performance">>;
 
 type Achievements = Awaited<ReturnType<PlayerProfileOptions["highestTiers"]>>;
 

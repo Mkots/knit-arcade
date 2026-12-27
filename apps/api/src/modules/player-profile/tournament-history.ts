@@ -73,7 +73,7 @@ export async function readHistory(
 }
 
 /** The end is excluded, so a tournament that ends at midnight belongs to the day before. */
-export const describeLastDay = (endedAt: Date): string => toDay(new Date(endedAt.getTime() - 1));
+const describeLastDay = (endedAt: Date): string => toDay(new Date(endedAt.getTime() - 1));
 
 /** All places, also those that the profile does not show any more. */
 export async function exportHistory(tx: Database, accountId: string) {
