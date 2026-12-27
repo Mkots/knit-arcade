@@ -21,5 +21,6 @@ export async function startWorker(games: GameRegistry): Promise<void> {
 }
 
 function send(message: FromWorker): void {
-  process.send?.(message);
+  // Without the server, `disconnect` ends this process, so an error here has nobody to tell.
+  process.send?.(message, undefined, undefined, () => undefined);
 }
