@@ -7,7 +7,7 @@ const PLATFORM = "https://knit-arcade.win";
 /** Traefik renews a certificate a month before its end. */
 const MINIMUM_DAYS = 14;
 /** The database, the ephemeral store, and what Pier reaches on the server itself. */
-const PRIVATE_PORTS = [5432, 6379, 9000, 9001, 18080, 18081, 18082, 18083, 18084, 19000];
+const PRIVATE_PORTS = [5432, 6379, 9000, 9001, 18080, 18081, 18082, 18083, 18084, 18085, 19000];
 const PAUSE_MS = 5000;
 
 interface Check {
@@ -121,6 +121,11 @@ const ANSWERS: readonly Answer[] = [
     status: 200,
     body: /"status":"ready"/,
   },
+  {
+    name: "content management with its database",
+    address: "https://cms.knit-arcade.win/health/ready",
+    status: 200,
+  },
   { name: "object storage", address: "https://s3.knit-arcade.win/health", status: 200 },
   {
     name: "backups are private",
@@ -150,7 +155,11 @@ const ANSWERS: readonly Answer[] = [
 ];
 
 function describeAnswers({ open }: Network): Check[] {
-  return ANSWERS.map(({ name, address, origin, status, body, headers = {} }) => ({
+  // An application that is not released yet has no answer.
+  const expected = ANSWERS.filter(({ address }) =>
+    PUBLIC_NAMES.includes(new URL(address).hostname),
+  );
+  return expected.map(({ name, address, origin, status, body, headers = {} }) => ({
     name,
     run: async () => {
       const answer = await open(address, origin === undefined ? {} : { origin });

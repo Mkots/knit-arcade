@@ -48,7 +48,7 @@ export function createThingKind(
   change: Partial<DefinitionKind<z.infer<typeof thingSchema>>> = {},
 ): DefinitionKind<z.infer<typeof thingSchema>> {
   return {
-    kind: "item",
+    kind: "achievement",
     schema: thingSchema,
     withdrawable: true,
     async applyDefinition(tx, { id, document }) {

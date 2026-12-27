@@ -1,4 +1,4 @@
-# The API, the Game Server and the web application, each as a target. The context is the repository.
+# The API, the Game Server, the content management and the web application, each as a target. The context is the repository.
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 WORKDIR /app
 
@@ -18,6 +18,11 @@ FROM source AS build-game-server
 RUN pnpm install --frozen-lockfile --filter '@knit-arcade/game-server...' \
   && pnpm --filter @knit-arcade/game-server build \
   && pnpm --filter @knit-arcade/game-server deploy --prod --legacy /out
+
+FROM source AS build-cms
+RUN pnpm install --frozen-lockfile --filter '@knit-arcade/cms...' \
+  && pnpm --filter @knit-arcade/cms build \
+  && pnpm --filter @knit-arcade/cms deploy --prod --legacy /out
 
 FROM source AS build-web
 RUN pnpm install --frozen-lockfile --filter '@knit-arcade/web...' \
@@ -48,6 +53,12 @@ COPY --from=build-game-server /out/package.json ./
 COPY --from=build-game-server /out/node_modules ./node_modules
 COPY --from=build-game-server /out/dist ./dist
 CMD ["node", "dist/main.mjs"]
+
+FROM runtime AS cms
+COPY --from=build-cms /out/package.json ./
+COPY --from=build-cms /out/node_modules ./node_modules
+COPY --from=build-cms /out/dist ./dist
+CMD ["node", "node_modules/srvx/bin/srvx.mjs", "--prod", "-s", "../client", "dist/server/server.js"]
 
 FROM runtime AS web
 COPY --from=build-web /out/package.json ./

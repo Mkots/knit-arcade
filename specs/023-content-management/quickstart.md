@@ -1,6 +1,6 @@
 # Quickstart: Content Management and Administration
 
-> The items, banners, seasons and the shop need their features. Everything else works on the computer of a developer.
+> The banners and seasons need their features. Everything else works on the computer of a developer.
 
 ## Start
 

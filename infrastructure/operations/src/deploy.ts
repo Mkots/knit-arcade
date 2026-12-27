@@ -170,7 +170,10 @@ async function readBorrowed(
     );
     const others = Object.entries(derived).map(([key, { owner, credential, derive }]) => {
       const value = read(owner, credential);
-      return [key, value === "" ? "" : derive(value)] as const;
+      if (value === "") return [key, ""] as const;
+      const result = derive(value);
+      mask(result);
+      return [key, result] as const;
     });
     return [name, Object.fromEntries([...copies, ...others])] as const;
   });
