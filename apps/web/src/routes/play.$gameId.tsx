@@ -1,9 +1,16 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  rootRouteId,
+  useLoaderData,
+} from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import { GameFrame } from "../features/game-frame/game-frame.tsx";
 import { getGame } from "../features/game-frame/get-game.ts";
 import { useTexts } from "../features/language/texts.ts";
+import { PlayPage } from "../features/play/play-page.tsx";
 import { playTexts } from "../texts/play.ts";
 import { pageTexts } from "../texts/shell.ts";
 
@@ -14,6 +21,8 @@ export const Route = createFileRoute("/play/$gameId")({
     if (game.status === "unknown") throw notFound();
     return game;
   },
+  // Another game is another page, with a frame and a choice of its own.
+  remountDeps: ({ params }) => params,
   component: GamePage,
 });
 
@@ -30,10 +39,29 @@ function GamePage(): ReactElement {
         {game.status === "found" ? game.manifest.title : texts.refused}
       </h1>
       {game.status === "found" ? (
-        <GameFrame manifest={game.manifest} trustedOrigins={game.trustedOrigins} />
+        <FoundGame {...game} />
       ) : (
         <p>{game.status === "invalid" ? texts.invalid : texts.unavailable}</p>
       )}
     </div>
+  );
+}
+
+function FoundGame(
+  game: Extract<ReturnType<typeof Route.useLoaderData>, { status: "found" }>,
+): ReactElement {
+  const visitor = useLoaderData({ from: rootRouteId, select: (page) => page.visitor });
+  const { source, manifest, trustedOrigins, gameServerUrl } = game;
+  if (!manifest.capabilities.includes("play")) {
+    return <GameFrame manifest={manifest} trustedOrigins={trustedOrigins} />;
+  }
+  return (
+    <PlayPage
+      source={source}
+      manifest={manifest}
+      trustedOrigins={trustedOrigins}
+      gameServerUrl={gameServerUrl}
+      visitor={visitor}
+    />
   );
 }

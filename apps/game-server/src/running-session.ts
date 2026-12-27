@@ -6,6 +6,7 @@ import type { Capacity, Place } from "./capacity.ts";
 import type { Clock } from "./clock.ts";
 import type { Command } from "./commands.ts";
 import type { CommandRate } from "./message-limits.ts";
+import type { Numbers } from "./numbers.ts";
 import type { PlayConnection } from "./outbox.ts";
 import type { Reports } from "./reports.ts";
 import type { GameWorker } from "./supervisor.ts";
@@ -41,6 +42,8 @@ export interface RunningSession {
   inbox: Command[];
   /** The number of the command that the worker has not answered yet. */
   pending: number | undefined;
+  /** When this command arrived. */
+  pendingSince: number;
   lastHandled: number;
   /** The newest view as JSON, and its number. */
   view: string | undefined;
@@ -85,6 +88,7 @@ export interface PlayContext {
   readonly capacity: Capacity;
   readonly tickets: Tickets;
   readonly reports: Reports;
+  readonly numbers: Numbers;
 }
 
 type NewSession = Pick<RunningSession, "key" | "mode" | "gameId" | "place" | "state">;
@@ -101,6 +105,7 @@ export function createSession(
     timers: new Map(),
     inbox: [],
     pending: undefined,
+    pendingSince: 0,
     lastHandled: 0,
     view: undefined,
     serverSeq: 0,

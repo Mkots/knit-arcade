@@ -1,4 +1,20 @@
-export { connectGame, type GameConnectionOptions, type PlatformConnection } from "./connection.ts";
+export {
+  connectGame,
+  connectPlayableGame,
+  type GameConnectionOptions,
+  type PlatformConnection,
+} from "./connection.ts";
+export type { GameResult, PlaySession, PlaySessionOptions, PlayState } from "./play-session.ts";
+export { type OpenSocket, openWebSocket, type Socket, type SocketEvents } from "./play-socket.ts";
+export {
+  type Answer,
+  type GameFunctions,
+  type PaidSession,
+  type Refusal,
+  refuse,
+  succeed,
+  type Tickets,
+} from "./services.ts";
 export {
   type GameFailure,
   type GameSession,

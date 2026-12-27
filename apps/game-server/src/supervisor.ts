@@ -20,6 +20,8 @@ export interface GameWorker {
 
 export interface WorkerEvents {
   readonly onMessage: (message: FromWorker) => void;
+  /** A process for the module starts, for the first time or again. */
+  readonly onStart: () => void;
   /** Every session of the game is lost. */
   readonly onFailure: (reason: WorkerFailure) => void;
 }
@@ -62,7 +64,7 @@ const STABLE_AFTER_MS = 60_000;
 /** Keeps the worker of one game running, and ends it when it does not answer or takes too much memory. */
 // [impl:game-server/fr-017#1]
 export function superviseWorker(options: SupervisorOptions): GameWorker {
-  const { gameId, clock, logger, startProcess, onMessage, onFailure } = options;
+  const { gameId, clock, logger, startProcess, onMessage, onStart, onFailure } = options;
   let worker: WorkerProcess | undefined;
   let version: string | undefined;
   let isReady = false;
@@ -78,6 +80,7 @@ export function superviseWorker(options: SupervisorOptions): GameWorker {
     unanswered = 0;
     failure = "module_crash";
     startedAt = clock.now();
+    onStart();
     worker = startProcess(gameId, { onMessage: receive, onExit: recover });
     cancel = clock.schedule(check, QUESTION_INTERVAL_MS);
   }

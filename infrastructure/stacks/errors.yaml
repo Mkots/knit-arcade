@@ -109,6 +109,12 @@ configs:
       slug = "knit-arcade-sandbox"
       sentry_key = "${ERRORS_SANDBOX_KEY:?}"
 
+      [[bootstrap.projects]]
+      id = 4
+      name = "knit-arcade-game-server"
+      slug = "knit-arcade-game-server"
+      sentry_key = "${ERRORS_GAME_SERVER_KEY:?}"
+
 volumes:
   errors:
     name: knit-arcade-errors

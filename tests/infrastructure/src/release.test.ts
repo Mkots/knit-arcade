@@ -1,4 +1,11 @@
-import { findAffected, parseRelease, type Release } from "@knit-arcade/operations";
+import {
+  createPier,
+  deploy,
+  findAffected,
+  parseRelease,
+  type Release,
+  renderDefinitions,
+} from "@knit-arcade/operations";
 import { describe, expect, it } from "vitest";
 
 const entry = (digit: string) => ({
@@ -10,8 +17,10 @@ const release: Release = {
   commit: "a".repeat(40),
   applications: {
     api: entry("1"),
+    "game-server": entry("6"),
     web: entry("2"),
     sandbox: entry("3"),
+    "memory-grid": entry("7"),
     ui: entry("4"),
     jobs: entry("5"),
   },
@@ -29,11 +38,19 @@ describe("The affected applications", () => {
       },
     });
     expect(affected).toEqual(["web"]);
-    expect(asked).toEqual(["api 1", "web 2", "sandbox 3", "ui 4", "jobs 5"]);
+    expect(asked).toEqual([
+      "api 1",
+      "game-server 6",
+      "web 2",
+      "sandbox 3",
+      "memory-grid 7",
+      "ui 4",
+      "jobs 5",
+    ]);
   });
 
   it("are all of them if the release before or one answer is unknown", async () => {
-    const all = ["api", "web", "sandbox", "ui", "jobs"];
+    const all = ["api", "game-server", "web", "sandbox", "memory-grid", "ui", "jobs"];
     expect(await findAffected({ before: undefined, hasChanged: async () => false })).toEqual(all);
     expect(
       await findAffected({
@@ -41,6 +58,32 @@ describe("The affected applications", () => {
         hasChanged: async (name) => (name === "ui" ? undefined : false),
       }),
     ).toEqual(all);
+  });
+});
+
+describe("A release from before the Game Server", () => {
+  const { "game-server": _, ...applications } = release.applications;
+  const old: Release = { ...release, applications };
+
+  it("is still valid, and the next release builds the Game Server", async () => {
+    expect(parseRelease(JSON.stringify(old))).toEqual(old);
+    expect(await findAffected({ before: old, hasChanged: async () => false })).toEqual([
+      "game-server",
+    ]);
+  });
+
+  it("has the definitions of its own applications, and refuses to deploy the other one", async () => {
+    const paths = (await renderDefinitions(old)).map(({ path }) => path);
+    expect(paths).toContain("knit-arcade-api/docker-compose.yml");
+    expect(paths.join()).not.toContain("game-server");
+    const pier = createPier({
+      url: "https://pier.example",
+      token: "token",
+      fetch: () => Promise.reject(new Error("Pier was asked")),
+    });
+    await expect(
+      deploy({ pier, release: old, applications: ["game-server"], mask: () => {} }),
+    ).rejects.toThrow("v1.0.0 has no game-server");
   });
 });
 
