@@ -13,7 +13,6 @@ import { z } from "zod";
 import {
   createPng,
   type Environment,
-  achievementKind,
   type Person,
   readCmsAudit,
   readId,
@@ -33,7 +32,6 @@ beforeAll(async () => {
     platformKinds: Object.keys(DEFINITION_KINDS)
       .filter(isDefinitionKind)
       .map((kind) => createThingKind({ kind })),
-    cmsKinds: [achievementKind],
     operations: { transactionsForAdmin: refuse, sessionsForAdmin: refuse },
   });
   await createThings(environment.platform.database);
@@ -325,7 +323,7 @@ const answersForAll = (name: string) =>
 const isPreference = (name: string) => name.includes(" /payload-preferences/");
 
 it("has no address that does more without a permission than show documents", async () => {
-  readSaved(await mara.create("achievements", { name: "Cap", rarity: "common" }));
+  readSaved(await mara.create("achievements", { title: "Cap" }));
   readSaved(await mara.create("settings", {}));
   readId(await upload(mara, createPng(2, 2), { alt: "A cap" }));
   await mara.create("roles", { name: "Nothing", permissions: [] });

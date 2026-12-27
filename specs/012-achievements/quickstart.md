@@ -1,7 +1,5 @@
 # Quickstart: Achievements
 
-Step 6 needs the form for achievements in the CMS, which comes after this feature.
-
 ## Automated
 
 ```sh

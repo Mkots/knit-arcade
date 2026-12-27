@@ -12,6 +12,7 @@ import { PASSWORD_ITERATIONS } from "./administrators/sign-in.ts";
 import { auditEntries } from "./audit/collection.ts";
 import { createDocumentCollection } from "./documents/collection.ts";
 import type { DocumentKind } from "./documents/kind.ts";
+import { achievements } from "./documents/kinds/achievements.ts";
 import { banners } from "./documents/kinds/banners.ts";
 import { calendars } from "./documents/kinds/calendars.ts";
 import { gameCategories } from "./documents/kinds/game-categories.ts";
@@ -37,6 +38,7 @@ export const documentKinds: readonly DocumentKind[] = [
   games,
   gameCategories,
   items,
+  achievements,
   banners,
   promotions,
   pages,
