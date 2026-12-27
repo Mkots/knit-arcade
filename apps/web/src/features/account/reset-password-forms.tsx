@@ -3,6 +3,7 @@ import { type ReactElement, useState } from "react";
 import { z } from "zod";
 
 import { accountTexts, registerTexts, resetPasswordTexts } from "../../texts/account.ts";
+import { headTexts } from "../../texts/heads.ts";
 import { askPlatform, PlatformError } from "../gateway/ask-platform.ts";
 import { useTexts } from "../language/texts.ts";
 import { AccountForm } from "./account-form.tsx";
@@ -17,7 +18,7 @@ export function ResetPasswordPage(): ReactElement {
   const [refused, setRefused] = useState<string>();
   const isInvalid = typeof token === "string" && (!isLinkToken(token) || token === refused);
   return (
-    <AccountLayout title={texts.title}>
+    <AccountLayout title={useTexts(headTexts).reset}>
       {typeof token === "string" && !isInvalid ? (
         <NewPasswordForm key={token} token={token} onInvalid={() => setRefused(token)} />
       ) : (

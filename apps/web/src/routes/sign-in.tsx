@@ -4,13 +4,13 @@ import type { ReactElement } from "react";
 import { accountRoute, signInSearchSchema } from "../features/account/account-route.ts";
 import { SignInForm } from "../features/account/sign-in-form.tsx";
 import { textsIn } from "../features/language/texts.ts";
-import { signInTexts } from "../texts/account.ts";
+import { headTexts } from "../texts/heads.ts";
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: signInSearchSchema,
   headers: accountRoute.headers,
   head: ({ match: { context } }) =>
-    accountRoute.describe(context.language, textsIn(signInTexts, context.language).title),
+    accountRoute.describe(context.language, textsIn(headTexts, context.language).signIn),
   component: Page,
 });
 

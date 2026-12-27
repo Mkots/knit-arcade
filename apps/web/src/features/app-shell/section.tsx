@@ -1,9 +1,9 @@
 import { Button, SectionState, Skeleton } from "@knit-arcade/ui";
-import { captureMessage } from "@sentry/react";
 import { type QueryKey, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type ReactElement, type ReactNode, useEffect, useId, useState } from "react";
 
 import { failureTexts, sectionTexts } from "../../texts/errors.ts";
+import { reportWarning } from "../error-reports/browser.ts";
 import { useTexts } from "../language/texts.ts";
 import { Contact } from "./contact.tsx";
 import { describeFailure, type Failure } from "./failure.ts";
@@ -167,5 +167,5 @@ const reported = new Set<string | undefined>();
 function reportOnce(code: string | undefined): void {
   if (reported.has(code)) return;
   reported.add(code);
-  captureMessage(`A failure without words: ${code ?? "no code"}`, "warning");
+  reportWarning(`A failure without words: ${code ?? "no code"}`);
 }

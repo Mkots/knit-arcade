@@ -10,7 +10,8 @@ import { Lobby } from "../features/lobby/lobby.tsx";
 import { getApiUrl } from "../features/platform-status/get-api-url.ts";
 import { getPreview } from "../features/public-content/get-content.ts";
 import { describeFreshness, keepPrivate } from "../public-page.ts";
-import { editorialTexts } from "../texts/lobby.ts";
+import { editorialTexts } from "../texts/editorial.ts";
+import { headTexts } from "../texts/heads.ts";
 
 /** One draft in its place. It is never listed, because it is not in the table of listed pages. */
 export const Route = createFileRoute("/preview/$token")({
@@ -26,15 +27,16 @@ export const Route = createFileRoute("/preview/$token")({
   },
   gcTime: 0,
   head: ({ match: { context } }) =>
-    describePage(context.language, textsIn(editorialTexts, context.language).previewTitle),
+    describePage(context.language, textsIn(headTexts, context.language).preview),
   component: Page,
 });
 
 function Page(): ReactElement {
   const { apiUrl, answer } = Route.useLoaderData();
-  const texts = useTexts(editorialTexts);
+  const { preview: title } = useTexts(headTexts);
+  const { unavailable } = useTexts(editorialTexts);
   if (answer.status === "unavailable") {
-    return <Unavailable title={texts.previewTitle} text={texts.unavailable} />;
+    return <Unavailable title={title} text={unavailable} />;
   }
   const { preview, lobby } = answer;
   return (

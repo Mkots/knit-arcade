@@ -4,6 +4,7 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 
 import { sectionTexts } from "../../texts/errors.ts";
+import { headTexts } from "../../texts/heads.ts";
 import { publicProfileTexts, tierTexts } from "../../texts/player-profile.ts";
 import { LoadedSection } from "../app-shell/section.tsx";
 import { PlatformError } from "../gateway/ask-platform.ts";
@@ -207,7 +208,7 @@ function Achievements({
 
 /** Holds the place of a profile that takes its time. */
 export function WaitingProfile(): ReactElement {
-  const { player } = useTexts(publicProfileTexts);
+  const { player } = useTexts(headTexts);
   const { loading } = useTexts(sectionTexts);
   return (
     <div aria-busy="true" className="flex flex-col gap-8">

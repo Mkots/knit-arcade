@@ -1,6 +1,5 @@
 export const accountTexts = {
   en: {
-    title: "Your account",
     nickname: "Nickname",
     address: "Email address",
     secret: "Password",
@@ -29,7 +28,6 @@ export const accountLinkTexts = {
 
 export const registerTexts = {
   en: {
-    title: "Create an account",
     intro: "An address and a password are all it takes. The arcade knits a nickname for you.",
     passwordHint: "At least 10 characters. A short sentence is easy to remember.",
     submit: "Create the account",
@@ -44,7 +42,6 @@ export const registerTexts = {
 
 export const signInTexts = {
   en: {
-    title: "Sign in",
     intro: "Welcome back to the arcade.",
     submit: "Sign in",
     busy: "Signing in…",
@@ -58,7 +55,6 @@ export const signInTexts = {
 /** Both steps of replacing a password that was forgotten. */
 export const resetPasswordTexts = {
   en: {
-    title: "Choose a new password",
     intro: "Enter the address of your account. You get an email with a link.",
     submit: "Send the link",
     busy: "Sending the link…",
@@ -75,7 +71,6 @@ export const resetPasswordTexts = {
 
 export const confirmEmailTexts = {
   en: {
-    title: "Confirm your address",
     intro: "One press, and this address belongs to your account.",
     submit: "Confirm the address",
     confirmed: "Your address is confirmed. Thank you!",

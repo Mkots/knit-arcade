@@ -2,7 +2,7 @@ import { BUTTON_LOOK, SectionState } from "@knit-arcade/ui";
 import { useLocation } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
-import { catalogTexts } from "../../texts/games.ts";
+import { sectionTexts } from "../../texts/errors.ts";
 import { useTexts } from "../language/texts.ts";
 
 /** A whole page whose content cannot be read. The way to try again also works without scripts. */
@@ -13,7 +13,7 @@ export function Unavailable({
   readonly title: string;
   readonly text: string;
 }): ReactElement {
-  const { retry } = useTexts(catalogTexts);
+  const { retry } = useTexts(sectionTexts);
   const address = useLocation({ select: ({ publicHref }) => publicHref });
   return (
     <div className="flex flex-col gap-6">
