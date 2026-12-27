@@ -21,8 +21,8 @@ import { z } from "zod";
 
 import { createProofs, startPlatform } from "./platform-stand-ins.ts";
 
-const ORIGIN = "https://cms.test";
-const PASSWORD = randomBytes(12).toString("hex");
+export const ORIGIN = "https://cms.test";
+export const PASSWORD = randomBytes(12).toString("hex");
 
 /** The public part of `ADMIN_PROOF_PRIVATE_KEY` belongs to the stand-in for the keys of the platform. */
 function readPrivateKey({ privateKey }: ReturnType<typeof createProofs>): string {
@@ -160,7 +160,8 @@ export async function startEnvironment(options: EnvironmentOptions) {
           : { body: body instanceof FormData ? body : JSON.stringify(body) }),
       }),
     );
-    const answer: unknown = await response.json();
+    const text = await response.text();
+    const answer: unknown = text === "" ? null : JSON.parse(text);
     return { status: response.status, headers: response.headers, body: answer };
   };
 
@@ -210,19 +211,44 @@ async function signIn(
 ) {
   const email = `${name.toLowerCase().replaceAll(" ", "-")}@knit-arcade.test`;
   const id = await createActiveAdministrator(payload, { name, email, password: PASSWORD, role });
-  const login = await send("/administrators/login", {
-    method: "POST",
-    body: { email, password: PASSWORD },
-  });
-  const cookie = login.headers.get("set-cookie")?.split(";", 1)[0] ?? "";
-  if (login.status !== 200 || cookie === "") throw new Error(`Not signed in: ${login.status}`);
+  const { status, cookie } = await logIn(send, email);
+  if (status !== 200 || cookie === "") throw new Error(`Not signed in: ${status}`);
+  return createPerson(send, { id, name, cookie });
+}
 
+/** Sends the form of the sign-in, and keeps the cookie of the answer. */
+export async function logIn(send: Send, email: string, password = PASSWORD) {
+  const login = await send("/administrators/login", { method: "POST", body: { email, password } });
+  return { ...login, cookie: readCookie(login.headers) };
+}
+
+/** Opens the link of an invitation, and sets a password. */
+export async function followLink(send: Send, link: string, password = PASSWORD) {
+  const token = new URL(link).pathname.replace("/admin/reset/", "");
+  const answer = await send("/administrators/reset-password", {
+    method: "POST",
+    body: { token, password },
+  });
+  return { ...answer, cookie: readCookie(answer.headers) };
+}
+
+const readCookie = (headers: Headers) => headers.get("set-cookie")?.split(";", 1)[0] ?? "";
+
+interface SignedIn {
+  readonly id: string;
+  readonly name: string;
+  readonly cookie: string;
+}
+
+/** Somebody with the cookie of a sign-in. */
+export function createPerson(send: Send, { id, name, cookie }: SignedIn) {
   const read = (path: string) => send(path, { cookie });
   const write = (method: string, path: string, body?: object) =>
     send(path, { method, cookie, ...(body === undefined ? {} : { body }) });
   return {
     id,
     name,
+    cookie,
     read,
     create: (collection: string, body: object) => write("POST", `/${collection}?depth=0`, body),
     save: (collection: string, documentId: string, body: object) =>
@@ -233,7 +259,7 @@ async function signIn(
   };
 }
 
-export type Person = Awaited<ReturnType<typeof signIn>>;
+export type Person = ReturnType<typeof createPerson>;
 export type Environment = Awaited<ReturnType<typeof startEnvironment>>;
 
 const savedSchema = z.object({ doc: z.object({ id: z.string(), version: z.number() }) });
@@ -260,6 +286,31 @@ const publicationSchema = z.object({
 export function readPublication({ status, body }: { status: number; body: unknown }) {
   if (status !== 200) throw new Error(`Not published: ${status} ${JSON.stringify(body)}`);
   return publicationSchema.parse(body);
+}
+
+/** The audit of the CMS, the oldest entry first, as somebody reads it who may. */
+export async function readCmsAudit(person: Person, query = "") {
+  const answer = await person.read(`/audit-entries?sort=at&depth=0&limit=500${query}`);
+  if (answer.status !== 200) throw new Error(`Not read: ${answer.status}`);
+  return z.object({ docs: z.array(auditSchema) }).parse(answer.body).docs;
+}
+
+const auditSchema = z.object({
+  administrator: z.string().nullish(),
+  name: z.string().nullish(),
+  action: z.string(),
+  targetType: z.string(),
+  targetId: z.string().nullish(),
+  result: z.string(),
+  details: z.record(z.string(), z.json()),
+});
+
+const createdSchema = z.object({ doc: z.object({ id: z.string() }) });
+
+/** The identifier of something that has no versions, such as a role. */
+export function readId({ status, body }: { status: number; body: unknown }): string {
+  if (status >= 300) throw new Error(`Not saved: ${status} ${JSON.stringify(body)}`);
+  return createdSchema.parse(body).doc.id;
 }
 
 /** The publications of a document as the panel reads them, the oldest first. */

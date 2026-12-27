@@ -11,6 +11,8 @@ import { CollectionQueryWidget as CollectionQueryWidget_ab83ff7e88da8d3530831f29
 import { ActivityWidget as ActivityWidget_ab83ff7e88da8d3530831f296ec4756a } from "@payloadcms/ui/rsc";
 import { UploadDropzoneWidget as UploadDropzoneWidget_ab83ff7e88da8d3530831f296ec4756a } from "@payloadcms/ui/rsc";
 
+import { AdministratorActions as AdministratorActions_2819ba5279cd3b226da10d3e889dfb7c } from "../../administrators/administrator-actions.tsx";
+import { InviteForm as InviteForm_19a4ec489fd7114a2ad33894df0ac641 } from "../../administrators/invite-form.tsx";
 import { VersionField as VersionField_a10bd8048078da888bcdb28cb2f73727 } from "../../documents/conflict.tsx";
 import { TakeOverButton as TakeOverButton_0889265ef280c8100b61af68b8800e07 } from "../../documents/take-over-button.tsx";
 import { FieldReasons as FieldReasons_567f65d234dfb99cdf74b738b6b89fe6 } from "../../publications/field-reasons.tsx";
@@ -22,6 +24,9 @@ export const importMap = {
   "/documents/conflict.tsx#VersionField": VersionField_a10bd8048078da888bcdb28cb2f73727,
   "/publications/state.tsx#PublicationState": PublicationState_5af2114e463a110213543b9c79c39768,
   "/documents/take-over-button.tsx#TakeOverButton": TakeOverButton_0889265ef280c8100b61af68b8800e07,
+  "/administrators/administrator-actions.tsx#AdministratorActions":
+    AdministratorActions_2819ba5279cd3b226da10d3e889dfb7c,
+  "/administrators/invite-form.tsx#InviteForm": InviteForm_19a4ec489fd7114a2ad33894df0ac641,
   "@payloadcms/ui/rsc#WelcomeWidget": WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionCards": CollectionCards_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionQueryWidget":

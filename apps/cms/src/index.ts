@@ -7,6 +7,7 @@ import { openPayload } from "./open-payload.ts";
 import { deliverDue } from "./publications/deliver.ts";
 import type { CmsSettings } from "./settings.ts";
 
+export { createFirstAdministrator } from "./administrators/first-administrator.ts";
 export type { DocumentKind } from "./documents/kind.ts";
 export { keepPicture, pictureFields, readPicture } from "./documents/picture-field.ts";
 export { readSettings } from "./settings.ts";

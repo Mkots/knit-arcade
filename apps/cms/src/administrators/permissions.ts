@@ -1,10 +1,10 @@
 import { type Permission, PERMISSIONS, permissionSchema } from "@knit-arcade/contracts";
-import { type Access, Forbidden, type PayloadRequest } from "payload";
+import { type Access, type FieldAccess, Forbidden, type PayloadRequest } from "payload";
 import { z } from "zod";
 
 import type { Actor } from "../platform/proof.ts";
 
-const roleSchema = z.object({
+export const roleSchema = z.object({
   protected: z.boolean().nullish(),
   permissions: z.array(permissionSchema).nullish(),
 });
@@ -29,15 +29,18 @@ export function readActor(user: unknown): Actor | undefined {
 }
 
 /** Owner always has everything, also a permission that did not exist when the role was created. */
-function permissionsOf(role: z.infer<typeof roleSchema>): readonly Permission[] {
+export function permissionsOf(role: z.infer<typeof roleSchema>): readonly Permission[] {
   return role.protected === true ? PERMISSIONS : (role.permissions ?? []);
 }
 
-/** The access control of everything that needs a permission. */
+/** The access control of everything that needs a permission. With several, each of them is enough. */
 export function requires(
-  permission: Permission,
+  ...permissions: readonly [Permission, ...Permission[]]
 ): (args: { readonly req: PayloadRequest }) => boolean {
-  return ({ req }) => readActor(req.user)?.permissions.includes(permission) === true;
+  return ({ req }) => {
+    const granted = readActor(req.user)?.permissions ?? [];
+    return permissions.some((permission) => granted.includes(permission));
+  };
 }
 
 /** The access control of documents and drafts, which every signed-in administrator may read. */
@@ -45,6 +48,9 @@ export const signedIn: Access = ({ req }) => readActor(req.user) !== undefined;
 
 /** For what only the CMS itself does. */
 export const nobody: Access = () => false;
+
+/** For a field that only the CMS itself fills. */
+export const noForm: FieldAccess = () => false;
 
 /** The person of a request, or an answer that refuses it. */
 export function actorOf(req: PayloadRequest): Actor {

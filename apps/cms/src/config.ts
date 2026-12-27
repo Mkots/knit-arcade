@@ -6,8 +6,9 @@ import { uniqueIndex } from "@payloadcms/db-postgres/drizzle/pg-core";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { buildConfig, type SanitizedConfig } from "payload";
 
-import { administrators, PASSWORD_ITERATIONS } from "./administrators/administrators.ts";
-import { roles } from "./administrators/roles.ts";
+import { ADMINISTRATORS, createAdministrators } from "./administrators/administrators.ts";
+import { createRoles } from "./administrators/roles.ts";
+import { PASSWORD_ITERATIONS } from "./administrators/sign-in.ts";
 import { auditEntries } from "./audit/collection.ts";
 import { createDocumentCollection } from "./documents/collection.ts";
 import type { DocumentKind } from "./documents/kind.ts";
@@ -41,7 +42,7 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
   const { settings: values, delivery, kinds, push = false } = options;
   return buildConfig({
     admin: {
-      user: administrators.slug,
+      user: ADMINISTRATORS,
       avatar: "default",
       importMap: { baseDir: directory, importMapFile: `${directory}routes/_payload/importMap.js` },
       meta: { titleSuffix: " - Knit Arcade" },
@@ -50,8 +51,8 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
       ...kinds.map((kind) => createDocumentCollection(kind, delivery)),
       createPictures(delivery.clock),
       publications,
-      administrators,
-      roles,
+      createAdministrators({ clock: delivery.clock, origin: values.origin }),
+      createRoles(delivery.clock),
       auditEntries,
     ],
     auth: { passwordHashIterations: PASSWORD_ITERATIONS },
