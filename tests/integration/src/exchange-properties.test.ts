@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import { array, constant, constantFrom, integer, nat, oneof, record } from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
@@ -112,11 +112,19 @@ async function play(requests: readonly Request[]): Promise<void> {
 }
 
 // [test:currency-exchange/sc-002#1]
-it(`leaves 20 stitches for each bead after ${SEQUENCES * REQUESTS} random requests`, async () => {
-  const requests = array(request, { minLength: REQUESTS, maxLength: REQUESTS, size: "max" });
-  await checkProperty("20 stitches for each bead", { arbitrary: requests, cases: SEQUENCES }, play);
-  // Otherwise the requests would say less than they seem to.
-  for (const outcome of ["exchanged", "repeated", "invalid_request", "exchange_limit_reached"]) {
-    expect(outcomes.get(outcome) ?? 0).toBeGreaterThan(0);
-  }
-}, 300_000);
+it(
+  `leaves 20 stitches for each bead after ${SEQUENCES * REQUESTS} random requests`,
+  async () => {
+    const requests = array(request, { minLength: REQUESTS, maxLength: REQUESTS, size: "max" });
+    await checkProperty(
+      "20 stitches for each bead",
+      { arbitrary: requests, cases: SEQUENCES },
+      play,
+    );
+    // Otherwise the requests would say less than they seem to.
+    for (const outcome of ["exchanged", "repeated", "invalid_request", "exchange_limit_reached"]) {
+      expect(outcomes.get(outcome) ?? 0).toBeGreaterThan(0);
+    }
+  },
+  timeLimit(300_000),
+);

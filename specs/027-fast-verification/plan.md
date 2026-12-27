@@ -65,6 +65,9 @@ the number of parts can change without a change of settings.
 Within a runner, files run at the same time, each with a server of its own. A file that is not in the list still runs. If a file grows,
 copy its duration from the summary of a run.
 
+The integration tests run on five runners. Their files are many and mostly short, so the division of Vitest by the names of the files is even
+enough.
+
 ### Preparation of a server
 
 1. The image with Pier and Docker is built once and kept in the cache of GitHub under the hash of its sources. It has no state.

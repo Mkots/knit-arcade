@@ -8,6 +8,7 @@ For every coding agent in this repository. People read [CONTRIBUTING.md](CONTRIB
 - Behaviour is specified first. Find the requirement in `specs/`, or get a brief with
   `pnpm exec specknit context --feature <feature> --brief --markdown`.
 - Read [the architecture](docs/architecture/overview.md) and [the conventions](docs/conventions.md) once.
+- A change of a rule of value needs its operation and its invariant, see [the layers of quality](docs/quality.md#rules-of-value).
 
 ## Commands
 
@@ -16,6 +17,7 @@ For every coding agent in this repository. People read [CONTRIBUTING.md](CONTRIB
 | Fast feedback | `pnpm check` |
 | Everything, with Docker and a browser | `pnpm verify` |
 | One suite | `pnpm test:unit`, `test:contract`, `test:tooling`, `test:quality`, `test:integration`, `test:infrastructure`, `test:e2e` |
+| Properties with 5000 cases, for hours | `pnpm quality:properties` |
 | Format | `pnpm format` |
 | Index the code for Gortex, once per checkout | `pnpm graph:index` |
 | Local services and schema | `pnpm infra:up`, `pnpm db:migrate`, `pnpm db:codegen` |

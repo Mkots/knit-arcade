@@ -115,7 +115,10 @@ it("Bronze, silver and gold pay their stitches, the booster and their XP", async
   expect(levels).toEqual(["2027-01 2", "2027-01 3", "2027-01 4"]);
   expect((await platform.balances(player)).beads).toBe(beads + 150);
   expect(items).toEqual([]);
-  expect(await findBreaches(platform.database, [player])).toEqual([]);
+  const breaches = await findBreaches(platform.database, [player], {
+    sessions: "stand-ins",
+  });
+  expect(breaches).toEqual([]);
 });
 
 // [test:achievements/fr-009#1]

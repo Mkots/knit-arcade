@@ -1,5 +1,5 @@
 import memoryGrid from "@knit-arcade/memory-grid-server";
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -290,7 +290,7 @@ function findSecrets(texts: readonly string[], deck: readonly number[], seed: st
 // [test:memory-grid/sc-002#1]
 it(
   "Every generated attempt ends with exactly one correct result",
-  { timeout: 300_000 },
+  { timeout: timeLimit(300_000) },
   async () => {
     const ends: Record<string, number> = {};
     await checkProperty(

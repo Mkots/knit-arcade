@@ -1,5 +1,5 @@
 import type { XpSource } from "@knit-arcade/contracts";
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import { array, constantFrom, nat, record } from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
@@ -108,11 +108,16 @@ async function play(sequence: readonly Award[]): Promise<void> {
 // [test:progression/sc-002#1]
 it(
   `${SEQUENCES} generated sequences of awards end with the sum of the distinct ones and one reward for each level`,
-  { timeout: 1_800_000 },
+  { timeout: timeLimit(1_800_000) },
   async () => {
     const sequence = array(award, { minLength: 1, maxLength: 30, size: "max" });
     const arbitrary = array(sequence, { minLength: AT_ONCE, maxLength: AT_ONCE });
-    const options = { arbitrary, cases: SEQUENCES / AT_ONCE, instant: platform.clock() };
+    const options = {
+      arbitrary,
+      cases: SEQUENCES / AT_ONCE,
+      sequences: AT_ONCE,
+      instant: platform.clock(),
+    };
     await expect(
       checkProperty("awards add up", options, async (sequences) => {
         await Promise.all(sequences.map(play));

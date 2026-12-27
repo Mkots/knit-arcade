@@ -48,6 +48,7 @@
     "infra:smoke": "node infrastructure/operations/src/main.ts smoke",
     "infra:web-vitals": "node infrastructure/operations/src/main.ts web-vitals",
     "infra:release": "node infrastructure/operations/src/main.ts",
+    "quality:properties": "node tests/evidence/src/property.ts",
     "quality:pages": "pnpm --filter @knit-arcade/page-tests quality:pages",
     "quality:scripts": "pnpm --filter @knit-arcade/page-tests quality:scripts",
     "quality:load": "pnpm --filter @knit-arcade/load-tests quality:load",

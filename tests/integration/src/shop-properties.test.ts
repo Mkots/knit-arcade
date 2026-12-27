@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import { array, boolean, constant, constantFrom, integer, nat, oneof, record } from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
@@ -187,7 +187,7 @@ async function compare(player: string, expected: Expected): Promise<void> {
 // [test:shop/sc-002#1]
 it(
   `keeps balance and collection in agreement in ${SEQUENCES} random sequences`,
-  { timeout: 1_800_000 },
+  { timeout: timeLimit(1_800_000) },
   async () => {
     const sequences = array(step, { minLength: 1, maxLength: 20, size: "max" });
     const checking = checkProperty(

@@ -1,4 +1,4 @@
-import { checkProperty } from "@knit-arcade/properties";
+import { checkProperty, timeLimit } from "@knit-arcade/properties";
 import { array, constant, constantFrom, integer, nat, oneof, record } from "fast-check";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
@@ -109,11 +109,18 @@ async function carryOut(course: Course, step: Operation): Promise<void> {
 
 const ends = new Map<string, number>();
 
-async function runTournament(operations: readonly Operation[]): Promise<void> {
+interface Sequence {
+  /** So many players enter at the start. Otherwise hardly any tournament has enough of them to end with prizes. */
+  readonly entrants: number;
+  readonly operations: readonly Operation[];
+}
+
+async function runTournament({ entrants, operations }: Sequence): Promise<void> {
   const id = await platform.open();
   const players: string[] = [];
   for (let index = 0; index < PLAYERS; index += 1) players.push(await platform.createEligible());
   const course: Course = { id, players, open: new Map(), gone: new Set() };
+  for (const entrant of players.slice(0, entrants)) await platform.enter(entrant, id);
   for (const step of operations) await carryOut(course, step);
   // Whatever is still open ends, and then the tournament.
   for (const { server } of course.open.values()) await server.result({ performance: 400 });
@@ -128,12 +135,16 @@ async function runTournament(operations: readonly Operation[]): Promise<void> {
   expect(await platform.readPool(id)).toBe(0);
   const paidOut = (await platform.readPayouts(id)).reduce((sum, { amount }) => sum + amount, 0);
   expect(paidOut).toBe(participants * 100);
-  expect(await findBreaches(platform.database, players)).toEqual([]);
+  const breaches = await findBreaches(platform.database, players, { sessions: "stand-ins" });
+  expect(breaches).toEqual([]);
 }
 
 // [test:tournaments/sc-002#1]
-it("Any order of operations leaves an empty pool", { timeout: 600_000 }, async () => {
-  const arbitrary = array(operation, { maxLength: MAX_OPERATIONS, size: "max" });
+it("Any order of operations leaves an empty pool", { timeout: timeLimit(600_000) }, async () => {
+  const arbitrary = record({
+    entrants: nat(PLAYERS),
+    operations: array(operation, { maxLength: MAX_OPERATIONS, size: "max" }),
+  });
   const options = { arbitrary, cases: SEQUENCES };
   await checkProperty("an empty pool", options, runTournament);
   // Otherwise the sequences would say less than they seem to.

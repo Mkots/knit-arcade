@@ -81,8 +81,21 @@ jobs:
           - name: infrastructure 6 of 6
             tasks: test:infrastructure
             shard: 6/6
-          - name: integration
+          - name: integration 1 of 5
             tasks: test:integration
+            shard: 1/5
+          - name: integration 2 of 5
+            tasks: test:integration
+            shard: 2/5
+          - name: integration 3 of 5
+            tasks: test:integration
+            shard: 3/5
+          - name: integration 4 of 5
+            tasks: test:integration
+            shard: 4/5
+          - name: integration 5 of 5
+            tasks: test:integration
+            shard: 5/5
           - name: contract
             tasks: test:contract test:tooling
           - name: quality

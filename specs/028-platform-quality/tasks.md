@@ -42,15 +42,13 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 
 **Goal**: Sequences of operations never create, lose or double value. **Independent test**: put a repeated payout into a copy of the settlement and see a short failing sequence.
 
-- [ ] T009 [P] [US1] Test all properties with generated sequences in tests/integration/src/properties/economy.property.test.ts, and the case "A rule pays twice when a result is repeated" (test:platform-quality/fr-004-defect). Main case: "Every property of value holds for all generated sequences" (test:platform-quality/fr-004) (`req:platform-quality/fr-004#1`) (tag)
-- [ ] T010 [P] [US1] Test each operation with 20 simultaneous requests, with one key and with different keys, and compare the list with the routes in tests/integration/src/concurrency.test.ts. Main case: "The same purchase arrives 20 times at once and has one effect" (test:platform-quality/fr-005) (`req:platform-quality/fr-005#1`) (tag)
-- [ ] T011 [P] [US1] Write the operations and one invariant for each line of the requirement in tests/integration/src/properties/operations.ts and tests/integration/src/properties/invariants.ts (depends on T009) (`req:platform-quality/fr-004#1`) (tag)
-- [ ] T012 [P] [US1] Write the simultaneous requests and the list of operations in tests/integration/src/simultaneously.ts (depends on T010) (`req:platform-quality/fr-005#1`) (tag)
+- [x] T009 [P] [US1] Test all properties with generated sequences in tests/integration/src/properties/economy.property.test.ts, and the case "A rule pays twice when a result is repeated" (test:platform-quality/fr-004-defect). Main case: "Every property of value holds for all generated sequences" (test:platform-quality/fr-004) (`req:platform-quality/fr-004#1`) (tag)
+- [x] T010 [P] [US1] Test each operation with 20 simultaneous requests, with one key and with different keys, and compare the list with the routes in tests/integration/src/concurrency.test.ts. Main case: "The same purchase arrives 20 times at once and has one effect" (test:platform-quality/fr-005) (`req:platform-quality/fr-005#1`) (tag)
+- [x] T011 [P] [US1] Write the operations and one invariant for each line of the requirement in tests/integration/src/properties/operations.ts and tests/integration/src/properties/invariants.ts (depends on T009) (`req:platform-quality/fr-004#1`) (tag)
+- [x] T012 [P] [US1] Write the simultaneous requests and the list of operations in tests/integration/src/simultaneously.ts (depends on T010) (`req:platform-quality/fr-005#1`) (tag)
 
-**State**: The files of T009 to T012 exist with the operations and the invariants of 008. FR-004 and FR-005 stay in the list of what is not implemented until the other owners have
-added theirs. Then these tags are set: `test:platform-quality/fr-004` and `test:platform-quality/fr-004-defect` above the two cases of economy.property.test.ts,
-`impl:platform-quality/fr-004` above `INVARIANTS` in invariants.ts, `test:platform-quality/fr-005` and `impl:platform-quality/fr-005` in concurrency.test.ts. The simultaneous requests are
-in concurrency.test.ts until a second suite needs them. The comparison with the routes that demand `Idempotency-Key` is still missing.
+**State**: Every owner of FR-004 has its operations and its invariants, together with the closing of 026. A new feature with value adds its own, see docs/quality.md. How a property is checked for the ledger alone, or for one feature alone,
+stays with that feature.
 
 **Checkpoint**: This phase starts with 008 and grows. Every later feature with value adds its operations and its invariant here.
 
@@ -134,9 +132,9 @@ in concurrency.test.ts until a second suite needs them. The comparison with the 
 
 ## Phase 8: Polish
 
-- [ ] T053 [P] Run everything at night in .github/workflows/nightly.yml, write the result `property` of the run with 5000 cases, add `test:quality` to .github/workflows/ci.yml, and test triggers, permissions and the missing secrets in tests/tooling/src/workflows.test.ts (`req:platform-quality/fr-001#1`)
-- [ ] T054 [P] Describe layers, commands, evidence before a release and the correction of the model in docs/quality.md, and link it from AGENTS.md, CONTRIBUTING.md and docs/infrastructure/deployment.md
-- [ ] T055 [P] Add the new technologies to .specify/memory/stack.md, and the packages to docs/architecture/overview.md
+- [x] T053 [P] Run everything at night in .github/workflows/nightly.yml, write the result `property` of the run with 5000 cases, add `test:quality` to .github/workflows/ci.yml, and test triggers, permissions and the missing secrets in tests/tooling/src/workflows.test.ts (`req:platform-quality/fr-001#1`)
+- [x] T054 [P] Describe layers, commands, evidence before a release and the correction of the model in docs/quality.md, and link it from AGENTS.md, CONTRIBUTING.md and docs/infrastructure/deployment.md
+- [x] T055 [P] Add the new technologies to .specify/memory/stack.md, and the packages to docs/architecture/overview.md
 - [ ] T056 Follow quickstart.md, and measure how much longer the checks of a pull request take
 - [ ] T057 Run the full load test on the reference environment, and keep its report with the release
 - [ ] T058 Run `pnpm verify`, `specknit lint` and `specknit trace` until each exits 0
@@ -156,14 +154,3 @@ in concurrency.test.ts until a second suite needs them. The comparison with the 
 ## Smallest useful delivery
 
 Phases 1 and 2 with story 1 for the wallet and the game sessions. After that, each rule of value is checked from its first day.
-
-## Tags that are still to be set
-
-The evidence for a release exists, but nothing runs at night yet, and the layers for load, simulation and pages have no runs. The tags of FR-001 follow with T053:
-
-| Tag | Place |
-|---|---|
-| `impl:platform-quality/fr-001` | `judgeLayers` in tests/evidence/src/evidence.ts |
-| `test:platform-quality/fr-001` | "is complete if each layer has a passed result for the commit" in tests/tooling/src/evidence.test.ts |
-| `test:platform-quality/fr-001-missing` | "fails if a run stopped without a report, or never began" in tests/tooling/src/evidence.test.ts |
-| `test:platform-quality/fr-001-outdated` | "does not count a result after something that it checked has changed" in tests/tooling/src/evidence.test.ts |
