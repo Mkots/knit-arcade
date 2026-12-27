@@ -42,7 +42,7 @@ test.describe("A page is complete at 320 pixels and with text enlarged to 200 pe
   for (const { name, width, height, text } of SIZES) {
     test(name, async ({ page }) => {
       await page.setViewportSize({ width, height });
-      for (const path of [...PAGES, "/play/sandbox", "/nothing-here"]) {
+      for (const path of [...PAGES, "/games/yarn-chase", "/play/sandbox", "/nothing-here"]) {
         await open(page, path);
         await page.addStyleTag({ content: `html { font-size: ${text}; }` });
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

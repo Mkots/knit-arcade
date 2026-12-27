@@ -28,7 +28,7 @@ export function GameCard({ game, category }: GameCardProps): ReactElement {
           <Link
             to="/games/$gameId"
             params={{ gameId: id }}
-            className="underline after:absolute after:inset-0"
+            className="inline-flex min-h-11 items-center underline after:absolute after:inset-0"
           >
             {title}
           </Link>

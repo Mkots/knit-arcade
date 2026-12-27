@@ -35,7 +35,7 @@ export function GamePage({ game, isOutdated }: GamePageProps): ReactElement {
           {texts.controls}
         </h2>
         <Paragraphs text={controls} />
-        <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
+        <dl className="grid items-center gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
           <dt className="font-bold">{texts.inputs}</dt>
           <dd>{game.inputs.map((input) => texts[input]).join(", ")}</dd>
           <dt className="font-bold">{texts.category}</dt>
@@ -43,7 +43,7 @@ export function GamePage({ game, isOutdated }: GamePageProps): ReactElement {
             <Link
               to="/games"
               search={{ category: category.id }}
-              className="inline-flex min-h-11 items-center underline sm:min-h-0"
+              className="inline-flex min-h-11 items-center underline"
             >
               {category.name}
             </Link>
