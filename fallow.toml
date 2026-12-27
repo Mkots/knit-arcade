@@ -64,6 +64,10 @@ name = "game-host"
 patterns = ["packages/game-host/**"]
 
 [[boundaries.zones]]
+name = "properties"
+patterns = ["packages/properties/**"]
+
+[[boundaries.zones]]
 name = "ui"
 patterns = ["packages/ui/**"]
 
@@ -90,6 +94,7 @@ allow = [
   "game-host",
   "jobs",
   "operations",
+  "properties",
 ]
 
 [[boundaries.rules]]
@@ -98,7 +103,7 @@ allow = ["contracts", "error-reports", "game-host", "game-protocol", "ui"]
 
 [[boundaries.rules]]
 from = "api"
-allow = ["contracts", "database", "error-reports"]
+allow = ["contracts", "database", "error-reports", "properties"]
 
 [[boundaries.rules]]
 from = "game-sandbox"
@@ -139,6 +144,10 @@ allow = ["game-protocol"]
 [[boundaries.rules]]
 from = "game-host"
 allow = ["game-protocol"]
+
+[[boundaries.rules]]
+from = "properties"
+allow = []
 
 [[boundaries.rules]]
 from = "ui"

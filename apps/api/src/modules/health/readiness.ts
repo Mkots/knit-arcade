@@ -3,6 +3,11 @@ import type { DependencyState, Readiness } from "@knit-arcade/contracts";
 /** Resolves if the dependency answers, and rejects if it does not. */
 export type Probe = () => Promise<unknown>;
 
+/** Every store of the API. The database has a name, because nothing works without it. */
+export interface Probes extends Readonly<Record<string, Probe>> {
+  readonly database: Probe;
+}
+
 const PROBE_TIMEOUT_MS = 2000;
 
 /** Asks all dependencies at the same time. One that hangs counts as down. */
@@ -22,7 +27,8 @@ export async function checkReadiness(
   return { status: isReady ? "ready" : "unavailable", dependencies };
 }
 
-async function probeState(probe: Probe, timeoutMs: number): Promise<DependencyState> {
+/** One dependency that does not answer in time counts as down. */
+export async function probeState(probe: Probe, timeoutMs: number): Promise<DependencyState> {
   const { promise: timeout, resolve } = Promise.withResolvers<DependencyState>();
   const timer = setTimeout(() => resolve("down"), timeoutMs);
   const answer = probe().then(

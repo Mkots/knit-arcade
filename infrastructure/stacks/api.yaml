@@ -15,15 +15,18 @@ services:
       WEB_ORIGIN: https://knit-arcade.win
     ports:
       - "127.0.0.1:18082:4000"
+    # A free address could be the one of a store that is down, which could then never start again.
     networks:
-      data: {}
+      data: { ipv4_address: 10.87.10.10 }
+    # Without the ephemeral store, the API still serves and can be released.
+    # [impl:platform-quality/fr-022#1]
     healthcheck:
       test:
         - CMD
         - wget
         - --quiet
         - --output-document=/dev/null
-        - http://127.0.0.1:4000/health/ready
+        - http://127.0.0.1:4000/health/serving
       interval: 5s
       timeout: 5s
       retries: 12

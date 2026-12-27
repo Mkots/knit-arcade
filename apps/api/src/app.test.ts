@@ -10,7 +10,7 @@ function createTestApp(): ReturnType<typeof createApp> {
   return createApp({
     logger: pino({ level: "silent" }),
     webOrigin,
-    probes: {},
+    probes: { database: () => Promise.resolve() },
     reportError: () => undefined,
   });
 }

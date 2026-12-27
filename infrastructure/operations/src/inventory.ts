@@ -161,6 +161,12 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
   ],
 };
 
+/** Every public name of production. */
+export const PUBLIC_NAMES: readonly string[] = [
+  ...INFRASTRUCTURE,
+  ...Object.values(APPLICATIONS).flat(),
+].flatMap(({ route }) => route?.names ?? []);
+
 /** Puts the image of a release into the definition of its application. */
 export function insertImage(definition: string, image: string): string {
   const placeholder = "{{image}}";

@@ -41,6 +41,8 @@ A new variable goes into the schema of the application, `.env.example`, and `glo
 - A unit test lives next to its code. Suites across packages live in `tests/`.
 - A tag such as `// [test:<group>/fr-001#1]` stands above the test that proves a requirement. Each tag exists once.
 - Wait for a condition, never for a time. Use the clock of the test when time is the subject.
+- Check a rule for all inputs with `checkProperty` from `packages/properties`. A failure prints how to repeat it.
+- A new suite takes its stores from `ownServices`, and calls `refuseProduction` before it connects to anything else.
 - Test behaviour from outside. A test that repeats the implementation proves nothing.
 
 ## Interfaces
