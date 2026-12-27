@@ -98,6 +98,35 @@ const INVARIANTS: readonly Invariant[] = [
       return rows;
     },
   },
+  {
+    owner: "014 daily rewards",
+    rule: "each bundle and each price of a day is in the ledger with its amount, and nothing else is",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select * from (
+          select recorded.key, posting.amount
+          from platform.ledger_transaction as recorded
+          join platform.ledger_posting as posting on posting.transaction_id = recorded.id
+          where posting.side = 'player' and recorded.account_id = any(${players}::uuid[])
+            and (recorded.key like 'bundle:' || recorded.account_id || ':%'
+              or recorded.kind = 'calendar_buyback')
+        ) as recorded
+        full join (
+          select 'bundle:' || account_id || ':' || source || ':' || source_key || ':' || currency
+            as key, expected
+          from platform.reward_grant
+          cross join lateral (values ('beads', beads), ('stitches', stitches))
+            as part (currency, expected)
+          where expected > 0 and account_id = any(${players}::uuid[])
+          union all
+          select 'calendar:' || account_id || ':' || to_char(day, 'YYYY-MM-DD') || ':price', -price
+          from platform.calendar_day
+          where way = 'bought_back' and account_id = any(${players}::uuid[])
+        ) as granted using (key)
+        where amount is distinct from expected`.execute(database);
+      return rows;
+    },
+  },
 ];
 
 /** Every broken rule with what breaks it. Nothing if all of them hold. */
