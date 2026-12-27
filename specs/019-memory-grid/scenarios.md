@@ -12,7 +12,7 @@ with `no`, so that a reader knows that it was considered.
 | Two equal cards stay visible as a pair, and two different ones count as a mismatch | success | yes | FR-002 | | test:memory-grid/fr-002 | | no |
 | Selecting an open or found card changes nothing | validation | yes | FR-003 | | test:memory-grid/fr-003 | | no |
 | No message shows the motif of a closed card, also after the end | authorization | yes | FR-004 | | test:memory-grid/fr-004 | | no |
-| The tenth mismatch happens with 7 found pairs | success | yes | FR-005 | | test:memory-grid/fr-005 | | no |
+| The tenth mismatch happens with 6 found pairs | success | yes | FR-005 | | test:memory-grid/fr-005 | | no |
 | The time runs out, and the attempt ends without an offer | success | yes | FR-006 | | test:memory-grid/fr-006 | | no |
 | A confirmed continue allows three more mismatches and keeps the board | success | yes | FR-007 | | test:memory-grid/fr-007 | | no |
 | A completed, a lost and an abandoned attempt each have one result | success | yes | FR-009 | | test:memory-grid/fr-009 | | no |

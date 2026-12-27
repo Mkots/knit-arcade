@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: In implementation
+
+**Not implemented yet**: FR-010, FR-011, FR-012, FR-013, FR-014, FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, SC-001, SC-003
 
 **Input**: The brief of the owner: a memory puzzle built with TypeScript and the DOM, as one of three original games. It is playable with mouse,
 keyboard and touch, its rules run on the server, and it also runs alone in demo mode.
@@ -184,7 +186,7 @@ A player sees quests and achievements beside the board, and the game has the lan
 - A card outside of the board is asked for, or a message has no card: nothing changes (FR-003).
 - A card is selected during an interruption, during the offer or after the end: nothing changes (FR-003).
 - Three cards are selected before the first answer arrives: they count in the order in which the player selected them (FR-002).
-- The tenth mismatch happens with 7 found pairs: the attempt is defeated with 350 (FR-005, FR-008).
+- The tenth mismatch happens with 6 found pairs: the attempt is defeated with 300. With 7 found pairs only one pair is left, so there is no mismatch any more (FR-005, FR-008).
 - The last pair is found after 9 mismatches: completed with 460 (FR-008).
 - The last pair is found after a continue: completed with 400, without a bonus (FR-007, FR-008).
 - The allowance of a continue is used up as well: the attempt is defeated again, and the next continue is offered if game-sessions allows one (FR-005, FR-007).

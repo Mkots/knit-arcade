@@ -33,7 +33,7 @@ wallet, no game session of the platform and no CMS.
 
 **Purpose**: What every story needs: the messages, the shell of the client and written views for the tests.
 
-- [ ] T004 Write the schemas of command and view and the version of the module in games/memory-grid/server/src/messages.ts, after data-model.md `Command` and `View`
+- [X] T004 Write the schemas of command and view and the version of the module in games/memory-grid/server/src/messages.ts, after data-model.md `Command` and `View`
 - [ ] T005 [P] Write views for the tests, from the start to each end, in tests/e2e/src/memory-grid/views.ts (depends on T004)
 - [ ] T006 [P] Draw the eight motifs and the back of the cards as original SVG files in games/memory-grid/src/motifs/ and list them with their numbers in games/memory-grid/src/motifs.ts (depends on T004)
 - [ ] T007 [P] Write the typed catalog with its fallback in games/memory-grid/src/texts/en.ts and games/memory-grid/src/texts/index.ts
@@ -49,22 +49,22 @@ wallet, no game session of the platform and no CMS.
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] Test "Sixteen cards lie face down, and every order is equally likely" (test:memory-grid/fr-001) with 64 000 fixed seeds in games/memory-grid/server/src/deck.test.ts (`req:memory-grid/fr-001#1`) (tag)
-- [ ] T012 [P] [US1] Test "Two equal cards stay visible as a pair, and two different ones count as a mismatch" (test:memory-grid/fr-002) in games/memory-grid/server/src/turns.test.ts (`req:memory-grid/fr-002#1`) (tag)
-- [ ] T013 [US1] Test "Cards 1, 2 and 3 are selected before the first answer arrives" (test:memory-grid/fr-002-burst) in games/memory-grid/server/src/turns.test.ts (`req:memory-grid/fr-002#1`)
-- [ ] T014 [P] [US1] Test "Selecting an open or found card changes nothing" (test:memory-grid/fr-003) in games/memory-grid/server/src/refused.test.ts (`req:memory-grid/fr-003#1`) (tag)
-- [ ] T015 [US1] Test "Card 6 is selected twice as the second card of a turn" (test:memory-grid/fr-003-double) and "Card 17 is requested" (test:memory-grid/fr-003-unknown) in games/memory-grid/server/src/refused.test.ts (`req:memory-grid/fr-003#1`)
-- [ ] T016 [P] [US1] Test "No message shows the motif of a closed card, also after the end" (test:memory-grid/fr-004) on the bytes of each view and refusal in games/memory-grid/server/src/view.test.ts (`req:memory-grid/fr-004#1`) (tag)
-- [ ] T017 [P] [US1] Test "The last pair is found after 9 mismatches" (test:memory-grid/fr-008) and each other number of mismatches in games/memory-grid/server/src/score.test.ts (`req:memory-grid/fr-008#1`) (tag)
+- [X] T011 [P] [US1] Test "Sixteen cards lie face down, and every order is equally likely" (test:memory-grid/fr-001) with 64 000 fixed seeds in games/memory-grid/server/src/deck.test.ts (`req:memory-grid/fr-001#1`) (tag)
+- [X] T012 [P] [US1] Test "Two equal cards stay visible as a pair, and two different ones count as a mismatch" (test:memory-grid/fr-002) in games/memory-grid/server/src/turns.test.ts (`req:memory-grid/fr-002#1`) (tag)
+- [X] T013 [US1] Test "Cards 1, 2 and 3 are selected before the first answer arrives" (test:memory-grid/fr-002-burst) in games/memory-grid/server/src/turns.test.ts (`req:memory-grid/fr-002#1`)
+- [X] T014 [P] [US1] Test "Selecting an open or found card changes nothing" (test:memory-grid/fr-003) in games/memory-grid/server/src/refused.test.ts (`req:memory-grid/fr-003#1`) (tag)
+- [X] T015 [US1] Test "Card 6 is selected twice as the second card of a turn" (test:memory-grid/fr-003-double) and "Card 17 is requested" (test:memory-grid/fr-003-unknown) in games/memory-grid/server/src/refused.test.ts (`req:memory-grid/fr-003#1`)
+- [X] T016 [P] [US1] Test "No message shows the motif of a closed card, also after the end" (test:memory-grid/fr-004) on the bytes of each view and refusal in games/memory-grid/server/src/view.test.ts (`req:memory-grid/fr-004#1`) (tag)
+- [X] T017 [P] [US1] Test "The last pair is found after 9 mismatches" (test:memory-grid/fr-008) and each other number of mismatches in games/memory-grid/server/src/score.test.ts (`req:memory-grid/fr-008#1`) (tag)
 - [ ] T018 [P] [US1] Test "A changed client cannot change the board, and the game only sends selections" (test:memory-grid/fr-010) and "The game says that it is loading until the first state arrives" (test:memory-grid/fr-010-loading) in tests/e2e/src/memory-grid/play.spec.ts (`req:memory-grid/fr-010#1`) (tag)
 - [ ] T019 [P] [US1] Test "The eight motifs differ without colour in both themes" (test:memory-grid/fr-018) by comparing one-coloured pictures in tests/e2e/src/memory-grid/motifs.spec.ts (`req:memory-grid/fr-018#1`) (tag)
 
 ### Implementation for User Story 1
 
-- [ ] T020 [P] [US1] Deal the cards in games/memory-grid/server/src/deck.ts (`req:memory-grid/fr-001#1`) (tag)
-- [ ] T021 [P] [US1] Calculate the score in games/memory-grid/server/src/score.ts (`req:memory-grid/fr-008#1`) (tag)
-- [ ] T022 [US1] Apply selections and refuse those without effect in games/memory-grid/server/src/turns.ts (`req:memory-grid/fr-002#1`, `req:memory-grid/fr-003#1`) (tag)
-- [ ] T023 [US1] Build the view without closed cards in games/memory-grid/server/src/view.ts, and offer the module in games/memory-grid/server/src/index.ts with the shared tests of game-server in games/memory-grid/server/src/module.test.ts (`req:memory-grid/fr-004#1`) (tag)
+- [X] T020 [P] [US1] Deal the cards in games/memory-grid/server/src/deck.ts (`req:memory-grid/fr-001#1`) (tag)
+- [X] T021 [P] [US1] Calculate the score in games/memory-grid/server/src/score.ts (`req:memory-grid/fr-008#1`) (tag)
+- [X] T022 [US1] Apply selections and refuse those without effect in games/memory-grid/server/src/turns.ts (`req:memory-grid/fr-002#1`, `req:memory-grid/fr-003#1`) (tag)
+- [X] T023 [US1] Build the view without closed cards in games/memory-grid/server/src/view.ts, and offer the module in games/memory-grid/server/src/index.ts with the shared tests of game-server in games/memory-grid/server/src/module.test.ts (`req:memory-grid/fr-004#1`) (tag)
 - [ ] T024 [US1] Draw the board from the last view and send selections in games/memory-grid/src/board.ts (`req:memory-grid/fr-010#1`) (tag)
 - [ ] T025 [US1] Finish the outlines and names of the motifs for both themes in games/memory-grid/src/motifs.ts and games/memory-grid/src/style.css (`req:memory-grid/fr-018#1`) (tag)
 
@@ -76,15 +76,15 @@ wallet, no game session of the platform and no CMS.
 
 ### Tests for User Story 2
 
-- [ ] T026 [P] [US2] Test "The tenth mismatch happens with 7 found pairs" (test:memory-grid/fr-005) in games/memory-grid/server/src/mismatches.test.ts (`req:memory-grid/fr-005#1`) (tag)
-- [ ] T027 [P] [US2] Test "The time runs out, and the attempt ends without an offer" (test:memory-grid/fr-006) and "Card 16 for the last pair is selected when 180 seconds are over" (test:memory-grid/fr-006-late) in games/memory-grid/server/src/time.test.ts (`req:memory-grid/fr-006#1`) (tag)
-- [ ] T028 [P] [US2] Test "A completed, a lost and an abandoned attempt each have one result" (test:memory-grid/fr-009) and "The player leaves with 3 found pairs" (test:memory-grid/fr-009-left) in games/memory-grid/server/src/result.test.ts (`req:memory-grid/fr-009#1`) (tag)
+- [X] T026 [P] [US2] Test "The tenth mismatch happens with 6 found pairs" (test:memory-grid/fr-005) in games/memory-grid/server/src/mismatches.test.ts (`req:memory-grid/fr-005#1`) (tag)
+- [X] T027 [P] [US2] Test "The time runs out, and the attempt ends without an offer" (test:memory-grid/fr-006) and "Card 16 for the last pair is selected when 180 seconds are over" (test:memory-grid/fr-006-late) in games/memory-grid/server/src/time.test.ts (`req:memory-grid/fr-006#1`) (tag)
+- [X] T028 [P] [US2] Test "A completed, a lost and an abandoned attempt each have one result" (test:memory-grid/fr-009) and "The player leaves with 3 found pairs" (test:memory-grid/fr-009-left) through the Game Server, which decides the outcome, in apps/game-server/src/memory-grid.test.ts (`req:memory-grid/fr-009#1`) (tag)
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] End the attempt with the last allowed mismatch in games/memory-grid/server/src/limits.ts and games/memory-grid/server/src/turns.ts (depends on T022) (`req:memory-grid/fr-005#1`) (tag)
-- [ ] T030 [US2] Count the steps and end the attempt after 180 in games/memory-grid/server/src/time.ts (`req:memory-grid/fr-006#1`) (tag)
-- [ ] T031 [US2] Give the result with its numbers in games/memory-grid/server/src/result.ts, and connect limits, time and result in games/memory-grid/server/src/index.ts (depends on T021, T023) (`req:memory-grid/fr-009#1`) (tag)
+- [X] T029 [US2] End the attempt with the last allowed mismatch in games/memory-grid/server/src/limits.ts and games/memory-grid/server/src/turns.ts (depends on T022) (`req:memory-grid/fr-005#1`) (tag)
+- [X] T030 [US2] Count the steps and end the attempt after 180 in games/memory-grid/server/src/time.ts (`req:memory-grid/fr-006#1`) (tag)
+- [X] T031 [US2] Give the result with its numbers in games/memory-grid/server/src/result.ts, and connect limits, time and result in games/memory-grid/server/src/index.ts (depends on T021, T023) (`req:memory-grid/fr-009#1`) (tag)
 
 **Checkpoint**: The rules without continues are complete.
 
@@ -121,7 +121,7 @@ wallet, no game session of the platform and no CMS.
 
 - [ ] T042 [US4] Show the result with its parts and start another demo in games/memory-grid/src/result.ts (`req:memory-grid/fr-013#1`)
 - [ ] T043 [US4] Close the board during an interruption and explain a missing page in games/memory-grid/src/interruption.ts, used by games/memory-grid/src/main.ts (`req:memory-grid/fr-020#1`) (tag)
-- [ ] T044 [US4] Register the module in the registry of the Game Server in apps/game-server/src/registry.ts (depends on T031) (`req:memory-grid/fr-019#1`)
+- [X] T044 [US4] Register the module in the registry of the Game Server in apps/game-server/src/registry.ts (depends on T031) (`req:memory-grid/fr-019#1`)
 - [ ] T045 [US4] Add the command `demo` with the standalone host of game-server to games/memory-grid/package.json (`req:memory-grid/fr-019#1`) (tag)
 - [ ] T046 [US4] Add the game to infrastructure/games/local.json and its origin to .env.example (depends on T010) (`req:memory-grid/fr-019#1`)
 - [ ] T047 [US4] Test a whole demo as a guest through the real play page and the real Game Server, without a request about a session to the Platform API, in tests/e2e/src/memory-grid/platform-demo.spec.ts (`req:memory-grid/fr-019#1`)
@@ -134,15 +134,15 @@ wallet, no game session of the platform and no CMS.
 
 ### Tests for User Story 5
 
-- [ ] T048 [P] [US5] Test "A confirmed continue allows three more mismatches and keeps the board" (test:memory-grid/fr-007) and "The second continue is used up by mismatch 16" (test:memory-grid/fr-007-twice) in games/memory-grid/server/src/continue.test.ts (`req:memory-grid/fr-007#1`) (tag)
-- [ ] T049 [P] [US5] Test "The last pair is found after one continue and 12 mismatches" (test:memory-grid/fr-008-continue) in games/memory-grid/server/src/score.test.ts (`req:memory-grid/fr-008#1`)
-- [ ] T050 [P] [US5] Test "The player ends the attempt with 5 found pairs while a continue is offered" (test:memory-grid/fr-009-offer) in games/memory-grid/server/src/result.test.ts (`req:memory-grid/fr-009#1`)
+- [X] T048 [P] [US5] Test "A confirmed continue allows three more mismatches and keeps the board" (test:memory-grid/fr-007) and "The second continue is used up by mismatch 16" (test:memory-grid/fr-007-twice) in games/memory-grid/server/src/continue.test.ts (`req:memory-grid/fr-007#1`) (tag)
+- [X] T049 [P] [US5] Test "The last pair is found after one continue and 12 mismatches" (test:memory-grid/fr-008-continue) in games/memory-grid/server/src/score.test.ts (`req:memory-grid/fr-008#1`)
+- [X] T050 [P] [US5] Test "The player ends the attempt with 5 found pairs while a continue is offered" (test:memory-grid/fr-009-offer) in apps/game-server/src/memory-grid.test.ts (`req:memory-grid/fr-009#1`)
 - [ ] T051 [P] [US5] Test "The offer names the score, the three mismatches, the limit of 400 and the time left" (test:memory-grid/fr-012) in tests/e2e/src/memory-grid/offer.spec.ts (`req:memory-grid/fr-012#1`) (tag)
 - [ ] T052 [P] [US5] Test "The result shows its parts, and an extra attempt deals a new board" (test:memory-grid/fr-013) and "A declined extra attempt is explained, and the result stays" (test:memory-grid/fr-013-declined) with each reason in tests/e2e/src/memory-grid/result.spec.ts (`req:memory-grid/fr-013#1`) (tag)
 
 ### Implementation for User Story 5
 
-- [ ] T053 [US5] Apply a continue in games/memory-grid/server/src/continue.ts, used by games/memory-grid/server/src/index.ts (depends on T029, T031) (`req:memory-grid/fr-007#1`) (tag)
+- [X] T053 [US5] Apply a continue in games/memory-grid/server/src/continue.ts, used by games/memory-grid/server/src/index.ts (depends on T029, T031) (`req:memory-grid/fr-007#1`) (tag)
 - [ ] T054 [US5] Ask for purchases and explain each answer in games/memory-grid/src/purchases.ts, with tests in games/memory-grid/src/purchases.test.ts (`req:memory-grid/fr-012#1`, `req:memory-grid/fr-013#1`)
 - [ ] T055 [US5] Show the offer with its time in games/memory-grid/src/offer.ts (`req:memory-grid/fr-012#1`) (tag)
 - [ ] T056 [US5] Offer the extra attempt after a paid session in games/memory-grid/src/result.ts (depends on T042) (`req:memory-grid/fr-013#1`) (tag)
@@ -169,10 +169,10 @@ wallet, no game session of the platform and no CMS.
 
 ## Phase 9: Polish
 
-- [ ] T063 [P] Write the reference players with three levels in games/memory-grid/server/src/reference-players.ts, with tests in games/memory-grid/server/src/reference-players.test.ts, for the simulation and the load test of platform-quality
+- [X] T063 [P] Write the reference players with three levels in games/memory-grid/server/src/reference-players.ts, with tests in games/memory-grid/server/src/reference-players.test.ts, for the simulation and the load test of platform-quality
 - [ ] T064 [P] Update games/README.md and docs/architecture/overview.md with the game, its server module and its command
 - [ ] T065 [P] Test "The check for accessibility finds nothing in any view and theme" (test:memory-grid/sc-003) in tests/e2e/src/memory-grid/accessibility.spec.ts (`req:memory-grid/sc-003#1`) (tag)
-- [ ] T066 [P] Test "Every generated attempt ends with exactly one correct result" (test:memory-grid/sc-002) with 1000 attempts in games/memory-grid/server/src/generated.test.ts (`req:memory-grid/sc-002#1`) (tag)
+- [X] T066 [P] Test "Every generated attempt ends with exactly one correct result" (test:memory-grid/sc-002) with 1000 attempts through the Game Server in apps/game-server/src/memory-grid.test.ts (`req:memory-grid/sc-002#1`) (tag)
 - [ ] T067 Correct what T065 and T066 find in games/memory-grid/src/ and games/memory-grid/server/src/ (`req:memory-grid/sc-002#1`, `req:memory-grid/sc-003#1`)
 - [ ] T068 Define the static application in infrastructure/stacks/memory-grid.yaml, infrastructure/stacks/static.yaml, infrastructure/operations/src/inventory.ts and infrastructure/operations/src/build.ts, and its name in infrastructure/operations/src/smoke.ts, as docs/infrastructure/deployment.md describes
 - [ ] T069 Add the game to infrastructure/games/production.json and its origin to infrastructure/stacks/web.yaml. Ask the owner before anything is deployed

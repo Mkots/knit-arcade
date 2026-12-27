@@ -44,6 +44,16 @@ root = "apps/game-server"
 
 [[verify.reports]]
 runner = "specknit"
+source = "memory-grid"
+root = "games/memory-grid"
+
+[[verify.reports]]
+runner = "specknit"
+source = "memory-grid-server"
+root = "games/memory-grid/server"
+
+[[verify.reports]]
+runner = "specknit"
 source = "counter-game"
 root = "tests/counter-game"
 
