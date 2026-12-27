@@ -10,7 +10,12 @@ import { createSweeper, type Sweeper } from "./sweeper.ts";
 
 export { sessionsParticipant } from "./account-participant.ts";
 export type { SessionStartGuard, SettledSession, SettlementParticipant } from "./participants.ts";
-export { hasOpenSessions, settledSessionCount, settledSessions } from "./queries.ts";
+export {
+  hasOpenSessions,
+  settledSessionAt,
+  settledSessionCount,
+  settledSessions,
+} from "./queries.ts";
 
 export type GameSessionsOptions = Dependencies;
 

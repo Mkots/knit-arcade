@@ -16,6 +16,7 @@ import * as createDailyRewards from "./migrations/0011-create-daily-rewards.ts";
 import * as createPlayerProfile from "./migrations/0012-create-player-profile.ts";
 import * as createSeasons from "./migrations/0013-create-seasons.ts";
 import * as createProgression from "./migrations/0014-create-progression.ts";
+import * as createAchievements from "./migrations/0019-create-achievements.ts";
 
 /** A change of the schema. */
 export interface SchemaChange extends Migration {
@@ -39,6 +40,7 @@ export const MIGRATIONS: Readonly<Record<string, SchemaChange>> = {
   "0012-create-player-profile": createPlayerProfile,
   "0013-create-seasons": createSeasons,
   "0014-create-progression": createProgression,
+  "0019-create-achievements": createAchievements,
 };
 
 /**

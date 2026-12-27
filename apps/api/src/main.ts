@@ -14,6 +14,7 @@ import { startErrorReports } from "./error-reports.ts";
 import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
+import { createAchievements, highestTiers } from "./modules/achievements/index.ts";
 import {
   type AdminOperations,
   applyShippedDefinitions,
@@ -152,6 +153,17 @@ const progression = createProgression({
   presentItem: (item, locale) => presentItem(item, config, locale),
 });
 for (const consumer of progression.consumers) outbox.subscribe(consumer);
+const achievements = createAchievements({
+  database,
+  clock,
+  logger,
+  mediaUrl: config.mediaUrl,
+  lockAccount: (tx, accountId) => identity.accounts.lockAccount(tx, accountId),
+  publishedGames: (tx) => gameCatalog.publishedGames(tx),
+  grantBundle: dailyRewards.grantBundle,
+  awardXp: progression.awardXp,
+});
+for (const consumer of achievements.consumers) outbox.subscribe(consumer);
 const gameSessions = createGameSessions({
   database,
   clock,
@@ -209,7 +221,7 @@ const playerProfile = createPlayerProfile({
   gameTitles: gameCatalog.gameTitles,
   runningSeason,
   levelOf,
-  highestTiers: () => Promise.resolve([]), // 012. Without achievements, nobody has unlocked one.
+  highestTiers,
 });
 for (const consumer of playerProfile.consumers) outbox.subscribe(consumer);
 const booksCheck = createBooksCheck({
@@ -241,6 +253,7 @@ const app = createApp({
       playerProfile.routes,
       dailyRewards.routes,
       progression.routes,
+      achievements.routes,
       createSeasonRoutes({ database, clock }),
     ],
   },
@@ -270,6 +283,7 @@ outbox.start();
 booksCheck.start();
 gameSessions.start();
 content.start();
+achievements.start();
 const retention = startRetention({ database, clock, logger });
 void applyShippedDefinitions({ database, clock, logger }, kinds);
 void gameCatalog.warnAboutUntrustedGames();
@@ -286,6 +300,7 @@ const shutdown = createShutdown({
     outbox.stop,
     identity.stop,
     booksCheck.stop,
+    achievements.stop,
     () => Promise.resolve(content.stop()),
     retention.stop,
     () => database.destroy(),

@@ -18,6 +18,7 @@ import {
 import {
   findUntrustedGames,
   type GameTitle,
+  hasGame,
   type PublishedGame,
   readGameTitles,
   readPublishedGames,
@@ -36,13 +37,15 @@ interface GameCatalogOptions {
 }
 
 /** What other modules may use. `tx` is the open transaction of the caller. */
-interface GameCatalog {
+export interface GameCatalog {
   readonly routes: Hono<ApiEnvironment>;
   /** What the CMS can publish. A game refers to a category, so categories go first. */
   readonly kinds: readonly DefinitionKind[];
   /** Holds the state of the game until the transaction ends. */
   requirePlayableGame(tx: Transaction, gameId: string): Promise<PlayableGame>;
   gameVersion(tx: Database, gameId: string, version: number): Promise<GameVersion | undefined>;
+  /** Whether a definition of the game was ever accepted, whatever its state. */
+  hasGame(tx: Database, gameId: string): Promise<boolean>;
   publishedGames(tx: Database): Promise<PublishedGame[]>;
   readonly gameTitles: (
     tx: Database,
@@ -60,6 +63,7 @@ export function createGameCatalog(options: GameCatalogOptions): GameCatalog {
     kinds: createCatalogKinds({ clock, origins }),
     requirePlayableGame: (tx, gameId) => requirePlayableGame(tx, gameId, origins),
     gameVersion: (tx, gameId, version) => readGameVersion(tx, { gameId, version }, origins),
+    hasGame,
     publishedGames: (tx) => readPublishedGames(tx, origins),
     gameTitles: (tx, gameIds) => readGameTitles(tx, gameIds, origins),
     warnAboutUntrustedGames: async () => {

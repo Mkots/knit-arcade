@@ -15,6 +15,16 @@ export async function hasPendingEvents(
   return open !== undefined;
 }
 
+/** When the module that caused an event committed it, by the clock of the platform. */
+export async function storedAt(transaction: Transaction, eventId: string): Promise<Date> {
+  const event = await transaction
+    .selectFrom("platform.outbox_event")
+    .select("stored_at")
+    .where("id", "=", eventId)
+    .executeTakeFirstOrThrow();
+  return event.stored_at;
+}
+
 /** For the log: how many deliveries are open, and how long the oldest one waits. Null if there is none. */
 export async function readBacklog(
   database: Database,
