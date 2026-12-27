@@ -16,6 +16,7 @@
     "@knit-arcade/operations": "workspace:*",
     "@knit-arcade/play-protocol": "workspace:*",
     "@knit-arcade/typescript-config": "workspace:*",
+    "@knit-arcade/web": "workspace:*",
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",
     "testcontainers": "catalog:",
