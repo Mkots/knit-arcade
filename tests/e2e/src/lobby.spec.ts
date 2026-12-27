@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import type { Wallet } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
 import { findAccessibilityViolations } from "./accessibility.ts";
@@ -15,6 +16,8 @@ import { giveXp } from "./experience.ts";
 import { createGame, publish, showPictures } from "./games.ts";
 import { broken, startOwnWeb } from "./own-web.ts";
 import { expect, registerPlayer, test } from "./player.ts";
+import { describeQuests } from "./quests.ts";
+import { describeCalendar } from "./rewards.ts";
 import { comeBack, readOverflow } from "./shell.ts";
 
 const LOBBY = `${OWN_WEB}/`;
@@ -44,6 +47,17 @@ const answerTournaments = {
         ? [tournament("Weekly", -60, 600), tournament("Daily", -60, 60)]
         : [tournament("Tomorrow", 1440, 2880)],
   }),
+};
+
+/** What a player gets in place of a guest. */
+const answerPlayer = {
+  "/v1/quests": describeQuests(),
+  "/v1/calendar": describeCalendar(),
+  "/v1/wallet": {
+    beads: 4,
+    stitches: 400,
+    refill: { state: "available", belowBeads: 10, fillsUpTo: 100, nextAt: null },
+  } satisfies Wallet,
 };
 
 test("A guest sees banners, tournaments, games and promo tiles in this order, without scripts", async ({
@@ -235,16 +249,22 @@ test.describe("A visitor scrolls past a banner, once without and once with reduc
   });
 });
 
+// [test:lobby-content/sc-003#1]
 test("Everything in the lobby is reachable at 320 pixels with the keyboard only", async ({
   page,
 }) => {
+  const lobby = answerLobby(["First", "Second"], ["Hats"]);
   const answers = {
-    ...answerLobby(["First", "Second"], ["Hats"]),
+    ...lobby,
+    // Players see everything that guests see, and their day.
+    "/v1/lobby": { ...lobby["/v1/lobby"], viewer: "player" },
+    ...answerPlayer,
     ...answerTournaments,
     "/v1/site": answerSite(["privacy", "Privacy"], ["help", "Help"], ["other", "Not here"]),
   };
   await using _ = await startOwnWeb(answers, { testPages: true });
   await page.setViewportSize({ width: 320, height: 568 });
+  await page.setExtraHTTPHeaders({ cookie: `${SESSION.name}=${SESSION.value}` });
   await page.goto(LOBBY);
   await expect(position(page)).toBeVisible();
   expect(await readOverflow(page)).toBe(0);
@@ -270,9 +290,65 @@ test("Everything in the lobby is reachable at 320 pixels with the keyboard only"
     "Tomorrow",
     "Yarn Chase",
     "Hats",
+    "All about your quests",
+    "Claim it in the calendar",
+    "Take the refill",
     "Help",
     "Privacy",
   ]);
+});
+
+const today = (page: Page) => section(page, "Your day");
+
+// [test:lobby-content/fr-010#1]
+test.describe("A player sees quests, calendar and refill of today, and a guest sees no daily block", () => {
+  test("at the real platform, and nothing is claimed", async ({ page }) => {
+    await page.goto("/");
+    await expect(section(page, "All games")).toBeVisible();
+    await expect(today(page)).toHaveCount(0);
+
+    await registerPlayer(page);
+    await page.goto("/");
+    const parts = today(page).getByRole("region");
+    await expect(parts).toHaveCount(3);
+    await expect(section(page, "Daily quests").getByRole("listitem")).toHaveCount(3);
+    await expect(section(page, "Daily quests")).toContainText("0 of 1,000");
+    await expect(section(page, "Reward of today")).toContainText("has a reward for you");
+    await expect(section(page, "Free refill")).toContainText(
+      "A free refill is possible once a day",
+    );
+    await today(page).getByRole("link", { name: "Claim it in the calendar" }).click();
+    await expect(page).toHaveURL("/rewards");
+    // Only now the player claims it.
+    await page.getByRole("button", { name: /^Claim / }).click();
+    await expect(page.getByText("Claimed", { exact: true })).toBeVisible();
+    await page.goto("/");
+    await expect(section(page, "Reward of today")).toContainText("You have the reward of today.");
+  });
+
+  test("and each part fails and recovers alone", async ({ page }) => {
+    const { name, value } = SESSION;
+    const lobby = answerLobby(["First"]);
+    const answers = {
+      ...lobby,
+      ...answerPlayer,
+      "/v1/lobby": { ...lobby["/v1/lobby"], viewer: "player" },
+    };
+    await using web = await startOwnWeb({ ...answers, "/v1/quests": broken });
+    await page.setExtraHTTPHeaders({ cookie: `${name}=${value}` });
+    await page.goto(LOBBY);
+    await expect(section(page, "Free refill").getByRole("link")).toHaveText("Take the refill");
+    await expect(section(page, "Reward of today").getByRole("link")).toHaveText(
+      "Claim it in the calendar",
+    );
+    const quests = section(page, "Daily quests");
+    await expect(quests).toContainText("The arcade cannot reach this part at the moment.");
+    web.answer(answers);
+    await quests.getByRole("button", { name: "Try again" }).click();
+    await expect(quests.getByRole("listitem")).toHaveCount(3);
+    await expect(quests).toContainText("720 of 1,550");
+    expect(await findAccessibilityViolations(page)).toEqual([]);
+  });
 });
 
 test("No tournament is running or scheduled", async ({ page }) => {

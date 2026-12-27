@@ -7,18 +7,22 @@ import { BoosterStatus } from "../features/boosters/booster-status.tsx";
 import { loadRewards } from "../features/calendar/calendar-queries.ts";
 import { CalendarSection } from "../features/calendar/calendar-section.tsx";
 import { DEFAULT_PICTURE } from "../features/calendar/default-picture.ts";
+import { loadQuests } from "../features/daily-quests/queries.ts";
+import { QuestSection } from "../features/daily-quests/quest-section.tsx";
 import { textsIn, useTexts } from "../features/language/texts.ts";
+import { questTexts } from "../texts/daily-quests.ts";
 import { rewardsTexts } from "../texts/rewards.ts";
 import { destinationTexts } from "../texts/shell.ts";
 
 export const Route = createFileRoute("/rewards")({
   loader: async ({ context: { language } }) => {
     const visitor = await loadVisitor();
-    // Nobody is asked for the calendar of a guest.
+    // Nobody is asked for the rewards of a guest.
     if (visitor.status === "known" && visitor.account === null) return { rewards: null };
-    return { rewards: await loadRewards(language) };
+    const [rewards, quests] = await Promise.all([loadRewards(language), loadQuests(language)]);
+    return { rewards: { ...rewards, quests } };
   },
-  // The calendar belongs to one player.
+  // Calendar and quests belong to one player.
   headers: () => ({ "cache-control": "private, no-store" }),
   head: ({ match: { context } }) =>
     describePage(context.language, textsIn(destinationTexts, context.language).rewards),
@@ -27,7 +31,7 @@ export const Route = createFileRoute("/rewards")({
 
 const LINK = "inline-flex min-h-11 items-center underline";
 
-/** Each section loads and fails alone. Quests and achievements add theirs after the calendar. */
+/** Each section loads and fails alone. Achievements add theirs after the quests. */
 function Page(): ReactElement {
   const names = useTexts(destinationTexts);
   const texts = useTexts(rewardsTexts);
@@ -42,6 +46,7 @@ function Page(): ReactElement {
         <>
           <BoosterStatus initial={rewards.boosters} />
           <CalendarSection initial={rewards.calendar} />
+          <QuestSection initial={rewards.quests} />
           <p>
             <Link to="/progress" className={LINK}>
               {texts.progress}
@@ -55,11 +60,18 @@ function Page(): ReactElement {
 
 function GuestPart(): ReactElement {
   const texts = useTexts(rewardsTexts);
+  const quests = useTexts(questTexts);
   const { url, width, height } = DEFAULT_PICTURE;
   return (
     <>
       <img src={url} width={width} height={height} alt="" className="rounded-patch h-auto w-full" />
       <p className="max-w-[70ch]">{texts.guest}</p>
+      <section aria-labelledby="quests" className="flex flex-col gap-4">
+        <h2 id="quests" className="text-xl font-bold">
+          {quests.title}
+        </h2>
+        <p className="max-w-[70ch]">{quests.guest}</p>
+      </section>
       <p className="flex flex-wrap gap-x-6">
         <Link to="/sign-in" search={{ to: "/rewards" }} className={LINK}>
           {texts.signIn}

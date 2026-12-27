@@ -33,7 +33,8 @@ test.afterAll(async () => {
   await publish(change({ state: "hidden" }));
 });
 
-test("A player pays for a game, wins, and sees the payout", async ({ page }) => {
+/** Plays a paid game to its end, which is a win with all points. */
+async function win(page: Page): Promise<void> {
   await registerPlayer(page);
   await open(page, `/games/${gameId}`);
   await page.getByRole("radio", { name: /50/ }).check();
@@ -48,8 +49,36 @@ test("A player pays for a game, wins, and sees the payout", async ({ page }) => 
   }
   await game.getByRole("button", { name: "Add 10" }).click();
   await expect(page.getByRole("main")).toContainText("Won75 beads");
+}
+
+test("A player pays for a game, wins, and sees the payout", async ({ page }) => {
+  await win(page);
   await open(page, "/wallet");
   await expect(page.getByRole("region", { name: "Your balance" })).toContainText("1,025");
+});
+
+// [test:daily-quests/fr-018#1]
+test("A completed quest is named and announced with the result of the session", async ({
+  page,
+}) => {
+  await win(page);
+  const news = page
+    .getByRole("main")
+    .locator('[aria-live="polite"]', { hasText: "Quest completed" });
+  // The limit is 10 seconds from the settlement, which was a moment ago.
+  await expect(news.getByText(/^Quest completed: /)).toHaveText(
+    [
+      "Quest completed: Collect a performance of 1,000 in all games together",
+      "Quest completed: Reach a performance of 500 in one game of your choice",
+    ],
+    { timeout: 9000 },
+  );
+  await expect(news).toContainText("You received 90 stitches and 50 XP.");
+  await expect(news).toContainText("You received 150 stitches and 50 XP.");
+  // The page never loaded again, and its header knows the rewards.
+  await expect(page.getByRole("banner")).toContainText(/2\d\d stitches/);
+  await open(page, "/rewards");
+  await expect(page.getByRole("region", { name: "Daily quests" })).toContainText("1 of 2");
 });
 
 /** Plays one session as the page of a player does, and returns the milliseconds from its end to the settled result. */

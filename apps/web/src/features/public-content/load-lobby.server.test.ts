@@ -47,6 +47,7 @@ beforeEach(() => {
     content: () => content("/lobby"),
     tournaments: undefined,
     games: () => games("/games"),
+    daily: () => Promise.resolve(undefined),
   };
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -120,6 +121,22 @@ it("The web application starts while the backend is down", async () => {
   expect(lobby).toMatchObject({ viewer: "guest", content: FAILED, games: FAILED });
   expect(describeLobby(lobby)).toBe("unavailable");
   expect(describeLobby(await loadAsPlayer())).toBe("unavailable");
+});
+
+it("has the day of a player, and never that of somebody whose session has ended", async () => {
+  const failed = { status: "unavailable" } as const;
+  const daily = { quests: failed, calendar: failed, wallet: failed };
+  const loadAs = (viewer: LobbyContent["viewer"]) =>
+    collectLobby({
+      ...sources,
+      askForPlayer: () => answer(announce(viewer)),
+      daily: () => Promise.resolve(daily),
+    });
+  const lobby = await loadAs("player");
+  expect(lobby.daily).toEqual(daily);
+  // The rest of the page is as current as it was.
+  expect(describeLobby(lobby)).toBe("current");
+  expect((await loadAs("guest")).daily).toBeUndefined();
 });
 
 it("is only complete if every section is", async () => {
