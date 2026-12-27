@@ -7,7 +7,8 @@ import { askPlatform } from "../gateway/ask-platform.ts";
 import type { Language } from "../language/languages.ts";
 import { readWalletOnServer } from "./read-wallet.server.ts";
 
-const WALLET = "wallet";
+/** The first part of the key of everything that a change of a balance outdates. */
+export const WALLET = "wallet";
 const FIRST_PAGE = "";
 
 /** Both balances and the state of the refill. The header of every page and the page of the wallet share them. */
@@ -55,7 +56,7 @@ export const loadWallet = createIsomorphicFn()
   .server(() => readWalletOnServer())
   .client(() => Promise.resolve(undefined));
 
-/** Reads the balances and the history again. For every feature that changes a balance. */
+/** Reads the balances, the history and the state of the exchange again. For every feature that changes a balance. */
 export async function refreshWallet(client: QueryClient): Promise<void> {
   await client.invalidateQueries({ queryKey: [WALLET] });
 }

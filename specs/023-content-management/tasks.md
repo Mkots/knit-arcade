@@ -186,7 +186,7 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 | FR-015 | `cancelTournament` of 021 |
 | FR-016 | `levelOf` of 011 |
 | FR-017 | `sessionsForAdmin` of 007 |
-| FR-018 | The use of `requirePartOpen` by paid sessions (007), the exchange (010) and tournament entries (021). The registration and the shop use it |
+| FR-018 | The use of `requirePartOpen` by paid sessions (007) and tournament entries (021). The registration, the shop and the exchange use it |
 | SC-002 | An arcade with paid sessions (007), and T058 |
 
 | Tag | Place |

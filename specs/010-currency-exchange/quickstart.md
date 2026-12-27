@@ -1,7 +1,5 @@
 # Quickstart: Currency Exchange
 
-> **After implementation.** Nothing here works today.
-
 ## Prepare
 
 ```sh
