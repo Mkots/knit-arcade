@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 
+import { serve } from "@hono/node-server";
 import { createGameSessions, type GameSessionsOptions } from "@knit-arcade/api/game-sessions";
 import { createInternalApp } from "@knit-arcade/api/internal-server";
 import { Refusal } from "@knit-arcade/api/refusal";
@@ -12,6 +14,7 @@ import {
 import type { Transaction } from "@knit-arcade/database";
 import { createTicketKeys, ticketPrivateKeySchema } from "@knit-arcade/game-tickets";
 import { type RawBuilder, sql } from "kysely";
+import { z } from "zod";
 
 import { startWallet } from "../wallet/fixture.ts";
 import { createCatalog, GAME_ID } from "./catalog.ts";
@@ -51,15 +54,16 @@ export async function startSessions() {
   const granting = createParticipants(() => platform.wallet);
   const closedParts = new Set<string>();
   const { privateKey, publicKey } = createTicketKeys();
-  const catalog = createCatalog();
+  let games: ReturnType<typeof createCatalog> | undefined;
   let options: GameSessionsOptions | undefined;
   let sessions: ReturnType<typeof createGameSessions> | undefined;
 
   const platform = await startWallet({
     createRoutes: (parts) => {
+      games = createCatalog(parts.database, parts.clock);
       options = {
         ...parts,
-        catalog,
+        catalog: games.catalog,
         guard,
         participants: granting.participants,
         requirePartOpen: (_tx: Transaction, part: string) =>
@@ -74,10 +78,13 @@ export async function startSessions() {
     },
   });
   stack.use(platform);
-  if (sessions === undefined || options === undefined) throw new Error("There are no sessions");
+  if (sessions === undefined || options === undefined || games === undefined)
+    throw new Error("There are no sessions");
   const { sweep, reportRoutes } = sessions;
   const { database, clock, logger, reportError, request, createPlayerWith } = platform;
   await createStandInTables(database);
+  const { publishGame, prepare } = games;
+  await prepare();
 
   const internal = createInternalApp({
     database,
@@ -150,17 +157,29 @@ export async function startSessions() {
   const owned = stack.move();
   return {
     ...platform,
-    catalog,
     options,
     sweep,
+    credential: CREDENTIAL,
+    /** Answers the Game Server on an address of its own, as the internal listener does. */
+    listen: async () => {
+      const listener = serve({ fetch: internal.fetch, hostname: "127.0.0.1", port: 0 });
+      await once(listener, "listening");
+      const { port } = z.object({ port: z.number() }).parse(listener.address());
+      return {
+        url: `http://127.0.0.1:${port}`,
+        [Symbol.asyncDispose]: () =>
+          new Promise<void>((resolve) => {
+            listener.close(() => resolve());
+          }),
+      };
+    },
     ticketKeys: JSON.stringify({ first: publicKey }),
     calls: granting.calls,
     failAt: granting.failAt,
     closedParts,
-    /** Publishes a game, or a new version of one. */
-    publishGame: catalog.publish,
-    hideGame: () => Promise.resolve(catalog.hidden.add(GAME_ID)),
-    showGame: () => Promise.resolve(catalog.hidden.delete(GAME_ID)),
+    publishGame,
+    hideGame: () => publishGame(GAME_ID, { state: "hidden" }),
+    showGame: () => publishGame(GAME_ID),
     createTournament: (settings: { endsAt: Date; entries: string[]; gameIds?: string[] }) =>
       createTournament(database, { gameIds: [GAME_ID], ...settings }),
     readGrants: (id: string) => readGrants(database, id),

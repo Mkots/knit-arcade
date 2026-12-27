@@ -14,7 +14,11 @@ import { startInternalServer } from "./internal-server.ts";
 import { createLogger } from "./logger.ts";
 import { createMailer } from "./mailer.ts";
 import { applyShippedDefinitions } from "./modules/administration/index.ts";
-import { hasOpenSessions } from "./modules/game-sessions/index.ts";
+import {
+  createGameSessions,
+  hasOpenSessions,
+  sessionsParticipant,
+} from "./modules/game-sessions/index.ts";
 import { createIdentity } from "./modules/identity/index.ts";
 import { createOutbox } from "./modules/outbox/index.ts";
 import {
@@ -72,7 +76,7 @@ const identity = createIdentity({
   webOrigin: config.webOrigin,
   mailer: config.mail && createMailer(config.mail),
   // The modules with data of players, in the order of their locks. Others follow the wallet.
-  participants: [wallet.walletParticipant],
+  participants: [wallet.walletParticipant, sessionsParticipant],
   // Every part is open until the module for the administration brings `requirePartOpen` (023, T049).
   requirePartOpen: () => Promise.resolve(),
   grantEmailBonus: wallet.grantEmailBonus,
@@ -86,6 +90,28 @@ const walletRoutes = createWalletRoutes({
   names,
   requireActiveAccount: (tx, accountId) => identity.accounts.requireActiveAccount(tx, accountId),
   hasOpenSessions,
+});
+const gameSessions = createGameSessions({
+  database,
+  clock,
+  logger,
+  reportError: errorReports.report,
+  accounts: identity.accounts,
+  wallet,
+  catalog: gameCatalog,
+  // Every part is open until the module for the administration brings `requirePartOpen` (023, T049).
+  requirePartOpen: () => Promise.resolve(),
+  // There are no tournaments yet (021), so none of them is running.
+  guard: {
+    hold: () => Promise.resolve({ status: "refused", reason: "not_running" }),
+    check: () => false,
+  },
+  // In this order: loyalty (009), progression (011), tournaments (021). Each module adds its own.
+  participants: [],
+  publish: outbox.publish,
+  wake: outbox.wake,
+  ticketKey: config.ticketKey,
+  gameServerCredential: config.gameServerCredential,
 });
 const booksCheck = createBooksCheck({
   database,
@@ -105,7 +131,7 @@ const app = createApp({
   platform: {
     gatewayKeys: config.gatewayKeys,
     authenticate: identity.authenticate,
-    routes: [identity.routes, walletRoutes, gameCatalog.routes],
+    routes: [identity.routes, walletRoutes, gameCatalog.routes, gameSessions.routes],
   },
 });
 
@@ -121,9 +147,11 @@ const internalServer = startInternalServer({
   kinds,
   proofKeys: config.proofKeys,
   reportError: errorReports.report,
+  reportRoutes: gameSessions.reportRoutes,
 });
 outbox.start();
 booksCheck.start();
+gameSessions.start();
 void applyShippedDefinitions({ database, clock, logger }, kinds);
 void gameCatalog.warnAboutUntrustedGames();
 
@@ -134,6 +162,7 @@ const shutdown = createShutdown({
     // Waits for the requests in progress.
     () => new Promise((resolve) => server.close(resolve)),
     internalServer.stop,
+    gameSessions.stop,
     // Waits for the deliveries in progress.
     outbox.stop,
     identity.stop,

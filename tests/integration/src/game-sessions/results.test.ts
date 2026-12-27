@@ -53,7 +53,8 @@ describe("A result", () => {
 
   // [test:game-sessions/fr-013-short#1]
   it("of a game without a shortest duration may be completed after 1 second", async () => {
-    const gameId = await platform.publishGame({ minDurationSeconds: 0 });
+    const gameId = "quick-game";
+    await platform.publishGame(gameId, { minDurationSeconds: 0 });
     const { player, id, server } = await platform.startPlaying({ gameId });
     platform.clock.moveBy(SECOND);
     expect((await server.result({ outcome: "completed" })).status).toBe(200);
@@ -61,9 +62,10 @@ describe("A result", () => {
   });
 
   it("is judged by the limits that were in force at the charge", async () => {
-    const gameId = await platform.publishGame({ maxScore: 10 });
+    const gameId = "small-game";
+    await platform.publishGame(gameId, { maxScore: 10 });
     const playing = await platform.startPlaying({ gameId });
-    await platform.publishGame({ gameId, maxScore: 100 });
+    await platform.publishGame(gameId, { maxScore: 100 });
     await expectRefused(playing, { score: 11 });
     expect((await playing.server.result({ score: 10 })).status).toBe(200);
   });
