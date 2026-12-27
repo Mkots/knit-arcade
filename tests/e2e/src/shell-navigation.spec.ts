@@ -132,28 +132,34 @@ test("The window goes from 1100 to 900 pixels while a field contains text", asyn
   await expect(field).toBeFocused();
 });
 
+/** The links that one activation reaches, by their names. */
+async function readLinks(page: Page): Promise<Record<string, string | null>> {
+  const links = await page
+    .getByRole("navigation")
+    .getByRole("link")
+    .filter({ visible: true })
+    .evaluateAll((elements) =>
+      elements.map((link) => [link.textContent, link.getAttribute("href")]),
+    );
+  return Object.fromEntries(links);
+}
+
 // [test:app-shell/sc-002#1]
-test("Every destination is at most two activations away", async ({ page }) => {
-  test.setTimeout(120_000);
-  for (const size of [SMALL, LARGE]) {
-    await page.setViewportSize(size);
-    for (const start of PAGES) {
+test.describe("Every destination is at most two activations away", () => {
+  for (const start of PAGES) {
+    test(`from ${start}`, async ({ page }) => {
+      await page.setViewportSize(LARGE);
       await open(page, start);
-      for (const [name, path] of Object.entries(ALL)) {
-        const direct = navigation(page).getByRole("link", { name, exact: true });
-        // The first activation, if one is not enough.
-        if ((await direct.count()) === 0) await menuButton(page).click();
-        const entry = page
-          .getByRole("navigation")
-          .getByRole("link", { name, exact: true })
-          .filter({ visible: true });
-        await expect(entry).toHaveCount(1);
-        await expect(entry).toHaveAttribute("href", path);
-        if ((await direct.count()) === 0) await page.keyboard.press("Escape");
-      }
-      // The addresses above lead there, which one real activation from each page shows.
-      await navigation(page).getByRole("link", { name: "Rewards" }).click();
-      await expect(page).toHaveURL("/rewards");
-    }
+      expect(await readLinks(page)).toMatchObject(ALL);
+
+      await page.setViewportSize(SMALL);
+      expect(await readLinks(page)).toMatchObject(BAR);
+      // The menu is the first activation, and its entry the second one.
+      await menuButton(page).click();
+      expect(await readLinks(page)).toMatchObject(ALL);
+      const [name, path] = start === "/shop" ? ["Wallet", "/wallet"] : ["Shop", "/shop"];
+      await page.getByRole("link", { name }).click();
+      await expect(page).toHaveURL(path);
+    });
   }
 });

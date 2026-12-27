@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { getValkeyUrl, migrate, startPostgres, startValkey } from "@knit-arcade/test-services";
 
-import { API, WEB } from "./addresses.ts";
+import { API_BEHIND_PROXY, WEB } from "./addresses.ts";
 
 // Runs the built API with a database and an ephemeral store of its own, until Playwright stops it.
 const entry = fileURLToPath(new URL("../../../apps/api/dist/main.mjs", import.meta.url));
@@ -16,7 +16,7 @@ const api = spawn(process.execPath, [entry], {
   env: {
     DATABASE_URL: postgres.getConnectionUri(),
     VALKEY_URL: getValkeyUrl(valkey),
-    API_PORT: new URL(API).port,
+    API_PORT: new URL(API_BEHIND_PROXY).port,
     WEB_ORIGIN: WEB,
     LOG_LEVEL: "warn",
   },

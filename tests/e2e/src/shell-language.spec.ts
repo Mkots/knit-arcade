@@ -5,36 +5,37 @@ import { menuButton, open, PARTS, SMALL } from "./shell.ts";
 
 const UNTRANSLATED = "Your choices stay in this browser. They do not belong to an account.";
 
-/** Visible texts and accessible names without the marks of the test language. Names of languages are in their own language. */
-async function findUnmarked(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    // A text can contain another one, such as the title of a page its name.
-    const isUnmarked = (text: string): boolean => {
-      const rest = text.replaceAll(/⟦[^⟦⟧]*⟧/g, "");
-      return rest === text ? /\p{L}/u.test(text) : isUnmarked(rest);
-    };
-    const found = new Set<string>();
+/** Every text of the page, every accessible name and its description. Names of languages are in their own language. */
+async function readTexts(page: Page): Promise<string[]> {
+  const nodes = await page.evaluate(() => {
+    const texts: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode() !== null) {
-      const text = walker.currentNode.textContent ?? "";
-      const parent = walker.currentNode.parentElement;
-      if (parent === null || parent.closest("script, style, [lang]:not(html)") !== null) continue;
-      if (isUnmarked(text)) found.add(text);
+      const { parentElement, textContent } = walker.currentNode;
+      const isForeign = parentElement?.closest("script, style, [lang]:not(html)");
+      if (isForeign === null) texts.push(textContent ?? "");
     }
-    for (const element of document.querySelectorAll("body *")) {
-      for (const name of ["aria-label", "alt", "title", "placeholder"]) {
-        const text = element.getAttribute(name) ?? "";
-        if (isUnmarked(text)) found.add(text);
-      }
-    }
-    for (const text of [
-      document.title,
-      document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content ?? "",
-    ]) {
-      if (isUnmarked(text)) found.add(text);
-    }
-    return [...found];
+    return texts;
   });
+  const names = await page.evaluate(() => {
+    const attributes = ["aria-label", "alt", "title", "placeholder", "content"];
+    const elements = [...document.querySelectorAll('body *, meta[name="description"]')];
+    return elements.flatMap((element) =>
+      attributes.map((attribute) => element.getAttribute(attribute) ?? ""),
+    );
+  });
+  return [...nodes, ...names, await page.title()];
+}
+
+/** A text can contain another one, such as the title of a page its name. */
+function isUnmarked(text: string): boolean {
+  const rest = text.replaceAll(/⟦[^⟦⟧]*⟧/g, "");
+  return rest === text ? /\p{L}/u.test(text) : isUnmarked(rest);
+}
+
+/** The texts that miss the marks of the test language. */
+async function findUnmarked(page: Page): Promise<string[]> {
+  return [...new Set((await readTexts(page)).filter(isUnmarked))];
 }
 
 // [test:app-shell/fr-019#1]

@@ -4,7 +4,7 @@ import { answer } from "./sections.ts";
 import { open, PARTS } from "./shell.ts";
 
 interface Movement {
-  readonly duration: unknown;
+  readonly milliseconds: number;
   readonly iterations: number | undefined;
   readonly properties: string[];
 }
@@ -15,16 +15,23 @@ const readMovements = (page: Page): Promise<Movement[]> =>
     document
       .getAnimations()
       .filter(({ timeline }) => timeline === document.timeline)
-      .map(({ effect }) => ({
-        duration: effect?.getTiming().duration,
-        iterations: effect?.getTiming().iterations,
-        properties:
-          effect instanceof KeyframeEffect
-            ? [...new Set(effect.getKeyframes().flatMap((frame) => Object.keys(frame)))].filter(
-                (name) => !["offset", "computedOffset", "easing", "composite"].includes(name),
-              )
-            : [],
-      })),
+      .map((animation) => {
+        const { effect } = animation;
+        if (!(effect instanceof KeyframeEffect) || effect.target === null) {
+          throw new Error("A movement without an element");
+        }
+        // A transition that turns around only takes as long as its way back, so its style has to say how long it is.
+        const style = getComputedStyle(effect.target);
+        const seconds =
+          animation instanceof CSSTransition ? style.transitionDuration : style.animationDuration;
+        const names = effect.getKeyframes().flatMap((frame) => Object.keys(frame));
+        const others = new Set(["offset", "computedOffset", "easing", "composite"]);
+        return {
+          milliseconds: Number.parseFloat(seconds) * 1000,
+          iterations: effect.getTiming().iterations,
+          properties: [...new Set(names)].filter((name) => !others.has(name)),
+        };
+      }),
   );
 
 /** Movements last until the test has seen them. */
@@ -69,9 +76,9 @@ test.describe("Movements are short, change no layout, and layers of a parallax m
 
     const movements = await readMovements(page);
     expect(movements.length).toBeGreaterThanOrEqual(2);
-    for (const { duration, iterations, properties } of movements) {
-      expect(duration).toBeGreaterThanOrEqual(150);
-      expect(duration).toBeLessThanOrEqual(300);
+    for (const { milliseconds, iterations, properties } of movements) {
+      expect(milliseconds).toBeGreaterThanOrEqual(150);
+      expect(milliseconds).toBeLessThanOrEqual(300);
       expect(iterations).toBe(1);
       expect(["opacity", "transform"]).toEqual(expect.arrayContaining(properties));
     }
