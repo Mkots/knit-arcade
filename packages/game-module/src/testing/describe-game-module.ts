@@ -166,35 +166,42 @@ function* run<State, Command, View>(
   pass: (state: State) => State = (state) => state,
 ): Generator<Moment<State>> {
   const stepMs = module.tickRate === undefined ? WAITING_MS : 1000 / module.tickRate;
-  let state = pass(module.create({ seed }));
+  let moment: Moment<State> = { state: pass(module.create({ seed })) };
   let elapsedMs = 0;
-  yield { state };
+  yield moment;
   for (const event of events) {
-    if (statusSchema.parse(module.status(state)).kind !== "running") return;
-    if (event === "time") {
-      elapsedMs += stepMs;
-      state = pass(module.tick?.(state, { elapsedMs }) ?? state);
-      yield { state };
-    } else {
-      const command = module.commandSchema.parse(event.command);
-      const answer = module.onCommand(state, command, { elapsedMs });
-      if ("state" in answer) state = pass(answer.state);
-      yield "state" in answer ? { state } : { state, rejected: answer.rejected };
-    }
+    if (statusSchema.parse(module.status(moment.state)).kind !== "running") return;
+    if (event === "time") elapsedMs += stepMs;
+    const { state, ...rest } = play(module, moment.state, event, elapsedMs);
+    moment = { state: pass(state), ...rest };
+    yield moment;
   }
+}
+
+/** What follows from one event. */
+function play<State, Command, View>(
+  module: GameModule<State, Command, View>,
+  state: State,
+  event: Event<Command>,
+  elapsedMs: number,
+): Moment<State> {
+  if (event === "time") return { state: module.tick?.(state, { elapsedMs }) ?? state };
+  const command = module.commandSchema.parse(event.command);
+  const answer = module.onCommand(state, command, { elapsedMs });
+  return "state" in answer ? { state: answer.state } : { state, rejected: answer.rejected };
 }
 
 /** Lets `play` play, and returns what happened, so that the same game can be repeated. */
 function playToTheEnd<State, Command, View>(
   module: GameModule<State, Command, View>,
-  { play }: Player<Command, View>,
+  player: Player<Command, View>,
   seed: string,
 ): readonly Event<Command>[] {
   const events: Event<Command>[] = [];
   const seen: State[] = [];
   function* decide(): Generator<Event<Command>> {
     for (let count = 0; count < MAX_EVENTS; count += 1) {
-      const [command] = seen.slice(-1).map((state) => play(module.view(state)));
+      const [command] = seen.slice(-1).map((state) => player.play(module.view(state)));
       const event: Event<Command> = command === undefined ? "time" : { command };
       events.push(event);
       yield event;
