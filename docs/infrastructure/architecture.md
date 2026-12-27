@@ -104,4 +104,4 @@ The [Game Server](../../specs/022-game-server/spec.md) and the [CMS](../../specs
 512 and 640 MB, and 128 MB more for the API, raise the sum of all limits of running services from about 3.5 to 4.8 GB of the 5.4 GB of the server, before Pier and the system.
 This is too close to rely on: the [load test](../../specs/028-platform-quality/spec.md) has to show the real use, and the owner decides about a larger server before the release.
 
-The CMS stays out of every release while its Payload is a beta that the owner did not accept, see [its first release](deployment.md#the-first-release-of-the-cms).
+A release leaves the CMS out if its Payload is a beta that the owner did not accept. `4.0.0-beta.15` is accepted, see [its first release](deployment.md#the-first-release-of-the-cms).

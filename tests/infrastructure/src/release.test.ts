@@ -18,6 +18,7 @@ const release: Release = {
   applications: {
     api: entry("1"),
     "game-server": entry("6"),
+    cms: entry("8"),
     web: entry("2"),
     sandbox: entry("3"),
     "memory-grid": entry("7"),
@@ -41,6 +42,7 @@ describe("The affected applications", () => {
     expect(asked).toEqual([
       "api 1",
       "game-server 6",
+      "cms 8",
       "web 2",
       "sandbox 3",
       "memory-grid 7",
@@ -50,7 +52,7 @@ describe("The affected applications", () => {
   });
 
   it("are all of them if the release before or one answer is unknown", async () => {
-    const all = ["api", "game-server", "web", "sandbox", "memory-grid", "ui", "jobs"];
+    const all = ["api", "game-server", "cms", "web", "sandbox", "memory-grid", "ui", "jobs"];
     expect(await findAffected({ before: undefined, hasChanged: async () => false })).toEqual(all);
     expect(
       await findAffected({
