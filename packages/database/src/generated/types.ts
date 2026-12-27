@@ -72,6 +72,30 @@ export interface PlatformAdminCommand {
   status: number;
 }
 
+export interface PlatformContentEntry {
+  document: Json;
+  ends_at: Timestamp | null;
+  first_published_at: Timestamp;
+  id: string;
+  kind: string;
+  published_by: string | null;
+  slug: string | null;
+  starts_at: Timestamp | null;
+  state: string;
+  updated_at: Timestamp;
+  version: number;
+}
+
+export interface PlatformContentPreview {
+  created_by: string;
+  document: Json;
+  document_id: string;
+  expires_at: Timestamp;
+  kind: string;
+  token_hash: Buffer;
+  version: number;
+}
+
 export interface PlatformCurrencyExchange {
   account_id: string;
   beads: number;
@@ -358,6 +382,8 @@ export interface DB {
   "platform.account_block": PlatformAccountBlock;
   "platform.admin_audit_entry": PlatformAdminAuditEntry;
   "platform.admin_command": PlatformAdminCommand;
+  "platform.content_entry": PlatformContentEntry;
+  "platform.content_preview": PlatformContentPreview;
   "platform.currency_exchange": PlatformCurrencyExchange;
   "platform.definition": PlatformDefinition;
   "platform.email_change": PlatformEmailChange;

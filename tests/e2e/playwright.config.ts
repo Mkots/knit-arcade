@@ -73,7 +73,8 @@ export default defineConfig({
     {
       name: "web",
       command: "pnpm --filter @knit-arcade/web start",
-      url: WEB,
+      // Any other page would be asked before the tests have published their games, and keep an empty catalog.
+      url: `${WEB}/live`,
       env: {
         PORT: new URL(WEB).port,
         API_URL: API,

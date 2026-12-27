@@ -6,7 +6,7 @@ import { catalogTexts } from "../../texts/games.ts";
 import { destinationTexts } from "../../texts/shell.ts";
 import { useTexts } from "../language/texts.ts";
 import { CategoryFilter } from "./category-filter.tsx";
-import { GameCard } from "./game-card.tsx";
+import { GameCards } from "./game-card.tsx";
 
 interface CatalogProps {
   readonly list: GameList;
@@ -22,8 +22,7 @@ export function Catalog({
   isOutdated,
 }: CatalogProps): ReactElement {
   const texts = useTexts(catalogTexts);
-  const names = new Map(categories.map(({ id, name }) => [id, name]));
-  const isLimited = chosenCategory !== undefined && names.has(chosenCategory);
+  const isLimited = categories.some(({ id }) => id === chosenCategory);
   const shown = isLimited ? games.filter(({ categoryId }) => categoryId === chosenCategory) : games;
   return (
     <div className="flex flex-col gap-6">
@@ -34,11 +33,7 @@ export function Catalog({
       ) : (
         <>
           <CategoryFilter categories={categories} />
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((game) => (
-              <GameCard key={game.id} game={game} category={names.get(game.categoryId)} />
-            ))}
-          </ul>
+          <GameCards games={shown} categories={categories} />
         </>
       )}
     </div>

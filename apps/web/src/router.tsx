@@ -22,14 +22,14 @@ export function getRouter() {
   });
   // The server has many visitors at once, and none of them changes there.
   if (typeof document !== "undefined") clearOnPlayerChange(queryClient);
-  const { pathname, testPages } = readPageSettings();
+  const { pathname, origin, testPages } = readPageSettings();
   const offered = offeredLanguages(testPages);
   const { language } = splitAddress(pathname, offered);
   let shownPath: string | undefined;
 
   const router = createRouter({
     routeTree,
-    context: { language, testPages },
+    context: { language, origin, testPages },
     // The routes know nothing about languages, and links keep the one of the page.
     rewrite: {
       input: ({ url }) => {

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { API, GATEWAY_KEY } from "./addresses.ts";
 import { answer, content, failure } from "./sections.ts";
 import { menuButton, open, PARTS, SMALL } from "./shell.ts";
 
@@ -33,9 +34,17 @@ function isUnmarked(text: string): boolean {
   return rest === text ? /\p{L}/u.test(text) : isUnmarked(rest);
 }
 
-/** The texts that miss the marks of the test language. */
+/** What the editors wrote about the games. It has no translation into the test language. */
+async function readCatalog(): Promise<string> {
+  const headers = { "x-gateway-key": GATEWAY_KEY };
+  return (await fetch(new URL("/v1/games", API), { headers })).text();
+}
+
+/** The texts of the platform that miss the marks of the test language. */
 async function findUnmarked(page: Page): Promise<string[]> {
-  return [...new Set((await readTexts(page)).filter(isUnmarked))];
+  const catalog = await readCatalog();
+  const isEdited = (text: string) => catalog.includes(JSON.stringify(text));
+  return [...new Set((await readTexts(page)).filter(isUnmarked))].filter((text) => !isEdited(text));
 }
 
 // [test:app-shell/fr-019#1]

@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Designed, not implemented. Review by a person is open
+**Status**: In implementation. Review by a person is open
+
+**Not implemented yet**: FR-001, FR-002, FR-006, FR-009, FR-010, FR-021, SC-001, SC-003
 
 **Input**: The brief of the owner: the start page is a lobby with banners and the catalog of games. Its structure is fixed and its content is
 edited, with different content for guests and players, for phones and desktops, by level and time, together with editorial pages and
@@ -507,11 +509,12 @@ Needs: test
 - The lobby takes the place of the start page of the feature engineering-foundation. That page still shows the brand without scripts and still
   says whether the platform is ready.
 - The boundary between the layouts for phones and desktops belongs to the feature app-shell. Both pictures are part of the same page.
-- The texts of privacy and terms are written and approved by the owner before the first registration in production. The five pages of the footer have to say at least this:
+- The texts of privacy and terms are public before the first registration in production. The owner approved the [drafts](../../docs/content/starter-pages.md) on
+  2026-12-27, and decided that this demonstration project needs no further legal work. The five pages of the footer have to say at least this:
 
   | Page | Content |
   |---|---|
-  | About | What Knit Arcade is, that beads and stitches have no money value, contact address |
+  | About | What Knit Arcade is, that beads and stitches have no money value, where to ask questions |
   | Help | Account, stakes, refill, lost connections and refunds, saved games |
   | Tournament rules | Entry, attempts, order of places, prizes, cancellation, as the feature tournaments defines them |
   | Privacy | Which data exist, why and how long, export and deletion, backups, and the anonymous measurement of loading times of the feature platform-quality |

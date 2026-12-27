@@ -1,6 +1,6 @@
 # Contract: Documents for Banners, Promo Tiles and Pages
 
-> **State**: designed, not built.
+> **State**: built.
 
 | | |
 |---|---|
