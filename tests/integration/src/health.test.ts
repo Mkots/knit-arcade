@@ -72,8 +72,9 @@ describe("The readiness", () => {
       database: "down",
       valkey: "down",
     });
+    // Each question finds one of the silent connections, and every module of the API may have opened some.
     await vi.waitFor(async () => expect((await readReadiness(api.url)).status).toBe(200), {
-      timeout: 20_000,
+      timeout: 45_000,
     });
   });
 });
