@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { chmod, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 
@@ -451,9 +451,14 @@ describe("The server behind the proxy of Pier", () => {
       mask: ignore,
       report: ignore,
     });
-    const files = await readdir(directory);
+    // What both entries share is in a directory of its own.
+    const entries = await readdir(directory, { recursive: true, withFileTypes: true });
+    const files = entries.filter((entry) => entry.isFile());
     await server.copy(
-      files.map((file) => ({ source: join(directory, file), target: `/games/app/${file}` })),
+      files.map(({ parentPath, name }) => {
+        const source = join(parentPath, name);
+        return { source, target: `/games/app/${relative(directory, source)}` };
+      }),
     );
     const dockerfile = [
       `FROM ${NODE}`,
@@ -485,24 +490,24 @@ describe("The server behind the proxy of Pier", () => {
       },
     };
     const repository = await publishTag(server, content);
-    return deploy({ pier: server.pier, release: content, applications, repository, mask: ignore });
+    const options = { pier: server.pier, release: content, applications, repository, mask: ignore };
+    // The reason says more than the result if one of them fails.
+    return (await deploy(options)).map(({ result, reason }) => reason ?? result);
   };
   const inspect = (name: string, format: string) =>
     server.run(["docker", "inspect", "--format", format, `pier-knit-arcade-${name}-1`]);
 
   it("is released alone, and keeps a connection for more than 60 seconds", async () => {
     await buildStandIn(server, { image: "api:1" });
-    expect(await release("v1.0.0", "games:1", ["api", "game-server"])).toMatchObject([
-      { result: "deployed" },
-      { result: "deployed" },
+    expect(await release("v1.0.0", "games:1", ["api", "game-server"])).toEqual([
+      "deployed",
+      "deployed",
     ]);
     const others = ["api-api", "data-postgres", "data-valkey"];
     const readStarts = () =>
       Promise.all(others.map((name) => inspect(name, "{{.State.StartedAt}}")));
     const before = await readStarts();
-    expect(await release("v1.0.1", "games:2", ["game-server"])).toMatchObject([
-      { result: "deployed" },
-    ]);
+    expect(await release("v1.0.1", "games:2", ["game-server"])).toEqual(["deployed"]);
     expect(await inspect("game-server-game-server", "{{.Config.Image}}")).toBe("games:2");
     expect(await readStarts()).toEqual(before);
 

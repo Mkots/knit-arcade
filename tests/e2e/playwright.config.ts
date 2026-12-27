@@ -41,6 +41,8 @@ export default defineConfig({
       // For machines that have a browser already.
       ...(chromium === undefined ? {} : { executablePath: chromium }),
     },
+    // The complete browser. The small one for tests has no cameras and microphones at all, so it could not refuse them.
+    ...(chromium === undefined ? { channel: "chromium" } : {}),
   },
   // Each test runs in both, and has to pass in both. Only administrators use the CMS, and they work on a desktop.
   projects: [
