@@ -92,8 +92,8 @@ Payload 4 is a beta. The first task builds the smallest CMS in a directory outsi
 6. The hooks for the sign-in described below work.
 
 If 1 fails only because of the types, `apps/cms` may use TypeScript 6 for its own check, which needs a decision of the owner. If the adapter is the cause of a failure, repeat with `@payloadcms/next`. If
-neither passes, stop and ask the owner. Production needs a stable 4.x, or the acceptance of a named beta by the owner. A test of the tooling refuses a release with a beta that is not
-named in `infrastructure/operations/src/inventory.ts` as accepted.
+neither passes, stop and ask the owner. Production needs a stable 4.x, or the acceptance of a named beta by the owner. A release leaves the CMS out while its beta is not
+named in `infrastructure/operations/src/inventory.ts` as accepted, so the other applications do not wait for it. A test of the tooling proves that.
 
 ### Sign-in and administrators
 
@@ -178,7 +178,7 @@ both public keys, then the CMS the new private one.
 ### Pictures
 
 The upload reads the first bytes to find the type, and the size of the picture from its header, before it stores anything. The path is random. The browser never uploads directly to RustFS. The credential of the CMS can only
-write and delete below `public/cms/`. A deletion looks for the path in the last
+read, write and delete below `public/cms/`. A deletion looks for the path in the last
 accepted version of every document, and in those that are waiting, scheduled, being sent or failed without a check. For `item` and `achievement` the last accepted document that was not a withdrawal counts, because owners of a withdrawn item and players with a tier still see its picture. `publications`
 keeps these documents. A shipped picture is no file of the CMS and cannot be deleted here.
 

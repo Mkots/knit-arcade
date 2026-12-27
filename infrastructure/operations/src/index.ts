@@ -13,6 +13,8 @@ export {
   insertImage,
   PUBLIC_NAMES,
   readDefinition,
+  readPayloadVersion,
+  selectReleased,
 } from "./inventory.ts";
 export { createNetwork } from "./network.ts";
 export { createPier, type Pier, PierError } from "./pier.ts";

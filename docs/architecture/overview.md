@@ -61,6 +61,7 @@ beads. Without a ticket, the Game Server offers a demo that nobody else hears of
 flowchart TD
   web[apps/web] --> contracts & host[game-host] & protocol[game-protocol] & ui & reports[error-reports]
   api[apps/api] --> contracts & database & protocol & reports & tickets[game-tickets]
+  cms[apps/cms] --> contracts & reports
   rules[apps/game-server] --> contracts & reports & tickets & play[play-protocol] & module[game-module] & modules
   demo[apps/game-demo] --> host & rules
   sandbox[apps/game-sandbox] --> sdk[game-sdk] & reports
@@ -125,7 +126,7 @@ that names the person and their permissions, and the API checks it again. [The c
 | Pages for players, tournaments, switches and the audit | `apps/cms/src/views` |
 | Endpoints behind these pages, and the client of the API | `apps/cms/src/platform` |
 
-Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists.
+Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists. In production it is a [command of the operator](../infrastructure/deployment.md#the-first-release-of-the-cms).
 All others are invited in the panel. There are two audits, one in each schema, because an entry is written in the transaction of what it describes. The CMS never writes a reason about a player.
 
 ## Games

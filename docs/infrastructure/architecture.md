@@ -21,6 +21,9 @@ flowchart LR
     traefik -->|api| api[api]
     traefik -->|play| games[game-server]
     games -->|internal port| api
+    traefik -->|cms| cms[cms]
+    cms -->|internal port| api
+    cms --> pg & rustfs
     traefik -->|www, sandbox, memory, ui| caddy[Caddy]
     traefik -->|s3| rustfs[(RustFS)]
     traefik -->|errors| rustrak[(Rustrak)]
@@ -50,6 +53,8 @@ the tag `deploy/<version>` of a release.
 | `knit-arcade-static` | `caddy` | `infra:bootstrap` |
 | `knit-arcade-migrations` | none, runs once | a release |
 | `knit-arcade-api`, `knit-arcade-game-server`, `knit-arcade-web` | `api`, `game-server`, `web` | a release |
+| `knit-arcade-cms-migrations` | none, runs once | a release with the CMS |
+| `knit-arcade-cms` | `cms` | a release with the CMS |
 | `knit-arcade-sandbox`, `knit-arcade-memory-grid`, `knit-arcade-ui` | none, copies its files once | a release |
 | `knit-arcade-jobs` | `schedule` | a release |
 
@@ -63,9 +68,9 @@ edit a stack in the panel: no operation notices it, and the next change of the d
 | Network | Members | Internet |
 |---|---|---|
 | `pier-net` | Traefik, and every service that has a network, because Pier connects them | yes |
-| `knit-arcade-data` | PostgreSQL, Valkey, API, migrations, jobs | no |
-| `knit-arcade-internal` | API, Game Server. The CMS will join it | no |
-| `knit-arcade-storage` | RustFS, its setup, jobs | no |
+| `knit-arcade-data` | PostgreSQL, Valkey, API, CMS, migrations of both, jobs | no |
+| `knit-arcade-internal` | API, Game Server, CMS | no |
+| `knit-arcade-storage` | RustFS, its setup, CMS, jobs | no |
 | `knit-arcade-errors` | Rustrak, its setup | no |
 | `knit-arcade-static` | Caddy | yes |
 
@@ -93,9 +98,10 @@ Valkey keeps nothing on disk.
 - The token of Pier has all rights of the panel. Pier knows no smaller ones.
 - Nobody gets a message when something fails. GitHub reports a failed workflow, and `pnpm infra:status` shows the rest on demand.
 
-## Designed and not built
+## Defined and not released yet
 
-The [Game Server](../../specs/022-game-server/spec.md) is defined and was not released yet. The [CMS](../../specs/023-content-management/spec.md) will add the stack
-`knit-arcade-cms` with the name `cms.knit-arcade.win`. Their limits of 512 and 640 MB, and 128 MB more for the API, raise the sum of all
-limits of running services from about 3.5 to 4.8 GB of the 5.4 GB of the server, before Pier and the system. This is too close to rely on: the
-[load test](../../specs/028-platform-quality/spec.md) has to show the real use, and the owner decides about a larger server before the release.
+The [Game Server](../../specs/022-game-server/spec.md) and the [CMS](../../specs/023-content-management/spec.md) are defined and were not released yet. Their limits of
+512 and 640 MB, and 128 MB more for the API, raise the sum of all limits of running services from about 3.5 to 4.8 GB of the 5.4 GB of the server, before Pier and the system.
+This is too close to rely on: the [load test](../../specs/028-platform-quality/spec.md) has to show the real use, and the owner decides about a larger server before the release.
+
+The CMS stays out of every release while its Payload is a beta that the owner did not accept, see [its first release](deployment.md#the-first-release-of-the-cms).

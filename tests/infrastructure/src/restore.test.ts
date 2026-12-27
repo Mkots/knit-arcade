@@ -16,6 +16,9 @@ describe("Backups that are needed", () => {
     platform = createPlatform(server);
     await provisionWithJobs(server);
     await platform.fill();
+    await platform.query(
+      "set role knit_cms; create table cms.draft (id int primary key); insert into cms.draft values (1)",
+    );
     first = await platform.makeBackup();
   });
   afterAll(() => server[Symbol.asyncDispose]());
@@ -39,7 +42,7 @@ describe("Backups that are needed", () => {
   it("replace the data of production, after its present state was saved", async () => {
     const content = await platform.readContent();
     await platform.query(
-      "delete from game.player where id > 10; set role knit_migrations; create table game.later (id int)",
+      "delete from game.player where id > 10; delete from cms.draft; set role knit_migrations; create table game.later (id int)",
     );
     const answer = await restore({ pier: server.pier, backup: first, target: "production" });
 
@@ -47,7 +50,13 @@ describe("Backups that are needed", () => {
     expect(await platform.query("select to_regclass('game.later') is null")).toBe("t");
     const { saved } = z.object({ saved: z.string() }).parse(JSON.parse(answer));
     const present = await restore({ pier: server.pier, backup: saved, target: "isolated" });
-    expect(checkSchema.parse(JSON.parse(present))).toMatchObject({ tables: 2, rows: 10 });
+    expect(checkSchema.parse(JSON.parse(present))).toMatchObject({ tables: 3, rows: 10 });
+    // The content management still owns its schema, and the API cannot read it.
+    const draft =
+      "set role knit_cms; alter table cms.draft add title text; select id from cms.draft";
+    expect(await platform.query(draft)).toBe("1");
+    const asApi = platform.query("set role knit_api; select * from cms.draft");
+    await expect(asApi).rejects.toThrow("permission denied");
     // The API has its rights, also for what the next migration creates.
     await platform.query(
       "set role knit_migrations; create schema next; create table next.item (id int)",
