@@ -420,6 +420,34 @@ export interface PlatformRewardGrant {
   stitches: number;
 }
 
+export interface PlatformSeason {
+  alarmed_at: Timestamp | null;
+  ends_at: Timestamp;
+  finalized_at: Timestamp | null;
+  id: string;
+  starts_at: Timestamp;
+  waiting_for: string | null;
+}
+
+export interface PlatformSeasonDefinition {
+  accepted_at: Timestamp;
+  description: Json | null;
+  document_id: string;
+  level_track_id: string | null;
+  name: Json;
+  season_id: string;
+  theme: string;
+  version: number;
+}
+
+export interface PlatformSeasonResult {
+  account_id: string;
+  level: number;
+  place: number | null;
+  season_id: string;
+  xp: number;
+}
+
 export interface PlatformSignInSession {
   account_id: string;
   last_used_at: Timestamp;
@@ -531,6 +559,9 @@ export interface DB {
   "platform.player_tournament_result": PlatformPlayerTournamentResult;
   "platform.registration_key": PlatformRegistrationKey;
   "platform.reward_grant": PlatformRewardGrant;
+  "platform.season": PlatformSeason;
+  "platform.season_definition": PlatformSeasonDefinition;
+  "platform.season_result": PlatformSeasonResult;
   "platform.sign_in_session": PlatformSignInSession;
   "platform.tournament": PlatformTournament;
   "platform.tournament_attempt": PlatformTournamentAttempt;

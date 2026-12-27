@@ -16,6 +16,7 @@ export const PAGES = [
   "/shop",
   "/progress",
   "/settings",
+  "/season",
   PARTS,
 ] as const;
 

@@ -147,6 +147,8 @@ export const entryObstacleSchema = z.enum([
 
 /** The answer of `GET /v1/tournaments/{id}`. */
 export const tournamentSchema = tournamentSummarySchema.extend({
+  /** The time of the platform when it answered. A countdown starts from it, because the clock of a device may be wrong. */
+  now: instantSchema,
   cancelReason: z.enum(["too_few_participants", "administrator"]).nullable(),
   /** Null before the start and after it was cancelled. */
   standings: z

@@ -19,6 +19,7 @@
     "./outbox": "./src/modules/outbox/index.ts",
     "./player-profile": "./src/modules/player-profile/index.ts",
     "./refusal": "./src/refusal.ts",
+    "./seasons": "./src/modules/seasons/index.ts",
     "./shop": "./src/modules/shop/index.ts",
     "./tournaments": "./src/modules/tournaments/index.ts",
     "./wallet": "./src/modules/wallet/index.ts"

@@ -43,6 +43,7 @@ export async function readTournamentPage(
     const hasStandings = summary.state !== "scheduled" && summary.state !== "cancelled";
     return {
       ...summary,
+      now: now.toISOString(),
       cancelReason: tournament.cancelReason,
       standings: hasStandings
         ? {

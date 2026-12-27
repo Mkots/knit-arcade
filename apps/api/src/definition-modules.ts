@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import type { Database, Transaction } from "@knit-arcade/database";
+import type { Database } from "@knit-arcade/database";
 import type { Logger } from "pino";
 
 import type { readDefinitionsConfig } from "./config.ts";
@@ -8,6 +8,7 @@ import { type DefinitionKind, settingsKind } from "./modules/administration/inde
 import { createContent } from "./modules/content/index.ts";
 import { createCalendarKind } from "./modules/daily-rewards/index.ts";
 import { createGameCatalog } from "./modules/game-catalog/index.ts";
+import { createSeasonKind, runningSeason } from "./modules/seasons/index.ts";
 import { createItemKind } from "./modules/shop/index.ts";
 import { createTournamentKind, openTournaments } from "./modules/tournaments/index.ts";
 
@@ -53,21 +54,10 @@ export function createDefinitionModules({
     createItemKind({ clock, logger }),
     createCalendarKind({ clock }),
     createTournamentKind({ clock, publishedGames: (tx) => gameCatalog.publishedGames(tx) }),
+    // No level track exists until progression (011) brings its own.
+    createSeasonKind({ clock, levelTracks: { exists: () => Promise.resolve(false) } }),
     ...gameCatalog.kinds,
     ...content.kinds,
   ];
   return { gameCatalog, content, runningSeason, kinds };
-}
-
-/** Seasons (026) bring this function, with the name and the theme of a definition. */
-const runningSeason = (_tx: Transaction, instant: Date) => Promise.resolve(describeMonth(instant));
-
-/** A season without a definition: the calendar month in UTC. */
-function describeMonth(instant: Date) {
-  return {
-    id: instant.toISOString().slice(0, "2027-01".length),
-    name: null,
-    theme: "classic",
-    endsAt: new Date(Date.UTC(instant.getUTCFullYear(), instant.getUTCMonth() + 1)),
-  };
 }

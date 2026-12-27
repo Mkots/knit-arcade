@@ -43,6 +43,7 @@ export * from "./game-sessions.ts";
 export * from "./permissions.ts";
 export * from "./player-profile.ts";
 export * from "./publications.ts";
+export * from "./season.ts";
 export * from "./session-reports.ts";
 export * from "./settings-document.ts";
 export * from "./shop.ts";
