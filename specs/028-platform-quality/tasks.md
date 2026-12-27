@@ -42,15 +42,13 @@ T002, T003 and T005 come before the implementation of 008, because every feature
 
 **Goal**: Sequences of operations never create, lose or double value. **Independent test**: put a repeated payout into a copy of the settlement and see a short failing sequence.
 
-- [ ] T009 [P] [US1] Test all properties with generated sequences in tests/integration/src/properties/economy.property.test.ts, and the case "A rule pays twice when a result is repeated" (test:platform-quality/fr-004-defect). Main case: "Every property of value holds for all generated sequences" (test:platform-quality/fr-004) (`req:platform-quality/fr-004#1`) (tag)
+- [x] T009 [P] [US1] Test all properties with generated sequences in tests/integration/src/properties/economy.property.test.ts, and the case "A rule pays twice when a result is repeated" (test:platform-quality/fr-004-defect). Main case: "Every property of value holds for all generated sequences" (test:platform-quality/fr-004) (`req:platform-quality/fr-004#1`) (tag)
 - [x] T010 [P] [US1] Test each operation with 20 simultaneous requests, with one key and with different keys, and compare the list with the routes in tests/integration/src/concurrency.test.ts. Main case: "The same purchase arrives 20 times at once and has one effect" (test:platform-quality/fr-005) (`req:platform-quality/fr-005#1`) (tag)
-- [ ] T011 [P] [US1] Write the operations and one invariant for each line of the requirement in tests/integration/src/properties/operations.ts and tests/integration/src/properties/invariants.ts (depends on T009) (`req:platform-quality/fr-004#1`) (tag)
+- [x] T011 [P] [US1] Write the operations and one invariant for each line of the requirement in tests/integration/src/properties/operations.ts and tests/integration/src/properties/invariants.ts (depends on T009) (`req:platform-quality/fr-004#1`) (tag)
 - [x] T012 [P] [US1] Write the simultaneous requests and the list of operations in tests/integration/src/simultaneously.ts (depends on T010) (`req:platform-quality/fr-005#1`) (tag)
 
-**State**: FR-005 is complete. The operations and the invariants of all owners exist and hold, and "find a rule that pays twice" fails as it should. Only the line of 026 is missing: no operation closes a
-season, so nothing shows that closing it twice changes nothing, and that a multiplier and its later top-up stay in their range. `startAt` in tests/integration/src/properties/arcade.ts marks the seasons before a case as
-finalized by hand until then. When the closing of 026 is built, replace that, add its operation to operations.ts and its invariant to invariants.ts, take FR-004 out of the list of what is not implemented, and set these tags:
-`test:platform-quality/fr-004` and `test:platform-quality/fr-004-defect` above the two cases of economy.property.test.ts, and `impl:platform-quality/fr-004` above `INVARIANTS` in invariants.ts.
+**State**: Every owner of FR-004 has its operations and its invariants, together with the closing of 026. A new feature with value adds its own, see docs/quality.md. How a property is checked for the ledger alone, or for one feature alone,
+stays with that feature.
 
 **Checkpoint**: This phase starts with 008 and grows. Every later feature with value adds its operations and its invariant here.
 

@@ -20,7 +20,8 @@ const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const PRICES = { common: 1500, rare: 5000, epic: 15_000 } as const;
 const MOST_PLAYERS = 4;
-const MOST_OPERATIONS = 50;
+/** The length that the specification wants. */
+export const MOST_OPERATIONS = 50;
 
 /** The player with this number, counted around if there are fewer. */
 const player = nat(MOST_PLAYERS - 1);
@@ -145,6 +146,8 @@ const operation = oneof(
   ),
   often(3, record({ name: constant("close tournaments") })),
   often(1, record({ name: constant("cancel a tournament") })),
+  // 026 seasons
+  often(3, record({ name: constant("close seasons") })),
   // Time, the work of the platform, and players who leave
   often(4, record({ name: constant("wait"), minutes: integer({ min: 1, max: 30 }) })),
   often(4, record({ name: constant("wait"), minutes: integer({ min: 1, max: 30 * 60 }) })),
@@ -158,10 +161,12 @@ const operation = oneof(
 type Operation = typeof operation extends Arbitrary<infer Value> ? Value : never;
 type PlayerOperation = Extract<Operation, { readonly player: number }>;
 
-export const courses = record({
-  players: integer({ min: 2, max: MOST_PLAYERS }),
-  operations: array(operation, { maxLength: MOST_OPERATIONS, size: "max" }),
-});
+/** Some players, and at most so many operations. */
+export const describeCourses = (maxLength: number) =>
+  record({
+    players: integer({ min: 2, max: MOST_PLAYERS }),
+    operations: array(operation, { maxLength, size: "max" }),
+  });
 
 type Server = ReturnType<Arcade["createServer"]>;
 type Result = Parameters<Server["result"]>[0];
@@ -248,6 +253,8 @@ export async function carryOut(course: Course, each: Operation): Promise<void> {
       if (newest !== undefined) await arcade.cancelTournament(newest);
       return undefined;
     }
+    case "close seasons":
+      return arcade.closeSeasons();
     case "wait":
       return arcade.passTime(each.minutes * MINUTE_MS);
     case "process events":
@@ -259,13 +266,17 @@ export async function carryOut(course: Course, each: Operation): Promise<void> {
   }
 }
 
-/** Ends everything that is still open: sessions, tournaments and the events about them. */
+/** Ends everything that is still open: sessions, tournaments, the events about them, and the season. */
 export async function finish({ arcade }: Course): Promise<void> {
   // No tournament is longer, and no session.
   await arcade.passTime(2 * DAY_MS);
   await arcade.tournaments.close();
   await arcade.processEvents();
   await compareRankings(arcade);
+
+  const now = arcade.clock();
+  arcade.clock.moveTo(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1)));
+  await arcade.closeAllSeasons();
 }
 
 async function compareRankings(arcade: Arcade): Promise<void> {

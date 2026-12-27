@@ -18,6 +18,7 @@ interface Invariant {
 }
 
 /** Every later feature with value adds its line here. */
+// [impl:platform-quality/fr-004#1]
 const INVARIANTS: readonly Invariant[] = [
   {
     owner: "008 wallet",
@@ -590,6 +591,68 @@ const INVARIANTS: readonly Invariant[] = [
           from platform.quest as quest where quest.account_id = any(${players}::uuid[])
         ) as counted
         where progress > least(reached, target)`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "026 seasons",
+    rule: "a multiplier is between 1 and 1.5, and follows from the level at the end of the season before",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select given.id, given.season_id, multiplier, final_multiplier, provisional, level
+        from platform.loyalty_grant as given
+        left join platform.season_result as result on result.account_id = given.account_id
+          and result.season_id =
+            to_char(to_date(given.season_id, 'YYYY-MM') - interval '1 month', 'YYYY-MM')
+        where given.account_id = any(${players}::uuid[]) and (
+          multiplier not between 1000 and 1500 or final_multiplier not between 1000 and 1500
+          or case when provisional then multiplier <> 1000
+            else coalesce(final_multiplier, multiplier) <>
+              1000 + 10 * (least(coalesce(level, 1), 51) - 1) end
+        )`.execute(database);
+      return rows;
+    },
+  },
+  {
+    owner: "026 seasons",
+    needsPlayedSessions: true,
+    rule: "a final season has the XP and the level of everybody, and nothing changes them afterwards",
+    findBreaches: async (database, players) => {
+      const { rows } = await sql`
+        select * from (
+          select account_id, season_id, xp, (
+            select max(level) from generate_series(1, 60) as level
+            where xp >= 200 * (level - 1) + 25 * (level - 1) * (level - 2)
+          ) as level
+          from platform.season_progress join platform.season on season.id = season_id
+          where finalized_at is not null and xp > 0 and account_id = any(${players}::uuid[])
+        ) as reached
+        full join (
+          select * from platform.season_result where account_id = any(${players}::uuid[])
+        ) as result using (account_id, season_id)
+        where row(reached.xp, reached.level) is distinct from row(result.xp, result.level)`.execute(
+        database,
+      );
+      return rows;
+    },
+  },
+  {
+    owner: "026 seasons",
+    needsPlayedSessions: true,
+    staysAfterDeletion: true,
+    rule: "a season is announced once, and nobody with fewer XP has a better place",
+    findBreaches: async (database) => {
+      const { rows } = await sql`
+        select season_id, place, xp from (
+          select season_id, place, xp,
+            lag(xp) over (partition by season_id order by place) as before,
+            count(*) over (partition by season_id, place) as sharing
+          from platform.season_result where place is not null
+        ) as placed
+        where xp > before or sharing > 1
+        union all
+        select payload ->> 'seasonId', null, count(*)::integer from platform.outbox_event
+        where name = 'season.finalized' group by 1 having count(*) > 1`.execute(database);
       return rows;
     },
   },

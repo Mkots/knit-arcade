@@ -19,16 +19,27 @@ import {
   settledSessionCount,
   settledSessions,
 } from "@knit-arcade/api/game-sessions";
-import { createLeaderboards, type LeaderboardsOptions } from "@knit-arcade/api/leaderboards";
+import {
+  createLeaderboards,
+  type LeaderboardsOptions,
+  seasonOrder,
+} from "@knit-arcade/api/leaderboards";
 import { createLoyalty } from "@knit-arcade/api/loyalty";
+import { hasPendingEvents } from "@knit-arcade/api/outbox";
 import { createPlayerProfile } from "@knit-arcade/api/player-profile";
 import {
   createLevelTrackKind,
   createProgression,
   levelOf,
   levelTracks,
+  seasonStandings,
 } from "@knit-arcade/api/progression";
-import { createSeasonKind, ensureSeasons, runningSeason } from "@knit-arcade/api/seasons";
+import {
+  createSeasonClosing,
+  createSeasonKind,
+  ensureSeasons,
+  runningSeason,
+} from "@knit-arcade/api/seasons";
 import {
   createItemKind,
   createShop,
@@ -43,6 +54,7 @@ import {
   attempts,
   createTournamentKind,
   createTournaments,
+  hasOpenTournaments,
   type TournamentsOptions,
 } from "@knit-arcade/api/tournaments";
 import { type Currency, SESSIONS_BEFORE_ENTRY, tournamentSchema } from "@knit-arcade/contracts";
@@ -142,7 +154,20 @@ function createModules(parts: Neighbours, gameCatalog: Catalog, valkey: Store) {
   const createRankings = () =>
     createLeaderboards({ ...shared, valkey, accounts, publicPlayers, settledSessions });
   const leaderboards = createRankings();
+  const seasonClosing = createSeasonClosing({
+    ...shared,
+    conditions: {
+      sessions: (tx, end) => hasOpenSessions(tx, { chargedBefore: end }),
+      tournaments: (tx, end) => hasOpenTournaments(tx, { endedUntil: end }),
+      events: (tx, end) => hasPendingEvents(tx, { occurredBefore: end }),
+    },
+    standings: seasonStandings,
+    order: seasonOrder,
+    blockedAccounts: (tx, instant) => accounts.blockedAccounts(tx, instant),
+  });
   return {
+    loyalty,
+    seasonClosing,
     tournaments,
     leaderboards,
     createRankings,
@@ -201,7 +226,9 @@ export async function startArcade() {
   const { modules, catalog } = connected;
   const { database, clock, logger, outbox, run, wallet, accounts, request } = platform;
   for (const consumer of modules.consumers) outbox.subscribe(consumer);
+  const { loyalty, seasonClosing } = modules;
   stack.defer(outbox.stop);
+  stack.defer(loyalty.stop);
   await platform.publishGame(GAMES[1]);
 
   const itemKind = createItemKind({ clock, logger });
@@ -286,6 +313,85 @@ export async function startArcade() {
       }
     });
 
+  /** The corrections of loyalty after a season are work of their own, which an event only wakes. */
+  const readOpenWork = async (): Promise<unknown[]> => {
+    const deliveries = await database
+      .selectFrom("platform.outbox_delivery")
+      .select(["consumer", "attempts"])
+      .where("consumed_at", "is", null)
+      .execute();
+    const corrections = await database
+      .selectFrom("platform.loyalty_correction_run")
+      .select("season_id")
+      .where("completed_at", "is", null)
+      .execute();
+    return [...deliveries, ...corrections];
+  };
+  const processEvents = async (): Promise<void> => {
+    loyalty.start();
+    outbox.start();
+    try {
+      for (const started = Date.now(); ;) {
+        const open = await readOpenWork();
+        if (open.length === 0) return;
+        // A failed delivery waits for the clock, which stands still.
+        if (Date.now() - started > PATIENCE_MS) {
+          throw new Error(`Events were not delivered: ${JSON.stringify(open)}\n${platform.logs()}`);
+        }
+        await new Promise((resolve) => {
+          setTimeout(resolve, 5);
+        });
+      }
+    } finally {
+      await outbox.stop();
+      await loyalty.stop();
+    }
+  };
+  /** Everything that a closing leaves behind. */
+  const readClosings = async (): Promise<string> => {
+    const { rows } = await sql`
+      select
+        (select json_agg(season order by id) from platform.season) as seasons,
+        (select json_agg(result order by season_id, account_id) from platform.season_result as result)
+          as results,
+        (select count(*) from platform.outbox_event where name = 'season.finalized') as announced,
+        (select count(*) from platform.ledger_transaction) as movements`.execute(database);
+    return JSON.stringify(rows);
+  };
+
+  /** Closes every ended season that waits for nothing, twice at once, and then once more. */
+  const closeSeasons = async (): Promise<void> => {
+    await Promise.all([seasonClosing.close(), seasonClosing.close()]);
+    const closed = await readClosings();
+    await seasonClosing.close();
+    const again = await readClosings();
+    if (again !== closed) throw new Error(`Closing again changed ${closed} to ${again}`);
+  };
+  const readWaitingSeasons = async (): Promise<string[]> => {
+    const rows = await database
+      .selectFrom("platform.season")
+      .select(["id", "waiting_for as reason"])
+      .where("ends_at", "<=", clock())
+      .where("finalized_at", "is", null)
+      .orderBy("id")
+      .execute();
+    return rows.map(({ id, reason }) => `${id} for ${reason}`);
+  };
+  /** Closes all that ended, one after the other, because each waits for the consequences of the one before. */
+  const closeAllSeasons = async (): Promise<void> => {
+    let before = -1;
+    for (;;) {
+      await closeSeasons();
+      await processEvents();
+      const waiting = await readWaitingSeasons();
+      if (waiting.length === 0) return;
+      if (waiting.length === before) {
+        throw new Error(`Seasons wait although nothing is open: ${waiting.join(", ")}`);
+      }
+      before = waiting.length;
+    }
+  };
+
   const owned = stack.move();
   return {
     ...platform,
@@ -314,13 +420,10 @@ export async function startArcade() {
         await sql`truncate ${sql.join(tables)}`.execute(tx);
       });
     },
-    /** Moves the clock, and does what a start of the platform does. The seasons before are over for good. */
+    /** Moves the clock, and closes the seasons before for good. */
     startAt: async (instant: Date): Promise<void> => {
       clock.moveTo(instant);
-      await ensureSeasons(database, clock());
-      await sql`
-        update platform.season set finalized_at = ends_at
-        where finalized_at is null and ends_at <= ${instant}`.execute(database);
+      await closeAllSeasons();
     },
     passTime: async (milliseconds: number): Promise<void> => {
       clock.moveBy(milliseconds);
@@ -333,30 +436,9 @@ export async function startArcade() {
       }
     },
     /** Delivers every event, and everything that follows from it. */
-    processEvents: async (): Promise<void> => {
-      outbox.start();
-      try {
-        for (const started = Date.now(); ;) {
-          const open = await database
-            .selectFrom("platform.outbox_delivery")
-            .select(["consumer", "attempts"])
-            .where("consumed_at", "is", null)
-            .execute();
-          if (open.length === 0) return;
-          // A failed delivery waits for the clock, which stands still.
-          if (Date.now() - started > PATIENCE_MS) {
-            throw new Error(
-              `Events were not delivered: ${JSON.stringify(open)}\n${platform.logs()}`,
-            );
-          }
-          await new Promise((resolve) => {
-            setTimeout(resolve, 5);
-          });
-        }
-      } finally {
-        await outbox.stop();
-      }
-    },
+    processEvents,
+    closeSeasons,
+    closeAllSeasons,
     /** Opens a tournament of so many hours that begins now. */
     openTournament: (entryBeads: 50 | 100 | 200, hours: number): Promise<string> => {
       const start = clock().getTime() + 1;

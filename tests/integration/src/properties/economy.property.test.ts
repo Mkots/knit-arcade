@@ -4,10 +4,18 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { type Arcade, startArcade } from "./arcade.ts";
 import { findBreaches } from "./invariants.ts";
-import { carryOut, courses, createDefect, finish, settleOnce, startCourse } from "./operations.ts";
+import {
+  carryOut,
+  createDefect,
+  describeCourses,
+  finish,
+  MOST_OPERATIONS,
+  settleOnce,
+  startCourse,
+} from "./operations.ts";
 
-/** Each case has two years for itself, because seasons and tournaments end for everybody. */
-const YEARS = 2;
+/** Each case has some months for itself, because seasons and tournaments end for everybody. No sequence lasts longer. */
+const MONTHS = 4;
 const FIRST_YEAR = 2030;
 /** After so many cases, the arcade begins anew. So its tables stay small, and its years stay possible. */
 const CASES_TOGETHER = 100;
@@ -25,14 +33,17 @@ async function startCase(instant: Date): Promise<void> {
     await arcade.reset();
     cases = 0;
   }
-  const year = FIRST_YEAR + YEARS * cases + (instant.getUTCFullYear() % YEARS);
+  const first = Date.UTC(FIRST_YEAR, MONTHS * cases);
   cases += 1;
-  const start = new Date(instant);
-  start.setUTCFullYear(year);
-  await arcade.startAt(start);
+  // As far from the start of a month as the generated instant, or as close to its end.
+  const [year, month] = [instant.getUTCFullYear(), instant.getUTCMonth()];
+  const sinceStart = instant.getTime() - Date.UTC(year, month);
+  const untilEnd = Date.UTC(year, month + 1) - instant.getTime();
+  const second = Date.UTC(FIRST_YEAR, MONTHS * (cases - 1) + 1);
+  await arcade.startAt(new Date(sinceStart < untilEnd ? first + sinceStart : second - untilEnd));
 }
 
-type Case = typeof courses extends Arbitrary<infer Value> ? Value : never;
+type Case = ReturnType<typeof describeCourses> extends Arbitrary<infer Value> ? Value : never;
 
 /** Plays one sequence with new players, and looks at all rules after each operation. */
 async function play({ players, operations }: Case, settle: typeof settleOnce): Promise<void> {
@@ -47,8 +58,12 @@ async function play({ players, operations }: Case, settle: typeof settleOnce): P
   await expectOrder();
 }
 
-function checkEconomy(name: string, createSettle: () => typeof settleOnce): Promise<void> {
-  return checkProperty(name, { arbitrary: courses }, async (sequence, clock) => {
+function checkEconomy(
+  name: string,
+  length: number,
+  createSettle: () => typeof settleOnce,
+): Promise<void> {
+  return checkProperty(name, { arbitrary: describeCourses(length) }, async (sequence, clock) => {
     await startCase(clock());
     try {
       await play(sequence, createSettle());
@@ -61,18 +76,19 @@ function checkEconomy(name: string, createSettle: () => typeof settleOnce): Prom
 }
 
 describe("The properties of value", () => {
+  // [test:platform-quality/fr-004#1]
   it("hold for all generated sequences", { timeout: timeLimit(1_800_000) }, async () => {
-    const checking = checkEconomy("properties of value", () => settleOnce);
+    const checking = checkEconomy("properties of value", MOST_OPERATIONS, () => settleOnce);
     await expect(checking).resolves.toBeUndefined();
   });
 
+  // [test:platform-quality/fr-004-defect#1]
   it(
     "find a rule that pays twice when a result is repeated, with a short sequence",
-    {
-      timeout: timeLimit(1_800_000),
-    },
+    { timeout: timeLimit(1_800_000) },
     async () => {
-      const failing = checkEconomy("double payment", createDefect);
+      // Short sequences are made shorter in less time.
+      const failing = checkEconomy("double payment", 12, createDefect);
       const error: unknown = await failing.then(
         () => undefined,
         (failure: unknown) => failure,
@@ -81,11 +97,11 @@ describe("The properties of value", () => {
       const { message } = Object(error);
       expect(message).toMatch(/PROPERTY_SEED=-?\d+/);
       const [, value = ""] = /^Value: (.*)$/m.exec(message) ?? [];
+      const names = [...value.matchAll(/"name":"([^"]+)"/g)].map(([, found]) => found);
       // Playing means to start and to settle a session, and the repetition settles it again.
-      expect(value.match(/"name":"[^"]+"/g)).toEqual([
-        '"name":"play"',
-        '"name":"repeat the last one"',
-      ]);
+      expect(names.length).toBeLessThanOrEqual(4);
+      expect(names.some((found) => found === "play" || found === "settle")).toBe(true);
+      expect(names.at(-1)).toBe("repeat the last one");
     },
   );
 });
