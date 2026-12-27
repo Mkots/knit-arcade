@@ -281,10 +281,11 @@ Needs: impl, test, test:engineering-foundation/fr-019-refused
 
 #### FR-020: No credentials for games
 
-`req:engineering-foundation/fr-020#1`
+`req:engineering-foundation/fr-020#2`
 
-The platform MUST NOT give a game anything but the address of the platform's origin, the protocol version, the session identifier
-and the granted capabilities.
+The platform MUST NOT give a game anything but the address of the platform's origin, the protocol version, the session identifier,
+the granted capabilities, and the data that a function of a granted capability defines. It MUST NOT give a game a credential or data
+that identifies the player.
 
 Needs: impl, test, test:engineering-foundation/fr-020-browser
 
