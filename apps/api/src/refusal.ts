@@ -1,6 +1,8 @@
 interface RefusalOptions {
   readonly details?: Readonly<Record<string, unknown>>;
   readonly retryAfterSeconds?: number;
+  /** What the log says about it besides the code. Never seen by the caller. */
+  readonly logged?: Readonly<Record<string, string>>;
 }
 
 type RefusalStatus = 400 | 401 | 403 | 404 | 409 | 410 | 422 | 429 | 503;
@@ -15,6 +17,7 @@ export class Refusal extends Error {
   readonly code: string;
   readonly details: RefusalOptions["details"];
   readonly retryAfterSeconds: number | undefined;
+  readonly logged: RefusalOptions["logged"];
 
   constructor(status: RefusalStatus, code: string, message: string, options: RefusalOptions = {}) {
     super(message);
@@ -22,6 +25,7 @@ export class Refusal extends Error {
     this.code = code;
     this.details = options.details;
     this.retryAfterSeconds = options.retryAfterSeconds;
+    this.logged = options.logged;
   }
 }
 
