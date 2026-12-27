@@ -2,7 +2,7 @@
 
 **Branch**: `claude/project-thread-hjueeq` | **Date**: 2026-12-27 | **Spec**: [spec.md](./spec.md)
 
-> **State**: designed, not built.
+> **State**: built. What waits for other features is at the end of [tasks.md](tasks.md).
 
 ## Summary
 

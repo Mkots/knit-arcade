@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as ConfirmEmailRouteImport } from './routes/confirm-email'
 import { Route as LiveRouteImport } from './routes/live'
+import { Route as LoyaltyRouteImport } from './routes/loyalty'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as RankingsRouteImport } from './routes/rankings'
@@ -57,6 +58,11 @@ const ConfirmEmailRoute = ConfirmEmailRouteImport.update({
 const LiveRoute = LiveRouteImport.update({
   id: '/live',
   path: '/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoyaltyRoute = LoyaltyRouteImport.update({
+  id: '/loyalty',
+  path: '/loyalty',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -190,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/confirm-email': typeof ConfirmEmailRoute
   '/live': typeof LiveRoute
+  '/loyalty': typeof LoyaltyRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/rankings': typeof RankingsRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/confirm-email': typeof ConfirmEmailRoute
   '/live': typeof LiveRoute
+  '/loyalty': typeof LoyaltyRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/rankings': typeof RankingsRoute
@@ -253,6 +261,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/confirm-email': typeof ConfirmEmailRoute
   '/live': typeof LiveRoute
+  '/loyalty': typeof LoyaltyRoute
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/rankings': typeof RankingsRoute
@@ -286,6 +295,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/confirm-email'
     | '/live'
+    | '/loyalty'
     | '/profile'
     | '/progress'
     | '/rankings'
@@ -317,6 +327,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/confirm-email'
     | '/live'
+    | '/loyalty'
     | '/profile'
     | '/progress'
     | '/rankings'
@@ -348,6 +359,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/confirm-email'
     | '/live'
+    | '/loyalty'
     | '/profile'
     | '/progress'
     | '/rankings'
@@ -380,6 +392,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   ConfirmEmailRoute: typeof ConfirmEmailRoute
   LiveRoute: typeof LiveRoute
+  LoyaltyRoute: typeof LoyaltyRoute
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
   RankingsRoute: typeof RankingsRoute
@@ -435,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/live'
       fullPath: '/live'
       preLoaderRoute: typeof LiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/loyalty': {
+      id: '/loyalty'
+      path: '/loyalty'
+      fullPath: '/loyalty'
+      preLoaderRoute: typeof LoyaltyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -620,6 +640,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   ConfirmEmailRoute: ConfirmEmailRoute,
   LiveRoute: LiveRoute,
+  LoyaltyRoute: LoyaltyRoute,
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,
   RankingsRoute: RankingsRoute,

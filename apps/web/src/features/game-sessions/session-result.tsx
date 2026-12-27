@@ -80,12 +80,10 @@ export function SessionWorth({
 
 function Provisional(): ReactElement {
   const texts = useTexts(worthTexts);
-  // Its page comes with 009.
-  const loyalty: string = "/loyalty";
   return (
     <p>
       {texts.provisional}{" "}
-      <Link to={loyalty} className="inline-flex min-h-11 items-center underline">
+      <Link to="/loyalty" className="inline-flex min-h-11 items-center underline">
         {texts.loyalty}
       </Link>
     </p>
