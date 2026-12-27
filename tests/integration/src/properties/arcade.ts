@@ -423,6 +423,8 @@ export async function startArcade() {
     /** Moves the clock, and closes the seasons before for good. */
     startAt: async (instant: Date): Promise<void> => {
       clock.moveTo(instant);
+      // After a reset, the time goes back. The sweeper has to know that before it measures how long it has not looked.
+      await platform.sweep();
       await closeAllSeasons();
     },
     passTime: async (milliseconds: number): Promise<void> => {
