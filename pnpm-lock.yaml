@@ -306,6 +306,9 @@ catalogs:
     pg:
       specifier: 8.23.1
       version: 8.23.1
+    phaser:
+      specifier: 4.3.0
+      version: 4.3.0
     pino:
       specifier: 10.4.0
       version: 10.4.0
@@ -715,6 +718,37 @@ importers:
       sentry:
         specifier: 'catalog:'
         version: 0.50.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  games/meteor-rush:
+    dependencies:
+      '@knit-arcade/game-sdk':
+        specifier: workspace:*
+        version: link:../../packages/game-sdk
+      '@knit-arcade/meteor-rush-server':
+        specifier: workspace:*
+        version: link:server
+      phaser:
+        specifier: 'catalog:'
+        version: 4.3.0
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -4743,6 +4777,9 @@ packages:
   estree-walker@3.0.3:
     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
 
+  eventemitter3@5.0.4:
+    resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
+
   events-universal@1.0.1:
     resolution: {integrity: sha512-LUd5euvbMLpwOF8m6ivPCbhQeSiYVNb8Vs0fQ8QjXo0JTkEHpz8pxdQf0gStltaPpw0Cca8b39KxvK9cfKRiAw==}
 
@@ -6042,6 +6079,9 @@ packages:
 
   pgpass@1.0.5:
     resolution: {integrity: sha512-FdW9r/jQZhSeohs1Z3sI1yxFQNFvMcnmfuj4WBMUTxOrAyLMaTcE1aAMBiTlbMNaXvBCQuVi0R7hd8udDSP7ug==}
+
+  phaser@4.3.0:
+    resolution: {integrity: sha512-3/VFxWdV8JAS2CFrvYkvnzVb893g4fKEhFaSpcYCJZ58vxDFYrdVi8/q8dVrI0+bvYON4emLxDf2s0uirufBgQ==}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -10277,6 +10317,8 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.11
 
+  eventemitter3@5.0.4: {}
+
   events-universal@1.0.1:
     dependencies:
       bare-events: 2.10.3
@@ -11762,6 +11804,10 @@ snapshots:
   pgpass@1.0.5:
     dependencies:
       split2: 4.2.0
+
+  phaser@4.3.0:
+    dependencies:
+      eventemitter3: 5.0.4
 
   picocolors@1.1.1: {}
 

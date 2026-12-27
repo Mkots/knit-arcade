@@ -9,6 +9,9 @@ export const SHIP = { radius: 14, y: 592, startX: 180 } as const;
 export const METEOR_RADIUS = 18;
 export const STAR_RADIUS = 12;
 
+/** The score of a complete run with every star. */
+export const HIGHEST_SCORE = 2400;
+
 /** An intent of the player, and never a result. */
 export const meteorCommandSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("target"), x: z.number() }),

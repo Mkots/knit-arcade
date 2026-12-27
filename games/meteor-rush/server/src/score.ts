@@ -1,11 +1,11 @@
 import type { GameResult } from "@knit-arcade/game-module";
 
+import { HIGHEST_SCORE } from "./messages.ts";
 import { countReachableStars } from "./stars.ts";
 import { type Run, STEPS, STEPS_PER_SECOND } from "./state.ts";
 
 const FOR_A_SECOND = 10;
 const FOR_A_STAR = 50;
-const HIGHEST_SCORE = 2400;
 const HIGHEST_PERFORMANCE = 1000;
 const STEP_MS = 1000 / STEPS_PER_SECOND;
 
