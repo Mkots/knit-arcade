@@ -54,6 +54,12 @@ interface IdentitySettings {
   readonly participants?: readonly AccountParticipant[];
   readonly requirePartOpen?: IdentityOptions["requirePartOpen"];
   readonly grantEmailBonus?: IdentityOptions["grantEmailBonus"];
+  /** The routes of other modules, which work with the same database, clock and accounts. */
+  readonly createRoutes?: (dependencies: {
+    readonly database: Database;
+    readonly clock: () => Date;
+    readonly accounts: ReturnType<typeof createIdentity>["accounts"];
+  }) => ReturnType<typeof createIdentity>["routes"][];
   readonly random?: (size: number) => Buffer;
   readonly smtpUrl?: string;
   readonly databaseUrl?: string;
@@ -131,6 +137,8 @@ export async function startIdentity(settings: IdentitySettings): Promise<TestIde
     publish: createOutbox({ database, logger, now: () => now, payloads: domainEventPayloads })
       .publish,
   });
+  const { accounts } = identity;
+  const moreRoutes = settings.createRoutes?.({ database, clock: () => now, accounts }) ?? [];
   const app = createApp({
     logger,
     webOrigin: WEB_ORIGIN,
@@ -139,7 +147,7 @@ export async function startIdentity(settings: IdentitySettings): Promise<TestIde
     platform: {
       gatewayKeys: [GATEWAY_KEY],
       authenticate: identity.authenticate,
-      routes: [identity.routes],
+      routes: [identity.routes, ...moreRoutes],
     },
   });
 

@@ -5,7 +5,15 @@ import { describe, expect, it } from "vitest";
 import { isListed, LISTED_PATHS } from "./listing.ts";
 
 /** The table of the specification. Every other route has to stay out. */
-const LISTED = ["/", "/games/", "/games/$gameId", "/pages/$slug", "/rankings", "/tournaments/"];
+const LISTED = [
+  "/",
+  "/games/",
+  "/games/$gameId",
+  "/pages/$slug",
+  "/rankings",
+  "/season",
+  "/tournaments/",
+];
 
 /** The identifiers of all routes, as the router generated them from the files. */
 async function readRoutes(): Promise<string[]> {
@@ -35,6 +43,6 @@ describe("Each route says what the table of the specification says about its lis
   });
 
   it("knows the addresses of those that always exist", () => {
-    expect(LISTED_PATHS).toEqual(["/", "/games", "/tournaments", "/rankings"]);
+    expect(LISTED_PATHS).toEqual(["/", "/games", "/tournaments", "/rankings", "/season"]);
   });
 });
