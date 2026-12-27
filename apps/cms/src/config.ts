@@ -22,6 +22,7 @@ import { pages } from "./documents/kinds/pages.ts";
 import { promotions } from "./documents/kinds/promotions.ts";
 import { seasons } from "./documents/kinds/seasons.ts";
 import { settings } from "./documents/kinds/settings.ts";
+import { tournaments } from "./documents/kinds/tournaments.ts";
 import { reportFailure } from "./error-reports.ts";
 import { createPictures, MAX_PICTURE_BYTES } from "./pictures/collection.ts";
 import { createPlatformClient } from "./platform/client.ts";
@@ -42,6 +43,7 @@ export const documentKinds: readonly DocumentKind[] = [
   seasons,
   levelTracks,
   calendars,
+  tournaments,
   settings,
 ];
 

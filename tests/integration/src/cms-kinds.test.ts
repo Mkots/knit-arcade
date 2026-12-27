@@ -7,6 +7,7 @@ import { createCatalogKinds } from "@knit-arcade/api/game-catalog";
 import { createLevelTrackKind } from "@knit-arcade/api/progression";
 import { createSeasonKind } from "@knit-arcade/api/seasons";
 import { createItemKind } from "@knit-arcade/api/shop";
+import { createTournamentKind } from "@knit-arcade/api/tournaments";
 import { documentKinds } from "@knit-arcade/cms";
 import { ITEM_LEVELS, SETTINGS_ID } from "@knit-arcade/contracts";
 import { pino } from "pino";
@@ -51,6 +52,12 @@ const shippedPicture = {
   alt: { en: "A cap" },
 };
 const shippedId = newId();
+/** The start of a day in UTC, so many days from now. */
+const utcDay = (days: number): string => {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  return new Date(today.getTime() + days * 86_400_000).toISOString();
+};
 const levelTrackId = newId();
 /** Accepted before all tests. Tracks refer to them. */
 const itemIds = ITEM_LEVELS.map(newId);
@@ -141,6 +148,20 @@ const examples: Readonly<Record<string, Example>> = {
     first: { title: "Winter 2027" },
     second: { items: { level60: spareItemId } },
   },
+  tournaments: {
+    inForce: {
+      name: { en: "From before" },
+      description: null,
+      picture: null,
+      kind: "daily",
+      gameIds: ["memory-grid"],
+      startsAt: utcDay(10),
+      endsAt: utcDay(11),
+      entryBeads: 100,
+    },
+    first: { name: "Pairs in a row", gameIds: ["meteor-rush", "memory-grid"] },
+    second: { kind: "free", endsAt: utcDay(20), entryBeads: 50 },
+  },
   calendars: {
     inForce: {
       month: "2027-01",
@@ -187,6 +208,10 @@ beforeAll(async () => {
       createThingKind(),
       createCalendarKind({ clock: () => new Date() }),
       createLevelTrackKind({ clock: () => new Date() }),
+      createTournamentKind({
+        clock: () => new Date(),
+        publishedGames: () => Promise.resolve([{ id: "memory-grid" }, { id: "meteor-rush" }]),
+      }),
       createSeasonKind({
         clock: () => new Date(),
         levelTracks: { exists: (_tx, id) => Promise.resolve(id === levelTrackId) },
@@ -449,6 +474,45 @@ describe("the kinds of documents", () => {
     expect((await readInForce("level-track", id))?.document).toEqual({
       title: "Short",
       items: ITEM_LEVELS.map((level, index) => ({ level, itemId: itemIds[index] })),
+    });
+  });
+
+  it("give a tournament its games, window and entry, or name what is wrong", async () => {
+    const wool = readUploaded(await upload(mara, createPng(60, 40), { alt: "A cup of felt" }));
+    const { id } = readSaved(await mara.create("tournaments", { name: "Night of pairs" }));
+    const empty = readPublication(await mara.publish("tournaments", id, 1));
+    expect(empty.state).toBe("refused");
+    const missing = empty.reasons?.map(({ field }) => field) ?? [];
+    for (const field of ["kind", "gameIds", "startsAt", "endsAt", "entryBeads"]) {
+      expect(missing).toContain(field);
+    }
+
+    const values = {
+      picture: wool.id,
+      kind: "daily",
+      gameIds: ["memory-grid", "unheard-of"],
+      startsAt: utcDay(3),
+      endsAt: utcDay(4),
+      entryBeads: 200,
+    };
+    readSaved(await mara.save("tournaments", id, { version: 1, ...values, endsAt: utcDay(5) }));
+    expect(readPublication(await mara.publish("tournaments", id, 2))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "endsAt", code: "wrong_length" }],
+    });
+    readSaved(await mara.save("tournaments", id, { version: 2, ...values }));
+    expect(readPublication(await mara.publish("tournaments", id, 3))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "gameIds.1", code: "unknown_reference" }],
+    });
+    readSaved(await mara.save("tournaments", id, { version: 3, gameIds: ["memory-grid"] }));
+    expect(readPublication(await mara.publish("tournaments", id, 4)).state).toBe("accepted");
+    expect((await readInForce("tournament", id))?.document).toMatchObject({
+      ...values,
+      name: { en: "Night of pairs" },
+      description: null,
+      picture: { path: wool.path, alt: { en: "A cup of felt" } },
+      gameIds: ["memory-grid"],
     });
   });
 

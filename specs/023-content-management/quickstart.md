@@ -1,6 +1,6 @@
 # Quickstart: Content Management and Administration
 
-> Achievements, quests and tournaments need their features. Everything else works on the computer of a developer.
+> Achievements and quests need their features. Everything else works on the computer of a developer.
 
 ## Start
 

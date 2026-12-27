@@ -33,8 +33,7 @@ beforeAll(async () => {
     platformKinds: Object.keys(DEFINITION_KINDS)
       .filter(isDefinitionKind)
       .map((kind) => createThingKind({ kind })),
-    // The collection of tournaments comes with their feature. Its rights are already there.
-    cmsKinds: [achievementKind, { ...achievementKind, kind: "tournament", slug: "tournaments" }],
+    cmsKinds: [achievementKind],
     operations: { transactionsForAdmin: refuse, sessionsForAdmin: refuse },
   });
   await createThings(environment.platform.database);
