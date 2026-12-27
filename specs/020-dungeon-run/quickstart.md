@@ -1,7 +1,5 @@
 # Quickstart: Dungeon Run
 
-**After the implementation.** None of these commands works yet.
-
 ## Rules
 
 ```sh

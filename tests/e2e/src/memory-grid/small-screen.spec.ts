@@ -45,7 +45,7 @@ test.describe("The whole board and the status fit into 320 by 480 pixels", () =>
       expect(isScrolledSideways).toBe(false);
 
       await cardOf(game, 16).click();
-      await expect.poll(host.selections).toEqual([{ kind: "open", card: 16 }]);
+      await expect.poll(host.commands).toEqual([{ kind: "open", card: 16 }]);
     });
   }
 });
