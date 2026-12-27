@@ -6,6 +6,7 @@ const KEY = "0199d2b0-5555-7000-8000-000000000005";
 const TOURNAMENT = "0199d2b0-7c1e-7a30-8a51-3f0c2b9e4d10";
 const createKey = () => KEY;
 
+// [test:game-catalog/fr-014-tournament#1]
 it("carries the tournament only for a stake on the page of a tournament", () => {
   expect(makeChoice(50, TOURNAMENT, createKey)).toEqual({
     mode: "paid",

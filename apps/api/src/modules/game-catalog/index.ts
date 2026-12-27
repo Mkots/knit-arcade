@@ -25,6 +25,7 @@ import {
 } from "./read-catalog.ts";
 import { createCatalogRoutes } from "./routes.ts";
 
+export { importGame } from "./import-games.ts";
 export type { GameTitle, GameVersion, PlayableGame, PublishedGame };
 
 interface GameCatalogOptions {

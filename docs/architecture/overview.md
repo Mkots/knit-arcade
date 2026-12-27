@@ -155,7 +155,8 @@ Whoever starts a paid session asks `requirePlayableGame` in the same transaction
 
 The web application asks for the list and for one game, and keeps both like [other public content](#public-content-and-who-may-keep-it). The launch panel on the page of a game
 hands one choice to the play page through the history of the browser, and charges nothing. The play page asks the catalog first. The file with manifests only serves games that
-the catalog never published, such as the sandbox. The design is in [the plan of the feature](../../specs/005-game-catalog/plan.md).
+the catalog never published, such as the sandbox. `pnpm --filter @knit-arcade/api games:import <file> <game>...` takes games of such a file into the catalog as hidden
+ones, and the first definition of a game replaces what was imported. The design is in [the plan of the feature](../../specs/005-game-catalog/plan.md).
 
 ## The frame of the pages
 

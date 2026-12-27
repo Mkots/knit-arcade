@@ -36,6 +36,7 @@
     "build": "tsdown",
     "start": "node --env-file-if-exists=../../.env dist/main.mjs",
     "definitions:apply": "node --env-file-if-exists=../../.env src/apply-definitions.ts",
+    "games:import": "node --env-file-if-exists=../../.env src/import-games.ts",
     "statistics:rebuild": "node --env-file-if-exists=../../.env src/rebuild-statistics.ts",
     "typecheck": "tsc",
     "test:unit": "vitest run"
