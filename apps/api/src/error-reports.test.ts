@@ -50,9 +50,10 @@ function start(dsn: string | undefined): Reports {
 
 function createBrokenApp({ report }: Reports) {
   const app = createApp({
+    platform: { gatewayKeys: [], authenticate: (_context, next) => next(), routes: [] },
     logger: pino({ level: "silent" }),
     webOrigin: "http://localhost:3000",
-    probes: {},
+    probes: { database: () => Promise.resolve() },
     reportError: report,
   });
   app.post("/broken", async (context) => {

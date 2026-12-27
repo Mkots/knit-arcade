@@ -58,6 +58,7 @@ services:
       MIGRATIONS_PASSWORD: ${POSTGRES_MIGRATIONS_PASSWORD:?}
       API_PASSWORD: ${POSTGRES_API_PASSWORD:?}
       BACKUP_PASSWORD: ${POSTGRES_BACKUP_PASSWORD:?}
+      CMS_PASSWORD: ${POSTGRES_CMS_PASSWORD:?}
     configs:
       - source: roles
         target: /roles.sql
@@ -128,12 +129,14 @@ configs:
       \getenv migrations_password MIGRATIONS_PASSWORD
       \getenv api_password API_PASSWORD
       \getenv backup_password BACKUP_PASSWORD
+      \getenv cms_password CMS_PASSWORD
 
       create temporary table role (name text, login text);
       insert into role values
         ('knit_migrations', :'migrations_password'),
         ('knit_api', :'api_password'),
-        ('knit_backup', :'backup_password');
+        ('knit_backup', :'backup_password'),
+        ('knit_cms', :'cms_password');
       select format('create role %I', name) from role
       where not exists (select from pg_roles where rolname = name) \gexec
       select format('alter role %I login nosuperuser nocreatedb nocreaterole password %L', name, login) from role \gexec
@@ -144,11 +147,16 @@ configs:
       alter database knit_arcade owner to knit_migrations;
       revoke all on database knit_arcade from public;
       revoke all on schema public from public;
-      grant connect on database knit_arcade to knit_api, knit_backup;
+      grant connect on database knit_arcade to knit_api, knit_backup, knit_cms;
 
       alter default privileges for role knit_migrations grant usage on schemas to knit_api;
       alter default privileges for role knit_migrations grant select, insert, update, delete on tables to knit_api;
       alter default privileges for role knit_migrations grant usage on sequences to knit_api;
+
+      -- The content management owns its schema and has no right in any other one. The API cannot read it.
+      create schema if not exists cms authorization knit_cms;
+      -- For a restoration, which replaces every schema.
+      grant knit_cms to knit_migrations;
 
 volumes:
   postgres:

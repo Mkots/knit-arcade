@@ -36,6 +36,19 @@
   },
   "overrides": [
     {
+      "files": ["apps/web/src/**/*.tsx", "packages/ui/src/**/*.tsx"],
+      "rules": {
+        "react/jsx-no-literals": "error",
+        "react/jsx-curly-brace-presence": ["error", { "props": "ignore", "children": "never" }]
+      }
+    },
+    {
+      "files": ["**/*.stories.tsx"],
+      "rules": {
+        "react/jsx-no-literals": "off"
+      }
+    },
+    {
       "files": ["tests/**"],
       "rules": {
         "eslint/no-await-in-loop": "off"

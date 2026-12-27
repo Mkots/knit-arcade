@@ -1,28 +1,107 @@
 /* Without a source of its own, Tailwind also reads the output of a build that git does not hide from it. */
 @import "tailwindcss" source(none);
+@import "./decoration.css";
+@import "./motion.css";
+@import "./reduced-motion.css";
 @source "./";
 
-/* The knitted look: warm wool colors, and seams drawn with dashed lines. */
+/*
+ * The knitted look: warm wool colors, and seams drawn with dashed lines. Each color is defined once for the light and the
+ * dark theme. theme.test.ts calculates the contrast of every pair.
+ */
+/* [impl:app-shell/fr-001#1] */
 @theme {
-  --color-wool: #fbf4e6;
-  --color-linen: #f0e3cb;
-  --color-ink: #3b2a20;
-  --color-bark: #6b4f3d;
-  --color-berry: #a8324a;
-  --color-berry-deep: #86253a;
-  --color-moss: #3f6b3a;
-  --font-sans: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Nunito, system-ui, sans-serif;
-  --radius-patch: 1.25rem;
-}
+  --color-wool: light-dark(#fbf4e6, #211913);
+  --color-linen: light-dark(#f0e3cb, #33281f);
+  --color-ink: light-dark(#3b2a20, #f6ead6);
+  --color-bark: light-dark(#6b4f3d, #d3bfa6);
+  --color-berry: light-dark(#a8324a, #f08a9d);
+  --color-berry-deep: light-dark(#86253a, #f7a9b7);
+  --color-moss: light-dark(#3f6b3a, #9ccb92);
+  --color-honey: light-dark(#7d5210, #ecbd62);
+  --color-ember: light-dark(#a3341b, #ff9d80);
+  --color-seam: light-dark(#8a6f5a, #9d836c);
 
-/* A seam inside of the edge of an element. */
-@utility stitched {
-  outline: 2px dashed color-mix(in oklab, currentColor 45%, transparent);
-  outline-offset: -0.5rem;
+  /* The theme classic, and the one for a season that is not known. */
+  --color-season: light-dark(#a8324a, #f08a9d);
+  --color-season-soft: light-dark(#f3d9d3, #4a2a30);
+
+  --font-sans: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Nunito, system-ui, sans-serif;
+
+  --text-*: initial;
+  /* Only for the names in the bar at the bottom. */
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 1.2;
+
+  /* Pixels, because the width of the window decides, and not the size of the text. */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+
+  --radius-mark: 0.5rem;
+  --radius-patch: 1.25rem;
+
+  --shadow-*: initial;
+  --shadow-patch: 0 4px 12px light-dark(rgb(59 42 32 / 0.2), rgb(0 0 0 / 0.5));
+
+  --animate-appear: appear 250ms ease-out;
 }
 
 @layer base {
+  /* Follows the device, until the visitor has chosen one of both. */
+  :root {
+    color-scheme: light dark;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  [data-season="spring"] {
+    --color-season: light-dark(#3f6b3a, #9ccb92);
+    --color-season-soft: light-dark(#dfe8cd, #2c3d29);
+  }
+
+  [data-season="summer"] {
+    --color-season: light-dark(#8a5200, #f0be5e);
+    --color-season-soft: light-dark(#f8e2b0, #46361a);
+  }
+
+  [data-season="autumn"] {
+    --color-season: light-dark(#9c4112, #f5a273);
+    --color-season-soft: light-dark(#f5d9c0, #4b2e1e);
+  }
+
+  [data-season="winter"] {
+    --color-season: light-dark(#2f5f86, #93c1e4);
+    --color-season-soft: light-dark(#d8e6ee, #24394a);
+  }
+
   body {
     @apply bg-wool text-ink font-sans antialiased;
+  }
+
+  /* An outline stays visible when the device forces its own colors. */
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
   }
 }

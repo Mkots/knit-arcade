@@ -17,12 +17,11 @@ test.describe("The button in the component catalog", () => {
   test("works with the keyboard, and shows its focus", async ({ page }) => {
     const button = page.getByRole("button", { name: "Add a stitch" });
     await expect(button).toBeVisible();
-    const readShadow = () => button.evaluate((element) => getComputedStyle(element).boxShadow);
-    const unfocused = await readShadow();
+    await expect(button).toHaveCSS("outline-style", "none");
 
     await page.keyboard.press("Tab");
     await expect(button).toBeFocused();
-    expect(await readShadow()).not.toBe(unfocused);
+    await expect(button).toHaveCSS("outline-style", "solid");
 
     await page.keyboard.press("Enter");
     await page.keyboard.press("Space");

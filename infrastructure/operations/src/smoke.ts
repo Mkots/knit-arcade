@@ -1,6 +1,6 @@
 import { setTimeout as wait } from "node:timers/promises";
 
-import { APPLICATIONS, INFRASTRUCTURE } from "./inventory.ts";
+import { PUBLIC_NAMES } from "./inventory.ts";
 import type { Network } from "./network.ts";
 
 const PLATFORM = "https://knit-arcade.win";
@@ -59,10 +59,7 @@ function describeError(error: unknown): string {
 
 /** Every name leads to the same server, has a certificate, and sends visitors to it. */
 function describeNames({ resolve, open }: Network): Check[] {
-  const names = [...INFRASTRUCTURE, ...Object.values(APPLICATIONS).flat()].flatMap(
-    ({ route }) => route?.names ?? [],
-  );
-  return names.map((name) => ({
+  return PUBLIC_NAMES.map((name) => ({
     name,
     run: async () => {
       const [server, addresses] = await Promise.all([resolve("knit-arcade.win"), resolve(name)]);

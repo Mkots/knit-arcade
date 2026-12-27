@@ -3,6 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./administration": "./src/modules/administration/index.ts",
+    "./app": "./src/app.ts",
+    "./identity": "./src/modules/identity/index.ts",
+    "./identity/email-queue": "./src/modules/identity/email-queue.ts",
+    "./internal-server": "./src/internal-server.ts",
+    "./logger": "./src/logger.ts",
+    "./mailer": "./src/mailer.ts",
+    "./outbox": "./src/modules/outbox/index.ts",
+    "./refusal": "./src/refusal.ts"
+  },
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
     "build": "tsdown",
@@ -15,10 +26,12 @@
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/database": "workspace:*",
     "@knit-arcade/error-reports": "workspace:*",
+    "@knit-arcade/game-tickets": "workspace:*",
     "@sentry/node": "catalog:",
     "hono": "catalog:",
     "iovalkey": "catalog:",
     "kysely": "catalog:",
+    "nodemailer": "catalog:",
     "pg": "catalog:",
     "pino": "catalog:",
     "zod": "catalog:"

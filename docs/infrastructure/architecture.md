@@ -62,11 +62,12 @@ edit a stack in the panel: no operation notices it, and the next change of the d
 |---|---|---|
 | `pier-net` | Traefik, and every service that has a network, because Pier connects them | yes |
 | `knit-arcade-data` | PostgreSQL, Valkey, API, migrations, jobs | no |
+| `knit-arcade-internal` | API. The Game Server and the CMS will join it | no |
 | `knit-arcade-storage` | RustFS, its setup, jobs | no |
 | `knit-arcade-errors` | Rustrak, its setup | no |
 | `knit-arcade-static` | Caddy | yes |
 
-PostgreSQL and Valkey listen only on their address in `knit-arcade-data`. The ports that Pier needs for its routes are bound to `127.0.0.1`.
+PostgreSQL and Valkey listen only on their address in `knit-arcade-data`, and the port 4001 of the API only on its address in `knit-arcade-internal`. The ports that Pier needs for its routes are bound to `127.0.0.1`.
 From outside, only 22, 80 and 443 are open.
 
 ## Persistent data

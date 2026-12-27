@@ -23,6 +23,15 @@ export async function confirmRelease(version: string, run: Run): Promise<string>
   if (!branches.split("\n").some((branch) => branch.trim() === "origin/main")) {
     throw new Refusal(`The commit ${commit} of ${version} is not on main`);
   }
+  const state = await readChecks(commit, run);
+  if (state !== "success") {
+    throw new Refusal(`The checks of the commit ${commit} have to pass first, they are ${state}`);
+  }
+  return commit;
+}
+
+/** Says how the workflow CI ended for a commit on main. This is `missing` if it did not run there. */
+export async function readChecks(commit: string, run: Run): Promise<string> {
   const answer = await run("gh", [
     "run",
     "list",
@@ -33,11 +42,7 @@ export async function confirmRelease(version: string, run: Run): Promise<string>
     "--json=conclusion",
   ]);
   const [latest] = checksSchema.parse(JSON.parse(answer));
-  if (latest?.conclusion !== "success") {
-    const state = latest === undefined ? "missing" : latest.conclusion || "still running";
-    throw new Refusal(`The checks of the commit ${commit} have to pass first, they are ${state}`);
-  }
-  return commit;
+  return latest === undefined ? "missing" : latest.conclusion || "still running";
 }
 
 /** Reads the manifest that belongs to a release. */

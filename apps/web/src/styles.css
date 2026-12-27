@@ -1,2 +1,32 @@
 @import "@knit-arcade/ui/theme.css";
 @source "./";
+
+/* The sidebar is as wide as its symbols. The script in the head sets the attribute before the first frame. */
+@custom-variant collapsed (&:where([data-sidebar="collapsed"] *));
+
+/* A name that appears next to its symbol. */
+@utility sidebar-hint {
+  position: absolute;
+  left: 100%;
+  z-index: 20;
+  width: max-content;
+  overflow: visible;
+  height: auto;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  clip-path: none;
+  border: 1px solid var(--color-seam);
+  border-radius: var(--radius-mark);
+  background-color: var(--color-linen);
+  color: var(--color-ink);
+}
+
+/* Below its button. A browser that cannot place it there shows it below the header. */
+.menu {
+  position: absolute;
+  inset: 4rem 1rem auto auto;
+
+  @supports (top: anchor(bottom)) {
+    inset: calc(anchor(bottom) + 0.5rem) anchor(right) auto auto;
+  }
+}

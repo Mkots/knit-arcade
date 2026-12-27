@@ -14,6 +14,9 @@ test.describe("The web application does not start with invalid settings", () => 
     test(name, () => {
       const settings = {
         API_URL: "secret-host",
+        API_INTERNAL_URL: "secret-host",
+        GATEWAY_KEY: "secret-key",
+        WEB_ORIGIN: "secret-host",
         GAME_MANIFESTS_FILE: "",
         TRUSTED_GAME_ORIGINS: "secret-list",
       };
@@ -26,7 +29,7 @@ test.describe("The web application does not start with invalid settings", () => 
       const output = stdout + stderr;
       expect(status).toBe(1);
       for (const setting of Object.keys(settings)) expect(output).toContain(setting);
-      expect(output).not.toMatch(/secret-(?:host|list)/);
+      expect(output).not.toMatch(/secret-(?:host|key|list)/);
     });
   }
 });

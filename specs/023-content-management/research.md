@@ -1,6 +1,6 @@
 # Research: Content Management and Administration
 
-Checked on 2026-12-27 in the npm registry, in the documentation of Payload and in its source at the tag `v4.0.0-beta.15`. Nothing was installed or run.
+Checked on 2026-12-27 in the npm registry, in the documentation of Payload and in its source at the tag `v4.0.0-beta.15`. The [trial](#result-of-the-trial) ran on the same day.
 
 ## What was checked
 
@@ -14,18 +14,37 @@ Checked on 2026-12-27 in the npm registry, in the documentation of Payload and i
 | A locked account gets an error of its own, `LockedAuth`, and a refresh extends the sign-in session | source of `login.ts` and `sessions.ts` |
 | The Local API respects access control unless told otherwise. Before version 4 it was the other way round | migration guide |
 
-## What is assumed until the trial
+## Result of the trial
 
-- It type-checks and builds with TypeScript 7. The guide only names a minimum.
-- 640 MB are enough for the panel.
-- The S3 adapter works with RustFS, including the headers for public pictures.
-- The panel works with a content security policy that allows no foreign scripts.
+**Passed, all 6 criteria.** Pinned: `4.0.0-beta.15` for every package of Payload, with `@vitejs/plugin-rsc` 0.5.41 and `graphql` 16.15.0. It ran on 2026-12-27 outside of the repository with the
+adapter for TanStack Start, Node.js 26.15.1, the versions of the catalog and `strictPeerDependencies`. The stores were `postgres:18.7-alpine` and `rustfs/rustfs:1.1.0`. Production still needs a stable
+4.x or the acceptance of this beta by the owner.
+
+| Criterion | Result |
+|---|---|
+| 1. Build and types | Built with Vite 8.4.6. TypeScript 7.1.2 finds no error with our base settings and `skipLibCheck`, without `any` in our code. Four lines of the template had to change because of `exactOptionalPropertyTypes` |
+| 2. Schema `cms` | The migrations ran as `knit_cms` and created 21 tables, all in `cms`. The same role gets "permission denied for schema platform" |
+| 3. Pictures | A credential that may only write and delete below `public/cms/` stored a picture, which is readable without a credential (200). An object outside of `public/` and the list of the bucket are not (403) |
+| 4. Due publication | Due while the process was killed: sent once after its return. Killed between sending and answer: sent again and accepted, as the contract expects. In the test of the memory, 1283 publications were sent once each |
+| 5. Memory | 5 people for 10 minutes in a container with 640 MB and without swap: 3849 pages of the panel, 5132 saves, 1283 uploads of up to 4.9 MB, 1283 publications, no failure. Peak of the container 257 MiB, no kill, no restart |
+| 6. Sign-in | Limits, cookie, 8 hours, refused refresh, one text for five different refusals, single-use link, deactivation, no GraphQL. An unknown address and a locked account take as long as a wrong password (all about 105 ms) |
+
+The people of criterion 5 were scripts that sent the requests of a browser. A real Chromium only signed in and saved a draft, with a content security policy that allows no foreign origin, and reported no violation.
+
+What the trial showed for the implementation:
+
+- **`POST /api/<collection>/first-register` ignores the access control** and registers anybody while no account exists. An endpoint of our own with the same path comes first and refuses, and a hook before `create`
+  refuses everybody without a sign-in, except for the command of the operator.
+- `forgotPassword`, `refresh` and `login` reach the hook before the operation. A locked account and an unknown address never reach the check of the password, so this hook spends its time.
+- Setting a password with a link signs in at once, which our hook before the sign-in refuses for somebody `invited`. A hook before the validation therefore makes the account `active` first.
+- A generated migration imports types without `type`, and the index of the migrations has no file extensions. Node.js then refuses both, so they are corrected by hand after each generation.
+- The template loads fonts from Google. We leave these lines out.
 
 ## Decisions
 
 ### Payload 4 with the adapter for TanStack Start
 
-- **Decision**: pin `4.0.0-beta.15` or a later version exactly, for development only. See [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md).
+- **Decision**: pin `4.0.0-beta.15` exactly, for development only. See [ADR-0029](../../.specify/memory/adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md).
 - **Rationale**: the owner chose version 4, and the repository keeps one web framework.
 - **Alternatives**: the adapter for Next.js is the fallback if the trial fails because of the adapter. Payload 3 contradicts the choice of the owner.
 

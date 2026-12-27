@@ -20,28 +20,28 @@ The other features need from here: tables and functions of the foundational phas
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `nodemailer` to pnpm-workspace.yaml and apps/api/package.json, and check its types with TypeScript 7
-- [ ] T002 [P] Add Mailpit with a pinned version to compose.yaml, and its container to tests/services/src/index.ts
-- [ ] T003 [P] Write the schemas of [http-api.md](contracts/http-api.md) in packages/contracts/src/identity.ts, and export them in packages/contracts/src/index.ts
+- [x] T001 Add `nodemailer` to pnpm-workspace.yaml and apps/api/package.json, and check its types with TypeScript 7
+- [x] T002 [P] Add Mailpit with a pinned version to compose.yaml, and its container to tests/services/src/index.ts
+- [x] T003 [P] Write the schemas of [http-api.md](contracts/http-api.md) in packages/contracts/src/identity.ts, and export them in packages/contracts/src/index.ts
 
 ## Phase 2: Foundational
 
 **Purpose**: tables, settings, the way of a request, and the functions that other features use. Every story needs it. The browser test of the sessions is in story 2,
 because it needs the form.
 
-- [ ] T004 Create the tables of [data-model.md](data-model.md) in packages/database/src/migrations/<next>-create-identity.ts, list the migration in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts
-- [ ] T005 Add `GATEWAY_KEY`, `API_INTERNAL_URL`, `SMTP_URL` and `MAIL_FROM` to apps/api/src/config.ts, apps/web/src/config.server.ts, .env.example and turbo.json, with tests in apps/api/src/config.test.ts and apps/web/src/config.server.test.ts
-- [ ] T006 [P] Write the start of the API inside of a test, with clock, random values, participants and network address of the test, in tests/integration/src/identity/start-identity.ts (depends on T005)
-- [ ] T007 [P] Test "Requests reach the platform with the identity of the player, and internal interfaces do not answer" as `test:player-identity/fr-008`; "A sign-out carries the origin http://knit-arcade.win instead of https" as `test:player-identity/fr-008-origin` in apps/web/src/features/gateway/forward.server.test.ts (`req:player-identity/fr-008#1`) (tag)
-- [ ] T008 [P] Test "A request to the Platform API without the gateway finds nothing" as `test:player-identity/fr-008-gateway` in tests/integration/src/identity/gateway-key.test.ts (depends on T006) (`req:player-identity/fr-008#1`)
-- [ ] T009 [P] Implement [gateway.md](contracts/gateway.md) in apps/web/src/features/gateway/forward.server.ts, apps/web/src/features/gateway/session-cookie.server.ts and apps/web/src/routes/api/$.ts (depends on T007, T005) (`req:player-identity/fr-008#1`) (tag)
-- [ ] T010 [P] Refuse `/v1` without the key in apps/api/src/gateway-key.ts (depends on T008) (`req:player-identity/fr-008#1`)
-- [ ] T011 [P] Define `AccountParticipant` in apps/api/src/modules/identity/participants.ts, and implement `requireActiveAccount`, `lockAccount` and `publicAccounts` in apps/api/src/modules/identity/accounts.ts (depends on T004)
-- [ ] T012 [P] Hash and check passwords, at most 2 at once, in apps/api/src/modules/identity/password-hash.ts, with apps/api/src/modules/identity/password-hash.test.ts
-- [ ] T013 [P] Create, read, renew and end sessions in apps/api/src/modules/identity/sign-in-sessions.ts, and give each request its identity in apps/api/src/modules/identity/authenticate.ts (depends on T004) (`req:player-identity/fr-007#1`) (tag)
-- [ ] T014 [P] Test "Each limit refuses the next attempt and names the time to wait" as `test:player-identity/fr-020`; "The store of the counters stops between two wrong passwords" as `test:player-identity/fr-020-store` in tests/integration/src/identity/limits.test.ts (depends on T006) (`req:player-identity/fr-020#1`) (tag)
-- [ ] T015 [P] Count attempts in Valkey, and in the process without it, in apps/api/src/modules/identity/limits.ts with the table of FR-020 (depends on T014) (`req:player-identity/fr-020#1`) (tag)
-- [ ] T016 Assemble the module in apps/api/src/modules/identity/index.ts and apps/api/src/modules/identity/routes.ts, and start and stop it in apps/api/src/app.ts and apps/api/src/main.ts
+- [x] T004 Create the tables of [data-model.md](data-model.md) in packages/database/src/migrations/<next>-create-identity.ts, list the migration in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts
+- [x] T005 Add `GATEWAY_KEY`, `API_INTERNAL_URL`, `SMTP_URL` and `MAIL_FROM` to apps/api/src/config.ts, apps/web/src/config.server.ts, .env.example and turbo.json, with tests in apps/api/src/config.test.ts and apps/web/src/config.server.test.ts
+- [x] T006 [P] Write the start of the API inside of a test, with clock, random values, participants and network address of the test, in tests/integration/src/identity/start-identity.ts (depends on T005)
+- [x] T007 [P] Test "Requests reach the platform with the identity of the player, and internal interfaces do not answer" as `test:player-identity/fr-008`; "A sign-out carries the origin http://knit-arcade.win instead of https" as `test:player-identity/fr-008-origin` in apps/web/src/features/gateway/forward.server.test.ts (`req:player-identity/fr-008#1`) (tag)
+- [x] T008 [P] Test "A request to the Platform API without the gateway finds nothing" as `test:player-identity/fr-008-gateway` in tests/integration/src/identity/gateway-key.test.ts (depends on T006) (`req:player-identity/fr-008#1`)
+- [x] T009 [P] Implement [gateway.md](contracts/gateway.md) in apps/web/src/features/gateway/forward.server.ts, apps/web/src/features/gateway/session-cookie.server.ts and apps/web/src/routes/api/$.ts (depends on T007, T005) (`req:player-identity/fr-008#1`) (tag)
+- [x] T010 [P] Refuse `/v1` without the key in apps/api/src/gateway-key.ts (depends on T008) (`req:player-identity/fr-008#1`)
+- [x] T011 [P] Define `AccountParticipant` in apps/api/src/modules/identity/participants.ts, and implement `requireActiveAccount`, `lockAccount` and `publicAccounts` in apps/api/src/modules/identity/accounts.ts (depends on T004)
+- [x] T012 [P] Hash and check passwords, at most 2 at once, in apps/api/src/modules/identity/password-hash.ts, with apps/api/src/modules/identity/password-hash.test.ts
+- [x] T013 [P] Create, read, renew and end sessions in apps/api/src/modules/identity/sign-in-sessions.ts, and give each request its identity in apps/api/src/modules/identity/authenticate.ts (depends on T004) (`req:player-identity/fr-007#1`) (tag)
+- [ ] T014 [P] Test "Each limit refuses the next attempt and names the time to wait" as `test:player-identity/fr-020`; "The store of the counters stops between two wrong passwords" as `test:player-identity/fr-020-store` in tests/integration/src/identity/limits.test.ts (depends on T006) (`req:player-identity/fr-020#1`) (tag). Open: only the rows for sign-in and registration have an operation so far, so the main test has no tag. The tests for the store and the repetition are done
+- [x] T015 [P] Count attempts in Valkey, and in the process without it, in apps/api/src/modules/identity/limits.ts with the table of FR-020 (depends on T014) (`req:player-identity/fr-020#1`) (tag)
+- [x] T016 Assemble the module in apps/api/src/modules/identity/index.ts and apps/api/src/modules/identity/routes.ts, and start and stop it in apps/api/src/app.ts and apps/api/src/main.ts
 
 **Checkpoint**: a request reaches the API with an identity, and other features can write their participants.
 
@@ -51,17 +51,17 @@ because it needs the form.
 
 **Independent test**: register, and read account, nickname and balance.
 
-- [ ] T017 [P] [US1] Test every rule of FR-004 with 9, 10, 128 and 129 characters, and with letters outside of ASCII, in apps/api/src/modules/identity/password-rules.test.ts (`req:player-identity/fr-004#1`)
-- [ ] T018 [P] [US1] Test "A nickname has two words and four digits, and at most 24 characters" as `test:player-identity/fr-005` in apps/api/src/modules/identity/nickname.test.ts (`req:player-identity/fr-005#1`) (tag)
-- [ ] T019 [P] [US1] Test "The registration is switched off" as `test:player-identity/fr-001-closed`; "The tenth registration of a network address is repeated because its answer was lost" as `test:player-identity/fr-020-repeat`; "A password is refused for each broken rule, and never stored or logged in readable form" as `test:player-identity/fr-004`; "Account, nickname, wallet and starting balance exist together" as `test:player-identity/fr-002`; "The answer of a registration is lost and the browser repeats it with the same key and inputs" as `test:player-identity/fr-002-replay`; "The starting balance cannot be written during a registration" as `test:player-identity/fr-002-rollback`; "An address with 254 characters, then one with 255" as `test:player-identity/fr-003`; "All 10 generated nicknames are taken" as `test:player-identity/fr-005-exhausted`; "Twenty guests register the same address at the same time" as `test:player-identity/sc-003` in tests/integration/src/identity/registration.test.ts (`req:player-identity/fr-002#1`, `req:player-identity/fr-003#1`, `req:player-identity/fr-004#1`, `req:player-identity/sc-003#1`) (tag)
-- [ ] T020 [P] [US1] Test "A guest registers with address and password and is a player with a nickname" as `test:player-identity/fr-001`; "The button is busy while a registration runs, and a second press sends nothing" as `test:player-identity/fr-001-pending`; "The form says that an address is taken or not valid, and keeps it" as `test:player-identity/fr-003-form`; "The form names the broken rule of a password at its field" as `test:player-identity/fr-004-form`; "A guest registers with the keyboard alone" and "A guest registers on a page 320 pixels wide" as `test:player-identity/sc-001` in tests/e2e/src/registration.spec.ts (`req:player-identity/fr-001#1`, `req:player-identity/sc-001#1`) (tag)
-- [ ] T021 [P] [US1] Test "A registration answers while the mail server is down, and the email follows" as `test:player-identity/fr-015`; "The mail server is down for 61 minutes after a reset was requested" as `test:player-identity/fr-015-outage` in tests/integration/src/identity/emails.test.ts (`req:player-identity/fr-015#1`) (tag)
-- [ ] T022 [P] [US1] Implement the rules for passwords in apps/api/src/modules/identity/password-rules.ts with the list in apps/api/src/modules/identity/common-passwords.ts (depends on T017) (`req:player-identity/fr-004#1`) (tag)
-- [ ] T023 [P] [US1] Generate nicknames in apps/api/src/modules/identity/nickname.ts from the lists in apps/api/src/modules/identity/nickname-words.ts (depends on T018) (`req:player-identity/fr-005#1`) (tag)
-- [ ] T024 [P] [US1] Normalize and check addresses in apps/api/src/modules/identity/email-address.ts (depends on T019) (`req:player-identity/fr-003#1`) (tag)
-- [ ] T025 [US1] Write and take rows of the queue in apps/api/src/modules/identity/email-queue.ts, create links and send in apps/api/src/modules/identity/send-emails.ts and apps/api/src/modules/identity/links.ts, with the texts in apps/api/src/modules/identity/email-texts.ts, and start the loop in apps/api/src/modules/identity/index.ts (depends on T001) (`req:player-identity/fr-015#1`) (tag)
-- [ ] T026 [US1] Register in one transaction, with participants, and with the repetition that is not counted, in apps/api/src/modules/identity/register.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-002#1`) (tag)
-- [ ] T027 [US1] Build the form with the key of the registration in apps/web/src/features/account/register-form.tsx, apps/web/src/features/account/texts.en.ts and apps/web/src/routes/register.tsx (`req:player-identity/fr-001#1`) (tag)
+- [x] T017 [P] [US1] Test every rule of FR-004 with 9, 10, 128 and 129 characters, and with letters outside of ASCII, in apps/api/src/modules/identity/password-rules.test.ts (`req:player-identity/fr-004#1`)
+- [x] T018 [P] [US1] Test "A nickname has two words and four digits, and at most 24 characters" as `test:player-identity/fr-005` in apps/api/src/modules/identity/nickname.test.ts (`req:player-identity/fr-005#1`) (tag)
+- [x] T019 [P] [US1] Test "The registration is switched off" as `test:player-identity/fr-001-closed`; "The tenth registration of a network address is repeated because its answer was lost" as `test:player-identity/fr-020-repeat`; "A password is refused for each broken rule, and never stored or logged in readable form" as `test:player-identity/fr-004`; "Account, nickname, wallet and starting balance exist together" as `test:player-identity/fr-002`; "The answer of a registration is lost and the browser repeats it with the same key and inputs" as `test:player-identity/fr-002-replay`; "The starting balance cannot be written during a registration" as `test:player-identity/fr-002-rollback`; "An address with 254 characters, then one with 255" as `test:player-identity/fr-003`; "All 10 generated nicknames are taken" as `test:player-identity/fr-005-exhausted`; "Twenty guests register the same address at the same time" as `test:player-identity/sc-003` in tests/integration/src/identity/registration.test.ts (`req:player-identity/fr-002#1`, `req:player-identity/fr-003#1`, `req:player-identity/fr-004#1`, `req:player-identity/sc-003#1`) (tag)
+- [x] T020 [P] [US1] Test "A guest registers with address and password and is a player with a nickname" as `test:player-identity/fr-001`; "The button is busy while a registration runs, and a second press sends nothing" as `test:player-identity/fr-001-pending`; "The form says that an address is taken or not valid, and keeps it" as `test:player-identity/fr-003-form`; "The form names the broken rule of a password at its field" as `test:player-identity/fr-004-form`; "A guest registers with the keyboard alone" and "A guest registers on a page 320 pixels wide" as `test:player-identity/sc-001` in tests/e2e/src/registration.spec.ts (`req:player-identity/fr-001#1`, `req:player-identity/sc-001#1`) (tag)
+- [x] T021 [P] [US1] Test "A registration answers while the mail server is down, and the email follows" as `test:player-identity/fr-015`; "The mail server is down for 61 minutes after a reset was requested" as `test:player-identity/fr-015-outage` in tests/integration/src/identity/emails.test.ts (`req:player-identity/fr-015#1`) (tag)
+- [x] T022 [P] [US1] Implement the rules for passwords in apps/api/src/modules/identity/password-rules.ts with the list in apps/api/src/modules/identity/common-passwords.ts (depends on T017) (`req:player-identity/fr-004#1`) (tag)
+- [x] T023 [P] [US1] Generate nicknames in apps/api/src/modules/identity/nickname.ts from the lists in apps/api/src/modules/identity/nickname-words.ts (depends on T018) (`req:player-identity/fr-005#1`) (tag)
+- [x] T024 [P] [US1] Normalize and check addresses in apps/api/src/modules/identity/email-address.ts (depends on T019) (`req:player-identity/fr-003#1`) (tag)
+- [x] T025 [US1] Write and take rows of the queue in apps/api/src/modules/identity/email-queue.ts, create links and send in apps/api/src/modules/identity/send-emails.ts and apps/api/src/modules/identity/links.ts, with the texts in apps/api/src/modules/identity/email-texts.ts, and start the loop in apps/api/src/modules/identity/index.ts (depends on T001) (`req:player-identity/fr-015#1`) (tag)
+- [x] T026 [US1] Register in one transaction, with participants, and with the repetition that is not counted, in apps/api/src/modules/identity/register.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-002#1`) (tag)
+- [x] T027 [US1] Build the form with the key of the registration in apps/web/src/features/account/register-form.tsx, apps/web/src/features/account/texts.en.ts and apps/web/src/routes/register.tsx (`req:player-identity/fr-001#1`) (tag)
 
 **Checkpoint**: a guest can register and is signed in.
 
@@ -71,17 +71,17 @@ because it needs the form.
 
 **Independent test**: sign in from two browsers and sign out everywhere in one.
 
-- [ ] T028 [P] [US2] Test "A wrong password and an unknown address get the same answer" as `test:player-identity/fr-006`; "A session is used on days 29, 58 and 87, and again on day 90" as `test:player-identity/fr-006-lifetime`; "The database holds nothing that signs in" as `test:player-identity/fr-007-store`; "The answer to a request with the old session arrives after a new sign-in" as `test:player-identity/fr-007-late`; "A sign-out ends this session, or all of them, and can be repeated" as `test:player-identity/fr-009` in tests/integration/src/identity/sign-in.test.ts (`req:player-identity/fr-006#1`, `req:player-identity/fr-009#1`) (tag)
-- [ ] T029 [P] [US2] Test "Players stay signed in and sign in without the ephemeral store" as `test:player-identity/sc-004` in tests/integration/src/identity/ephemeral-store.test.ts (`req:player-identity/sc-004#1`) (tag)
-- [ ] T030 [P] [US2] Test "The page to return to after a sign-in is //evil.example/play" as `test:player-identity/fr-006-return` in apps/web/src/features/account/return-path.test.ts (`req:player-identity/fr-006#1`)
-- [ ] T031 [P] [US2] Test "Scripts and games do not see the sign-in session" as `test:player-identity/fr-007`; "A guest who opens the account page signs in and returns to it" as `test:player-identity/fr-006-required` in tests/e2e/src/sign-in.spec.ts (`req:player-identity/fr-007#1`) (tag)
-- [ ] T032 [P] [US2] Test "A player signs out in one tab while another tab shows the wallet" as `test:player-identity/fr-021`, also with `localStorage` switched off and another player in the first tab; "A session that was ended on another device clears the open page with its next request" as `test:player-identity/fr-021-elsewhere` in tests/e2e/src/player-change.spec.ts (`req:player-identity/fr-021#1`) (tag)
-- [ ] T033 [US2] Sign in with equal work for unknown addresses in apps/api/src/modules/identity/sign-in.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-006#1`) (tag)
-- [ ] T034 [US2] End one or all sessions in apps/api/src/modules/identity/sign-out.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-009#1`) (tag)
-- [ ] T035 [P] [US2] Check the page to return to in apps/web/src/features/account/return-path.ts, and use it in apps/web/src/routes/register.tsx (depends on T030) (`req:player-identity/fr-006#1`)
-- [ ] T036 [P] [US2] Read the account in apps/web/src/features/account/account-query.ts, and build apps/web/src/features/account/sign-in-form.tsx and apps/web/src/routes/sign-in.tsx (depends on T031) (`req:player-identity/fr-006#1`)
-- [ ] T037 [US2] Write the marker and `changePlayer`, `readMarker` and `watchPlayer` in apps/web/src/features/account/player-change.ts, start the watch in apps/web/src/client.tsx, read the account again on focus without `localStorage`, react to answers for a guest in apps/web/src/router.tsx, and call `changePlayer` in apps/web/src/features/account/register-form.tsx and apps/web/src/features/account/sign-in-form.tsx (`req:player-identity/fr-021#1`) (tag)
-- [ ] T038 [US2] Build the page of the account with its state and both ways to sign out, which end with `changePlayer`, in apps/web/src/routes/account.tsx, apps/web/src/features/account/account-page.tsx, from the list of sections in apps/web/src/features/account/sections.ts (`req:player-identity/fr-009#1`)
+- [x] T028 [P] [US2] Test "A wrong password and an unknown address get the same answer" as `test:player-identity/fr-006`; "A session is used on days 29, 58 and 87, and again on day 90" as `test:player-identity/fr-006-lifetime`; "The database holds nothing that signs in" as `test:player-identity/fr-007-store`; "The answer to a request with the old session arrives after a new sign-in" as `test:player-identity/fr-007-late`; "A sign-out ends this session, or all of them, and can be repeated" as `test:player-identity/fr-009` in tests/integration/src/identity/sign-in.test.ts (`req:player-identity/fr-006#1`, `req:player-identity/fr-009#1`) (tag)
+- [x] T029 [P] [US2] Test "Players stay signed in and sign in without the ephemeral store" as `test:player-identity/sc-004` in tests/integration/src/identity/ephemeral-store.test.ts (`req:player-identity/sc-004#1`) (tag)
+- [x] T030 [P] [US2] Test "The page to return to after a sign-in is //evil.example/play" as `test:player-identity/fr-006-return` in apps/web/src/features/account/return-path.test.ts (`req:player-identity/fr-006#1`)
+- [x] T031 [P] [US2] Test "Scripts and games do not see the sign-in session" as `test:player-identity/fr-007`; "A guest who opens the account page signs in and returns to it" as `test:player-identity/fr-006-required` in tests/e2e/src/sign-in.spec.ts (`req:player-identity/fr-007#1`) (tag)
+- [x] T032 [P] [US2] Test "A player signs out in one tab while another tab shows the wallet" as `test:player-identity/fr-021`, also with `localStorage` switched off and another player in the first tab; "A session that was ended on another device clears the open page with its next request" as `test:player-identity/fr-021-elsewhere` in tests/e2e/src/player-change.spec.ts (`req:player-identity/fr-021#1`) (tag)
+- [x] T033 [US2] Sign in with equal work for unknown addresses in apps/api/src/modules/identity/sign-in.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-006#1`) (tag)
+- [x] T034 [US2] End one or all sessions in apps/api/src/modules/identity/sign-out.ts, and add the route in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-009#1`) (tag)
+- [x] T035 [P] [US2] Check the page to return to in apps/web/src/features/account/return-path.ts, and use it in apps/web/src/routes/register.tsx (depends on T030) (`req:player-identity/fr-006#1`)
+- [x] T036 [P] [US2] Read the account in apps/web/src/features/account/account-query.ts, and build apps/web/src/features/account/sign-in-form.tsx and apps/web/src/routes/sign-in.tsx (depends on T031) (`req:player-identity/fr-006#1`)
+- [x] T037 [US2] Write the marker and `changePlayer`, `readMarker` and `watchPlayer` in apps/web/src/features/account/player-change.ts, start the watch in apps/web/src/client.tsx, read the account again on focus without `localStorage`, react to answers for a guest in apps/web/src/router.tsx, and call `changePlayer` in apps/web/src/features/account/register-form.tsx and apps/web/src/features/account/sign-in-form.tsx (`req:player-identity/fr-021#1`) (tag)
+- [x] T038 [US2] Build the page of the account with its state and both ways to sign out, which end with `changePlayer`, in apps/web/src/routes/account.tsx, apps/web/src/features/account/account-page.tsx, from the list of sections in apps/web/src/features/account/sections.ts (`req:player-identity/fr-009#1`)
 
 **Checkpoint**: registration and sign-in form the smallest useful delivery.
 
@@ -94,7 +94,7 @@ because it needs the form.
 - [ ] T039 [P] [US3] Test "A reset with a link ends all sessions, and a request for an unknown address looks the same" as `test:player-identity/fr-010`; "One reset link is used by two requests at the same instant" as `test:player-identity/fr-010-race` in tests/integration/src/identity/password-reset.test.ts, also with a password that breaks FR-004 (`req:player-identity/fr-010#1`) (tag)
 - [ ] T040 [P] [US3] Test "The page for a used or expired link offers a new one" as `test:player-identity/fr-010-page` in tests/e2e/src/account-links.spec.ts (`req:player-identity/fr-010#1`)
 - [ ] T041 [US3] Request a reset and set the new password in apps/api/src/modules/identity/reset-password.ts, and add the routes in apps/api/src/modules/identity/routes.ts (`req:player-identity/fr-010#1`) (tag)
-- [ ] T042 [US3] Build both forms, with `changePlayer` after a reset, in apps/web/src/routes/reset-password.tsx and apps/web/src/features/account/reset-password-forms.tsx, and take the token out of the address in apps/web/src/features/account/link-token.ts (`req:player-identity/fr-010#1`)
+- [ ] T042 [US3] Build both forms, with `changePlayer` after a reset, in apps/web/src/routes/reset-password.tsx and apps/web/src/features/account/reset-password-forms.tsx, and take the token out of the address in apps/web/src/features/account/link-token.ts (`req:player-identity/fr-010#1`). Link to it from apps/web/src/features/account/sign-in-form.tsx
 
 ## Phase 6: User Story 4 - Confirm the address (P2)
 
@@ -145,7 +145,7 @@ because it needs the form.
 ## Phase 10: Polish
 
 - [ ] T061 [P] Remove expired rows every hour in apps/api/src/modules/identity/clean-up.ts, by the table of [data-model.md](data-model.md#deletion-and-retention), with a test in tests/integration/src/identity/clean-up.test.ts
-- [ ] T062 [P] Add the settings to infrastructure/stacks/api.yaml and infrastructure/stacks/web.yaml, and the credentials to infrastructure/operations/src/inventory.ts and infrastructure/operations/src/credentials.ts, with the tests in tests/infrastructure/src/definitions.test.ts
+- [ ] T062 [P] Add the settings to infrastructure/stacks/api.yaml and infrastructure/stacks/web.yaml, and the credentials to infrastructure/operations/src/inventory.ts and infrastructure/operations/src/credentials.ts, with the tests in tests/infrastructure/src/definitions.test.ts. Open: `SMTP_URL` and `MAIL_FROM`, which wait for the mail provider. The key of the gateway and the addresses are done
 - [ ] T063 [P] Check all five pages with axe in both themes in tests/e2e/src/account-page.spec.ts
 - [ ] T064 [P] Update docs/architecture/overview.md, docs/architecture/data.md, docs/infrastructure/security.md, SECURITY.md and .specify/memory/stack.md
 - [ ] T065 Replace the stand-ins for wallet, outbox, switches and shell in apps/api/src/main.ts and tests/integration/src/identity/start-identity.ts by the real modules
@@ -169,3 +169,30 @@ because it needs the form.
 ## Smallest useful delivery
 
 Stories 1 and 2: accounts with sign-in. Story 3 has to follow before real players are invited, because a forgotten password would otherwise be the end of an account.
+
+## Tags that are still to be set
+
+The code of FR-020 and two of its tests exist, and only the rows of the table for operations of the later stories are missing. The tags follow with T014:
+
+| Tag | Place |
+|---|---|
+| `impl:player-identity/fr-020` | `createLimits` in apps/api/src/modules/identity/limits.ts |
+| `test:player-identity/fr-020-store` | "goes on with the limits in the process …" in tests/integration/src/identity/limits.test.ts |
+| `test:player-identity/fr-020-repeat` | "The limit for registrations" in tests/integration/src/identity/registration.test.ts |
+| `test:player-identity/fr-020` | The test of all rows, which T014 still has to write |
+
+The code of FR-001, FR-002 and SC-003 and all their tests exist. Two things are missing in the platform itself: the switch for the registration, which the tests
+replace, and the wallet with its starting balance, for which the tests use a participant of their own. The tags follow in the pull request that connects the last
+of them in apps/api/src/main.ts, `requirePartOpen` of 023 for FR-001 and the participant of 008 for the other two:
+
+| Tag | Place |
+|---|---|
+| `impl:player-identity/fr-001` | `RegisterForm` in apps/web/src/features/account/register-form.tsx |
+| `test:player-identity/fr-001` | "A guest registers with address and password and is a player with a nickname" in tests/e2e/src/registration.spec.ts |
+| `test:player-identity/fr-001-pending` | "The button is busy while a registration runs, …" in tests/e2e/src/registration.spec.ts |
+| `test:player-identity/fr-001-closed` | "refuses a registration while it is switched off, …" in tests/integration/src/identity/registration.test.ts |
+| `impl:player-identity/fr-002` | `register` in apps/api/src/modules/identity/register.ts |
+| `test:player-identity/fr-002` | "creates account, nickname, wallet and starting balance together" in the same file of tests |
+| `test:player-identity/fr-002-replay` | "A repeated registration" in the same file of tests |
+| `test:player-identity/fr-002-rollback` | "leaves nothing behind if the starting balance cannot be written" in the same file of tests |
+| `test:player-identity/sc-003` | "leaves one account after 20 simultaneous registrations with one address" in the same file of tests |

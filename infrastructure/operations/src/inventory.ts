@@ -29,7 +29,12 @@ export const INFRASTRUCTURE: readonly StackEntry[] = [
       POSTGRES_MIGRATIONS_PASSWORD: 32,
       POSTGRES_API_PASSWORD: 32,
       POSTGRES_BACKUP_PASSWORD: 32,
+      POSTGRES_CMS_PASSWORD: 32,
       VALKEY_PASSWORD: 32,
+      // No store uses these. They are here because only a stack that exists before the applications can own a credential.
+      TICKET_PRIVATE_KEY: 32,
+      GAME_SERVER_CREDENTIAL: 32,
+      GATEWAY_KEY: 32,
     },
   },
   {
@@ -119,7 +124,13 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
       name: "knit-arcade-api",
       file: "api.yaml",
       borrowed: {
-        "knit-arcade-data": ["POSTGRES_API_PASSWORD", "VALKEY_PASSWORD"],
+        "knit-arcade-data": [
+          "POSTGRES_API_PASSWORD",
+          "VALKEY_PASSWORD",
+          "TICKET_PRIVATE_KEY",
+          "GAME_SERVER_CREDENTIAL",
+          "GATEWAY_KEY",
+        ],
         "knit-arcade-errors": ["ERRORS_API_KEY"],
       },
       route: { service: "api", names: ["api.knit-arcade.win"] },
@@ -129,7 +140,10 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
     {
       name: "knit-arcade-web",
       file: "web.yaml",
-      borrowed: { "knit-arcade-errors": ["ERRORS_WEB_KEY"] },
+      borrowed: {
+        "knit-arcade-data": ["GATEWAY_KEY"],
+        "knit-arcade-errors": ["ERRORS_WEB_KEY"],
+      },
       route: { service: "web", names: ["knit-arcade.win"] },
     },
   ],
@@ -160,6 +174,12 @@ export const APPLICATIONS: Readonly<Record<ApplicationName, readonly Application
     },
   ],
 };
+
+/** Every public name of production. */
+export const PUBLIC_NAMES: readonly string[] = [
+  ...INFRASTRUCTURE,
+  ...Object.values(APPLICATIONS).flat(),
+].flatMap(({ route }) => route?.names ?? []);
 
 /** Puts the image of a release into the definition of its application. */
 export function insertImage(definition: string, image: string): string {
