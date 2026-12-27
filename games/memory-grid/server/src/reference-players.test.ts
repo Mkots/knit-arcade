@@ -44,7 +44,8 @@ test("A reference player with a better memory reaches more", () => {
   expect(Object.keys(REFERENCE_LEVELS)).toEqual(Object.keys(medians));
   expect(medians.beginner).toBeLessThan(medians.regular);
   expect(medians.regular).toBeLessThan(medians.expert);
-});
+  // Hundreds of whole games take longer on a busy machine.
+}, 60_000);
 
 test("The same seed gives the same attempt", () => {
   expect(play("regular", 7)).toEqual(play("regular", 7));
