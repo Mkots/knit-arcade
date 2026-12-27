@@ -233,8 +233,18 @@ it("accepts one of two pages that are published for the address help at the same
   expect((await readSite()).pages).toHaveLength(1);
 });
 
-it("gives every page the notice, the contact address and the season", async () => {
-  expect(await readSite()).toMatchObject({ notice: null, contactAddress: null, shareImage: null });
+// [test:lobby-content/fr-021#1]
+it("gives every page the notice, the contact address and the season, and works without them", async () => {
+  const endsAt = "2027-02-01T00:00:00.000Z";
+  expect(await readSite()).toEqual({
+    notice: null,
+    contactAddress: null,
+    shareImage: null,
+    season: { id: "2027-01", name: null, theme: "classic", endsAt },
+    pages: [],
+  });
+  const season = { seasonId: "2027-01", name: { en: "Frost" }, theme: "winter" };
+  expect((await arcade.publishSeason(season)).status).toBe(200);
   const document = {
     notice: { en: "Back at noon" },
     contactEmail: "purl@knit-arcade.example",
@@ -245,7 +255,7 @@ it("gives every page the notice, the contact address and the season", async () =
     notice: "Back at noon",
     contactAddress: "purl@knit-arcade.example",
     shareImage: null,
-    season: { id: "2027-01", name: "Frost", theme: "frost", endsAt: "2027-02-01T00:00:00.000Z" },
+    season: { id: "2027-01", name: "Frost", theme: "winter", endsAt },
     pages: [],
   });
 });

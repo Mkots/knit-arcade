@@ -20,7 +20,7 @@ import { z } from "zod";
 
 import { readCode } from "../identity/start-identity.ts";
 import { noOperations } from "../platform-stand-ins.ts";
-import { type Neighbours, startWallet } from "../wallet/fixture.ts";
+import { type Neighbours, startWallet, type WalletSettings } from "../wallet/fixture.ts";
 import { createCatalog, GAME_ID } from "./catalog.ts";
 import {
   createParticipants,
@@ -41,8 +41,8 @@ interface Answer {
   readonly body: unknown;
 }
 
-interface SessionSettings {
-  /** A real participant that takes the place of all stand-ins. */
+interface SessionSettings extends Pick<WalletSettings, "addRoutes"> {
+  /** A real participant that takes the place of the stand-in with its name. */
   readonly createParticipant?: (neighbours: Neighbours) => SettlementParticipant;
 }
 
@@ -50,7 +50,7 @@ interface SessionSettings {
  * The platform with paid sessions: real accounts, wallet, catalog and events, and stand-ins for the features that take part in a
  * start or a settlement.
  */
-export async function startSessions({ createParticipant }: SessionSettings = {}) {
+export async function startSessions({ createParticipant, addRoutes }: SessionSettings = {}) {
   await using stack = new AsyncDisposableStack();
   const granting = createParticipants(() => platform.wallet);
   const { privateKey, publicKey } = createTicketKeys();
@@ -61,12 +61,14 @@ export async function startSessions({ createParticipant }: SessionSettings = {})
   const platform = await startWallet({
     addRoutes: (parts) => {
       games = createCatalog(parts.database, parts.clock);
+      const participant = createParticipant?.(parts);
       options = {
         ...parts,
         catalog: games.catalog,
         guard,
-        participants:
-          createParticipant === undefined ? granting.participants : [createParticipant(parts)],
+        participants: granting.participants.map((standIn) =>
+          standIn.name === participant?.name ? participant : standIn,
+        ),
         requirePartOpen,
         publish: parts.outbox.publish,
         wake: parts.outbox.wake,
@@ -74,6 +76,7 @@ export async function startSessions({ createParticipant }: SessionSettings = {})
         gameServerCredential: CREDENTIAL,
       };
       sessions = createGameSessions(options);
+      if (addRoutes !== undefined) sessions.routes.route("/", addRoutes(parts));
       return sessions.routes;
     },
   });

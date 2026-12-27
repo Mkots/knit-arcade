@@ -1,6 +1,6 @@
 # Quickstart: Loyalty
 
-> **After implementation.** Nothing here works yet.
+> **State**: the automated part works. Nobody has gone through the part by hand yet.
 
 ## Automated
 
