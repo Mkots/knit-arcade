@@ -18,7 +18,7 @@ import { broken, startOwnWeb } from "./own-web.ts";
 import { expect, registerPlayer, test } from "./player.ts";
 import { describeQuests } from "./quests.ts";
 import { describeCalendar } from "./rewards.ts";
-import { comeBack, readOverflow } from "./shell.ts";
+import { comeBack, readOverflow, showEverything } from "./shell.ts";
 
 const LOBBY = `${OWN_WEB}/`;
 /** The session of nobody. The stand-in answers for whom the test wants. */
@@ -347,6 +347,7 @@ test.describe("A player sees quests, calendar and refill of today, and a guest s
     await quests.getByRole("button", { name: "Try again" }).click();
     await expect(quests.getByRole("listitem")).toHaveCount(3);
     await expect(quests).toContainText("720 of 1,550");
+    await showEverything(page);
     expect(await findAccessibilityViolations(page)).toEqual([]);
   });
 });
