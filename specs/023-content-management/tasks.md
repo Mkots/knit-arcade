@@ -153,7 +153,7 @@ The other features need T003, T004, T007 and the module `administration` of user
 
 - [x] T056 Test the role of the database, the networks, the limit of 640 MB, the missing public route of the listener, the restored schema `cms`, and that a release leaves the CMS out while its Payload is a beta without acceptance in tests/infrastructure/src/cms.test.ts, bootstrap.test.ts, restore.test.ts and tests/tooling/src/payload-version.test.ts
 - [x] T057 Define the stacks in infrastructure/stacks/cms.yaml and infrastructure/stacks/cms-migrations.yaml, the network `knit-arcade-internal` in infrastructure/stacks/api.yaml, the credential for `public/cms/` in infrastructure/stacks/storage.yaml, and the application, its name, its keys and its project for errors in infrastructure/operations/src/inventory.ts, infrastructure/docker/application.Dockerfile and .github/workflows/release.yml
-- [ ] T058 Test "The arcade works while the CMS is stopped" (`test:content-management/sc-002`) in tests/e2e/src/cms-outage.spec.ts with a CMS of its own that is stopped after a publication (`req:content-management/sc-002#1`) (tag)
+- [x] T058 Test "The arcade works while the CMS is stopped" (`test:content-management/sc-002`) in tests/e2e/src/cms-outage.spec.ts with a CMS of its own that is stopped after a publication (`req:content-management/sc-002#1`) (tag)
 - [x] T059 Describe the CMS for administrators and operators, with the rotation of keys and the takeover of definitions, in docs/infrastructure/architecture.md, docs/architecture/overview.md, specs/002-production-infrastructure/contracts/domains.md and .specify/memory/stack.md
 - [ ] T060 Go through specs/023-content-management/quickstart.md
 - [ ] T061 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace`, and expect all three to pass
@@ -185,7 +185,6 @@ tags until the last part of them is connected in apps/api/src/main.ts. The pull 
 | FR-012 | The kinds of 012, 013 and 021, each added by its feature. Items, banners, promo tiles, pages, reward calendars, seasons and level tracks have their forms |
 | FR-015 | `cancelTournament` of 021 |
 | FR-018 | The use of `requirePartOpen` by tournament entries (021). The registration, paid sessions, the shop and the exchange use it |
-| SC-002 | T058 |
 
 | Tag | Place |
 |---|---|

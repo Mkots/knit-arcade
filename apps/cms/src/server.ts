@@ -37,7 +37,8 @@ async function repeat(work: () => Promise<unknown>, pause: number, failed: strin
     payload.logger.error({ err: error }, failed);
     reportFailure(error);
   }
-  setTimeout(() => void repeat(work, pause, failed), pause);
+  // A pause does not keep a process alive whose server has stopped.
+  setTimeout(() => void repeat(work, pause, failed), pause).unref();
 }
 
 // What waits, and what an earlier process left behind, is sent without a person.

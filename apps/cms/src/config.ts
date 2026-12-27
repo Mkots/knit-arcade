@@ -97,7 +97,8 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
       responseOnLimit: "A picture has at most 5 MB",
     },
     db: postgresAdapter({
-      pool: { connectionString: values.databaseUrl },
+      // Idle connections do not keep a process alive whose server has stopped.
+      pool: { connectionString: values.databaseUrl, allowExitOnIdle: true },
       schemaName: "cms",
       idType: "uuid",
       allowIDOnCreate: true,
