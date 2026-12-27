@@ -55,7 +55,7 @@ Messages, rights and limits. Every story needs them.
 - [x] T023 [US1] Build the page with loading, reasons and resuming in apps/web/src/features/play/play-page.tsx and apps/web/src/routes/play.$gameId.tsx, and keep apps/web/src/features/game-frame/game-frame.tsx for games without `play` (`req:game-integration/fr-003#1`, `req:game-integration/fr-008#1`)
 - [x] T024 [US1] Leave the focus on the page, and move it to the heading of the message when a focused frame is removed, in apps/web/src/features/play/play-page.tsx (depends on T023) (`req:game-integration/fr-021#1`) (tag)
 - [x] T025 [US1] Ask before a paid session is left in apps/web/src/features/play/leave-dialog.tsx and apps/web/src/features/play/play-page.tsx (`req:game-integration/fr-009#1`) (tag)
-- [ ] T026 [US1] Read the session for up to 90 seconds and the news after 1, 2, 4, 6 and 9 seconds in apps/web/src/features/play/result-schedule.ts, with tests in apps/web/src/features/play/result-schedule.test.ts, and compose the parts of 007, 011, 012 and 013 with this data as props in apps/web/src/features/play/result-panel.tsx and apps/web/src/features/play/play-page.tsx (`req:game-integration/fr-007#1`)
+- [x] T026 [US1] Read the session for up to 90 seconds and the news after 1, 2, 4, 6 and 9 seconds in apps/web/src/features/play/result-schedule.ts, with tests in apps/web/src/features/play/result-schedule.test.ts, and compose the parts of 007, 011, 012 and 013 with this data as props in apps/web/src/features/play/result-panel.tsx and apps/web/src/features/play/play-page.tsx (`req:game-integration/fr-007#1`)
 
 ## Phase 4: User Story 2 - Buy a continue or an extra attempt (P1)
 
@@ -87,11 +87,11 @@ Messages, rights and limits. Every story needs them.
 
 **Goal**: The game knows preferences and progress. **Independent test**: change a setting and settle a session while the sandbox is open.
 
-- [ ] T038 [P] [US5] Test in tests/contract/src/player-data.test.ts: "A game shows quests and achievements that belong to it" (`test:game-integration/fr-016`), "An answer of the platform contains a balance" (`test:game-integration/fr-019`) (depends on T005) (`req:game-integration/fr-016#1`, `req:game-integration/fr-017#1`, `req:game-integration/fr-019#1`) (tag)
+- [x] T038 [P] [US5] Test "An answer of the platform contains a balance" (`test:game-integration/fr-019`) in tests/contract/src/player-data.test.ts, and "A game shows quests and achievements that belong to it" (`test:game-integration/fr-016`) in tests/e2e/src/game-progress.spec.ts, because the page chooses the entries and the time (depends on T005) (`req:game-integration/fr-016#1`, `req:game-integration/fr-017#1`, `req:game-integration/fr-019#1`) (tag)
 - [x] T039 [US5] Build every outgoing payload by parsing it with its schema in packages/game-host/src/connection.ts (depends on T007) (`req:game-integration/fr-019#1`) (tag)
 - [x] T040 [P] [US5] Resolve and watch the preferences in apps/web/src/features/play/preferences.ts, with a test in tests/e2e/src/game-preferences.spec.ts, because device, page and game take part (`req:game-integration/fr-017#1`) (tag)
-- [ ] T041 [P] [US5] Narrow the lists of quests and achievements to the game, fill in the texts and compare them in apps/web/src/features/play/progress.ts, with tests in apps/web/src/features/play/progress.test.ts (`req:game-integration/fr-016#1`) (tag)
-- [ ] T042 [US5] Connect both with the frame, and read the lists with the steps of apps/web/src/features/play/result-schedule.ts, in apps/web/src/features/play/play-page.tsx (depends on T023, T026) (`req:game-integration/fr-016#1`, `req:game-integration/fr-017#1`)
+- [x] T041 [P] [US5] Narrow the lists of quests and achievements to the game, fill in the texts and compare them in apps/web/src/features/play/progress.ts, with tests in apps/web/src/features/play/progress.test.ts (`req:game-integration/fr-016#1`) (tag)
+- [x] T042 [US5] Connect both with the frame, and read the lists with the steps of apps/web/src/features/play/result-schedule.ts, in apps/web/src/features/play/play-area.tsx (depends on T023, T026) (`req:game-integration/fr-016#1`, `req:game-integration/fr-017#1`)
 
 ## Phase 8: Polish
 
@@ -115,8 +115,3 @@ Messages, rights and limits. Every story needs them.
 ## Smallest Useful Delivery
 
 Phases 1 to 3 and phase 5: a guest can play a demo of a game inside of the platform, also of one that is only in the file with manifests. It needs the Game Server, but neither the catalog, accounts nor paid sessions.
-
-## What waits for other features
-
-T026 is open, because the news about quests and achievements wait for 012 and 013. T038, T041 and T042 are done except for the progress of a game (FR-016), which
-reads the lists of both.

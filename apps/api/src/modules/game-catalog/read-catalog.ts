@@ -95,6 +95,8 @@ export async function hasGame(database: Database, gameId: string): Promise<boole
     .selectFrom("platform.game")
     .select("id")
     .where("id", "=", gameId)
+    // Not one that was only imported from the file.
+    .where("version", ">", 0)
     .executeTakeFirst();
   return row !== undefined;
 }

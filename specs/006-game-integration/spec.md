@@ -4,9 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation
-
-**Not implemented yet**: FR-016
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: games are own builds on own origins in sandboxed frames with a versioned protocol, and their SDK offers
 saving, the lifecycle, quests and achievements, buying an attempt, language, theme and sound.

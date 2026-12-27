@@ -52,6 +52,7 @@ export const launchTexts = {
     openHere: "You have an open session in this game.",
     openElsewhere: (game: string) => `You have an open session in ${game}. Finish it first.`,
     resume: "Return to the session",
+    sessions: "Your past games",
   },
 };
 

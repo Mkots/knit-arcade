@@ -8,7 +8,7 @@
 
 ## Prerequisites
 
-Phases 1 to 5 are implemented, except for what [waits for other features](#what-waits-for-other-features). Other features are needed as follows:
+All requirements are implemented. Other features were needed as follows:
 
 | Feature | What | Kind | Earlier start |
 |---|---|---|---|
@@ -75,14 +75,14 @@ Phases 1 to 5 are implemented, except for what [waits for other features](#what-
 - [x] T029 [US2] Test "A player presses the start with a stake twice, and the play page gets one choice" in tests/e2e/src/launch-panel.spec.ts, `test:game-catalog/fr-014`, an unreadable balance that offers no stake, and the way back to an open session from the page of a hidden game (`req:game-catalog/fr-014#1`) (tag)
 - [x] T030 [US2] Test "A player with 60 beads opens the launch panel" in tests/e2e/src/launch-panel.spec.ts, `test:game-catalog/fr-014-stakes`, "A player with 9 beads opens the launch panel", `test:game-catalog/fr-014-refill`, and "A player has an open paid session in another game", `test:game-catalog/fr-014-open` (`req:game-catalog/fr-014#1`)
 - [x] T031 [US2] Test "A player chooses a stake on the page of a tournament" and that a demo and a choice without a tournament carry none, in apps/web/src/features/game-catalog/make-choice.test.ts, `test:game-catalog/fr-014-tournament` (`req:game-catalog/fr-014#1`)
-- [ ] T032 [US2] Test "A player goes from the launch panel to the past sessions" in tests/e2e/src/launch-panel.spec.ts, `test:game-catalog/fr-014-history` (`req:game-catalog/fr-014#1`)
+- [x] T032 [US2] Test "A player goes from the launch panel to the past sessions" in tests/e2e/src/launch-panel.spec.ts, `test:game-catalog/fr-014-history` (`req:game-catalog/fr-014#1`)
 - [x] T033 [P] [US2] Test "Catalog and page of a game have no accessibility violation in both themes" in tests/e2e/src/catalog-accessibility.spec.ts, `test:game-catalog/sc-002`, and "Catalog and page of a game are used at a width of 320 pixels", `test:game-catalog/sc-002-narrow` (`req:game-catalog/sc-002#1`) (tag)
 - [x] T034 [P] [US2] Test "A guest starts a demo from the catalog with the keyboard alone", and with the pointer, by counting activations, in tests/e2e/src/catalog-keyboard.spec.ts, `test:game-catalog/sc-003` (`req:game-catalog/sc-003#1`) (tag)
 - [x] T035 [US2] Read one game as offered, withdrawn or not found in apps/api/src/modules/game-catalog/read-game.ts, and answer `GET /v1/games/{gameId}` in apps/api/src/modules/game-catalog/routes.ts (depends on T017) (`req:game-catalog/fr-012#1`) (tag)
 - [x] T036 [US2] Build the page of a game for all three answers in apps/web/src/features/game-catalog/game-page.tsx and apps/web/src/routes/games.$gameId.tsx, with apps/web/src/features/game-catalog/load-catalog.server.ts on the short copy (depends on T018, T019) (`req:game-catalog/fr-011#1`) (tag)
 - [x] T037 [US2] Build the launch panel for guests in apps/web/src/features/game-catalog/launch-panel.tsx (`req:game-catalog/fr-013#1`) (tag)
 - [x] T038 [US2] Build the states for players, with one `LaunchChoice` for each start, made in apps/web/src/features/game-catalog/make-choice.ts, in apps/web/src/features/game-catalog/stake-choice.tsx, and use it in apps/web/src/features/game-catalog/launch-panel.tsx and, for the return to an open session, in apps/web/src/features/game-catalog/game-page.tsx (`req:game-catalog/fr-014#1`) (tag)
-- [ ] T039 [US2] Export the panel with the optional `tournamentId` for the page of a tournament, and link to `/sessions`, in apps/web/src/features/game-catalog/launch-panel.tsx (`req:game-catalog/fr-014#1`)
+- [x] T039 [US2] Export the panel with the optional `tournamentId` for the page of a tournament, and link to `/sessions`, in apps/web/src/features/game-catalog/launch-panel.tsx (`req:game-catalog/fr-014#1`)
 - [x] T040 [US2] Build ranking, achievements and tournaments in apps/web/src/features/game-catalog/game-sections.tsx (`req:game-catalog/fr-015#1`) (tag)
 - [x] T041 [US2] Load each section with a query of its own inside of `Section` in apps/web/src/features/game-catalog/game-section.tsx, and place them in apps/web/src/features/game-catalog/game-page.tsx (`req:game-catalog/fr-016#1`) (tag)
 - [x] T042 [US2] Show an outdated copy with the demo only, and the temporary failure, in apps/web/src/features/game-catalog/game-page.tsx, apps/web/src/features/game-catalog/launch-panel.tsx and apps/web/src/features/game-catalog/catalog.tsx (`req:game-catalog/fr-018#1`)
@@ -121,9 +121,9 @@ Phases 1 to 5 are implemented, except for what [waits for other features](#what-
 **Goal**: The change has no interruption. **Independent test**: import a file twice, then open a game that exists only in the file.
 
 - [x] T058 [P] [US5] Test "The sandbox opens from the file and is not in the catalog" in apps/web/src/features/game-frame/find-game.server.test.ts, `test:game-catalog/fr-019`, and "A game is in the file and was hidden in the catalog", `test:game-catalog/fr-019-hidden`, next to the cases that exist (`req:game-catalog/fr-019#1`) (tag)
-- [ ] T059 [P] [US5] Test "A file is imported twice", with a game that the catalog has already, in tests/integration/src/import-games.test.ts, `test:game-catalog/fr-020` (`req:game-catalog/fr-020#1`) (tag)
+- [x] T059 [P] [US5] Test "A file is imported twice", with a game that the catalog has already, in tests/integration/src/import-games.test.ts, `test:game-catalog/fr-020` (`req:game-catalog/fr-020#1`) (tag)
 - [x] T060 [US5] Ask the catalog before the file in apps/web/src/features/game-frame/find-game.server.ts, and say with `source` whether a game came from the catalog or the file, in apps/web/src/features/game-frame/get-game.ts as well (depends on T035, T036) (`req:game-catalog/fr-019#1`) (tag)
-- [ ] T061 [US5] Import named games in apps/api/src/modules/game-catalog/import-games.ts, with the command `games:import` in apps/api/src/import-games.ts and its script in apps/api/package.json (`req:game-catalog/fr-020#1`) (tag)
+- [x] T061 [US5] Import named games in apps/api/src/modules/game-catalog/import-games.ts, with the command `games:import` in apps/api/src/import-games.ts and its script in apps/api/package.json (`req:game-catalog/fr-020#1`) (tag)
 
 ## Phase 8: Polish
 
@@ -131,14 +131,6 @@ Phases 1 to 5 are implemented, except for what [waits for other features](#what-
 - [x] T063 [P] Say in specs/001-engineering-foundation/contracts/game-manifest.md that the file only serves games that the catalog never published
 - [ ] T064 Go through specs/005-game-catalog/quickstart.md and correct what differs
 - [ ] T065 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature game-catalog`, and expect all of them to pass
-
-## What waits for other features
-
-These requirements stay in the list `Not implemented yet` of the spec, although a part of their code and most of their tests exist. Whoever finishes one sets these tags and takes it out of the list.
-
-| Requirement | Missing | Tags to set |
-|---|---|---|
-| FR-014 | T032 and the link of T039 to the page `/sessions`, which 007 has built. The play page of 006 reads the choice, and 008 answers with the balance | `impl` above `LaunchPanel` in launch-panel.tsx. `fr-014`, `-stakes`, `-refill` and `-open` above the tests for players in launch-panel.spec.ts, `-tournament` in make-choice.test.ts, and `-history` with T032 |
 
 ## Dependencies & Execution Order
 

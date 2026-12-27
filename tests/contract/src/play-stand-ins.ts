@@ -1,6 +1,7 @@
 import {
   type ConfirmPurchase,
   connectPlayableGame,
+  type ListProgress,
   type OpenSocket,
   type PaidSession,
   type PlaySession,
@@ -153,6 +154,7 @@ export function openFrame(
   paid?: PaidSession,
   confirmPurchase?: ConfirmPurchase,
   savedGames?: SavedGames,
+  listProgress?: ListProgress,
 ): Frame {
   const windows = createWindowPair();
   const server = standInForGameServer();
@@ -173,6 +175,7 @@ export function openFrame(
       ...(paid === undefined ? {} : { paid }),
       ...(confirmPurchase === undefined ? {} : { confirmPurchase }),
       ...(savedGames === undefined ? {} : { savedGames }),
+      ...(listProgress === undefined ? {} : { listProgress }),
       onPlayChange: (state) => states.push(state),
     },
   );
@@ -202,8 +205,9 @@ export async function openRunningFrame(
   fields: Partial<Welcome> = {},
   confirmPurchase?: ConfirmPurchase,
   savedGames?: SavedGames,
+  listProgress?: ListProgress,
 ) {
-  const frame = openFrame(paid, confirmPurchase, savedGames);
+  const frame = openFrame(paid, confirmPurchase, savedGames, listProgress);
   const game = await frame.load();
   const play = expectPlay(game);
   await play.ready("1.2.0");

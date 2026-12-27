@@ -1,7 +1,5 @@
 # Quickstart: Game Catalog
 
-> The import of a game from a file (FR-020) is not built yet. Everything else works.
-
 ## Prepare
 
 ```sh
@@ -31,7 +29,7 @@ Expected: the command prints one line for each definition with `accepted`. A sec
 pnpm --filter @knit-arcade/api games:import ../../infrastructure/games/local.json sandbox
 ```
 
-Expected: `imported`, and `unchanged` when repeated. The game is hidden, and `/play/sandbox` still works.
+Expected: `sandbox: imported`, and `sandbox: unchanged` when repeated. The game is hidden, and `/play/sandbox` still works.
 
 ## Tests
 
