@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { sessionProgressSchema } from "./progression.ts";
 import { sessionFailureReportSchema, sessionOutcomeSchema } from "./session-reports.ts";
 
 // Paid sessions as the browser of their player sees them. See specs/007-game-sessions/contracts/http-api.md.
@@ -63,7 +64,7 @@ export const gameSessionSchema = z.object({
       loyalty: z
         .looseObject({ stitches: z.int().nonnegative(), provisional: z.boolean().optional() })
         .nullable(),
-      progression: z.looseObject({ xp: z.int().nonnegative() }).nullable(),
+      progression: sessionProgressSchema.nullable(),
       tournament: z.looseObject({ performance: z.int().nonnegative() }).nullable(),
     })
     .nullable(),

@@ -26,6 +26,18 @@ test.describe("Escape closes a dialog without its action, and the focus returns"
     });
   }
 
+  test("at once, before the browser says that it was closed", async ({ page }) => {
+    // The browser says it a moment later. Here it never does, so that this moment does not decide about the test.
+    await page.evaluate(() =>
+      globalThis.addEventListener("close", (event) => event.stopImmediatePropagation(), true),
+    );
+    const opener = page.getByRole("button", { name: "Open the dialog", exact: true });
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(dialog(page)).toBeVisible();
+  });
+
   test("and its action only happens with the button for it", async ({ page }) => {
     await page.getByRole("button", { name: "Unravel it" }).click();
     await expect(dialog(page)).toBeHidden();

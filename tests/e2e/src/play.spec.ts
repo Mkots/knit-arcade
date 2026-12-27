@@ -186,7 +186,11 @@ function settle(session: GameSession): GameSession {
       payout: 25,
       returned: 0,
     },
-    effects: { loyalty: { stitches: 1 }, progression: { xp: 12 }, tournament: null },
+    effects: {
+      loyalty: { stitches: 1 },
+      progression: { xp: 12, boosted: false, activeDayXp: 0, levels: [] },
+      tournament: null,
+    },
   };
 }
 

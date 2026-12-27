@@ -11,10 +11,11 @@ import {
   describeTile,
   publishContent,
 } from "./content.ts";
+import { giveXp } from "./experience.ts";
 import { createGame, publish, showPictures } from "./games.ts";
 import { broken, startOwnWeb } from "./own-web.ts";
 import { expect, registerPlayer, test } from "./player.ts";
-import { readOverflow } from "./shell.ts";
+import { comeBack, readOverflow } from "./shell.ts";
 
 const LOBBY = `${OWN_WEB}/`;
 /** The session of nobody. The stand-in answers for whom the test wants. */
@@ -381,6 +382,30 @@ test("The backend is down and nothing was kept", async ({ page }) => {
   await expect(builtIn(page)).toBeVisible();
   await expect(announcements(page)).toContainText("cannot show its announcements right now");
   expect((await page.request.get(`${OWN_WEB}/live`)).status()).toBe(200);
+});
+
+// [test:lobby-content/fr-002-level#1]
+test("A player reaches level 10 while the lobby is open, with a banner for levels 10 to 20", async ({
+  page,
+}) => {
+  const levels = { from: 10, to: 20 };
+  await using _ = await publishContent({
+    kind: "banner",
+    document: describeBanner("For level ten", { audience: "players", levels, priority: 100 }),
+  });
+  const banner = announcements(page).getByRole("heading", { name: "For level ten" });
+  const email = await registerPlayer(page);
+  await giveXp(email, ["session", 3599]);
+  await page.goto("/");
+  await expect(announcements(page)).toBeVisible();
+  await expect(banner).toHaveCount(0);
+
+  await giveXp(email, ["session", 1]);
+  // Coming back to the page asks for what may be outdated.
+  await comeBack(page);
+  await expect(banner).toHaveCount(0);
+  await page.reload();
+  await expect(banner).toBeVisible();
 });
 
 // [test:lobby-content/fr-004-target#1]

@@ -5,9 +5,11 @@ import { Link } from "@tanstack/react-router";
 import { type ReactElement, useEffect, useState } from "react";
 
 import { resultTexts } from "../../texts/play.ts";
+import { refreshBoosters } from "../calendar/calendar-queries.ts";
 import { gameSessionQuery, isFinal } from "../game-sessions/session-queries.ts";
 import { GameNumbers, SessionWorth } from "../game-sessions/session-result.tsx";
 import { useTexts } from "../language/texts.ts";
+import { refreshProgression } from "../progression/progression-queries.ts";
 import { refreshWallet } from "../wallet/wallet-query.ts";
 import { nextReadMs, RESULT_TIMEOUT_MS } from "./result-schedule.ts";
 
@@ -38,7 +40,11 @@ export function PaidResult({
   const queryClient = useQueryClient();
   const isDecided = isFinal(session);
   useEffect(() => {
-    if (isDecided) void refreshWallet(queryClient);
+    if (!isDecided) return;
+    // A new level can bring beads and a booster.
+    void refreshWallet(queryClient);
+    void refreshBoosters(queryClient);
+    void refreshProgression(queryClient);
   }, [isDecided, queryClient]);
 
   const waiting = isLate ? texts.late : texts.waiting;

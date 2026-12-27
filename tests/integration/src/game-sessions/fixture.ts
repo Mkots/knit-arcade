@@ -41,17 +41,16 @@ interface Answer {
   readonly body: unknown;
 }
 
-/** A real feature in place of the stand-in with the name of its participant. */
-interface Feature {
-  readonly participant: SettlementParticipant;
-  readonly routes: ReturnType<NonNullable<WalletSettings["addRoutes"]>>;
+interface SessionSettings extends Pick<WalletSettings, "addRoutes"> {
+  /** A real participant that takes the place of the stand-in with its name. */
+  readonly createParticipant?: (neighbours: Neighbours) => SettlementParticipant;
 }
 
 /**
  * The platform with paid sessions: real accounts, wallet, catalog and events, and stand-ins for the features that take part in a
  * start or a settlement.
  */
-export async function startSessions(createFeature?: (parts: Neighbours) => Feature) {
+export async function startSessions({ createParticipant, addRoutes }: SessionSettings = {}) {
   await using stack = new AsyncDisposableStack();
   const granting = createParticipants(() => platform.wallet);
   const { privateKey, publicKey } = createTicketKeys();
@@ -62,13 +61,13 @@ export async function startSessions(createFeature?: (parts: Neighbours) => Featu
   const platform = await startWallet({
     addRoutes: (parts) => {
       games = createCatalog(parts.database, parts.clock);
-      const feature = createFeature?.(parts);
+      const participant = createParticipant?.(parts);
       options = {
         ...parts,
         catalog: games.catalog,
         guard,
         participants: granting.participants.map((standIn) =>
-          standIn.name === feature?.participant.name ? feature.participant : standIn,
+          standIn.name === participant?.name ? participant : standIn,
         ),
         requirePartOpen,
         publish: parts.outbox.publish,
@@ -77,7 +76,7 @@ export async function startSessions(createFeature?: (parts: Neighbours) => Featu
         gameServerCredential: CREDENTIAL,
       };
       sessions = createGameSessions(options);
-      if (feature !== undefined) sessions.routes.route("/", feature.routes);
+      if (addRoutes !== undefined) sessions.routes.route("/", addRoutes(parts));
       return sessions.routes;
     },
   });

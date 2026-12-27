@@ -31,7 +31,7 @@ description: "Tasks of loyalty"
 ## Phase 1: Setup
 
 - [x] T001 [P] Add the Zod schemas of contracts/http-api.md in packages/contracts/src/loyalty.ts and export them in packages/contracts/src/index.ts
-- [x] T002 [P] Create `loyalty_grant` and `loyalty_correction_run` as in data-model.md in packages/database/src/migrations/0014-create-loyalty.ts, list it in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts
+- [x] T002 [P] Create `loyalty_grant` and `loyalty_correction_run` as in data-model.md in packages/database/src/migrations/0016-create-loyalty.ts, list it in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts
 
 ## Phase 2: Foundational
 
@@ -145,6 +145,5 @@ Everything of this feature is built. These parts have nothing to do until anothe
 
 | Part | Waits for | What connects it |
 |---|---|---|
-| Forecast | 011-progression | `levelOf` of the call of `createLoyalty` in apps/api/src/main.ts. Until then every player is on level 1, which is true without levels |
 | Correction after a season | 026-seasons, stage B | Publishes `season.finalized`, whose schema is in packages/contracts/src/domain-events.ts |
 | Stitches for tournament entries | 021-tournaments | Publishes `tournament.finalized` with all paid entries. The list can link to the tournament as soon as it has a page |

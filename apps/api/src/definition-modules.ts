@@ -8,7 +8,8 @@ import { type DefinitionKind, settingsKind } from "./modules/administration/inde
 import { createContent } from "./modules/content/index.ts";
 import { createCalendarKind } from "./modules/daily-rewards/index.ts";
 import { createGameCatalog } from "./modules/game-catalog/index.ts";
-import { createSeasonKind, runningSeason } from "./modules/seasons/index.ts";
+import { createLevelTrackKind, levelOf, levelTracks } from "./modules/progression/index.ts";
+import { createSeasonKind, runningSeason, seasonOf } from "./modules/seasons/index.ts";
 import { createItemKind } from "./modules/shop/index.ts";
 
 interface DefinitionModulesOptions {
@@ -45,16 +46,15 @@ export function createDefinitionModules({
     gameTitles: gameCatalog.gameTitles,
     // Tournaments (021) bring `openTournaments`. Until then, there is none that a banner could lead to.
     openTournaments: () => Promise.resolve(new Set()),
-    // Progression (011) brings `levelOf`. Without XP, every player has the first level.
-    readLevel: () => Promise.resolve(1),
+    readLevel: (tx, accountId, instant) => levelOf(tx, accountId, seasonOf(instant)),
     runningSeason,
   });
   const kinds: readonly DefinitionKind[] = [
     settingsKind,
     createItemKind({ clock, logger }),
     createCalendarKind({ clock }),
-    // No level track exists until progression (011) brings its own.
-    createSeasonKind({ clock, levelTracks: { exists: () => Promise.resolve(false) } }),
+    createLevelTrackKind({ clock }),
+    createSeasonKind({ clock, levelTracks }),
     ...gameCatalog.kinds,
     ...content.kinds,
   ];

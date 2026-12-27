@@ -60,10 +60,13 @@ export async function startLoyalty({ addRoutes }: Pick<WalletSettings, "addRoute
   const connect = (parts: Neighbours) => createModules(parts, () => levelOf());
   await using stack = new AsyncDisposableStack();
   const platform = stack.use(
-    await startSessions((parts) => {
-      const { routes, settlementParticipant } = createLoyalty(connect(parts).options);
-      if (addRoutes !== undefined) routes.route("/", addRoutes(parts));
-      return { participant: settlementParticipant, routes };
+    await startSessions({
+      createParticipant: (parts) => createLoyalty(connect(parts).options).settlementParticipant,
+      addRoutes: (parts) => {
+        const { routes } = createLoyalty(connect(parts).options);
+        if (addRoutes !== undefined) routes.route("/", addRoutes(parts));
+        return routes;
+      },
     }),
   );
   const { database, clock, outbox, run, request, accounts, wallet } = platform;

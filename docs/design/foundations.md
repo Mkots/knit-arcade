@@ -164,7 +164,7 @@ language that exists. The endpoint that answers the browser picks one.
 | `balances(tx, accountId)` | 008 | Beads and stitches |
 | `lockWallets(tx, accountIds)` | 008 | Locks the wallets in ascending order. For every operation that decides before it posts |
 | `grantEmailBonus(tx, accountId)` | 008 | The bonus for a confirmed address, once for each account |
-| `awardXp(tx, { accountId, source, sourceId, baseXp, occurredAt, boosted })` | 011 | XP, and the rewards of all levels reached by it |
+| `awardXp(tx, { accountId, source, sourceId, baseXp, occurredAt })` | 011 | XP, and the rewards of all levels reached by it. Only a session is boosted |
 | `seasonOf(instant)`, `loyaltyMultiplier(tx, accountId, seasonId)` | 026 | Season, and `{ permille, final, level }`. The level is null without a result. While the result is not final, it holds a shared lock on the row of the season until the transaction ends |
 | `seasonState(tx, seasonId, now)`, `isFinalized(tx, seasonId)` | 026 | Where a season stands |
 | `seasonResults(tx, { seasonId, upToPlace?, accountId? })` | 026 | Final results of a season |
@@ -182,7 +182,7 @@ language that exists. The endpoint that answers the browser picks one.
 | `settledSessions(tx, { accountId?, seasonId?, chargedFrom?, chargedBefore?, after })` | 007 | Settled paid sessions in pages, ordered by the charge and the identifier, to rebuild projections and to measure habits. Row: `SettledSession` in the data model of 007 |
 | `publicPlayers(tx, accountIds, locale)` | 004 | Nickname, avatar and frame of up to 100 players that may be shown |
 | `levelOf(tx, accountId, seasonId)` | 011 | Level in this season, 1 without XP |
-| `seasonXp(tx, { seasonId, accountIds?, after?, limit?, exclude? })`, `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 011 | XP with the instant it was reached, in the order of the season ranking, and one place. For 016 |
+| `seasonXp(tx, { seasonId, accountIds?, after?, limit?, exclude? })`, `seasonXpPlace(tx, { seasonId, accountId, exclude? })` | 011 | XP with the instant it was reached, in the order of the season ranking, and one place. For 016, which adds them |
 | `highestTiers(tx, accountId)` | 012 | Unlocked achievements with title and highest tier |
 | `ownedItems(tx, accountId)`, `itemsById(tx, itemIds)` | 015 | Owned items with the starter set. Type, name, picture and origin of accepted items, also withdrawn ones |
 | `gameTitles(tx, gameIds)` | 005 | Title, state, capabilities, and whether the game is offered |

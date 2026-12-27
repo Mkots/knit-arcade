@@ -5,6 +5,7 @@ import { sessionsParticipant } from "./modules/game-sessions/index.ts";
 import type { AccountParticipant } from "./modules/identity/index.ts";
 import { loyaltyParticipant } from "./modules/loyalty/index.ts";
 import { createProfileParticipant } from "./modules/player-profile/index.ts";
+import { progressionParticipant } from "./modules/progression/index.ts";
 import { DEFAULT_ITEMS, itemsById, shopParticipant } from "./modules/shop/index.ts";
 
 interface ParticipantOptions {
@@ -28,6 +29,7 @@ export function createAccountParticipants({
     exchangeParticipant,
     rewardsParticipant,
     loyaltyParticipant,
+    progressionParticipant,
     createAuditParticipant(clock),
   ];
 }

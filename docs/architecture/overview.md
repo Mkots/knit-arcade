@@ -95,9 +95,10 @@ apps/api/src/modules/<capability>/
 [`main.ts`](../../apps/api/src/main.ts) creates connections and passes them to the modules. A module calls another one through the
 functions it exports, not through its tables. `identity` has the accounts, `wallet` the value of the players, `outbox` the events between modules,
 `administration` what the CMS publishes and commands, with the switches and the audit, `content` banners, promo tiles and pages, `shop` the items with
-their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `loyalty` the stitches for play, `player-profile` the
-looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, and `game-sessions` the paid
-sessions from their charge to their settlement or refund.
+their prices and owners, `exchange` the way from stitches to beads, `daily-rewards` the calendar, the bundles and the boosters, `loyalty` the
+stitches for play, `player-profile` the
+looks and results that everybody sees, `seasons` the calendar, the definitions of seasons and the multiplier of a player, `progression` the XP and
+levels of a season, and `game-sessions` the paid sessions from their charge to their settlement or refund.
 
 `game-sessions` never imports a feature that takes part in a session. [`main.ts`](../../apps/api/src/main.ts) passes in a `SessionStartGuard`, which can refuse a start for a tournament, and the
 list of `SettlementParticipant`, whose grants belong to the settlement. The Game Server reports to it over the internal listener, which no other network can reach. The tickets with which a
@@ -116,6 +117,10 @@ rules in the code. The definition of kind `calendar` only has texts and pictures
 `tournament.finalized` for the entries. Each grant keeps its base and its factors, so its amount can be calculated again from the row alone, and the same cause
 never pays twice. While the season before is not final, a grant counts with the smallest multiplier and is marked as provisional. `season.finalized` creates a
 run, and a loop pays the differences afterwards, one account in each transaction.
+
+Only `progression` gives XP. Another module calls `awardXp` in its own transaction with the instant and the key of the cause, after it has locked at most the account. The
+same key counts once, the season follows from the instant, and every level that is reached is rewarded at once through `grantBundle`. A level is never stored,
+because it follows from the XP. The items of the levels come from the definition of kind `level-track` that the season names, or from the default track in the code.
 
 `exchange` posts both currencies in one transaction of the ledger, with a daily limit that only counts its own table. Its rate and limit are constants
 in `rules.ts`, which has no other dependency, and there is no function for the other direction.

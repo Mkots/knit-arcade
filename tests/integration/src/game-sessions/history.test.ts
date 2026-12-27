@@ -73,7 +73,11 @@ describe("The past sessions", () => {
       stake: 10,
       continues: [],
       result: { outcome: "defeated", score: 1728, performance: 667, payout: 10, returned: 0 },
-      effects: { loyalty: { stitches: 10 }, progression: { xp: 667 }, tournament: null },
+      effects: {
+        loyalty: { stitches: 10 },
+        progression: { xp: 667, boosted: false, activeDayXp: 0, levels: [] },
+        tournament: null,
+      },
       refund: null,
     });
   });
