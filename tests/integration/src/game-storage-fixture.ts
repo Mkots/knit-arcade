@@ -156,7 +156,7 @@ export async function startGameStorage() {
   };
 }
 
-type Answer = Parameters<typeof readCode>[0];
+type Answer = Awaited<ReturnType<Awaited<ReturnType<typeof startIdentity>>["send"]>>;
 
 /** Status and code of a refusal. */
 export const describeRefusal = (answer: Answer): [number, string] => [
