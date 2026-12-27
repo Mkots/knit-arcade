@@ -22,6 +22,7 @@ import { createPaidSession } from "./platform-services.ts";
 import { PlayMessage } from "./play-message.tsx";
 import { useGamePreferences } from "./preferences.ts";
 import { PurchaseDialog, usePurchaseQuestion } from "./purchase-dialog.tsx";
+import { createSavedGames } from "./saved-games.ts";
 
 interface PlayAreaProps {
   readonly launch: Exclude<Launch, { kind: "game_page" | "withdrawn" }>;
@@ -140,6 +141,7 @@ function usePlay(
         onPlayChange: setPlay,
         confirmPurchase,
         ...(launch.kind !== "demo" && {
+          savedGames: createSavedGames(),
           paid: createPaidSession({
             launch,
             gameId: manifest.id,

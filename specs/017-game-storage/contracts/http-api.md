@@ -12,7 +12,7 @@
 | `PUT /v1/game-storage/{gameId}` | 200, new revision | 404 `not_found`, 409 `storage_conflict`, 409 `storage_format_outdated`, 413 `storage_too_large`, 429 `rate_limited` |
 | `DELETE /v1/game-storage/{gameId}` | 204, also if there is none | 404 `not_found` for a game that the platform does not know |
 
-All of them answer 401 `sign_in_required` without a sign-in session and 403 `account_blocked` for a blocked account. `GET` and `PUT` of one game answer `not_found` unless the game is published or hidden and has the capability
+All of them answer 401 `sign_in_required` without a sign-in session and 403 `account_blocked` for a blocked account if they change something. A block ends all sign-in sessions, so a blocked player usually gets 401. `GET` and `PUT` of one game answer `not_found` unless the game is published or hidden and has the capability
 `storage`. `DELETE` works for every game that the catalog knows.
 
 ## Fields

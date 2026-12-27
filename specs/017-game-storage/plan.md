@@ -49,7 +49,7 @@ Checked against version 1.0.0, which is in force. This feature does not need the
 | IV. Server Authority | Pass. PostgreSQL is the only store, and nothing of value depends on a document |
 | V. Games Are Independent and Untrusted | Pass. A game reaches this feature only through the page, and the page names the game |
 | VI. Strict and Explicit TypeScript | Pass. The request is parsed, and the document is checked and stays `unknown` |
-| VII. Accessible, Server-Rendered Interfaces | Pass. The list is a table with real buttons, and it fails without the rest of the page |
+| VII. Accessible, Server-Rendered Interfaces | Pass. The list has headings and real buttons, and it fails without the rest of the page |
 
 Checked again after the design: no change.
 
@@ -59,19 +59,19 @@ The table and its states are in the [data model](./data-model.md), the requests 
 
 ### Saving
 
-1. The route finds the player by the sign-in session, reads at most 128 KB and parses the fields.
-2. The bucket for account and game gives a place, or the answer is `rate_limited`.
-3. `checkSavedDocument` from `packages/game-protocol` measures the compact form and the depth. It returns the text to store, `too_large` or `invalid`.
-4. One transaction, `READ COMMITTED`:
+1. The route finds the player by the sign-in session, and reads at most 128 KB.
+2. One transaction, `READ COMMITTED`:
    1. `requireActiveAccount` locks the account. It fails for a blocked or deleted one.
    2. `gameTitles` of the catalog gives state and capabilities of the game. An unknown one, a retired one, or one without `storage` ends here.
-   3. Read the row of `saved_game`. No row counts as revision 0.
-   4. If the revision is not the expected one: a repetition if it is one higher with equal format version and content, otherwise a conflict with the current document.
-   5. If the stored format version is higher: outdated.
-   6. Insert or update the row with the next revision and the instant of the clock. The update names the old revision in its condition, and a wrong count of rows is an unexpected error.
+   3. The bucket for account and game gives a place, or the answer is `rate_limited`. The place is gone whatever follows.
+   4. The fields are parsed, and `checkDocument` from `packages/game-protocol` measures the compact form and the depth: `too_large`, `invalid` or valid.
+   5. Read the row of `saved_game`. No row counts as revision 0.
+   6. If the revision is not the expected one: a repetition if it is one higher with equal format version and content, otherwise a conflict with the current document.
+   7. If the stored format version is higher: outdated.
+   8. Insert or update the row with the next revision and the instant of the clock. The update names the old revision in its condition, and a wrong count of rows is an unexpected error.
 
 All saves of a player wait for the same lock. This decides the cases "Two saves with the same expected revision at the same instant", "The first two saves of a player at the same instant" and "A save arrives while the account is being deleted".
-Step 4.4 comes before 4.5 and decides "A wrong revision together with an older format". Step 4.4 also decides "A repeated save after another device has saved", because the revision is then two higher.
+Step 2.6 comes before 2.7 and decides "A wrong revision together with an older format". Step 2.6 also decides "A repeated save after another device has saved", because the revision is then two higher.
 
 **Lock order**: account, then the row of this table, which belongs to everything else at the end of the [agreed order](../../docs/design/foundations.md#transactions). Nothing of value is touched, and the transaction calls no function that locks a wallet.
 
@@ -133,7 +133,7 @@ specs/017-game-storage/
 
 ```text
 packages/game-protocol/src/saved-document.ts      # Rules, shared with the demo mode
-packages/contracts/src/game-storage.ts            # Schemas of requests and answers
+packages/contracts/src/game-storage.ts            # Schemas of the list and of the answer to a save
 packages/database/src/migrations/<next>-create-saved-game.ts
 apps/api/src/modules/game-storage/                # routes.ts, save.ts, load.ts, list.ts, delete.ts, save-rate.ts, account-participant.ts
 apps/web/src/features/saved-games/saved-games-section.tsx

@@ -31,8 +31,10 @@ interface SectionProps<T> extends SectionFrame<T>, EmptyState<T> {
 }
 
 /** Content that is never empty leaves out both parts of `EmptyState`. */
-type LoadedSectionProps<T> = SectionFrame<T> &
+type LoadedSectionProps<T> = Omit<SectionFrame<T>, "title"> &
   Partial<EmptyState<T>> & {
+    /** Without it, only the content is shown, for a place that has its heading already. */
+    readonly title?: string;
     readonly query: Pick<UseQueryResult<T>, "data" | "error" | "isFetching"> & {
       readonly refetch: () => Promise<unknown>;
     };
@@ -84,6 +86,7 @@ export function LoadedSection<T>({
     );
   } else content = children(data);
 
+  if (title === undefined) return <>{content}</>;
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-4">
       <h2 id={headingId} className="text-xl font-bold">

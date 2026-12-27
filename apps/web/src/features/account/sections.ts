@@ -6,8 +6,10 @@ import {
   passwordSectionTexts,
   signOutTexts,
 } from "../../texts/account.ts";
+import { savedGamesTexts } from "../../texts/saved-games.ts";
 import type { Language } from "../language/languages.ts";
 import { textsIn } from "../language/texts.ts";
+import { SavedGamesSection } from "../saved-games/saved-games-section.tsx";
 import { EmailSection } from "./email-section.tsx";
 import { LeaveSection } from "./leave-section.tsx";
 import { PasswordSection } from "./password-section.tsx";
@@ -31,6 +33,11 @@ export const SECTIONS: readonly Section[] = [
     id: "password",
     describeTitle: (language) => textsIn(passwordSectionTexts, language).title,
     Content: PasswordSection,
+  },
+  {
+    id: "saved-games",
+    describeTitle: (language) => textsIn(savedGamesTexts, language).title,
+    Content: SavedGamesSection,
   },
   {
     id: "sign-out",
