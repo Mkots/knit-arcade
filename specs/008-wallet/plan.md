@@ -154,7 +154,7 @@ them. The words for kinds and reasons are in the catalog of the page.
 
 ### Migration and transition
 
-No account and no value exist today, so nothing is converted. One migration creates the tables, the triggers and the rights. It only expands the schema. It takes `update`, `delete` and `truncate` on the ledger from
+No value exists before it, so nothing is converted. One migration creates the tables, the triggers and the rights, and gives every account that exists already its wallet with the starting balance. It only expands the schema. It takes `update`, `delete` and `truncate` on the ledger from
 `knit_api` if this role exists, because the default rights of production include them.
 
 ### Observability
