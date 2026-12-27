@@ -6,8 +6,6 @@
 
 **Status**: In implementation. Review by a person is open
 
-**Not implemented yet**: FR-012, SC-002
-
 **Input**: The brief of the owner: administrators manage all content and the operation of the arcade in Payload CMS 4, with configurable
 roles, an audit, drafts, scheduled publication, and the history of transactions and sessions.
 

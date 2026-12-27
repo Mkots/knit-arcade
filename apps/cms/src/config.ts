@@ -12,6 +12,7 @@ import { PASSWORD_ITERATIONS } from "./administrators/sign-in.ts";
 import { auditEntries } from "./audit/collection.ts";
 import { createDocumentCollection } from "./documents/collection.ts";
 import type { DocumentKind } from "./documents/kind.ts";
+import { achievements } from "./documents/kinds/achievements.ts";
 import { banners } from "./documents/kinds/banners.ts";
 import { calendars } from "./documents/kinds/calendars.ts";
 import { gameCategories } from "./documents/kinds/game-categories.ts";
@@ -20,8 +21,10 @@ import { items } from "./documents/kinds/items.ts";
 import { levelTracks } from "./documents/kinds/level-tracks.ts";
 import { pages } from "./documents/kinds/pages.ts";
 import { promotions } from "./documents/kinds/promotions.ts";
+import { questTemplates } from "./documents/kinds/quest-templates.ts";
 import { seasons } from "./documents/kinds/seasons.ts";
 import { settings } from "./documents/kinds/settings.ts";
+import { tournaments } from "./documents/kinds/tournaments.ts";
 import { reportFailure } from "./error-reports.ts";
 import { createPictures, MAX_PICTURE_BYTES } from "./pictures/collection.ts";
 import { createPlatformClient } from "./platform/client.ts";
@@ -36,12 +39,15 @@ export const documentKinds: readonly DocumentKind[] = [
   games,
   gameCategories,
   items,
+  achievements,
   banners,
   promotions,
   pages,
   seasons,
   levelTracks,
   calendars,
+  tournaments,
+  questTemplates,
   settings,
 ];
 
@@ -97,7 +103,8 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
       responseOnLimit: "A picture has at most 5 MB",
     },
     db: postgresAdapter({
-      pool: { connectionString: values.databaseUrl },
+      // Idle connections do not keep a process alive whose server has stopped.
+      pool: { connectionString: values.databaseUrl, allowExitOnIdle: true },
       schemaName: "cms",
       idType: "uuid",
       allowIDOnCreate: true,

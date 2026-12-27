@@ -11,7 +11,7 @@ interface Page {
 /** The pages that this repository adds to the panel. */
 export const PAGES = {
   players: { label: "Players", path: "/players", needs: "players.read" },
-  tournaments: { label: "Tournaments", path: "/tournaments", needs: "tournaments.cancel" },
+  tournaments: { label: "Cancel a tournament", path: "/tournaments", needs: "tournaments.cancel" },
   switches: { label: "Switches", path: "/switches" },
   audit: { label: "Audit", path: "/audit", needs: "audit.read" },
 } as const satisfies Readonly<Record<string, Page>>;

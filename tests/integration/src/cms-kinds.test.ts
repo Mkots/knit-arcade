@@ -1,12 +1,15 @@
 import { randomBytes } from "node:crypto";
 
+import { createAchievementKind } from "@knit-arcade/api/achievements";
 import { settingsKind } from "@knit-arcade/api/administration";
 import { createContentKinds } from "@knit-arcade/api/content";
+import { createQuestTemplateKind } from "@knit-arcade/api/daily-quests";
 import { createCalendarKind } from "@knit-arcade/api/daily-rewards";
 import { createCatalogKinds } from "@knit-arcade/api/game-catalog";
 import { createLevelTrackKind } from "@knit-arcade/api/progression";
 import { createSeasonKind } from "@knit-arcade/api/seasons";
 import { createItemKind } from "@knit-arcade/api/shop";
+import { createTournamentKind } from "@knit-arcade/api/tournaments";
 import { documentKinds } from "@knit-arcade/cms";
 import { ITEM_LEVELS, SETTINGS_ID } from "@knit-arcade/contracts";
 import { pino } from "pino";
@@ -16,7 +19,6 @@ import { z } from "zod";
 import {
   createPng,
   type Environment,
-  achievementKind,
   type Person,
   readPublication,
   readPublications,
@@ -27,14 +29,7 @@ import {
 } from "./cms-support.ts";
 import { describeBanner, describePage, describeTile } from "./content-support.ts";
 import { describeGame, GAME_ORIGIN, PLATFORM_ORIGIN } from "./game-catalog-support.ts";
-import {
-  createCaller,
-  createThingKind,
-  createThings,
-  newId,
-  pathOf,
-  readError,
-} from "./platform-stand-ins.ts";
+import { createCaller, newId, pathOf, readError } from "./platform-stand-ins.ts";
 import { describeItem } from "./shop-support.ts";
 
 const takenOverSchema = z.object({ takenOver: z.number() });
@@ -42,15 +37,13 @@ const entriesSchema = z.object({
   entries: z.array(z.object({ id: z.string(), version: z.number(), document: z.json() })),
 });
 
-const shippedPicture = {
-  path: "items/cap.png",
-  width: 64,
-  height: 64,
-  type: "image/png",
-  bytes: 900,
-  alt: { en: "A cap" },
-};
 const shippedId = newId();
+/** The start of a day in UTC, so many days from now. */
+const utcDay = (days: number): string => {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  return new Date(today.getTime() + days * 86_400_000).toISOString();
+};
 const levelTrackId = newId();
 /** Accepted before all tests. Tracks refer to them. */
 const itemIds = ITEM_LEVELS.map(newId);
@@ -62,6 +55,8 @@ interface Example {
   /** Values of the form that can be published, and other ones. */
   readonly first: object;
   readonly second: object;
+  /** A complete document beside it, for a kind that does not allow the same one twice. */
+  readonly other?: object;
 }
 
 const everyBlock = [
@@ -91,9 +86,19 @@ const examples: Readonly<Record<string, Example>> = {
     second: { notice: "Hello" },
   },
   achievements: {
-    inForce: { name: "From before", rarity: "rare" },
-    first: { name: "Hat", rarity: "common" },
-    second: { name: "Tall hat" },
+    inForce: {
+      title: { en: "From before" },
+      description: { en: "Finish games." },
+      picture: null,
+      sortOrder: 10,
+      metric: "settled_sessions",
+      gameId: null,
+      minimumPerformance: null,
+      period: { kind: "permanent" },
+      thresholds: { bronze: 10, silver: 100, gold: 500 },
+    },
+    first: { title: "Busy needles" },
+    second: { sortOrder: 20 },
   },
   items: {
     inForce: describeItem(),
@@ -141,6 +146,26 @@ const examples: Readonly<Record<string, Example>> = {
     first: { title: "Winter 2027" },
     second: { items: { level60: spareItemId } },
   },
+  tournaments: {
+    inForce: {
+      name: { en: "From before" },
+      description: null,
+      picture: null,
+      kind: "daily",
+      gameIds: ["memory-grid"],
+      startsAt: utcDay(10),
+      endsAt: utcDay(11),
+      entryBeads: 100,
+    },
+    first: { name: "Pairs in a row", gameIds: ["meteor-rush", "memory-grid"] },
+    second: { kind: "free", endsAt: utcDay(20), entryBeads: 50 },
+  },
+  "quest-templates": {
+    inForce: { kind: "different_games", enabled: true, text: { en: "Finish {target} games" } },
+    first: { text: "Finish {target} different games" },
+    second: { enabled: false },
+    other: { kind: "play_sessions", enabled: true, text: { en: "Finish {target} games" } },
+  },
   calendars: {
     inForce: {
       month: "2027-01",
@@ -172,7 +197,7 @@ const readExample = (slug: string): Example => {
   if (example === undefined) throw new Error(`Add an example for ${slug}`);
   return example;
 };
-const kinds = [...documentKinds, achievementKind].toSorted(
+const kinds = documentKinds.toSorted(
   (one, other) => Number(one.kind === "game") - Number(other.kind === "game"),
 );
 
@@ -184,9 +209,21 @@ beforeAll(async () => {
   environment = await startEnvironment({
     platformKinds: [
       settingsKind,
-      createThingKind(),
+      createAchievementKind({
+        clock: () => new Date(),
+        logger: pino({ level: "silent" }),
+        games: {
+          hasGame: (_tx, id) => Promise.resolve(id === "memory-grid"),
+          publishedGames: () => Promise.resolve([]),
+        },
+      }),
       createCalendarKind({ clock: () => new Date() }),
+      createQuestTemplateKind({ clock: () => new Date() }),
       createLevelTrackKind({ clock: () => new Date() }),
+      createTournamentKind({
+        clock: () => new Date(),
+        publishedGames: () => Promise.resolve([{ id: "memory-grid" }, { id: "meteor-rush" }]),
+      }),
       createSeasonKind({
         clock: () => new Date(),
         levelTracks: { exists: (_tx, id) => Promise.resolve(id === levelTrackId) },
@@ -202,9 +239,7 @@ beforeAll(async () => {
         origins: { trusted: [GAME_ORIGIN], platform: PLATFORM_ORIGIN },
       }),
     ],
-    cmsKinds: [achievementKind],
   });
-  await createThings(environment.platform.database);
   mara = await environment.signIn("Owner", "Mara");
   caller = createCaller(environment.platform.url, environment.proofs);
   await Promise.all(
@@ -222,6 +257,7 @@ const takeOver = async (collection: string) =>
   takenOverSchema.parse((await mara.write("POST", `/${collection}/take-over`)).body).takenOver;
 
 describe("the kinds of documents", () => {
+  // [test:content-management/fr-012#1]
   it.each(kinds)(
     "of $slug can be taken over, edited and published",
     async ({ kind, slug, onlyId }) => {
@@ -251,14 +287,17 @@ describe("the kinds of documents", () => {
   );
 
   it("can be duplicated into a new draft, unless there is exactly one", async () => {
-    const { id } = readSaved(await mara.create("achievements", { name: "Hat", rarity: "rare" }));
-    await mara.save("achievements", id, { version: 1, name: "Tall hat" });
-    const copy = await mara.write("POST", `/achievements/${id}/duplicate?depth=0`, {});
+    const { id } = readSaved(await mara.create("game-categories", { name: "Hats", position: 1 }));
+    await mara.save("game-categories", id, { version: 1, name: "Tall hats" });
+    const copy = await mara.write("POST", `/game-categories/${id}/duplicate?depth=0`, {});
     const duplicate = readSaved(copy);
     expect(duplicate.version).toBe(1);
     expect(duplicate.id).not.toBe(id);
-    expect(copy.body).toMatchObject({ doc: { name: "Tall hat", rarity: "rare" } });
-    expect(readPublication(await mara.publish("achievements", duplicate.id, 1)).state).toBe(
+    expect(copy.body).toMatchObject({ doc: { name: "Tall hats", position: 1 } });
+    readSaved(
+      await mara.save("game-categories", duplicate.id, { version: 1, categoryId: "tall-hats" }),
+    );
+    expect(readPublication(await mara.publish("game-categories", duplicate.id, 2)).state).toBe(
       "accepted",
     );
 
@@ -266,69 +305,60 @@ describe("the kinds of documents", () => {
     expect(other.status).toBeGreaterThanOrEqual(400);
   });
 
+  // [test:content-management/fr-012-shipped#1]
   it("keep the picture of a shipped document until another one is chosen", async () => {
-    const document = { name: "Cap", rarity: "common", picture: shippedPicture };
-    await caller.publish("achievement", shippedId, 1, document);
-    expect(await takeOver("achievements")).toBe(1);
+    const { picture } = describeItem();
+    await caller.publish("item", shippedId, 1, describeItem());
+    expect(await takeOver("items")).toBe(1);
 
-    readSaved(await mara.save("achievements", shippedId, { version: 1, name: "Warm cap" }));
-    expect(readPublication(await mara.publish("achievements", shippedId, 2)).state).toBe(
-      "accepted",
-    );
-    expect(await readInForce("achievement", shippedId)).toMatchObject({
+    readSaved(await mara.save("items", shippedId, { version: 1, name: "Warm cap" }));
+    expect(readPublication(await mara.publish("items", shippedId, 2)).state).toBe("accepted");
+    expect(await readInForce("item", shippedId)).toMatchObject({
       version: 2,
-      document: { name: "Warm cap", rarity: "common", picture: shippedPicture },
+      document: { name: { en: "Warm cap" }, picture },
     });
 
     // A copy is another document, to which this picture does not belong.
-    const copy = readSaved(
-      await mara.write("POST", `/achievements/${shippedId}/duplicate?depth=0`, {}),
-    );
-    await mara.publish("achievements", copy.id, 1);
-    expect(await readInForce("achievement", copy.id)).toMatchObject({
-      document: { picture: null },
+    const copy = readSaved(await mara.write("POST", `/items/${shippedId}/duplicate?depth=0`, {}));
+    expect(readPublication(await mara.publish("items", copy.id, 1))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "picture", code: "required" }],
     });
 
-    const own = readUploaded(await upload(mara, createPng(8, 8), { alt: "Mine" }));
-    readSaved(await mara.save("achievements", shippedId, { version: 2, picture: own.id }));
-    await mara.publish("achievements", shippedId, 3);
-    expect(await readInForce("achievement", shippedId)).toMatchObject({
+    const own = readUploaded(await upload(mara, createPng(512, 512), { alt: "Mine" }));
+    readSaved(await mara.save("items", shippedId, { version: 2, picture: own.id }));
+    expect(readPublication(await mara.publish("items", shippedId, 3))).toMatchObject({
+      state: "accepted",
+      reasons: [],
+    });
+    expect(await readInForce("item", shippedId)).toMatchObject({
       document: { picture: { path: own.path } },
     });
   });
 
   it("are not overwritten by what is in force", async () => {
-    const { id } = readSaved(await mara.create("achievements", { name: "Draft", rarity: "rare" }));
-    await caller.publish("achievement", id, 9, { name: "In force", rarity: "rare" });
+    const { id } = readSaved(await mara.create("items", { name: "Draft" }));
+    await caller.publish("item", id, 9, describeItem());
     const withdrawn = newId();
-    await caller.publish("achievement", withdrawn, 1, { name: "Gone", rarity: "rare" });
-    await caller.publish("achievement", withdrawn, 2, null);
-    expect(await takeOver("achievements")).toBe(0);
-    expect((await mara.read(`/achievements/${id}`)).body).toMatchObject({
-      version: 1,
-      name: "Draft",
-    });
-    expect((await mara.read(`/achievements/${withdrawn}`)).status).toBe(404);
+    await caller.publish("item", withdrawn, 1, describeItem());
+    await caller.publish("item", withdrawn, 2, null);
+    expect(await takeOver("items")).toBe(0);
+    expect((await mara.read(`/items/${id}`)).body).toMatchObject({ version: 1, name: "Draft" });
+    expect((await mara.read(`/items/${withdrawn}`)).status).toBe(404);
   });
 
   it("are all taken over, however many there are", async () => {
     const ids = Array.from({ length: 60 }, newId);
-    await Promise.all(
-      ids.map((id, index) =>
-        caller.publish("achievement", id, 1, { name: `Shipped ${index}`, rarity: "rare" }),
-      ),
-    );
-    expect(await takeOver("achievements")).toBe(60);
+    await Promise.all(ids.map((id) => caller.publish("item", id, 1, describeItem())));
+    expect(await takeOver("items")).toBe(60);
   });
 
   it("are only taken over with the right to edit, and while the platform answers", async () => {
     const support = await environment.signIn("Support");
-    expect((await support.write("POST", "/achievements/take-over")).status).toBe(403);
-    expect((await environment.send("/achievements/take-over", { method: "POST" })).status).toBe(
-      403,
-    );
+    expect((await support.write("POST", "/items/take-over")).status).toBe(403);
+    expect((await environment.send("/items/take-over", { method: "POST" })).status).toBe(403);
     environment.line.set("silent");
-    expect((await mara.write("POST", "/achievements/take-over")).status).toBe(503);
+    expect((await mara.write("POST", "/items/take-over")).status).toBe(503);
     environment.line.set("open");
   });
 
@@ -337,7 +367,7 @@ describe("the kinds of documents", () => {
     "of $slug are refused by the platform with an amount of the economy",
     async ({ kind, slug, onlyId }) => {
       const id = onlyId ?? newId();
-      const { inForce: valid } = readExample(slug);
+      const { inForce, other: valid = inForce } = readExample(slug);
       const before = await readInForce(kind, id);
       for (const amount of ["price", "beads", "multiplier", "limit"]) {
         const refused = await caller.publish(kind, id, 50, { ...valid, [amount]: 500 });
@@ -351,19 +381,20 @@ describe("the kinds of documents", () => {
   );
 
   it("refuse a value outside of a closed list, and nothing that the form does not have", async () => {
-    const outside = { name: "Hat", rarity: "legendary" };
-    const refused = await caller.publish("achievement", newId(), 1, outside);
+    const refused = await caller.publish("item", newId(), 1, {
+      ...describeItem(),
+      rarity: "unheard-of",
+    });
     expect(readError(refused.body).details).toMatchObject({
       reasons: [{ field: "rarity", code: "not_in_list" }],
     });
-    expect((await mara.create("achievements", outside)).status).toBe(400);
-    const created = readSaved(
-      await mara.create("achievements", { name: "Hat", rarity: "rare", price: 5 }),
-    );
-    expect(readPublication(await mara.publish("achievements", created.id, 1)).state).toBe(
+    expect((await mara.create("items", { name: "Hat", rarity: "unheard-of" })).status).toBe(400);
+    const values = { categoryId: "hats", name: "Hats", position: 1, price: 5 };
+    const created = readSaved(await mara.create("game-categories", values));
+    expect(readPublication(await mara.publish("game-categories", created.id, 1)).state).toBe(
       "accepted",
     );
-    expect((await readInForce("achievement", created.id))?.document).not.toHaveProperty("price");
+    expect((await readInForce("game-category", created.id))?.document).not.toHaveProperty("price");
   });
 
   it("can be empty in the settings", async () => {
@@ -450,6 +481,109 @@ describe("the kinds of documents", () => {
       title: "Short",
       items: ITEM_LEVELS.map((level, index) => ({ level, itemId: itemIds[index] })),
     });
+  });
+
+  it("give a tournament its games, window and entry, or name what is wrong", async () => {
+    const wool = readUploaded(await upload(mara, createPng(60, 40), { alt: "A cup of felt" }));
+    const { id } = readSaved(await mara.create("tournaments", { name: "Night of pairs" }));
+    const empty = readPublication(await mara.publish("tournaments", id, 1));
+    expect(empty.state).toBe("refused");
+    const missing = empty.reasons?.map(({ field }) => field) ?? [];
+    for (const field of ["kind", "gameIds", "startsAt", "endsAt", "entryBeads"]) {
+      expect(missing).toContain(field);
+    }
+
+    const values = {
+      picture: wool.id,
+      kind: "daily",
+      gameIds: ["memory-grid", "unheard-of"],
+      startsAt: utcDay(3),
+      endsAt: utcDay(4),
+      entryBeads: 200,
+    };
+    readSaved(await mara.save("tournaments", id, { version: 1, ...values, endsAt: utcDay(5) }));
+    expect(readPublication(await mara.publish("tournaments", id, 2))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "endsAt", code: "wrong_length" }],
+    });
+    readSaved(await mara.save("tournaments", id, { version: 2, ...values }));
+    expect(readPublication(await mara.publish("tournaments", id, 3))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "gameIds.1", code: "unknown_reference" }],
+    });
+    readSaved(await mara.save("tournaments", id, { version: 3, gameIds: ["memory-grid"] }));
+    expect(readPublication(await mara.publish("tournaments", id, 4)).state).toBe("accepted");
+    expect((await readInForce("tournament", id))?.document).toMatchObject({
+      ...values,
+      name: { en: "Night of pairs" },
+      description: null,
+      picture: { path: wool.path, alt: { en: "A cup of felt" } },
+      gameIds: ["memory-grid"],
+    });
+  });
+
+  it("give an achievement its period and thresholds, or name what is wrong", async () => {
+    const { id } = readSaved(await mara.create("achievements", { title: "Pairs of the week" }));
+    const empty = readPublication(await mara.publish("achievements", id, 1));
+    expect(empty.state).toBe("refused");
+    const missing = empty.reasons?.map(({ field }) => field) ?? [];
+    for (const field of ["metric", "period", "thresholds.gold"]) expect(missing).toContain(field);
+
+    const [startsOn, endsOn] = [utcDay(3).slice(0, 10), utcDay(10).slice(0, 10)];
+    const values = {
+      description: "Find pairs.",
+      sortOrder: 0,
+      metric: "best_performance",
+      gameId: "memory-grid",
+      period: { kind: "window", startsOn, endsOn },
+      thresholds: { bronze: 300, silver: 600, gold: 500 },
+    };
+    readSaved(await mara.save("achievements", id, { version: 1, ...values }));
+    expect(readPublication(await mara.publish("achievements", id, 2))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "thresholds.gold", code: "out_of_range" }],
+    });
+    const thresholds = { bronze: 300, silver: 600, gold: 900 };
+    readSaved(await mara.save("achievements", id, { version: 2, thresholds }));
+    expect(readPublication(await mara.publish("achievements", id, 3)).state).toBe("accepted");
+    expect((await readInForce("achievement", id))?.document).toEqual({
+      ...values,
+      title: { en: "Pairs of the week" },
+      description: { en: "Find pairs." },
+      picture: null,
+      minimumPerformance: null,
+      thresholds,
+    });
+
+    // The days of a window that somebody gave up stay in the form, and not in the document.
+    const copy = readSaved(await mara.write("POST", `/achievements/${id}/duplicate?depth=0`, {}));
+    const period = { kind: "season", startsOn, endsOn };
+    readSaved(await mara.save("achievements", copy.id, { version: 1, period }));
+    expect(readPublication(await mara.publish("achievements", copy.id, 2)).state).toBe("accepted");
+    expect((await readInForce("achievement", copy.id))?.document).toMatchObject({
+      period: { kind: "season" },
+    });
+  });
+
+  it("give a kind of quests its text, and switch it off", async () => {
+    const values = { kind: "rare_game", text: "Reach {target} points" };
+    const { id } = readSaved(await mara.create("quest-templates", values));
+    expect(readPublication(await mara.publish("quest-templates", id, 1))).toMatchObject({
+      state: "refused",
+      reasons: [{ field: "text.en", code: "placeholder_missing" }],
+    });
+    const text = "Play {game} {target} times";
+    readSaved(await mara.save("quest-templates", id, { version: 1, text }));
+    expect(readPublication(await mara.publish("quest-templates", id, 2)).state).toBe("accepted");
+    // A new template is on, without a click.
+    expect((await readInForce("quest-template", id))?.document).toEqual({
+      kind: "rare_game",
+      enabled: true,
+      text: { en: text },
+    });
+    readSaved(await mara.save("quest-templates", id, { version: 2, enabled: false }));
+    expect(readPublication(await mara.publish("quest-templates", id, 3)).state).toBe("accepted");
+    expect((await readInForce("quest-template", id))?.document).toMatchObject({ enabled: false });
   });
 
   it("give a season its character, and name what the platform does not allow", async () => {

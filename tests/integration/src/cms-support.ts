@@ -29,11 +29,11 @@ function readPrivateKey({ privateKey }: ReturnType<typeof createProofs>): string
   return Buffer.from(privateKey.export({ format: "jwk" }).d ?? "", "base64url").toString("hex");
 }
 
-/** An achievement as another feature could define it, with a text, a choice and a picture. */
-export const achievementKind: DocumentKind = {
+/** A simple collection beside the real ones, with a text, a choice and a picture. No rule of a feature gets in its way. */
+export const thingKind: DocumentKind = {
   kind: "achievement",
-  slug: "achievements",
-  labels: { singular: "Achievement", plural: "Achievements" },
+  slug: "things",
+  labels: { singular: "Thing", plural: "Things" },
   title: "name",
   fields: [
     { name: "name", type: "text" },
@@ -100,7 +100,7 @@ async function startLine(target: string) {
 
 interface EnvironmentOptions {
   readonly platformKinds: readonly DefinitionKind[];
-  /** Kinds of other features, which have no migration. */
+  /** Collections beside those of the CMS, which have no migration. */
   readonly cmsKinds?: readonly DocumentKind[];
   readonly clock?: () => Date;
   /** What modules of the platform do for administrators. Without it, they do not answer. */

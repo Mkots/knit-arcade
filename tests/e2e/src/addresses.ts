@@ -19,6 +19,10 @@ export const DATABASE_FILE = new URL("../node_modules/.e2e-database", import.met
 export const INTERNAL_API = "http://localhost:3208";
 /** Where the API of the tests writes the public keys of its tickets, which are new with each start. */
 export const TICKET_KEYS_FILE = new URL("../node_modules/.e2e-ticket-keys", import.meta.url);
+/** Where the API of the tests writes the key with which a CMS proves its administrators. It is new with each start. */
+export const PROOF_KEY_FILE = new URL("../node_modules/.e2e-proof-key", import.meta.url);
+/** A CMS in front of the platform of the players. Only the test that stops it starts it. */
+export const OWN_CMS = "http://localhost:3211";
 export const SANDBOX = "http://localhost:4200";
 export const MEMORY_GRID = "http://localhost:4202";
 export const METEOR_RUSH = "http://localhost:4203";

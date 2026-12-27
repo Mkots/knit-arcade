@@ -177,8 +177,6 @@ The owner accepted the records that [plan.md](./plan.md#technical-context) names
 ## What Is Still Open
 
 - T051: stage B of [026](../026-seasons/tasks.md) passes `hasOpenTournaments` to the closing of a season.
-- The CMS has no form for the kind `tournament` yet. Until then a tournament can only be published with the command for definitions. The form belongs to
-  FR-012 of [023](../023-content-management/tasks.md).
 - T075, and the review of the tests by somebody who did not write them.
 
 ## Dependencies and Execution Order
