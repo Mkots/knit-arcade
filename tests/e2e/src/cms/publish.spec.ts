@@ -1,29 +1,17 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import { findAccessibilityViolations } from "../accessibility.ts";
-import { CMS, CMS_PLATFORM } from "../addresses.ts";
-import { type AdministratorName, emailOf, passwordOf } from "./administrators.ts";
+import { CMS } from "../addresses.ts";
+import type { AdministratorName } from "./administrators.ts";
+import { setPlatform, signIn } from "./panel.ts";
 
 const SETTINGS = `${CMS}/admin/collections/settings/00000000-0000-7000-8000-000000000001`;
-
-/** Lets the platform answer, or keeps every request of the CMS waiting. */
-const setPlatform = async (state: "open" | "close") => {
-  const { ok } = await fetch(`${CMS_PLATFORM}/test/${state}`);
-  expect(ok).toBe(true);
-};
 
 test.afterEach(async () => setPlatform("open"));
 
 /** Signs in, and opens the global settings with everything saved. */
 async function openSettings(browser: Browser, name: AdministratorName): Promise<Page> {
-  const context = await browser.newContext({ baseURL: CMS });
-  const page = await context.newPage();
-  await page.goto(`${CMS}/admin/login`);
-  await page.getByLabel("Email").fill(emailOf(name));
-  await page.getByLabel("Password", { exact: true }).fill(passwordOf(name));
-  await page.getByRole("button", { name: "Login" }).click();
-  await page.waitForURL(/\/admin\/?$/);
-
+  const page = await signIn(browser, name);
   // There is exactly one document, which the first test creates.
   await page.request.post(`${CMS}/api/settings`, { headers: { origin: CMS }, data: {} });
   await page.goto(SETTINGS);

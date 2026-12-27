@@ -4,9 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation. Review by a person is open
-
-**Not implemented yet**: FR-018
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: a collection of avatars, frames and backgrounds, sold only for loyalty points and also granted as rewards of levels.
 

@@ -12,6 +12,7 @@ import { actorOf, nobody, requires, signedIn } from "../administrators/permissio
 import { writeAuditEntry } from "../audit/collection.ts";
 import type { Delivery } from "../publications/deliver.ts";
 import { createPublicationEndpoints } from "../publications/publish.ts";
+import { createScheduleEndpoints } from "../publications/schedule.ts";
 import type { DocumentKind } from "./kind.ts";
 import { createTakeOverEndpoint } from "./take-over.ts";
 import { raiseVersion, readBaseVersion } from "./version.ts";
@@ -51,6 +52,7 @@ export function createDocumentCollection(kind: DocumentKind, delivery: Delivery)
     },
     endpoints: [
       ...createPublicationEndpoints(kind, delivery),
+      ...createScheduleEndpoints(kind, delivery),
       createTakeOverEndpoint(kind, delivery),
     ],
     fields: [

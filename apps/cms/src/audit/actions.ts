@@ -1,0 +1,23 @@
+/** What the audit of the CMS records. The forms in the browser offer the same list. */
+export const CMS_AUDIT_ACTIONS = [
+  "document.save",
+  "picture.upload",
+  "picture.delete",
+  "publication.refuse",
+  "schedule.create",
+  "schedule.cancel",
+  "schedule.refuse",
+  "command.refused",
+  "sign-in",
+  "sign-out",
+  "administrator.create",
+  "administrator.link",
+  "administrator.password",
+  "administrator.change",
+  "administrator.deactivate",
+  "administrator.reactivate",
+  "administrator.delete",
+  "role.create",
+  "role.change",
+  "role.delete",
+] as const;

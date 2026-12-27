@@ -71,6 +71,7 @@ async function countAccounts(email: string): Promise<number> {
   return rows.length;
 }
 
+// [test:player-identity/fr-001-closed#1]
 it("refuses a registration while it is switched off, and changes nothing else", async () => {
   const player = await registerPlayer(platform);
   const key = randomUUID();

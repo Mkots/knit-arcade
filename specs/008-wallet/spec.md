@@ -6,7 +6,7 @@
 
 **Status**: In implementation. Review by a person is open
 
-**Not implemented yet**: FR-014, FR-015, FR-016
+**Not implemented yet**: FR-014
 
 **Input**: The brief of the owner: one wallet with a starting balance, a bonus for a confirmed email address, a free refill once a day up to a
 minimum, and an append-only ledger that explains every balance.

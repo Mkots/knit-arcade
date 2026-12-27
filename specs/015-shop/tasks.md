@@ -54,13 +54,13 @@ The implementation waits for the acceptance of the proposed decisions that [plan
 
 ### Tests
 
-- [ ] T016 [P] [US1] Test "An item that is not for sale cannot be bought" (`test:shop/fr-005`), "Buy an item at the exact end of its time of sale" (`test:shop/fr-005-end`), "A purchase moves stitches and item together" (`test:shop/fr-006`), "Buy a common item with exactly 1500 stitches" (`test:shop/fr-006-exact`), "Buy two different common items at the same time with 1500 stitches" (`test:shop/fr-006-two`), "Guests, blocked players and players with too few stitches are refused" (`test:shop/fr-006-refused`), "A repeated purchase is paid once" (`test:shop/fr-007`), "Repeat a purchase after its time of sale has ended" (`test:shop/fr-007-ended`), "Use the operation of a purchase for another item" (`test:shop/fr-007-conflict`), "Repeat a refused purchase after the missing stitches arrived" (`test:shop/fr-007-again`), "A price that is no longer valid is refused" (`test:shop/fr-008`), "Purchases are switched off, and everything else works" (`test:shop/fr-018`), "Switch purchases off while one is processed" (`test:shop/fr-018-running`) in tests/integration/src/shop-purchase.test.ts (`req:shop/fr-005#1`, `req:shop/fr-006#1`, `req:shop/fr-007#1`, `req:shop/fr-008#1`, `req:shop/fr-018#1`) (tag)
+- [x] T016 [P] [US1] Test "An item that is not for sale cannot be bought" (`test:shop/fr-005`), "Buy an item at the exact end of its time of sale" (`test:shop/fr-005-end`), "A purchase moves stitches and item together" (`test:shop/fr-006`), "Buy a common item with exactly 1500 stitches" (`test:shop/fr-006-exact`), "Buy two different common items at the same time with 1500 stitches" (`test:shop/fr-006-two`), "Guests, blocked players and players with too few stitches are refused" (`test:shop/fr-006-refused`), "A repeated purchase is paid once" (`test:shop/fr-007`), "Repeat a purchase after its time of sale has ended" (`test:shop/fr-007-ended`), "Use the operation of a purchase for another item" (`test:shop/fr-007-conflict`), "Repeat a refused purchase after the missing stitches arrived" (`test:shop/fr-007-again`), "A price that is no longer valid is refused" (`test:shop/fr-008`), "Purchases are switched off, and everything else works" (`test:shop/fr-018`), "Switch purchases off while one is processed" (`test:shop/fr-018-running`) in tests/integration/src/shop-purchase.test.ts (`req:shop/fr-005#1`, `req:shop/fr-006#1`, `req:shop/fr-007#1`, `req:shop/fr-008#1`, `req:shop/fr-018#1`) (tag)
 - [x] T017 [P] [US1] Test "Twenty simultaneous purchases give one item and one debit" (`test:shop/sc-001`), "No purchase touches beads" (`test:shop/sc-003`) in tests/integration/src/shop-pressure.test.ts (`req:shop/sc-001#1`, `req:shop/sc-003#1`) (tag)
 - [x] T018 [P] [US1] Test "The confirmation shows price and both balances" (`test:shop/fr-015`), "A refused purchase says what the player can do" (`test:shop/fr-015-refused`), "A purchase works with the keyboard alone" (`test:shop/fr-016`), "A purchase works at 320 pixels" (`test:shop/fr-016-mobile`) in tests/e2e/src/shop-purchase.spec.ts, with axe in both themes (`req:shop/fr-015#1`, `req:shop/fr-016#1`) (tag)
 
 ### Implementation
 
-- [ ] T019 [US1] Buy an item in one transaction, in the order of plan.md, in apps/api/src/modules/shop/purchase.ts (`req:shop/fr-005#1`, `req:shop/fr-006#1`, `req:shop/fr-007#1`, `req:shop/fr-008#1`, `req:shop/fr-018#1`) (tag)
+- [x] T019 [US1] Buy an item in one transaction, in the order of plan.md, in apps/api/src/modules/shop/purchase.ts (`req:shop/fr-005#1`, `req:shop/fr-006#1`, `req:shop/fr-007#1`, `req:shop/fr-008#1`, `req:shop/fr-018#1`) (tag)
 - [x] T020 [US1] Answer `POST /v1/shop/{itemId}/purchase` with the codes of the contract in apps/api/src/modules/shop/routes.ts (`req:shop/fr-006#1`)
 - [x] T021 [US1] Build the confirmation with both balances, one key for each intent and a message for each refusal in apps/web/src/features/shop/purchase-dialog.tsx (`req:shop/fr-015#1`, `req:shop/fr-016#1`) (tag)
 
@@ -132,16 +132,6 @@ The implementation waits for the acceptance of the proposed decisions that [plan
 - [x] T035 [P] Describe the module in docs/architecture/overview.md, and mark what works in docs/roadmap.md
 - [ ] T036 Follow specs/015-shop/quickstart.md with a real account
 - [ ] T037 Run `pnpm check`, `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace` until each exits 0
-
-## What waits for other features
-
-These requirements stay in the list `Not implemented yet` of the spec, although a part of their code and most of their tests exist. Whoever finishes one sets these tags and takes it out of the list.
-
-| Requirement | Missing | Tags to set |
-|---|---|---|
-| FR-018 | 023 has to bring `requirePartOpen` with the switch for purchases. Until then, apps/api/src/main.ts passes a stand-in that is always open. The purchase and the page ask it already | `impl` above the call of `requirePartOpen` in apps/api/src/modules/shop/purchase.ts. `fr-018` and `fr-018-running` above the two tests of the last group in tests/integration/src/shop-purchase.test.ts, with the real switch in place of `switchTo`. This also finishes T016 and T019 |
-
-The CMS gets its form for the kind `item` with 023. Until then, items are published with the command `definitions:apply` of the API.
 
 ## Dependencies
 

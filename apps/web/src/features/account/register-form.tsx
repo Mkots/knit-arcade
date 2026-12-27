@@ -14,6 +14,7 @@ import { checkReturnPath } from "./return-path.ts";
 /** After these answers nobody knows whether the account exists, so the next attempt has to be the same one. */
 const UNDECIDED = new Set(["unavailable", "rate_limited"]);
 
+// [impl:player-identity/fr-001#1]
 export function RegisterForm({ to }: { readonly to: string | undefined }): ReactElement {
   const texts = useTexts(registerTexts);
   const language = useLanguage();

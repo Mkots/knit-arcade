@@ -75,17 +75,17 @@ The other features need T003, T004, T007 and the module `administration` of user
 
 ### Tests for User Story 2
 
-- [ ] T028 [P] [US2] Test "The operator creates the first administrator once, and nobody can register" (`test:content-management/fr-001`), "A signed-in player opens the CMS with the cookie of the platform" (`test:content-management/fr-001-player`), "An administrator signs in and is signed out after 8 hours" (`test:content-management/fr-002`), "The password is wrong 5 times in a row and right the sixth time" (`test:content-management/fr-002-lock`), that a refresh does not extend the 8 hours, and that all refusals have one text in tests/integration/src/cms-sign-in.test.ts (`req:content-management/fr-001#1`, `req:content-management/fr-002#1`) (tag)
-- [ ] T029 [P] [US2] Test "An administrator is invited, sets a password with a link and cannot use it twice" (`test:content-management/fr-003`), "An administrator is deactivated and sends a request with the old sign-in" (`test:content-management/fr-003-deactivated`), "A changed role is in force at the next action, and nobody can give more than they have" (`test:content-management/fr-005`), "The last active owner cannot be deactivated or lose the role" (`test:content-management/fr-006`), "Two owners deactivate each other at the same time" (`test:content-management/fr-006-concurrent`) and a link after 24 hours in tests/integration/src/cms-administrators.test.ts (`req:content-management/fr-003#1`, `req:content-management/fr-005#1`, `req:content-management/fr-006#1`) (tag)
-- [ ] T030 [P] [US2] Test "An action without its permission is refused in the interface and as a direct request" (`test:content-management/fr-004`), "Each start role can do exactly what the table says" (`test:content-management/sc-003`) against the CMS and the listener, and that no collection or endpoint lacks a permission, in tests/integration/src/cms-permissions.test.ts (`req:content-management/fr-004#1`, `req:content-management/sc-003#1`) (tag)
+- [X] T028 [P] [US2] Test "The operator creates the first administrator once, and nobody can register" (`test:content-management/fr-001`), "A signed-in player opens the CMS with the cookie of the platform" (`test:content-management/fr-001-player`), "An administrator signs in and is signed out after 8 hours" (`test:content-management/fr-002`), "The password is wrong 5 times in a row and right the sixth time" (`test:content-management/fr-002-lock`), that a refresh does not extend the 8 hours, and that all refusals have one text in tests/integration/src/cms-sign-in.test.ts (`req:content-management/fr-001#1`, `req:content-management/fr-002#1`) (tag)
+- [X] T029 [P] [US2] Test "An administrator is invited, sets a password with a link and cannot use it twice" (`test:content-management/fr-003`), "An administrator is deactivated and sends a request with the old sign-in" (`test:content-management/fr-003-deactivated`), "A changed role is in force at the next action, and nobody can give more than they have" (`test:content-management/fr-005`), "The last active owner cannot be deactivated or lose the role" (`test:content-management/fr-006`), "Two owners deactivate each other at the same time" (`test:content-management/fr-006-concurrent`) and a link after 24 hours in tests/integration/src/cms-administrators.test.ts (`req:content-management/fr-003#1`, `req:content-management/fr-005#1`, `req:content-management/fr-006#1`) (tag)
+- [X] T030 [P] [US2] Test "An action without its permission is refused in the interface and as a direct request" (`test:content-management/fr-004`), "Each start role can do exactly what the table says" (`test:content-management/sc-003`) against the CMS and the listener, and that no collection or endpoint lacks a permission, in tests/integration/src/cms-permissions.test.ts (`req:content-management/fr-004#1`, `req:content-management/sc-003#1`) (tag)
 
 ### Implementation for User Story 2
 
-- [ ] T031 [P] [US2] Create the first administrator with a command and refuse every registration in apps/cms/src/administrators/first-administrator.ts and apps/cms/package.json (`req:content-management/fr-001#1`) (tag)
-- [ ] T032 [P] [US2] Limit the sign-in, refuse a refresh, and give one text for every refusal in apps/cms/src/administrators/sign-in.ts (`req:content-management/fr-002#1`) (tag)
-- [ ] T033 [US2] Invite with a link, deactivate and reactivate in apps/cms/src/administrators/invitation.ts and apps/cms/src/administrators/administrators.ts (`req:content-management/fr-003#1`) (tag)
-- [ ] T034 [US2] Limit who can give which permission in apps/cms/src/administrators/roles.ts (`req:content-management/fr-005#1`) (tag)
-- [ ] T035 [US2] Protect the role Owner and the last owner with a lock in apps/cms/src/administrators/owners.ts (`req:content-management/fr-006#1`) (tag)
+- [X] T031 [P] [US2] Create the first administrator with a command and refuse every registration in apps/cms/src/administrators/first-administrator.ts and apps/cms/package.json (`req:content-management/fr-001#1`) (tag)
+- [X] T032 [P] [US2] Limit the sign-in, refuse a refresh, and give one text for every refusal in apps/cms/src/administrators/sign-in.ts (`req:content-management/fr-002#1`) (tag)
+- [X] T033 [US2] Invite with a link, deactivate and reactivate in apps/cms/src/administrators/invitation.ts and apps/cms/src/administrators/administrators.ts (`req:content-management/fr-003#1`) (tag)
+- [X] T034 [US2] Limit who can give which permission in apps/cms/src/administrators/roles.ts (`req:content-management/fr-005#1`) (tag)
+- [X] T035 [US2] Protect the role Owner and the last owner with a lock in apps/cms/src/administrators/owners.ts (`req:content-management/fr-006#1`) (tag)
 
 ## Phase 5: User Story 3 - Help a player (P1)
 
@@ -93,18 +93,18 @@ The other features need T003, T004, T007 and the module `administration` of user
 
 ### Tests for User Story 3
 
-- [ ] T036 [P] [US3] Test "Block, adjustment and cancelling work once, with a reason" (`test:content-management/fr-015`), "The same adjustment arrives twice at the same time" (`test:content-management/fr-015-twice`), "The cancelling of a tournament is not possible for the moment and is repeated with the same key" (`test:content-management/fr-015-unavailable`), a reason with 9, 10, 500 and 501 characters, a refusal by the owner and another request with the same key in tests/integration/src/admin-commands.test.ts (`req:content-management/fr-015#1`) (tag)
-- [ ] T037 [P] [US3] Test "A player is found by each exact value, without the email address if the right is missing" (`test:content-management/fr-016`), "Transactions and sessions appear 50 at a time, and a player without any gets an empty list" (`test:content-management/fr-017`), "An exchange lies at the border of a page with 50 transactions" (`test:content-management/fr-017-border`), a deleted player, filters, equal instants at the border of a page, and each right without the other in tests/integration/src/admin-queries.test.ts (`req:content-management/fr-016#1`, `req:content-management/fr-017#1`) (tag)
-- [ ] T038 [P] [US3] Test "A command names its target and effect and is confirmed without a mouse" (`test:content-management/fr-015-confirm`), a result that is not known, and axe for the views in tests/e2e/src/cms/players.spec.ts (`req:content-management/fr-015#1`)
+- [X] T036 [P] [US3] Test "Block, adjustment and cancelling work once, with a reason" (`test:content-management/fr-015`), "The same adjustment arrives twice at the same time" (`test:content-management/fr-015-twice`), "The cancelling of a tournament is not possible for the moment and is repeated with the same key" (`test:content-management/fr-015-unavailable`), a reason with 9, 10, 500 and 501 characters, a refusal by the owner and another request with the same key in tests/integration/src/admin-commands.test.ts (`req:content-management/fr-015#1`) (tag)
+- [X] T037 [P] [US3] Test "A player is found by each exact value, without the email address if the right is missing" (`test:content-management/fr-016`), "Transactions and sessions appear 50 at a time, and a player without any gets an empty list" (`test:content-management/fr-017`), "An exchange lies at the border of a page with 50 transactions" (`test:content-management/fr-017-border`), a deleted player, filters, equal instants at the border of a page, and each right without the other in tests/integration/src/admin-queries.test.ts (`req:content-management/fr-016#1`, `req:content-management/fr-017#1`) (tag)
+- [X] T038 [P] [US3] Test "A command names its target and effect and is confirmed without a mouse" (`test:content-management/fr-015-confirm`), a result that is not known, and axe for the views in tests/e2e/src/cms/players.spec.ts (`req:content-management/fr-015#1`)
 
 ### Implementation for User Story 3
 
-- [ ] T039 [US3] Define `AdminOperations`, record keys and answers, and carry out commands in apps/api/src/modules/administration/operations.ts and apps/api/src/modules/administration/commands.ts, with the functions of the owners in apps/api/src/main.ts (`req:content-management/fr-015#1`) (tag)
-- [ ] T040 [US3] Find a player and leave out what the permissions do not allow in apps/api/src/modules/administration/players.ts (`req:content-management/fr-016#1`) (tag)
-- [ ] T041 [US3] Answer with pages of transactions and sessions in apps/api/src/modules/administration/histories.ts (`req:content-management/fr-017#1`) (tag)
-- [ ] T042 [US3] Add the commands and queries to apps/api/src/modules/administration/routes.ts (`req:content-management/fr-015#1`, `req:content-management/fr-016#1`, `req:content-management/fr-017#1`)
-- [ ] T043 [US3] Build the view of players with search, histories and the dialog for commands in apps/cms/src/views/players.tsx, apps/cms/src/views/command-dialog.tsx and apps/cms/src/platform/endpoints.ts (`req:content-management/fr-015#1`, `req:content-management/fr-016#1`, `req:content-management/fr-017#1`)
-- [ ] T044 [US3] Build the cancelling of a tournament in apps/cms/src/views/tournaments.tsx (`req:content-management/fr-015#1`)
+- [X] T039 [US3] Define `AdminOperations`, record keys and answers, and carry out commands in apps/api/src/modules/administration/operations.ts and apps/api/src/modules/administration/commands.ts, with the functions of the owners in apps/api/src/main.ts (`req:content-management/fr-015#1`) (tag)
+- [X] T040 [US3] Find a player and leave out what the permissions do not allow in apps/api/src/modules/administration/players.ts (`req:content-management/fr-016#1`) (tag)
+- [X] T041 [US3] Answer with pages of transactions and sessions in apps/api/src/modules/administration/query-routes.ts (`req:content-management/fr-017#1`) (tag)
+- [X] T042 [US3] Add the commands and queries in apps/api/src/modules/administration/command-routes.ts and apps/api/src/modules/administration/query-routes.ts, and to apps/api/src/modules/administration/routes.ts (`req:content-management/fr-015#1`, `req:content-management/fr-016#1`, `req:content-management/fr-017#1`)
+- [X] T043 [US3] Build the view of players with search, histories and the dialog for commands in apps/cms/src/views/players.tsx, apps/cms/src/views/command-dialog.tsx and apps/cms/src/platform/endpoints.ts (`req:content-management/fr-015#1`, `req:content-management/fr-016#1`, `req:content-management/fr-017#1`)
+- [X] T044 [US3] Build the cancelling of a tournament in apps/cms/src/views/tournaments.tsx (`req:content-management/fr-015#1`)
 
 ## Phase 6: User Story 4 - Schedule a publication (P2)
 
@@ -112,12 +112,12 @@ The other features need T003, T004, T007 and the module `administration` of user
 
 ### Tests for User Story 4
 
-- [ ] T045 [P] [US4] Test "A scheduled publication and a withdrawal are in force within 60 seconds, a cancelled one never" (`test:content-management/fr-011`), "Version 5 is accepted before the scheduled version 4 is due" (`test:content-management/fr-011-outdated`), "A publication is scheduled for 18:00 and the CMS is off until 18:10" (`test:content-management/fr-011-late`), "The administrator of a schedule is deactivated before it is due" (`test:content-management/fr-011-rights`), "A scheduled publication was accepted and every answer is lost for 24 hours" (`test:content-management/fr-011-unknown`), a time in the past, and 24 hours without an answer in tests/integration/src/cms-schedule.test.ts (`req:content-management/fr-011#1`) (tag)
+- [X] T045 [P] [US4] Test "A scheduled publication and a withdrawal are in force within 60 seconds, a cancelled one never" (`test:content-management/fr-011`), "Version 5 is accepted before the scheduled version 4 is due" (`test:content-management/fr-011-outdated`), "A publication is scheduled for 18:00 and the CMS is off until 18:10" (`test:content-management/fr-011-late`), "The administrator of a schedule is deactivated before it is due" (`test:content-management/fr-011-rights`), "A scheduled publication was accepted and every answer is lost for 24 hours" (`test:content-management/fr-011-unknown`), a time in the past, and 24 hours without an answer in tests/integration/src/cms-schedule.test.ts (`req:content-management/fr-011#1`) (tag)
 
 ### Implementation for User Story 4
 
-- [ ] T046 [US4] Schedule, cancel, check rights and versions when due, and check a failed publication against what is in force in apps/cms/src/publications/schedule.ts and apps/cms/src/publications/deliver.ts (depends on T024) (`req:content-management/fr-011#1`) (tag)
-- [ ] T047 [US4] Enter and show times in UTC in apps/cms/src/publications/schedule-form.tsx (`req:content-management/fr-011#1`)
+- [X] T046 [US4] Schedule, cancel, check rights and versions when due, and check a failed publication against what is in force in apps/cms/src/publications/schedule.ts and apps/cms/src/publications/deliver.ts (depends on T024) (`req:content-management/fr-011#1`) (tag)
+- [X] T047 [US4] Enter and show times in UTC in apps/cms/src/publications/schedule-form.tsx (`req:content-management/fr-011#1`)
 
 ## Phase 7: User Story 5 - Stop a part of the arcade (P2)
 
@@ -125,12 +125,12 @@ The other features need T003, T004, T007 and the module `administration` of user
 
 ### Tests for User Story 5
 
-- [ ] T048 [P] [US5] Test "Each part that is off refuses new actions within 5 seconds" (`test:content-management/fr-018`), "Paid sessions are switched off while one is running" (`test:content-management/fr-018-running`), a restart of the API, and the refused action of each part that exists in tests/integration/src/switches.test.ts (`req:content-management/fr-018#1`) (tag)
+- [X] T048 [P] [US5] Test "Each part that is off refuses new actions within 5 seconds" (`test:content-management/fr-018`), "Paid sessions are switched off while one is running" (`test:content-management/fr-018-running`), a restart of the API, and the refused action of each part that exists in tests/integration/src/switches.test.ts (`req:content-management/fr-018#1`) (tag)
 
 ### Implementation for User Story 5
 
-- [ ] T049 [US5] Write `requirePartOpen` and the change of a part in apps/api/src/modules/administration/switches.ts, with its routes in apps/api/src/modules/administration/routes.ts (`req:content-management/fr-018#1`) (tag)
-- [ ] T050 [US5] Build the view of the switches in apps/cms/src/views/switches.tsx (`req:content-management/fr-018#1`)
+- [X] T049 [US5] Write `requirePartOpen` and the change of a part in apps/api/src/modules/administration/switches.ts, with its routes in apps/api/src/modules/administration/routes.ts (`req:content-management/fr-018#1`) (tag)
+- [X] T050 [US5] Build the view of the switches in apps/cms/src/views/switches.tsx (`req:content-management/fr-018#1`)
 
 ## Phase 8: User Story 6 - Find out who did what (P2)
 
@@ -138,14 +138,14 @@ The other features need T003, T004, T007 and the module `administration` of user
 
 ### Tests for User Story 6
 
-- [ ] T051 [P] [US6] Test "Each kind of action is in the audit and can be filtered" (`test:content-management/fr-020`), "The transaction of an adjustment fails after the ledger was written" (`test:content-management/fr-020-together`), "Version 3 arrives after version 4 was accepted and is refused" (`test:content-management/fr-020-outdated`), that no entry has an email address of a player, a link or a proof, and that the database refuses changes and early deletions in tests/integration/src/admin-audit.test.ts (`req:content-management/fr-020#1`) (tag)
-- [ ] T052 [P] [US6] Test "An account with a block and an adjustment is deleted" (`test:content-management/fr-021`), "The deletion of an account fails after the reasons were erased" (`test:content-management/fr-021-failed`), an adjustment at the same time, and that the entries of the CMS have no reason about a player in tests/integration/src/admin-audit-deletion.test.ts (`req:content-management/fr-021#1`) (tag)
+- [X] T051 [P] [US6] Test "Each kind of action is in the audit and can be filtered" (`test:content-management/fr-020`), "The transaction of an adjustment fails after the ledger was written" (`test:content-management/fr-020-together`), "Version 3 arrives after version 4 was accepted and is refused" (`test:content-management/fr-020-outdated`), that no entry has an email address of a player, a link or a proof, and that the database refuses changes and early deletions in tests/integration/src/admin-audit.test.ts (`req:content-management/fr-020#1`) (tag)
+- [X] T052 [P] [US6] Test "An account with a block and an adjustment is deleted" (`test:content-management/fr-021`), "The deletion of an account fails after the reasons were erased" (`test:content-management/fr-021-failed`), an adjustment at the same time, and that the entries of the CMS have no reason about a player in tests/integration/src/admin-audit-deletion.test.ts (`req:content-management/fr-021#1`) (tag)
 
 ### Implementation for User Story 6
 
-- [ ] T053 [US6] Answer filtered pages of the audit, and remove entries after 730 days and keys after 30 days, in apps/api/src/modules/administration/audit.ts, apps/api/src/modules/administration/retention.ts and apps/api/src/modules/administration/routes.ts (`req:content-management/fr-020#1`) (tag)
-- [ ] T054 [US6] Erase the reasons in the entries of a deleted account as `AccountParticipant` in apps/api/src/modules/administration/account-participant.ts, and pass it to 003 in apps/api/src/main.ts (`req:content-management/fr-021#1`) (tag)
-- [ ] T055 [US6] Build the page with one tab for each audit, and remove old entries of the CMS, in apps/cms/src/views/audit.tsx and apps/cms/src/audit/retention.ts (`req:content-management/fr-020#1`)
+- [X] T053 [US6] Answer filtered pages of the audit, and remove entries after 730 days and keys after 30 days, in apps/api/src/modules/administration/audit.ts, apps/api/src/modules/administration/retention.ts and apps/api/src/modules/administration/routes.ts (`req:content-management/fr-020#1`) (tag)
+- [X] T054 [US6] Erase the reasons in the entries of a deleted account as `AccountParticipant` in apps/api/src/modules/administration/account-participant.ts, and pass it to 003 in apps/api/src/main.ts (`req:content-management/fr-021#1`) (tag)
+- [X] T055 [US6] Build the page with one tab for each audit, and remove old entries of the CMS, in apps/cms/src/views/audit.tsx and apps/cms/src/audit/retention.ts (`req:content-management/fr-020#1`)
 
 ## Phase 9: Polish
 
@@ -177,13 +177,35 @@ Phases 1 to 4: one kind, the settings, can be published safely, by administrator
 
 ## Tags that are still to be set
 
-The check of permissions for FR-004 exists. `impl:content-management/fr-004` belongs above `requires` in apps/cms/src/administrators/permissions.ts as soon as
-T030 has added `test:content-management/fr-004`.
+The mechanism of these requirements exists, and so do their tests, with stand-ins for what belongs to other features. They stay in the list of [spec.md](spec.md) and have no
+tags until the last part of them is connected in apps/api/src/main.ts. The pull request that connects it sets the tags and removes the requirement from the list.
 
-The mechanism of FR-012 exists, but only for the global settings. Its tags follow with the last kind of its list:
+| Requirement | Missing |
+|---|---|
+| FR-012 | The kinds of 011 to 015, 021, 024 and 026, each added by its feature. The kind `item` of 015 is accepted by the platform and has no form yet. Until then, `definitions:apply` publishes items |
+| FR-015 | `cancelTournament` of 021 |
+| FR-016 | `levelOf` of 011 |
+| FR-017 | `sessionsForAdmin` of 007 |
+| FR-018 | The use of `requirePartOpen` by paid sessions (007), the exchange (010) and tournament entries (021). The registration and the shop use it |
+| SC-002 | An arcade with paid sessions (007), and T058 |
 
 | Tag | Place |
 |---|---|
 | `impl:content-management/fr-012` | `createTakeOverEndpoint` in apps/cms/src/documents/take-over.ts |
 | `test:content-management/fr-012` | "of $slug can be taken over, edited and published" in tests/integration/src/cms-kinds.test.ts |
 | `test:content-management/fr-012-shipped` | "keep the picture of a shipped item until another one is chosen" in tests/integration/src/cms-kinds.test.ts |
+| `impl:content-management/fr-015` | `addCommandRoutes` in apps/api/src/modules/administration/command-routes.ts |
+| `test:content-management/fr-015` | "work once, with a reason" in tests/integration/src/admin-commands.test.ts |
+| `test:content-management/fr-015-twice` | "have one effect if the same command arrives twice at the same time" in tests/integration/src/admin-commands.test.ts |
+| `test:content-management/fr-015-unavailable` | "leave no trace if they are not possible for the moment, …" in tests/integration/src/admin-commands.test.ts |
+| `test:content-management/fr-015-confirm` | "A command names its target and effect and is confirmed without a mouse" in tests/e2e/src/cms/players.spec.ts |
+| `impl:content-management/fr-016` | `findPlayer` in apps/api/src/modules/administration/players.ts |
+| `test:content-management/fr-016` | "is found by each exact value, …" in tests/integration/src/admin-queries.test.ts |
+| `impl:content-management/fr-017` | `addHistoryRoutes` in apps/api/src/modules/administration/query-routes.ts |
+| `test:content-management/fr-017` | "appear 50 at a time, and a player without any gets an empty list" in tests/integration/src/admin-queries.test.ts |
+| `test:content-management/fr-017-border` | "have both movements of an exchange at the border of a page" in tests/integration/src/admin-queries.test.ts |
+| `impl:content-management/fr-018` | `requirePartOpen` in apps/api/src/modules/administration/switches.ts |
+| `test:content-management/fr-018` | "%s refuses new actions as soon as it is off, without a charge" in tests/integration/src/switches.test.ts |
+| `test:content-management/fr-018-running` | "lets a paid session that began before end with its payout" in tests/integration/src/switches.test.ts |
+
+The page for tournaments asks for the identifier. 021 can show the name, as soon as its definitions are there.

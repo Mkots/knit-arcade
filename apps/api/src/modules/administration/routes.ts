@@ -6,19 +6,19 @@ import {
   MAX_PUBLICATION_BYTES,
   type Permission,
   previewRequestSchema,
-  type ProofClaims,
   publicationRequestSchema,
   type Reason,
 } from "@knit-arcade/contracts";
 import type { Database } from "@knit-arcade/database";
-import { type Context, Hono } from "hono";
+import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
 import type { Logger } from "pino";
 import { z } from "zod";
 
 import { failure } from "../../failure.ts";
-import { type Actor, writeAuditEntry } from "./audit.ts";
+import { writeAuditEntry } from "./audit.ts";
+import { addCommandRoutes } from "./command-routes.ts";
 import {
   createPreview,
   type DefinitionKind,
@@ -26,7 +26,17 @@ import {
   publishDefinition,
   readDefinitions,
 } from "./definitions.ts";
+import type { AdminOperations } from "./operations.ts";
 import { checkProof, isProofOf, type ProofKeys } from "./proof.ts";
+import { addQueryRoutes } from "./query-routes.ts";
+import {
+  type AdministrationEnvironment,
+  hasPermission,
+  idSchema,
+  readActor,
+  readJson,
+  type RequestContext,
+} from "./request.ts";
 
 export interface AdministrationOptions {
   readonly database: Database;
@@ -35,14 +45,10 @@ export interface AdministrationOptions {
   readonly proofKeys: ProofKeys;
   /** The kinds of all modules. */
   readonly kinds: readonly DefinitionKind[];
+  /** The functions of the modules whose data administrators read and change. */
+  readonly operations: AdminOperations;
 }
 
-interface AdministrationEnvironment {
-  Variables: { requestId: string; claims: ProofClaims };
-}
-type RequestContext = Context<AdministrationEnvironment>;
-
-const idSchema = z.uuid().transform((id) => id.toLowerCase());
 const versionSchema = z
   .string()
   .regex(/^[1-9]\d*$/)
@@ -61,6 +67,8 @@ export function createAdministrationRoutes(
   for (const path of ["definitions", "content"] as const) {
     addDefinitionRoutes(routes, path, options);
   }
+  addQueryRoutes(routes, options);
+  addCommandRoutes(routes, options);
   return routes;
 }
 
@@ -210,36 +218,11 @@ function closeUnread(context: RequestContext): void {
   context.header("connection", "close");
 }
 
-function hasPermission(context: RequestContext, permission: Permission): boolean {
-  return context.get("claims").permissions.includes(permission);
-}
-
-function readActor(context: RequestContext): Actor {
-  const { sub, name } = context.get("claims");
-  return { administratorId: sub, name };
-}
-
 async function readBody<Schema extends z.ZodType>(
   context: RequestContext,
   schema: Schema,
 ): Promise<z.output<Schema> | undefined> {
-  const text = await context.req.text();
-  // PostgreSQL cannot store this character. An escaped backslash before it makes it a normal text.
-  if (text.replaceAll(String.raw`\\`, "").includes(String.raw`\u0000`)) return undefined;
-  const parsed = z
-    .string()
-    .transform((value, issues) => {
-      try {
-        const json: unknown = JSON.parse(value);
-        return json;
-      } catch {
-        issues.addIssue({ code: "custom", message: "Must be JSON" });
-        return z.NEVER;
-      }
-    })
-    .pipe(schema)
-    .safeParse(text);
-  return parsed.data;
+  return schema.safeParse(readJson(await context.req.text())).data;
 }
 
 async function recordForbidden(
