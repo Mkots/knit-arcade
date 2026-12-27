@@ -31,14 +31,14 @@ description: "Tasks of seasons"
 
 **Stage A** is phases 1 and 2 and the user stories 1, 3, 4 and 5: T001 to T009 and T025 to T047. It needs neither 011-progression nor 021-tournaments, and both can start with it. It is built.
 
-**Stage B** is user story 2: T010 to T024. T010 to T021 only use the interfaces of this feature. T022 puts it together and waits for 007, 011, 016 and 021. T023 also waits for 009, 012, 014 and 015.
+**Stage B** is user story 2: T010 to T024. T010 to T021 only use the interfaces of this feature. T022 puts it together with 007, 011, 016 and 021, and T023 also has 009, 012, 014 and 015. It is built as well.
 
-Stage A can be released before stage B, but not over the end of a month: without the closing, every multiplier stays at 1000 and no season gets a result. A closing that comes later makes up for it. T023 also has the main test of FR-003, because it needs real sessions.
+A platform that ran with stage A over the end of a month closes the seasons that have ended after its first start with stage B. T023 also has the main test of FR-003, because it needs real sessions.
 
 ## Phase 1: Setup
 
 - [x] T001 [P] Add the Zod schemas of contracts/http-api.md and contracts/season-definition.md in packages/contracts/src/season.ts and export them in packages/contracts/src/index.ts
-- [x] T002 [P] Create `season`, `season_definition` and `season_result` with its trigger as in data-model.md in packages/database/src/migrations/<next>-seasons.ts, list it in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts (`req:seasons/fr-010#1` (tag)). The tag is still to be set above `protectResults` with T013, which has both tests
+- [x] T002 [P] Create `season`, `season_definition` and `season_result` with its trigger as in data-model.md in packages/database/src/migrations/<next>-seasons.ts, list it in packages/database/src/migrate.ts, and generate packages/database/src/generated/types.ts (`req:seasons/fr-010#1` (tag)).
 
 ## Phase 2: Foundational
 
@@ -57,8 +57,8 @@ The calendar. Everything that has a season needs it.
 
 **Independent Test**: set the clock to both sides of a boundary and compare all data.
 
-- [x] T007 [US1] Test "Backend stopped on 30 January and started on 2 February" as `test:seasons/fr-003-stopped` in tests/integration/src/season-start.test.ts (`req:seasons/fr-003#1`). The tag is still to be set above the first test of the file with T023, which has the main test
-- [x] T008 [US1] Add missing seasons, and change nothing else, with `ensureSeasons` in apps/api/src/modules/seasons/ensure-seasons.ts (`req:seasons/fr-003#1` (tag), `req:seasons/fr-004#1` (tag)). Both tags are still to be set above `ensureSeasons` with T023
+- [x] T007 [US1] Test "Backend stopped on 30 January and started on 2 February" as `test:seasons/fr-003-stopped` in tests/integration/src/season-start.test.ts (`req:seasons/fr-003#1`)
+- [x] T008 [US1] Add missing seasons, and change nothing else, with `ensureSeasons` in apps/api/src/modules/seasons/ensure-seasons.ts (`req:seasons/fr-003#1` (tag), `req:seasons/fr-004#1` (tag)).
 - [x] T009 [US1] Call `ensureSeasons` before the server listens in apps/api/src/main.ts (`req:seasons/fr-003#1`)
 
 ## Phase 4: User Story 2 - Get the result that was earned (Priority: P1)
@@ -67,21 +67,21 @@ The calendar. Everything that has a season needs it.
 
 **Independent Test**: end a month with one open condition after the other and complete them.
 
-- [ ] T010 [US2] Test "Season waits for a session, a tournament and a consequence, one after the other" as `test:seasons/fr-005`, "Closing starts by itself within a minute" as `test:seasons/fr-006`, "Backend stopped from 20 January to 3 March" as `test:seasons/fr-006-order` in tests/integration/src/season-closing.test.ts (`req:seasons/fr-005#1` (tag), `req:seasons/fr-006#1` (tag))
-- [ ] T011 [US2] Test "Each player with XP has level, XP and a place of their own" as `test:seasons/fr-007`, "Two players with 500 XP reached one second apart" as `test:seasons/fr-007-equal`, "Blocked player has a result without a place, and the next one moves up" as `test:seasons/fr-008` in tests/integration/src/season-closing.test.ts (`req:seasons/fr-007#1` (tag), `req:seasons/fr-008#1` (tag))
-- [ ] T012 [US2] Test "Results, multipliers and announcement take effect together" as `test:seasons/fr-009`, "Two closings of January at the same time" as `test:seasons/fr-009-parallel`, "Season in which nobody got XP" as `test:seasons/fr-009-empty` in tests/integration/src/season-closing.test.ts (`req:seasons/fr-009#1` (tag))
-- [ ] T013 [US2] Test "Change of a final result is refused, and the season is reported as finalized" as `test:seasons/fr-010`, "Account on place 2 of 3 deleted after the finalization" as `test:seasons/fr-010-deletion` in tests/integration/src/season-closing.test.ts (`req:seasons/fr-010#1` (tag))
-- [ ] T014 [P] [US2] Test "Consequence of January that fails for 61 minutes" as `test:seasons/fr-014` in tests/integration/src/season-alarm.test.ts (`req:seasons/fr-014#1` (tag))
-- [ ] T015 [P] [US2] Test "Export has all results, and deletion removes them" as `test:seasons/fr-020`, "Account deleted while January is being closed" as `test:seasons/fr-020-race` in tests/integration/src/season-account.test.ts. Two connections (`req:seasons/fr-020#1` (tag))
-- [ ] T016 [P] [US2] Test "Season is finalized 20 minutes after its end at the latest" as `test:seasons/sc-001`, "Season with 10 000 players is finalized within 60 seconds" as `test:seasons/sc-002`, "Closing stopped after each step leads to the same results" as `test:seasons/sc-003` in tests/integration/src/season-closing-limits.test.ts. A clock of the test for the first one, 10 000 rows for the second one, an error after each step for the third one (`req:seasons/sc-001#1` (tag), `req:seasons/sc-002#1` (tag), `req:seasons/sc-003#1` (tag))
-- [ ] T017 [US2] Define `ClosingCondition`, `SeasonStandings` and `SeasonOrder` in apps/api/src/modules/seasons/conditions.ts (`req:seasons/fr-005#1`, `req:seasons/fr-007#1`)
-- [ ] T018 [P] [US2] Implement the transaction of plan.md#closing in apps/api/src/modules/seasons/close-season.ts (`req:seasons/fr-007#1` (tag), `req:seasons/fr-008#1` (tag), `req:seasons/fr-009#1` (tag))
-- [ ] T019 [P] [US2] Decide about the alarm, log it and report it in apps/api/src/modules/seasons/alarm.ts (`req:seasons/fr-014#1` (tag))
-- [ ] T020 [P] [US2] Implement the `AccountParticipant` with the shared lock in apps/api/src/modules/seasons/account.ts (`req:seasons/fr-020#1` (tag))
-- [ ] T021 [US2] Implement the passes with the order of the conditions and of the seasons in apps/api/src/modules/seasons/closing-loop.ts (`req:seasons/fr-005#1` (tag), `req:seasons/fr-006#1` (tag)). The passes also call `ensureSeasons`, which until then only runs at the start of the backend and before a definition
-- [ ] T022 [US2] Pass conditions, standings, order and the participant of the account in apps/api/src/app.ts, and start and stop the loop in apps/api/src/main.ts (depends on T009) (`req:seasons/fr-005#1`, `req:seasons/fr-006#1`, `req:seasons/fr-020#1`)
-- [ ] T023 [US2] Test "Player starts and settles a session in February while January is open" as `test:seasons/fr-003`, "Change of the season resets level, XP and place and nothing else" as `test:seasons/fr-004`, "Charge at 23:59:59.900 that is stored at 00:00:00.200" as `test:seasons/fr-005-charge`, "Achievement of January that is noticed at 00:05 on 1 February" as `test:seasons/fr-005-chain` in tests/integration/src/season-composed.test.ts. With the real modules. The second one compares every table of the schema before and after the boundary (`req:seasons/fr-003#1` (tag), `req:seasons/fr-004#1` (tag), `req:seasons/fr-005#1`)
-- [ ] T024 [US2] Say how to find and repair the cause of each condition in docs/infrastructure/deployment.md (`req:seasons/fr-014#1`)
+- [x] T010 [US2] Test "Season waits for a session, a tournament and a consequence, one after the other" as `test:seasons/fr-005`, "Closing starts by itself within a minute" as `test:seasons/fr-006`, "Backend stopped from 20 January to 3 March" as `test:seasons/fr-006-order` in tests/integration/src/season-closing.test.ts (`req:seasons/fr-005#1` (tag), `req:seasons/fr-006#1` (tag))
+- [x] T011 [US2] Test "Each player with XP has level, XP and a place of their own" as `test:seasons/fr-007`, "Two players with 500 XP reached one second apart" as `test:seasons/fr-007-equal`, "Blocked player has a result without a place, and the next one moves up" as `test:seasons/fr-008` in tests/integration/src/season-closing.test.ts (`req:seasons/fr-007#1` (tag), `req:seasons/fr-008#1` (tag))
+- [x] T012 [US2] Test "Results, multipliers and announcement take effect together" as `test:seasons/fr-009`, "Two closings of January at the same time" as `test:seasons/fr-009-parallel`, "Season in which nobody got XP" as `test:seasons/fr-009-empty` in tests/integration/src/season-closing.test.ts (`req:seasons/fr-009#1` (tag))
+- [x] T013 [US2] Test "Change of a final result is refused, and the season is reported as finalized" as `test:seasons/fr-010`, "Account on place 2 of 3 deleted after the finalization" as `test:seasons/fr-010-deletion` in tests/integration/src/season-closing.test.ts (`req:seasons/fr-010#1` (tag))
+- [x] T014 [P] [US2] Test "Consequence of January that fails for 61 minutes" as `test:seasons/fr-014` in tests/integration/src/season-alarm.test.ts (`req:seasons/fr-014#1` (tag))
+- [x] T015 [P] [US2] Test "Export has all results, and deletion removes them" as `test:seasons/fr-020`, "Account deleted while January is being closed" as `test:seasons/fr-020-race` in tests/integration/src/season-account.test.ts. Two connections (`req:seasons/fr-020#1` (tag))
+- [x] T016 [P] [US2] Test "Season is finalized 20 minutes after its end at the latest" as `test:seasons/sc-001`, "Season with 10 000 players is finalized within 60 seconds" as `test:seasons/sc-002`, "Closing stopped after each step leads to the same results" as `test:seasons/sc-003` in tests/integration/src/season-closing-limits.test.ts. A clock of the test for the first one, 10 000 rows for the second one, an error after each step for the third one (`req:seasons/sc-001#1` (tag), `req:seasons/sc-002#1` (tag), `req:seasons/sc-003#1` (tag))
+- [x] T017 [US2] Define `ClosingCondition`, `SeasonStandings` and `SeasonOrder` in apps/api/src/modules/seasons/conditions.ts (`req:seasons/fr-005#1`, `req:seasons/fr-007#1`)
+- [x] T018 [P] [US2] Implement the transaction of plan.md#closing in apps/api/src/modules/seasons/close-season.ts (`req:seasons/fr-007#1` (tag), `req:seasons/fr-008#1` (tag), `req:seasons/fr-009#1` (tag))
+- [x] T019 [P] [US2] Decide about the alarm, log it and report it in apps/api/src/modules/seasons/alarm.ts (`req:seasons/fr-014#1` (tag))
+- [x] T020 [P] [US2] Implement the `AccountParticipant` with the shared lock in apps/api/src/modules/seasons/account.ts (`req:seasons/fr-020#1` (tag))
+- [x] T021 [US2] Implement the passes with the order of the conditions and of the seasons in apps/api/src/modules/seasons/closing-loop.ts (`req:seasons/fr-005#1` (tag), `req:seasons/fr-006#1` (tag)). The passes also call `ensureSeasons`, which until then only runs at the start of the backend and before a definition
+- [x] T022 [US2] Pass conditions, standings and order, and start and stop the loop, in apps/api/src/main.ts, and the participant of the account in apps/api/src/account-participants.ts (depends on T009). tests/integration/src/season-process.test.ts starts the process (`req:seasons/fr-005#1`, `req:seasons/fr-006#1`, `req:seasons/fr-020#1`)
+- [x] T023 [US2] Test "Player starts and settles a session in February while January is open" as `test:seasons/fr-003`, "Change of the season resets level, XP and place and nothing else" as `test:seasons/fr-004`, "Charge at 23:59:59.900 that is stored at 00:00:00.200" as `test:seasons/fr-005-charge`, "Achievement of January that is noticed at 00:05 on 1 February" as `test:seasons/fr-005-chain` in tests/integration/src/season-composed.test.ts. With the real modules. The second one compares every table of the schema before and after the boundary (`req:seasons/fr-003#1` (tag), `req:seasons/fr-004#1` (tag), `req:seasons/fr-005#1`)
+- [x] T024 [US2] Say how to find and repair the cause of each condition in docs/infrastructure/deployment.md (`req:seasons/fr-014#1`)
 
 **Checkpoint**: a month can end without a person.
 

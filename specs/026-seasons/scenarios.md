@@ -2,7 +2,7 @@
 
 **Feature**: [spec.md](./spec.md) | **Created**: 2026-12-27
 
-Every outcome that matters, and the test that shows it. No test exists yet. Nobody reviewed the lines.
+Every outcome that matters, and the test that shows it. Every test exists. Nobody reviewed the lines.
 
 | Scenario | Kind | Applies | Requirement | Contract | Tests | Projects | Reviewed |
 |---|---|---|---|---|---|---|---|

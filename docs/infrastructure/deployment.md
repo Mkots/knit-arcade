@@ -149,7 +149,23 @@ It is removed with all other errors after 90 days.
 | `… of knit-arcade-…` is missing for `cms` | `pnpm infra:bootstrap` was not run since the CMS was added |
 | The CMS answers 503 at `/health/ready` | The database does not answer |
 | The Game Server answers 503 at `/health/ready` | No module of a game runs. Its log says why each worker failed |
+| `The season … waits for …` in the error tracking | See [A season is not closed](#a-season-is-not-closed) |
 | `The latest backup failed` | See [recovery](recovery.md#a-backup-failed) |
+
+### A season is not closed
+
+The API closes a month by itself, normally at most 20 minutes after its end. On the first of a month, its log then has `season finalized`. If a season is still open an hour after its end, the
+log has `season close overdue`, the error tracking an alarm, and both again every hour until it is closed. The field `waitingFor` says why it waits. Nobody can force a closing, because XP that a player earned would be lost.
+Remove the cause, and the next pass within 30 seconds goes on. Until then players only miss their place in the final ranking and a part of their stitches, which they get afterwards.
+
+| `waitingFor` | Where to look | What helps |
+|---|---|---|
+| `sessions` | A paid session of the month is open. It should be settled or refunded 15 minutes after its charge. Look for `a refund failed` and `work on the sessions waits` in the log of the API. Its `sessionId` leads to the player in the CMS | Remove the error that the log names, with a release if it is in the code. The refund is repeated every 10 seconds |
+| `tournaments` | A tournament that ended in the month is not final. Look for `tournament close failed` and `tournament close overdue`, which have its `tournamentId` | Remove the error that the log names. An administrator can also cancel the tournament in the CMS, and everybody gets the entry back |
+| `events` | A consumer cannot process an event. Look for `a delivery failed` and `a delivery failed too often`, which name `consumer`, `event` and `eventId`. `open deliveries` has their number every minute | Release a correction of this consumer. The delivery is repeated every 30 seconds and has its effect once. Never remove the delivery by hand |
+| `closing` | The closing itself failed. `season close failed` has the reason. `lock timeout` means that something kept a lock for more than 5 seconds, which should end by itself | If it stays, look for a transaction that hangs, and restart the API. Release a correction for every other error |
+
+After a stop for more than a month the seasons are closed one after the other, the oldest first. A later one that waits for an earlier one has no alarm of its own.
 
 ## Add a game
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-001, 002, 003, 004, 007, 008, 009, 010, 012, 013, 014, 015, 016, 017, 018, 019, 020, 021, 023, 025 and 027 are built. An entry **in progress** names in its specification what is missing. One that is **designed** has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
+001, 002, 003, 004, 007, 008, 009, 010, 012, 013, 014, 015, 016, 017, 018, 019, 020, 021, 023, 025, 026 and 027 are built. An entry **in progress** names in its specification what is missing. One that is **designed** has a specification, a plan and tasks, and no code. The number is a name and no order. The order of the work, with
 everything that blocks it, is in the [implementation graph](design/implementation-graph.md).
 
 | Feature | Subject | Builds on | State |
@@ -30,7 +30,7 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [023-content-management](../specs/023-content-management/spec.md) | Payload CMS, roles, audit, commands | 001 | built |
 | [024-lobby-content](../specs/024-lobby-content/spec.md) | Lobby, banners, targeting, pages, search engines | 005, 023, 025 | in implementation |
 | [025-app-shell](../specs/025-app-shell/spec.md) | Design system, navigation, themes, localization | 001 | built |
-| [026-seasons](../specs/026-seasons/spec.md) | Monthly seasons and their closing | 007, 011, 016, 021 for the closing | in progress |
+| [026-seasons](../specs/026-seasons/spec.md) | Monthly seasons and their closing | 007, 011, 016, 021 for the closing | built |
 | [027-fast-verification](../specs/027-fast-verification/spec.md) | Complete verification of a pull request in 3 minutes | 001, 002 | built |
 | [028-platform-quality](../specs/028-platform-quality/spec.md) | Capacity, budgets for pages, simulation of the economy, layers of tests | all | designed |
 

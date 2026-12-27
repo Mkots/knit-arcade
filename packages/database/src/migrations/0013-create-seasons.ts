@@ -41,6 +41,7 @@ export async function up(database: Kysely<unknown>): Promise<void> {
 }
 
 /** Results only appear before the finalization, and afterwards they can only disappear with their account. */
+// [impl:seasons/fr-010#1]
 async function protectResults(database: Kysely<unknown>): Promise<void> {
   await sql`
     create function platform.refuse_change_of_season_result() returns trigger
