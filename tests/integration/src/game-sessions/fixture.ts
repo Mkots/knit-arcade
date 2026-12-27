@@ -3,7 +3,11 @@ import { once } from "node:events";
 
 import { serve } from "@hono/node-server";
 import { requirePartOpen } from "@knit-arcade/api/administration";
-import { createGameSessions, type GameSessionsOptions } from "@knit-arcade/api/game-sessions";
+import {
+  createGameSessions,
+  type GameSessionsOptions,
+  type SettlementParticipant,
+} from "@knit-arcade/api/game-sessions";
 import { createInternalApp } from "@knit-arcade/api/internal-server";
 import {
   gameSessionSchema,
@@ -16,7 +20,7 @@ import { z } from "zod";
 
 import { readCode } from "../identity/start-identity.ts";
 import { noOperations } from "../platform-stand-ins.ts";
-import { startWallet } from "../wallet/fixture.ts";
+import { type Neighbours, startWallet } from "../wallet/fixture.ts";
 import { createCatalog, GAME_ID } from "./catalog.ts";
 import {
   createParticipants,
@@ -37,11 +41,16 @@ interface Answer {
   readonly body: unknown;
 }
 
+interface SessionSettings {
+  /** A real participant that takes the place of all stand-ins. */
+  readonly createParticipant?: (neighbours: Neighbours) => SettlementParticipant;
+}
+
 /**
  * The platform with paid sessions: real accounts, wallet, catalog and events, and stand-ins for the features that take part in a
  * start or a settlement.
  */
-export async function startSessions() {
+export async function startSessions({ createParticipant }: SessionSettings = {}) {
   await using stack = new AsyncDisposableStack();
   const granting = createParticipants(() => platform.wallet);
   const { privateKey, publicKey } = createTicketKeys();
@@ -56,7 +65,8 @@ export async function startSessions() {
         ...parts,
         catalog: games.catalog,
         guard,
-        participants: granting.participants,
+        participants:
+          createParticipant === undefined ? granting.participants : [createParticipant(parts)],
         requirePartOpen,
         publish: parts.outbox.publish,
         wake: parts.outbox.wake,

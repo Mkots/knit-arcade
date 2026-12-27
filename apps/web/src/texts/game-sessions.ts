@@ -12,7 +12,6 @@ export const worthTexts = {
     payout: "Won",
     returned: "Given back",
     stitches: "Stitches",
-    xp: "Experience",
     provisional: "The last season is still being counted, so more stitches can follow.",
     loyalty: "Look at your stitches",
     refund: (amount: string) => `Your ${amount} came back.`,

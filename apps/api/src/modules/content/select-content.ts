@@ -16,6 +16,7 @@ export type LobbyVisitor =
   /** Without a level, nobody could read it. */
   | { readonly kind: "player"; readonly level: number | undefined };
 
+// [impl:lobby-content/fr-002#1]
 /** The entries for a visitor at an instant, in the order in which they are shown. */
 export function selectContent<Candidate extends Entry>(
   entries: readonly Candidate[],

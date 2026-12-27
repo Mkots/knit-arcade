@@ -25,6 +25,8 @@ export const Route = createFileRoute("/rewards")({
   component: Page,
 });
 
+const LINK = "inline-flex min-h-11 items-center underline";
+
 /** Each section loads and fails alone. Quests and achievements add theirs after the calendar. */
 function Page(): ReactElement {
   const names = useTexts(destinationTexts);
@@ -40,6 +42,11 @@ function Page(): ReactElement {
         <>
           <BoosterStatus initial={rewards.boosters} />
           <CalendarSection initial={rewards.calendar} />
+          <p>
+            <Link to="/progress" className={LINK}>
+              {texts.progress}
+            </Link>
+          </p>
         </>
       )}
     </div>
@@ -49,16 +56,15 @@ function Page(): ReactElement {
 function GuestPart(): ReactElement {
   const texts = useTexts(rewardsTexts);
   const { url, width, height } = DEFAULT_PICTURE;
-  const className = "inline-flex min-h-11 items-center underline";
   return (
     <>
       <img src={url} width={width} height={height} alt="" className="rounded-patch h-auto w-full" />
       <p className="max-w-[70ch]">{texts.guest}</p>
       <p className="flex flex-wrap gap-x-6">
-        <Link to="/sign-in" search={{ to: "/rewards" }} className={className}>
+        <Link to="/sign-in" search={{ to: "/rewards" }} className={LINK}>
           {texts.signIn}
         </Link>
-        <Link to="/register" search={{ to: "/rewards" }} className={className}>
+        <Link to="/register" search={{ to: "/rewards" }} className={LINK}>
           {texts.register}
         </Link>
       </p>

@@ -14,6 +14,7 @@ export {
   BOOSTER_PERMILLE,
   type Bundle,
   nextBooster,
+  PLAIN_PERMILLE,
   priceOfDay,
   rewardOfDay,
   type RewardSource,

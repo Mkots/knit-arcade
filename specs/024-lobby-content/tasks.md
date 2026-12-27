@@ -5,8 +5,7 @@
 **Tests**: Every requirement whose `Needs:` line lists `test` has a test task. A case is quoted by its name from [scenarios.md](scenarios.md).
 
 **State**: in implementation. The Platform API and the web application are built with stand-ins, and an open task says what it waits for. The stand-ins are in
-`apps/api/src/definition-modules.ts`: `openTournaments` (021) knows no tournament, and `readLevel` (011) answers 1. In
-the web application, `guestSources` in `load-lobby.server.ts` asks for tournaments on pages for tests only.
+`apps/api/src/definition-modules.ts`: `openTournaments` (021) knows no tournament. In the web application, `guestSources` in `load-lobby.server.ts` asks for tournaments on pages for tests only.
 
 ## Prerequisites
 
@@ -35,7 +34,7 @@ The proposed decision records that the [plan](plan.md#technical-context) names h
 
 - [x] T004 Create `content_entry` and `content_preview` of data-model.md in packages/database/src/migrations/<next>-create-content.ts, packages/database/src/migrate.ts and packages/database/src/generated/types.ts
 - [x] T005 [P] Test "A banner with a title of 61 characters is refused with its reason, and one of 60 is accepted" and every other limit of a banner and a tile with the values next to it in apps/api/src/modules/content/check-document.test.ts, test:lobby-content/fr-005 (`req:lobby-content/fr-005#1`) (tag)
-- [ ] T006 [P] Test "A banner is there for its audience, levels and time only" with levels 9, 10, 20 and 21 and instants at both ends, test:lobby-content/fr-002, and "Six banners apply and the first five by priority, range, start and identifier are shown", test:lobby-content/fr-003 in tests/integration/src/content.test.ts, the order also in apps/api/src/modules/content/select-content.test.ts (`req:lobby-content/fr-002#1`, `req:lobby-content/fr-003#1`) (tag). **Waits for** progression. The tests exist and have no tag of `req:lobby-content/fr-002#1`
+- [x] T006 [P] Test "A banner is there for its audience, levels and time only" with levels 9, 10, 20 and 21 and instants at both ends, test:lobby-content/fr-002, and "Six banners apply and the first five by priority, range, start and identifier are shown", test:lobby-content/fr-003 in tests/integration/src/content.test.ts, the order also in apps/api/src/modules/content/select-content.test.ts (`req:lobby-content/fr-002#1`, `req:lobby-content/fr-003#1`) (tag).
 - [x] T007 Test "Two banners with priority 50, one without a range and one for levels 10 to 20" in apps/api/src/modules/content/select-content.test.ts, test:lobby-content/fr-003-range (`req:lobby-content/fr-003#1`)
 - [x] T008 [P] Check banners and promo tiles and collect all reasons in apps/api/src/modules/content/check-document.ts (`req:lobby-content/fr-005#1`) (tag)
 - [x] T009 [P] Write the pure selection and order in apps/api/src/modules/content/select-content.ts (`req:lobby-content/fr-002#1`, `req:lobby-content/fr-003#1`) (tag)
@@ -67,7 +66,7 @@ The proposed decision records that the [plan](plan.md#technical-context) names h
 **Goal**: Content appears and disappears without a release. **Independent test**: publish with different conditions, set the clock, and compare visitors.
 
 - [ ] T023 [US2] Test "A banner with an address of another site as its target is refused", test:lobby-content/fr-006, and "The first of six banners leads to a cancelled tournament", test:lobby-content/fr-006-replacement, in tests/integration/src/content.test.ts (`req:lobby-content/fr-006#1`) (tag). **Waits for** tournaments. The tests exist without their tags
-- [ ] T024 [US2] Test "A player reaches level 10 while the lobby is open, with a banner for levels 10 to 20", test:lobby-content/fr-002-level, "The only banner leads to a game that was hidden an hour ago", test:lobby-content/fr-004-target, and "Four of five promo tiles are shown, and without any the section is left out", test:lobby-content/fr-008, in tests/e2e/src/lobby.spec.ts (`req:lobby-content/fr-008#1`) (tag), also for (`req:lobby-content/fr-002#1`, `req:lobby-content/fr-004#1`). **Waits for** progression, for the case of the level. The other two are done
+- [x] T024 [US2] Test "A player reaches level 10 while the lobby is open, with a banner for levels 10 to 20", test:lobby-content/fr-002-level, "The only banner leads to a game that was hidden an hour ago", test:lobby-content/fr-004-target, and "Four of five promo tiles are shown, and without any the section is left out", test:lobby-content/fr-008, in tests/e2e/src/lobby.spec.ts (`req:lobby-content/fr-008#1`) (tag), also for (`req:lobby-content/fr-002#1`, `req:lobby-content/fr-004#1`).
 - [x] T025 [P] [US2] Test "A withdrawn banner is gone for a player at the next load and for a guest after 90 seconds at most" with a clock, one request for many visitors and the pause after a failure, in apps/web/src/features/public-content/load-lobby.server.test.ts, test:lobby-content/fr-012 (`req:lobby-content/fr-012#1`) (tag)
 - [x] T026 [US2] Test "A new banner reaches players at the next load and guests within 90 seconds without a restart" in tests/e2e/src/lobby.spec.ts, test:lobby-content/sc-002 (`req:lobby-content/sc-002#1`) (tag)
 - [x] T027 [US2] Look up the targets of all candidates and leave out those that are not public in apps/api/src/modules/content/read-lobby.ts, and allow only the listed targets in apps/api/src/modules/content/check-document.ts (`req:lobby-content/fr-006#1`) (tag)
@@ -82,7 +81,7 @@ The proposed decision records that the [plan](plan.md#technical-context) names h
 
 - [x] T030 [P] [US3] Write the store that keeps responses as their headers allow, with `Vary`, in tests/e2e/src/shared-store.ts
 - [x] T031 [US3] Test "Guest pages may be stored and contain no preference, and pages of players may not be stored" with cookies for both themes, test:lobby-content/fr-011, "A request has an expired sign-in session", test:lobby-content/fr-011-expired, and "A guest loads the lobby, signs in and goes back within 60 seconds", also for signing out, test:lobby-content/fr-011-back, in tests/e2e/src/lobby-separation.spec.ts (`req:lobby-content/fr-011#1`) (tag)
-- [ ] T032 [US3] Test "A guest and two players get only their own lobby from one shared store in 300 requests" in tests/e2e/src/lobby-separation.spec.ts, test:lobby-content/sc-001 (`req:lobby-content/sc-001#1`) (tag). **Waits for** progression, for players of different levels. The test exists without its tag
+- [x] T032 [US3] Test "A guest and two players get only their own lobby from one shared store in 300 requests" in tests/e2e/src/lobby-separation.spec.ts, test:lobby-content/sc-001 (`req:lobby-content/sc-001#1`) (tag).
 - [x] T033 [US3] Decide the header of every response, with a smaller time that a route may give, in apps/web/src/features/caching/cache-policy.ts with its unit test apps/web/src/features/caching/cache-policy.test.ts, and apply it in apps/web/src/server.ts (`req:lobby-content/fr-011#1`) (tag)
 - [x] T034 [US3] Read the marker of player-identity, and load a page again that the browser kept from before a sign-in or sign-out, in apps/web/src/features/account/player-change.ts, which player-identity built (depends on T033) (`req:lobby-content/fr-011#1`)
 
