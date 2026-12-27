@@ -5,7 +5,7 @@ import type { Sample } from "./samples.ts";
 /** Longer than the 5 seconds after which the gateway gives up, so that its answer is seen. */
 export const ANSWER_TIMEOUT_MS = 10_000;
 
-export interface CommandTimes {
+interface CommandTimes {
   readonly sent: (seq: number, plannedAt: number) => void;
   /** Takes each message of the Game Server, and gives the commands that it answers. */
   readonly receive: (message: ServerMessage, now: number) => Sample[];

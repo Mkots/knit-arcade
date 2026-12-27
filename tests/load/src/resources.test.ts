@@ -23,7 +23,8 @@ it("All services together may use 70 percent of the processors on average", () =
   ).toEqual(["mean use of the processors"]);
 });
 
-it("A service that restarted or used too much memory fails, and only that one", () => {
+// [test:platform-quality/fr-008#1]
+it("A service that restarted or used too much memory makes the load run fail", () => {
   const web = reading({ service: "web" });
   const restarted = reading({ at: 1, startedAt: "2026-12-27T10:05:00Z" });
   expect(failedNames([reading({}), web, restarted])).toEqual(["restarts of api"]);

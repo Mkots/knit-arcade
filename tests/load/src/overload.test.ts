@@ -7,10 +7,11 @@ import { GAMES } from "./games.ts";
 import { openDemo, readBeads } from "./overload.ts";
 import type { Player } from "./player.ts";
 import { type Population, startPopulation } from "./population.ts";
+import { registerPlayers } from "./prepare.ts";
 import { reconcile } from "./reconcile.ts";
 import { type Ask, createAsk } from "./requests.ts";
 import { countCodes, type Sample } from "./samples.ts";
-import { registerPlayers, SMALL, startSmallEnvironment } from "./small-environment.ts";
+import { SMALL, startSmallEnvironment } from "./small-environment.ts";
 
 const PLAYERS = 130;
 const PAID_LIMIT = 120;
@@ -66,6 +67,7 @@ beforeAll(async () => {
 
 afterAll(() => stack.disposeAsync(), 60_000);
 
+// [test:platform-quality/fr-021#1]
 it("130 players want a paid session, and those above the limit are refused without a charge", async () => {
   const refusals = refusedStarts();
   expect(population.sessions).toHaveLength(PAID_LIMIT);
@@ -82,6 +84,7 @@ it("130 players want a paid session, and those above the limit are refused witho
   expect(beads).toEqual(refused.map(({ index }) => beadsBefore[index]));
 });
 
+// [test:platform-quality/fr-021-demo#1]
 it("A 31st demo asks for a place while 120 paid sessions run", async () => {
   if (game === undefined) throw new Error("The game is missing");
   const { web, gameServer } = SMALL;

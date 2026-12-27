@@ -8,6 +8,7 @@ import { startSmallRun } from "./small-run.ts";
 
 const FIRST_STATE_MS = 3000;
 
+// [test:platform-quality/fr-009#1]
 it("All players of a burst are charged once and get their first state", async () => {
   await using run = await startSmallRun();
   const { players, population } = run;

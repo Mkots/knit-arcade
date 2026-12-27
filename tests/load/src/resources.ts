@@ -15,6 +15,7 @@ export interface Reading {
 }
 
 /** Judges the use of the processors by all services together, and memory and restarts of each one. */
+// [impl:platform-quality/fr-008#1]
 export function judgeResources(readings: readonly Reading[]): Judgement[] {
   const instants = new Set(readings.map(({ at }) => at)).size;
   if (instants === 0) throw new Error("Nobody watched the services");

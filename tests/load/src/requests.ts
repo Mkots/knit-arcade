@@ -23,7 +23,7 @@ interface Request<Value> {
 }
 
 type Timing = Pick<Sample, "at" | "ms">;
-export type Answer<Value> = Timing &
+type Answer<Value> = Timing &
   (
     | { readonly outcome: "answered"; readonly value: Value }
     | { readonly outcome: "refused" | "failed"; readonly code: string }

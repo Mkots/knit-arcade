@@ -9,7 +9,7 @@ import type { Ask } from "./requests.ts";
 import type { Phase, Sample } from "./samples.ts";
 
 /** How long each part of a run lasts, in milliseconds. */
-export interface Timing {
+interface Timing {
   readonly ramp: number;
   readonly steady: number;
   readonly afterBurst: number;
@@ -186,6 +186,7 @@ async function waitFor(ms: number, skipped = 0): Promise<Phase> {
   return { from: from + skipped, to: performance.now() };
 }
 
+// [impl:platform-quality/fr-009#1]
 async function makeBurst({ population, players }: Stage): Promise<RunRecord["burst"]> {
   // Players of all games, because they stand in the list one after the other.
   const chosen = players.slice(0, BURST_PLAYERS);
@@ -195,6 +196,7 @@ async function makeBurst({ population, players }: Stage): Promise<RunRecord["bur
   return { releasedAt, players: chosen };
 }
 
+// [impl:platform-quality/fr-021#1]
 async function makeOverload(stage: Stage) {
   const { environment, extras, players, timing, start } = stage;
   const from = performance.now();
@@ -215,6 +217,7 @@ async function makeOverload(stage: Stage) {
 }
 
 /** Kills the Game Server two seconds after ten stakes were charged, and starts it again. */
+// [impl:platform-quality/fr-010#1]
 async function makeKill(stage: Stage): Promise<RunRecord["kill"]> {
   const { environment, population, players, stalled, ask } = stage;
   const waiting = players.slice(0, STALLED_PLAYERS);

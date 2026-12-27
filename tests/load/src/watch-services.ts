@@ -45,7 +45,8 @@ export function watchServices(record: (reading: Reading) => void): Disposable {
       }
     }
   };
-  const timer = setInterval(() => void read(), EVERY_MS);
+  // One second without a reading is not worth ending a run of half an hour.
+  const timer = setInterval(() => void read().catch(() => {}), EVERY_MS);
   return {
     [Symbol.dispose]: () => {
       clearInterval(timer);

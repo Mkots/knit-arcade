@@ -11,6 +11,7 @@ import { PAUSE_MS, startSmallRun, VISIT_EVERY_MS } from "./small-run.ts";
 
 const DURATION_MS = 30_000;
 
+// [test:platform-quality/fr-006#1]
 it("The players of a small load run play all three games to their end through the interfaces of a browser", async () => {
   await using run = await startSmallRun();
   const { players, population, samples } = run;

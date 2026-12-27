@@ -3,9 +3,10 @@ import { randomBytes } from "node:crypto";
 import { GAMES } from "./games.ts";
 import type { Player } from "./player.ts";
 import { type Population, startPopulation } from "./population.ts";
+import { registerPlayers } from "./prepare.ts";
 import { type Ask, createAsk } from "./requests.ts";
 import type { Sample } from "./samples.ts";
-import { registerPlayers, SMALL, startSmallEnvironment } from "./small-environment.ts";
+import { SMALL, startSmallEnvironment } from "./small-environment.ts";
 import { startVisitors } from "./visitors.ts";
 
 const PLAYERS = 5;

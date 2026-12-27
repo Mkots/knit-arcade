@@ -31,6 +31,7 @@ export function selectPhase(samples: readonly Sample[], { from, to }: Phase): Sa
 }
 
 /** Compares both percentiles of each measure with their limits. A measure without an answer fails. */
+// [impl:platform-quality/fr-007#1]
 export function judgeTimes(samples: readonly Sample[]): Judgement[] {
   return MEASURES.flatMap((measure) => {
     const { name, p95, p99 } = TIME_LIMITS[measure];

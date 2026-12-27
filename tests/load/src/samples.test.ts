@@ -29,15 +29,16 @@ const atLimits = (): Sample[] =>
     return [...times, p99 * 10].map((ms) => answered(measure, ms));
   });
 
-describe("The times of a load run", () => {
-  it("may reach each limit", () => {
+// [test:platform-quality/fr-007#1]
+describe("The report compares every response time with its limit and fails for a slow one", () => {
+  it("when each time is exactly at its limit", () => {
     const judgements = judgeTimes(atLimits());
     expect(judgements).toHaveLength(10);
     expect(judgements.filter(({ met }) => !met)).toEqual([]);
     expect(judgements.map(({ value, limit }) => value - limit)).toEqual(Array(10).fill(0));
   });
 
-  it.each(MEASURES)("fail for a slow %s, and only for it", (measure) => {
+  it.each(MEASURES)("when a %s is slow, and only this one", (measure) => {
     const { name, p95, p99 } = TIME_LIMITS[measure];
     const slow = Array.from({ length: 6 }, () => answered(measure, p95 + 1));
     const failed = judgeTimes([...atLimits(), ...slow]).filter(({ met }) => !met);
@@ -48,7 +49,7 @@ describe("The times of a load run", () => {
     expect(names.map((judgement) => judgement.name)).toContain(`${name}, 99th percentile`);
   });
 
-  it("fail for a measure that nobody took", () => {
+  it("when nobody took a measure", () => {
     const samples = atLimits().filter(({ measure }) => measure !== "page");
     const refused: Sample = { measure: "page", at: 0, ms: 1, outcome: "refused" };
     const failed = judgeTimes([...samples, refused]).filter(({ met }) => !met);

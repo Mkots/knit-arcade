@@ -13,8 +13,7 @@ export const SERVICES = {
   web: "web",
   "game-server": "game-server",
 } as const;
-type Service = keyof typeof SERVICES;
-export const SERVICE_NAMES = Object.keys(SERVICES).filter((name) => name in SERVICES);
+export const SERVICE_NAMES = Object.keys(SERVICES);
 
 /** The processors of production. The generator has to stay away from them. */
 export const REFERENCE_PROCESSORS = "0-3";
@@ -102,8 +101,4 @@ export function listProcessors(list: string): number[] {
       if (!(last >= first)) throw new Error(`${list} is no list of processors`);
       return Array.from({ length: last - first + 1 }, (_, index) => first + index);
     });
-}
-
-export function isService(name: string): name is Service {
-  return name in SERVICES;
 }

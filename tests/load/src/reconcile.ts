@@ -48,3 +48,13 @@ export async function reconcile(database: Database): Promise<string[]> {
   }
   return breaches;
 }
+
+/** Sessions in the database that are not among those that the players started. */
+export async function findUnknownSessions(
+  database: Database,
+  known: readonly string[],
+): Promise<string[]> {
+  const ids = new Set(known);
+  const sessions = await database.selectFrom("platform.game_session").select("id").execute();
+  return sessions.map(({ id }) => id).filter((id) => !ids.has(id));
+}

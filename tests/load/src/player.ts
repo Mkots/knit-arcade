@@ -33,7 +33,7 @@ export interface PlayedSession {
   lostAt?: number;
 }
 
-export interface Recorder {
+interface Recorder {
   readonly record: (sample: Sample) => void;
   /** How long after its planned instant a command left the generator. */
   readonly delay: (ms: number) => void;
@@ -53,6 +53,7 @@ export interface PlayDependencies {
 }
 
 /** Starts a paid session, plays it to its end and reads the settlement. Gives why there was none, if it could not start. */
+// [impl:platform-quality/fr-006#1]
 export async function playSession(
   player: Player,
   dependencies: PlayDependencies,

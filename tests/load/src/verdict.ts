@@ -8,6 +8,7 @@ interface Findings {
 }
 
 /** A run under wrong conditions is invalid, whatever it measured. */
+// [impl:platform-quality/fr-011#1]
 export function decideVerdict({
   conditions,
   judgements,

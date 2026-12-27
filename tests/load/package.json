@@ -9,6 +9,7 @@
     "quality:load": "node src/main.ts"
   },
   "dependencies": {
+    "@knit-arcade/api": "workspace:*",
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/database": "workspace:*",
     "@knit-arcade/dungeon-run-server": "workspace:*",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@knit-arcade/typescript-config": "workspace:*",
+    "@knit-arcade/web": "workspace:*",
     "@mkots/specknit-vitest": "catalog:",
     "@types/node": "catalog:",
     "@types/ws": "catalog:",
