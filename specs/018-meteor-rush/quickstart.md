@@ -1,6 +1,6 @@
 # Quickstart: Check Meteor Rush
 
-**After implementation.** Nothing of this exists yet. Paths and names are those of the [plan](./plan.md).
+Paths and names are those of the [plan](./plan.md).
 
 ## 1. The rules
 
@@ -41,7 +41,7 @@ Open `http://localhost:3000/play/meteor-rush` as a guest. Expected: the same gam
 
 ## 4. A paid session
 
-This needs game-sessions and wallet. Sign in, choose a stake of 10 and lose all lives in the first minute. Expected: the offer names the score and the highest score that is left. After the confirmation on the platform the run
+Sign in, choose a stake of 10 and lose all lives in the first minute. Expected: the offer names the score and the highest score that is left. After the confirmation on the platform the run
 goes on with 1 life at the same second. After the end, an extra attempt starts a new run in the same frame. Cut the network for 20 seconds: "Paused", and then the run goes on where it was.
 
 ## 5. On a phone

@@ -113,4 +113,5 @@ export const domainEventPayloads: Readonly<
 export type DomainEvent = z.infer<typeof domainEventSchema>;
 export type GameSessionSettled = z.infer<typeof gameSessionSettledSchema>;
 export type GameSessionRefunded = z.infer<typeof gameSessionRefundedSchema>;
+export type SeasonFinalized = z.infer<typeof seasonFinalizedSchema>;
 export type TournamentFinalized = z.infer<typeof tournamentFinalizedSchema>;

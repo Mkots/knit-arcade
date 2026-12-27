@@ -42,6 +42,7 @@ export * from "./game-catalog.ts";
 export * from "./game-sessions.ts";
 export * from "./game-storage.ts";
 export * from "./leaderboards.ts";
+export * from "./loyalty.ts";
 export * from "./permissions.ts";
 export * from "./player-profile.ts";
 export * from "./progression.ts";
