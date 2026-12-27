@@ -22,6 +22,7 @@ const answers: Readonly<Record<string, RequestListener>> = {
     if (headers.origin === PLATFORM) response.setHeader("access-control-allow-origin", PLATFORM);
     response.end('{"status":"ready"}');
   },
+  "play.knit-arcade.win": (_, response) => response.end('{"status":"ready"}'),
   "s3.knit-arcade.win": ({ url }, response) =>
     response.writeHead(url === "/health" ? 200 : 403).end(),
   "errors.knit-arcade.win": (_, response) => response.end(),
@@ -128,6 +129,7 @@ describe("The check of production", () => {
       "knit-arcade.win": (_, response) => response.end("Default page"),
       "api.knit-arcade.win": (_, response) =>
         response.writeHead(503, { "access-control-allow-origin": "*" }).end(),
+      "play.knit-arcade.win": (_, response) => response.end('{"status":"unavailable"}'),
       "s3.knit-arcade.win": (_, response) => response.end("everything"),
       "errors.knit-arcade.win": (_, response) => response.writeHead(502).end(),
       // Without the header, any page could embed them.
@@ -141,6 +143,7 @@ describe("The check of production", () => {
       "start page",
       "backend with its database and its ephemeral store",
       "backend refuses another origin",
+      "server of the games",
       "backups are private",
       "error tracking",
       "game sandbox",
@@ -177,7 +180,7 @@ describe("The check of production", () => {
       "errors.knit-arcade.win",
       "ui.knit-arcade.win",
     ]);
-    expect(lines).toHaveLength(17);
+    expect(lines).toHaveLength(19);
     expect(lines).toContain("ok      start page");
   });
 });
