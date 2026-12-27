@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation
+**Status**: Implemented. Review by a person is open
 
 **Input**: The brief of the owner: a memory puzzle built with TypeScript and the DOM, as one of three original games. It is playable with mouse,
 keyboard and touch, its rules run on the server, and it also runs alone in demo mode.

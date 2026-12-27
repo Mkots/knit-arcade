@@ -9,6 +9,7 @@ import { type SmallRun, startSmallRun } from "./small-run.ts";
 
 const CLOSED_WITHIN_MS = 150_000;
 const PLAYS_AGAIN_WITHIN_MS = 30_000;
+const ALL_PLAY_WITHIN_MS = 300_000;
 
 // One run for both tests, because the leases need their time.
 let run: SmallRun;
@@ -32,6 +33,7 @@ it("After the Game Server was killed, all sessions are closed and play goes on",
   const open = population.sessions.filter(({ session }) => session.settledAt === undefined);
   expect(open.length).toBeGreaterThan(0);
 
+  const killedAt = performance.now();
   await gameServer.kill();
   const closing = watchClosing(open, { ask, limitMs: CLOSED_WITHIN_MS });
   await sleep(1000);
@@ -51,7 +53,8 @@ it("After the Game Server was killed, all sessions are closed and play goes on",
 
   const closed = await closing;
   expect(closed.filter(({ closedAfterMs }) => closedAfterMs === undefined)).toEqual([]);
-  // Everybody plays again, also whoever had an open session.
+  // Everybody plays again, also whoever had an open session. Who was charged while the server was down waits longest:
+  // a session that never started is refunded 120 seconds after its charge.
   const closedAt = performance.now();
   await expect
     .poll(
@@ -64,10 +67,10 @@ it("After the Game Server was killed, all sessions are closed and play goes on",
               owned.session.settledAt !== undefined,
           ),
         ),
-      { timeout: 60_000, interval: 500 },
+      { timeout: ALL_PLAY_WITHIN_MS - (closedAt - killedAt), interval: 500 },
     )
     .toBe(true);
-}, 330_000);
+}, 360_000);
 
 // [test:platform-quality/sc-001#1]
 it("After a load run with burst and kill, sessions, ledger and balances agree", async () => {

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: In implementation. Review by a person is open
+**Status**: Implemented. Review by a person is open
 
 **Input**: From the brief of the owner: a small roguelike as one of three original games, with rules on the Game Server, playable with
 keyboard, mouse and touch, on the platform and alone in demo mode.
