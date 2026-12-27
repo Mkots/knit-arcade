@@ -250,8 +250,13 @@ export async function findAccountId(database: Database, email: string): Promise<
   return id;
 }
 
-/** Everything that the tables of the platform hold, as text. A new table is included by itself. */
+/** Everything that the tables of the platform hold, as text. */
 export async function readEverything(database: Database): Promise<string> {
+  return [...(await readTables(database)).values()].flat().join("\n");
+}
+
+/** The rows of each table of the platform, as text. A new table is included by itself. */
+export async function readTables(database: Database): Promise<Map<string, string[]>> {
   const { rows: tables } = await sql<{ name: string }>`
     select table_name as name from information_schema.tables where table_schema = 'platform'
   `.execute(database);
@@ -261,10 +266,10 @@ export async function readEverything(database: Database): Promise<string> {
       const { rows } = await sql<{ content: string }>`
         select t::text as content from ${sql.table(`platform.${name}`)} as t
       `.execute(database);
-      return rows.map(({ content }) => content);
+      return [name, rows.map(({ content }) => content)] as const;
     }),
   );
-  return contents.flat().join("\n");
+  return new Map(contents);
 }
 
 /** Starts requests while the test holds the lock on their account, and releases it when all of them wait for it. */
