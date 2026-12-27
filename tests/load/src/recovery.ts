@@ -5,7 +5,7 @@ import type { Ask } from "./requests.ts";
 
 const POLL_MS = 1000;
 
-interface Closing {
+export interface Closing {
   readonly id: string;
   /** Nothing if the session was still open at the end of the time. */
   readonly closedAfterMs: number | undefined;

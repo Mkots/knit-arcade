@@ -44,8 +44,7 @@ beforeAll(async () => {
   population = startPopulation({
     players,
     rampMs: ARRIVAL_MS,
-    pauseMs: { min: RETRY_MS, max: RETRY_MS },
-    random: Math.random,
+    choosePauseMs: () => RETRY_MS,
     dependencies: {
       web: SMALL.web,
       gameServer: SMALL.gameServer,

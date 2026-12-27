@@ -29,6 +29,8 @@ export interface PlayedSession {
   endedAt?: number;
   /** When the settlement could be read. */
   settledAt?: number;
+  /** When the connection ended although the game was not over. */
+  lostAt?: number;
 }
 
 export interface Recorder {
@@ -46,13 +48,16 @@ export interface PlayDependencies {
   readonly createSeed: () => string;
   /** Leaves the game at once. */
   readonly signal: AbortSignal;
+  /** Holds a player back who was charged and has not connected yet. */
+  readonly beforeConnection?: (player: Player) => Promise<void>;
 }
 
 /** Starts a paid session, plays it to its end and reads the settlement. Gives why there was none, if it could not start. */
 export async function playSession(
-  { cookie, game, longestMs }: Player,
+  player: Player,
   dependencies: PlayDependencies,
 ): Promise<{ readonly refused?: string }> {
+  const { cookie, game, longestMs } = player;
   const { ask, recorder } = dependencies;
   const started = await ask({
     path: "/game-sessions",
@@ -71,6 +76,7 @@ export async function playSession(
   if (ticket === null) throw new Error("A new session has no ticket");
   const played: PlayedSession = { id: session.id, chargedAt: started.at };
   recorder.session(played);
+  await dependencies.beforeConnection?.(player);
   const end = Promise.withResolvers<void>();
   await Promise.all([
     playGame(
@@ -151,6 +157,7 @@ async function playGame(
   commands.stop();
   const now = performance.now();
   recordAll(times.breakOff(now));
+  if (played.endedAt === undefined) played.lostAt = now;
   if (played.startedAt === undefined) {
     const { chargedAt: at } = played;
     const code = reason ?? "connection_lost";

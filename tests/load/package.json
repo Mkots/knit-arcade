@@ -5,21 +5,25 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
-    "test:quality": "vitest run"
+    "test:quality": "vitest run",
+    "quality:load": "node src/main.ts"
   },
   "dependencies": {
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/database": "workspace:*",
     "@knit-arcade/dungeon-run-server": "workspace:*",
+    "@knit-arcade/evidence": "workspace:*",
     "@knit-arcade/game-module": "workspace:*",
     "@knit-arcade/game-tickets": "workspace:*",
     "@knit-arcade/integration-tests": "workspace:*",
     "@knit-arcade/memory-grid-server": "workspace:*",
     "@knit-arcade/meteor-rush-server": "workspace:*",
+    "@knit-arcade/operations": "workspace:*",
     "@knit-arcade/play-protocol": "workspace:*",
     "@knit-arcade/test-services": "workspace:*",
     "kysely": "catalog:",
     "ws": "catalog:",
+    "yaml": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

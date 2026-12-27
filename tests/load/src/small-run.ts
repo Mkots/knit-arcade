@@ -46,8 +46,7 @@ export async function startSmallRun(): Promise<SmallRun> {
   const population = startPopulation({
     players,
     rampMs: 1000,
-    pauseMs: PAUSE_MS,
-    random: Math.random,
+    choosePauseMs: () => PAUSE_MS.min + (PAUSE_MS.max - PAUSE_MS.min) * Math.random(),
     dependencies: {
       web: SMALL.web,
       gameServer: SMALL.gameServer,
