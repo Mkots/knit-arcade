@@ -27,7 +27,12 @@ export function createStatus(): Part {
   const list = element("dl", {}, ...rows);
 
   return {
-    element: element("div", { class: "status" }, list, fewTurns, littleTime),
+    element: element(
+      "div",
+      { class: "status" },
+      list,
+      element("div", { class: "warnings" }, fewTurns, littleTime),
+    ),
     show: ({ state, language: { texts } }) => {
       const { view, isFewTurns, isLittleTime } = state;
       const isRunning = view?.outcome === null;

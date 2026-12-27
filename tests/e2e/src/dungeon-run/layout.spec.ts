@@ -23,8 +23,9 @@ test.describe("The whole game fits a width of 320 pixels", () => {
         "260",
         "8:20",
       ]);
-      // With the longest sentence of an ordinary turn.
-      await show(FIGHT);
+      // With both warnings and the longest sentence of an ordinary turn.
+      await show({ ...FIGHT, turnsLeft: 30, secondsLeft: 60 });
+      await expect(game.getByText("Only 60 seconds left.")).toBeVisible();
       const parts = [
         ...(await game.getByRole("definition").all()),
         game.locator(".floor"),

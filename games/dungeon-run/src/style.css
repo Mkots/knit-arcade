@@ -49,6 +49,7 @@ body {
 
 h1 {
   font-size: 1.75rem;
+  text-wrap: balance;
   line-height: 1.2;
 }
 
@@ -246,6 +247,7 @@ table {
 th {
   text-align: start;
   font-weight: 400;
+  text-wrap: balance;
 }
 
 th,
@@ -314,13 +316,19 @@ tfoot > tr > * {
   white-space: nowrap;
 }
 
-.warning:not(:empty) {
-  display: block;
-  padding: 2px 8px;
+/* Both in one line, so that the buttons stay in a low frame. */
+.warnings {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.warning {
   color: var(--ember);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  text-align: center;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 .warning::before {
@@ -470,6 +478,10 @@ tfoot > tr > * {
 
   .status dl {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .warning {
+    font-size: 0.875rem;
   }
 
   .pad {
