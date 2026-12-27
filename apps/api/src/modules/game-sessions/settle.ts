@@ -11,7 +11,7 @@ import type { SettledSession } from "./participants.ts";
 import type { ReportOutcome } from "./reports.ts";
 import { acceptResult, type ResultForm } from "./result-limits.ts";
 import { continuePrice, payout, spend } from "./rules.ts";
-import { describePosting, findAccountId, type LockedSession, lockSession } from "./sessions.ts";
+import { describePosting, type LockedSession, lockWithAccount } from "./sessions.ts";
 
 const refused = (code: SessionReportErrorCode) => ({ status: "refused", code }) as const;
 
@@ -23,11 +23,7 @@ export async function reportResult(
 ): Promise<ReportOutcome<{ readonly state: "settled" }>> {
   const { database, accounts, clock, wake, logger } = dependencies;
   const outcome = await database.transaction().execute(async (tx) => {
-    const accountId = await findAccountId(tx, id);
-    if (accountId === undefined) return refused("not_found");
-    // Whatever its state: a session of a player who was blocked meanwhile is settled like any other.
-    await accounts.lockAccount(tx, accountId);
-    const session = await lockSession(tx, id);
+    const session = await lockWithAccount(tx, accounts, id);
     if (session === undefined) return refused("not_found");
 
     const digest = createDigest(report);

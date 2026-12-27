@@ -2,7 +2,7 @@ import type { GameSessionSettled, TournamentRefusalDetails } from "@knit-arcade/
 import type { Transaction } from "@knit-arcade/database";
 
 /** A tournament that stays in its state until the transaction ends. Only its guard knows what is in it. */
-export type HeldTournament = object;
+type HeldTournament = object;
 
 /**
  * Decides whether a paid session may be charged for a tournament. The module of the tournaments implements it, and the composition

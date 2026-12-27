@@ -3,8 +3,9 @@ import { randomUUIDv7 } from "node:crypto";
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { readCode, readDetails } from "../identity/start-identity.ts";
 import { describeCharge } from "./charge.ts";
-import { readCode, readDetails, SECOND, startSessions, type TestSessions } from "./fixture.ts";
+import { SECOND, startSessions, type TestSessions } from "./fixture.ts";
 
 let platform: TestSessions;
 beforeAll(async () => {

@@ -6,7 +6,6 @@ import { createGameSessions, type GameSessionsOptions } from "@knit-arcade/api/g
 import { createInternalApp } from "@knit-arcade/api/internal-server";
 import { Refusal } from "@knit-arcade/api/refusal";
 import {
-  errorEnvelopeSchema,
   gameSessionSchema,
   startedGameSessionSchema,
   type StartGameSession,
@@ -16,6 +15,7 @@ import { createTicketKeys, ticketPrivateKeySchema } from "@knit-arcade/game-tick
 import { type RawBuilder, sql } from "kysely";
 import { z } from "zod";
 
+import { readCode } from "../identity/start-identity.ts";
 import { startWallet } from "../wallet/fixture.ts";
 import { createCatalog, GAME_ID } from "./catalog.ts";
 import {
@@ -29,21 +29,13 @@ import {
 export const SECOND = 1000;
 const CREDENTIAL = "credential-of-the-game-server-in-tests";
 
-export type ReportKind = "start" | "lease" | "result" | "failure";
+type ReportKind = "start" | "lease" | "result" | "failure";
 
 interface Answer {
   readonly status: number;
   readonly headers: Headers;
   readonly body: unknown;
 }
-
-/** The code of a refusal. */
-export function readCode({ body }: Pick<Answer, "body">): string {
-  return errorEnvelopeSchema.parse(body).error.code;
-}
-
-export const readDetails = ({ body }: Pick<Answer, "body">) =>
-  errorEnvelopeSchema.parse(body).error.details;
 
 /**
  * The platform with paid sessions: real accounts, wallet, catalog and events, and stand-ins for the features that take part in a

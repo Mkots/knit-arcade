@@ -2,6 +2,7 @@ import type { PlatformGameSession, Transaction } from "@knit-arcade/database";
 import type { Selectable } from "kysely";
 
 import { Refusal } from "../../refusal.ts";
+import type { Dependencies } from "./dependencies.ts";
 
 export const OPEN_STATES = ["charged", "active", "awaiting_continue"] as const;
 
@@ -17,7 +18,7 @@ export function hasEnded({ state }: Pick<SessionRow, "state">): boolean {
 }
 
 /** The account of a session never changes, so it can be read before anything is locked. */
-export async function findAccountId(tx: Transaction, id: string): Promise<string | undefined> {
+async function findAccountId(tx: Transaction, id: string): Promise<string | undefined> {
   const row = await tx
     .selectFrom("platform.game_session")
     .select("account_id")
@@ -76,6 +77,18 @@ export interface OwnedOperation {
   readonly accountId: string;
   readonly id: string;
   readonly key: string;
+}
+
+/** Locks a session together with its player, in the order of all transactions that may end it. A block of the player does not matter. */
+export async function lockWithAccount(
+  tx: Transaction,
+  accounts: Pick<Dependencies["accounts"], "lockAccount">,
+  id: string,
+): Promise<LockedSession | undefined> {
+  const accountId = await findAccountId(tx, id);
+  if (accountId === undefined) return undefined;
+  await accounts.lockAccount(tx, accountId);
+  return lockSession(tx, id);
 }
 
 /** Locks a session of this player. One of somebody else is answered like one that does not exist. */

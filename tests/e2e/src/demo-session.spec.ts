@@ -7,7 +7,7 @@ import { expect, registerPlayer, test } from "./player.ts";
 
 let servers: Awaited<ReturnType<typeof startCounterServers>>;
 test.beforeEach(async () => {
-  servers = await startCounterServers("in-platform.ts");
+  servers = await startCounterServers("demo");
 });
 test.afterEach(() => servers[Symbol.asyncDispose]());
 

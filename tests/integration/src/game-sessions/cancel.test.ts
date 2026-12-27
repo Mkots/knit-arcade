@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { cancelledGameSessionSchema } from "@knit-arcade/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { readCode, startSessions, type TestSessions } from "./fixture.ts";
+import { readCode } from "../identity/start-identity.ts";
+import { startSessions, type TestSessions } from "./fixture.ts";
 
 let platform: TestSessions;
 beforeAll(async () => {

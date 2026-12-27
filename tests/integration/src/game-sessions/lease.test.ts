@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { readCode, SECOND, startSessions, type TestSessions } from "./fixture.ts";
+import { readCode } from "../identity/start-identity.ts";
+import { SECOND, startSessions, type TestSessions } from "./fixture.ts";
 
 let platform: TestSessions;
 beforeAll(async () => {

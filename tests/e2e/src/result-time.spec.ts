@@ -21,7 +21,7 @@ const change = createGame(GAME, "Paid Counter", {
 
 let servers: Awaited<ReturnType<typeof startCounterServers>>;
 test.beforeAll(async () => {
-  servers = await startCounterServers("paid.ts");
+  servers = await startCounterServers("paid");
   await publish(change());
 });
 test.afterAll(async () => {

@@ -3,15 +3,20 @@ import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
+const PROGRAMS = {
+  /** Only demos. */
+  demo: fileURLToPath(new URL("./in-platform.ts", import.meta.url)),
+  /** Paid sessions of the platform as well. */
+  paid: fileURLToPath(new URL("./paid.ts", import.meta.url)),
+};
+
 interface CounterServers extends AsyncDisposable {
   readonly process: ChildProcess;
 }
 
-/** Runs the client of the counter game together with a real Game Server, for demos or for paid sessions as well. */
-export async function startCounterServers(
-  program: "in-platform.ts" | "paid.ts",
-): Promise<CounterServers> {
-  const child = spawn(process.execPath, [fileURLToPath(new URL(program, import.meta.url))], {
+/** Runs the client of the counter game together with a real Game Server. */
+export async function startCounterServers(program: keyof typeof PROGRAMS): Promise<CounterServers> {
+  const child = spawn(process.execPath, [PROGRAMS[program]], {
     env: { PATH: process.env["PATH"] ?? "" },
     stdio: ["ignore", "pipe", "inherit"],
   });

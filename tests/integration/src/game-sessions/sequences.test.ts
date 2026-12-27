@@ -67,6 +67,9 @@ const step = record({ request, isTogether: boolean(), isRepeated: boolean() });
 type Generated<Value> = Value extends Arbitrary<infer Of> ? Of : never;
 type Request = Generated<typeof request>;
 
+/** What the player asks for, and the time that passes. The Game Server reports the rest. */
+type PlayerKind = "start" | "buy" | "cancel" | "wait";
+
 /** Plays one sequence with a new player, and returns the player with everything that was charged. */
 function createPlay(player: string) {
   const keys = Array.from({ length: 3 }, () => randomUUID());
@@ -74,42 +77,43 @@ function createPlay(player: string) {
   const known: string[] = [];
   let sequence = 0;
 
-  const send = async (asked: Request): Promise<unknown> => {
-    // Late reports of an earlier session come with the ones of the next.
-    const id = known.at(-1) ?? randomUUID();
+  /** The newest session. Late reports about it still come after its end. */
+  const newest = (): string => known.at(-1) ?? randomUUID();
+
+  const start = async (stake: number, key: string | undefined): Promise<void> => {
+    await platform.ask(player, { stake }, key);
+    const rows = await platform.database
+      .selectFrom("platform.game_session")
+      .select("id")
+      .where("account_id", "=", player)
+      .orderBy("charged_at")
+      .orderBy("id")
+      .execute();
+    known.splice(0, known.length, ...rows.map((row) => row.id));
+  };
+
+  const lease = (phase: object): Promise<unknown> => {
+    sequence += 1;
+    return platform.report(newest(), "lease", { instanceId: servers[0], sequence, ...phase });
+  };
+
+  const report = (asked: Exclude<Request, { kind: PlayerKind }>): Promise<unknown> => {
     const instanceId = servers["server" in asked ? asked.server : 0];
     switch (asked.kind) {
-      case "start": {
-        await platform.ask(player, { stake: asked.stake }, keys[asked.key]);
-        const rows = await platform.database
-          .selectFrom("platform.game_session")
-          .select("id")
-          .where("account_id", "=", player)
-          .orderBy("charged_at")
-          .orderBy("id")
-          .execute();
-        known.splice(0, known.length, ...rows.map((row) => row.id));
-        return;
-      }
       case "confirm":
-        return platform.report(id, "start", { instanceId, moduleVersion: "1.0.0" });
-      case "offer":
-      case "play on": {
-        sequence += 1;
-        const phase =
-          asked.kind === "offer"
-            ? {
-                phase: "awaiting_continue",
-                offer: { number: asked.number },
-                continuesApplied: asked.number - 1,
-              }
-            : { phase: "running", continuesApplied: asked.applied };
-        return platform.report(id, "lease", { instanceId, sequence, ...phase });
+        return platform.report(newest(), "start", { instanceId, moduleVersion: "1.0.0" });
+      case "offer": {
+        const { number } = asked;
+        return lease({
+          phase: "awaiting_continue",
+          offer: { number },
+          continuesApplied: number - 1,
+        });
       }
-      case "buy":
-        return platform.buyContinue(player, id, asked.number, keys[asked.key]);
+      case "play on":
+        return lease({ phase: "running", continuesApplied: asked.applied });
       case "result":
-        return platform.report(id, "result", {
+        return platform.report(newest(), "result", {
           instanceId,
           resultId: keys[asked.id],
           outcome: "defeated",
@@ -120,15 +124,29 @@ function createPlay(player: string) {
           metrics: {},
         });
       case "failure":
-        return platform.report(id, "failure", { instanceId, reason: "module_crash" });
+        return platform.report(newest(), "failure", { instanceId, reason: "module_crash" });
+    }
+  };
+
+  return async (asked: Request): Promise<unknown> => {
+    switch (asked.kind) {
+      case "start":
+        return start(asked.stake, keys[asked.key]);
+      case "buy":
+        return platform.buyContinue(player, newest(), asked.number, keys[asked.key]);
       case "cancel":
-        return platform.cancel(player, id, keys[asked.key]);
+        return platform.cancel(player, newest(), keys[asked.key]);
       case "wait":
         platform.clock.moveBy(asked.seconds * SECOND);
         return platform.sweep();
+      case "confirm":
+      case "offer":
+      case "play on":
+      case "result":
+      case "failure":
+        return report(asked);
     }
   };
-  return send;
 }
 
 /** Compares the balance with what the sessions say about their price and their value. */

@@ -11,7 +11,8 @@ import {
   registerPlayer,
   startIdentity,
 } from "../identity/start-identity.ts";
-import { readCode, SECOND, startSessions, type TestSessions } from "./fixture.ts";
+import { readCode } from "../identity/start-identity.ts";
+import { SECOND, startSessions, type TestSessions } from "./fixture.ts";
 
 const exportSchema = z
   .object({ modules: z.object({ gameSessions: z.array(z.unknown()) }) })

@@ -24,7 +24,7 @@ import {
   RENEW_EVERY_SECONDS,
   secondsUntil,
 } from "./rules.ts";
-import { findAccountId, type LockedSession, lockSession } from "./sessions.ts";
+import { type LockedSession, lockSession, lockWithAccount } from "./sessions.ts";
 
 /** What the Game Server gets. Refusals are values, because each of them is recorded. */
 export type ReportOutcome<Answer> =
@@ -162,10 +162,7 @@ export async function reportFailure(
 ): Promise<ReportOutcome<{ readonly state: "refunded" }>> {
   const { database, accounts, clock, wake, logger } = dependencies;
   const outcome = await database.transaction().execute(async (tx) => {
-    const accountId = await findAccountId(tx, id);
-    if (accountId === undefined) return refused("not_found");
-    await accounts.lockAccount(tx, accountId);
-    const session = await lockSession(tx, id);
+    const session = await lockWithAccount(tx, accounts, id);
     if (session === undefined) return refused("not_found");
     const objection = findObjection(session, instanceId);
     if (objection !== undefined) return refused(objection);

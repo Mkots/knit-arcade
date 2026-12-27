@@ -22,7 +22,7 @@ interface PlayMessageProps {
 
 /** What happened, and what the visitor can do now. Nothing while the game is played. */
 export function PlayMessage(props: PlayMessageProps): ReactElement | null {
-  const { heading, game, play } = props;
+  const { heading, game, play, onReopen } = props;
   const isClosed = game.status === "closed" || game.status === "failed";
   // Without a last word of the Game Server, the platform still decides about the session.
   if (play.status === "ended" || (isClosed && isPlayed(play))) return <Result {...props} />;
@@ -31,14 +31,14 @@ export function PlayMessage(props: PlayMessageProps): ReactElement | null {
   }
   if (play.status === "idle" && !isClosed) return <NotStarted {...props} code={play.reason} />;
   if (play.status === "closed") return <NotReady {...props} />;
-  return isClosed ? <Closed {...props} /> : null;
+  return isClosed ? <Closed heading={heading} game={game} onReopen={onReopen} /> : null;
 }
 
 function isPlayed({ status }: PlayState): boolean {
   return status === "active" || status === "paused" || status === "offered";
 }
 
-function Result(props: PlayMessageProps): ReactElement {
+function Result(props: Omit<PlayMessageProps, "game" | "onReopen">): ReactElement {
   const { heading, play, isPaid, sessionId, signInTo, onStart } = props;
   const { title } = useTexts(resultTexts);
   const result = play.status === "ended" ? play.result : undefined;
@@ -64,7 +64,9 @@ function NotStarted({
   play,
   code,
   onStart,
-}: PlayMessageProps & { readonly code: string }): ReactElement {
+}: Pick<PlayMessageProps, "heading" | "play" | "onStart"> & {
+  readonly code: string;
+}): ReactElement {
   const texts = useTexts(sessionTexts);
   const reasons: Readonly<Record<string, string>> = useTexts(reasonTexts);
   return (
@@ -77,7 +79,11 @@ function NotStarted({
   );
 }
 
-function NotReady({ heading, isPaid, onReopen }: PlayMessageProps): ReactElement {
+function NotReady({
+  heading,
+  isPaid,
+  onReopen,
+}: Pick<PlayMessageProps, "heading" | "isPaid" | "onReopen">): ReactElement {
   const texts = useTexts(sessionTexts);
   return (
     <Message heading={heading} title={texts.notReady}>
@@ -89,7 +95,11 @@ function NotReady({ heading, isPaid, onReopen }: PlayMessageProps): ReactElement
   );
 }
 
-function Closed({ heading, game, onReopen }: PlayMessageProps): ReactElement {
+function Closed({
+  heading,
+  game,
+  onReopen,
+}: Pick<PlayMessageProps, "heading" | "game" | "onReopen">): ReactElement {
   const texts = useTexts(sessionTexts);
   const failures = useTexts(playTexts);
   const title = game.status === "failed" ? failures[game.reason] : texts.closed;
