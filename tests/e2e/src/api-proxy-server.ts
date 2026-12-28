@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { once } from "node:events";
 import { createServer, type IncomingMessage, request, type ServerResponse } from "node:http";
 
@@ -23,8 +24,18 @@ async function control(incoming: IncomingMessage, response: ServerResponse): Pro
   response.writeHead(204).end();
 }
 
-function forward(incoming: IncomingMessage, response: ServerResponse): void {
-  const { method, headers, url = "/" } = incoming;
+/**
+ * Each message about a visit gets an address of its own, or the pages of all tests together would reach the limit of one address. A
+ * test cannot do that with a header, because a page that closes sends its message without the headers of the test.
+ */
+function chooseAddress(pathname: string): Record<string, string> {
+  if (pathname !== "/v1/web-vitals") return {};
+  return { "x-client-address": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}` };
+}
+
+function forward(incoming: IncomingMessage, response: ServerResponse, pathname: string): void {
+  const { method, url = "/" } = incoming;
+  const headers = { ...incoming.headers, ...chooseAddress(pathname) };
   const onward = request(new URL(url, API_BEHIND_PROXY), { method, headers }, (answer) => {
     response.writeHead(answer.statusCode ?? 502, answer.headers);
     answer.pipe(response);
@@ -42,7 +53,7 @@ const server = createServer((incoming, response) => {
   const effect = disturbed.get(pathname);
   // Without an answer, as if nobody listened, or as if somebody never came to an end.
   if (effect === "fail") incoming.destroy();
-  else if (effect === undefined) forward(incoming, response);
+  else if (effect === undefined) forward(incoming, response, pathname);
 });
 server.listen(Number(new URL(API).port));
 
