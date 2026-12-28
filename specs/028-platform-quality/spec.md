@@ -9,8 +9,8 @@
 **Input**: The brief of the owner: one server carries 100 people who play at the same time, pages have budgets for Core Web Vitals and
 Lighthouse, and the economy is checked with properties, simulations and load tests.
 
-> No complete load test of this specification has run yet, so its limits are targets. The first full simulation broke two limits, and the
-> [corrections](../../docs/design/economy.md#corrections) changed two numbers. The descriptions of players are hypotheses.
+> The first full simulation broke two limits. After the [corrections](../../docs/design/economy.md#corrections) of two numbers, the second one met all of them. The full load test met every limit on
+> 2026-12-28, see [the runs](research.md#full-load-runs). The descriptions of players are hypotheses.
 
 ## Goal and Scope
 
@@ -480,7 +480,7 @@ Needs: test
 
 ## Assumptions
 
-- The reference environment is isolated and has 4 processors and 5.4 GB of memory, as the production server. Who provides it is open, and until then only small runs are possible. Another type of processor is allowed and named in the report, but it makes the result
+- The reference environment is isolated and has 4 processors and 5.4 GB of memory, as the production server. It is a virtual machine on a Mac of the owner, which must do nothing else during a run. Another type of processor is allowed and named in the report, but it makes the result
   weaker evidence for production.
 - The accounts of the load test and their sign-in sessions are prepared in the reference environment before the run. The starting balance is enough for it, so no limit and no balance is changed for the test.
 - All 100 players of the load test have paid sessions, because these cost more than demo sessions. Demo sessions only take part in the overload.

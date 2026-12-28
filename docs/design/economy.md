@@ -3,8 +3,8 @@
 The numbers of the virtual economy, why they were chosen, and what follows from them. Each rule is owned by one requirement, named in the
 column **Owner**. If this page and the requirement differ, the requirement is right and this page has a defect.
 
-> **All values are hypotheses.** They were checked by hand on this page and with one full simulation, which broke two limits. The
-> [corrections](#corrections) changed two numbers. The
+> **All values are hypotheses.** They were checked by hand on this page and with full simulations. The first one broke two limits, and
+> after the [corrections](#corrections) of two numbers every limit was met. The
 > [quality specification](../../specs/028-platform-quality/spec.md) owns the limits.
 
 Everything here was chosen by the design and not by the owner, except where a line says "owner".
@@ -154,7 +154,10 @@ growth, over the same seasons:
 | E06, daily refill up to | 100 beads | 500 beads | **99.9 %** | 991 to 1052 |
 | E12, exchange on a day at most | 10 000 stitches | 5000 stitches | 91 to 92 % | **894 to 963** |
 
-What stays tight with both:
+**With both**, the full simulation at commit `af3ed93` met every limit on 2026-12-28, with the same ten seeds: heavy players can play in 99.8 to 100 % of the cases,
+and the supply grows by 800 to 965 beads. Provoking failures and emptying the balance for the refill gain nothing.
+
+What stays tight:
 
 - Heavy players reach a median level of 52 to 55, and 55 is the limit.
 - A payout or a performance that is 20 % higher lets the supply grow by about 2200 to 2400 beads. A better balance of the games matters more than either number.

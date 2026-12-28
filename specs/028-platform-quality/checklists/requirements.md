@@ -23,4 +23,4 @@
 ## Notes
 
 - Core Web Vitals and Lighthouse are named because the owner fixed them as the measures.
-- The reference environment for full load runs is not provided yet. This blocks the evidence, not the plan.
+- The reference environment for full load runs is a virtual machine with 4 processors on a Mac of the owner since 2026-12-28.
