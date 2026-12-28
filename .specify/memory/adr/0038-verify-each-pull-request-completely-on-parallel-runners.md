@@ -8,7 +8,7 @@
 
 **Supersedes** None
 
-**Superseded by** [ADR-0040](0040-verify-drafts-by-impact-and-merges-completely.md), for which suites run and when
+> Changed by [ADR-0040](0040-verify-drafts-by-impact-and-merges-completely.md): which suites run, and when. The division between runners, the caches and the single verdict stay.
 
 ## Context
 

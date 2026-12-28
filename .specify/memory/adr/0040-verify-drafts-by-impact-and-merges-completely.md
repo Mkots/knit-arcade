@@ -6,7 +6,7 @@
 
 **Scope** Whole project
 
-**Supersedes** Parts of ADR-0038: that every run executes every suite, that all jobs start at once, and that the affected scope is only advice
+**Supersedes** None
 
 ## Context
 
@@ -14,6 +14,8 @@ With whole games, the complete verification takes 116 minutes of runners. It ran
 seven nights took 2160. Specknit 0.7 can plan which suites a change needs, as a list that a workflow can start. The owner decided the direction in [issue 64](https://github.com/Mkots/knit-arcade/issues/64).
 
 ## Decision
+
+This changes three points of [ADR-0038](0038-verify-each-pull-request-completely-on-parallel-runners.md): that every run executes every suite, that all jobs start at once, and that the affected scope is only advice.
 
 - **A draft** runs the suites that Specknit plans for its change, each as a whole, and gets a verdict on what the change affects. Its name says that it is partial.
 - **A ready pull request** runs everything that is automatic, after each push and when a draft becomes ready. Only this verdict has the name `Specification and gate`.
