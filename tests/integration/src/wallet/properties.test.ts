@@ -45,10 +45,13 @@ it(
     const players: string[] = [];
     while (players.length < PLAYERS) players.push(await platform.createPlayer());
     const tournaments = Array.from({ length: TOURNAMENTS }, () => randomUUIDv7());
-    const [drawn = []] = await sample(array(operation, { minLength: OPERATIONS, size: "max" }), {
-      numRuns: 1,
-      seed: SEED,
+    // Without a longest length, some seeds ask for more operations than the memory holds.
+    const operations = array(operation, {
+      minLength: OPERATIONS,
+      maxLength: OPERATIONS,
+      size: "max",
     });
+    const [drawn = []] = await sample(operations, { numRuns: 1, seed: SEED });
 
     const model = createModel(players);
     const asked: LedgerEntry[] = [];
