@@ -249,9 +249,17 @@ describe("The checks of a pull request", () => {
     expect(steps.indexOf(proof ?? {})).toBeGreaterThan(
       steps.findIndex(({ run }) => run === "exit 1"),
     );
-    expect(proof?.if).toBe(
-      "${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}",
-    );
+    const leavesProof = (event: string, base: string, earlier: string) =>
+      evaluate(proof?.if ?? "", {
+        "github.event_name": event,
+        "needs.plan.outputs.base": base,
+        "needs.plan.outputs.proof": earlier,
+      });
+    expect(leavesProof("pull_request", "", "")).toBe(true);
+    // Only a part was judged, or nothing.
+    expect(leavesProof("pull_request", "the base", "")).toBe(false);
+    expect(leavesProof("pull_request", "", "https://example.com/7")).toBe(false);
+    expect(leavesProof("push", "", "")).toBe(false);
   });
 
   // [test:fast-verification/fr-005#1]

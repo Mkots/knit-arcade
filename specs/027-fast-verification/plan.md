@@ -51,7 +51,7 @@ Decided with this feature: [ADR-0038](../../.specify/memory/adr/0038-verify-each
 | Event | Mode | Base | Name of the verdict |
 |---|---|---|---|
 | Push to a draft | Affected | First parent of the merge that Actions tests | `Affected tests only (draft)` |
-| Push to a ready pull request, or a draft becomes ready | Complete | none | `Specification and gate` |
+| Push to a ready pull request, or a draft becomes ready | Complete, or a reference to the run of this pull request that has verified the same content | none | `Specification and gate` |
 | Push to main | Complete, or a reference to the run that has verified the same content | none | `Specification and gate` |
 
 ### Jobs
@@ -73,6 +73,8 @@ Specknit only plans for a comparison. For the complete run, the base is the firs
 
 `run-units.ts` gets the units of its runner as JSON in a variable, and starts each program with its arguments as they are. The workflow never puts a value into a script.
 
+A draft that needs more than half of the suites gets all of them. It uses nearly all runners anyway, and then nothing has to run again when it becomes ready.
+
 Small suites share a runner, because its preparation takes 35 seconds. Suites with a browser never run side by side, because they use the same ports.
 
 ### Verdict
@@ -80,9 +82,10 @@ Small suites share a runner, because its preparation takes 35 seconds. Suites wi
 The gate gets a base only in a draft, from the event of GitHub itself. It selects the affected requirements again, and asks for the report of each suite that proves one of them. So it notices a unit that the plan or a job lost. The setting
 `require_fingerprint` makes it refuse a report that does not say which sources it is about.
 
-### The same content on main
+### The same content
 
-After everything has passed, the verdict on a ready pull request leaves an artifact named `full-verification-<tree>-<image>`. The plan on main looks for it in successful runs for the second parent of the merge. The tree is the hash
+After everything has passed, the verdict on a pull request leaves an artifact named `full-verification-<tree>-<image>`. The run of a draft leaves it too if everything ran, because then its gate has no base and judges everything. The plans of a ready pull request and of main look for it in successful runs
+for the second parent of the merge. The tree is the hash
 of all files, so the workflow, the tests and all versions are the same. A change of the image of the test server always runs everything on main, because only main can store the image for all branches.
 
 A squash or a rebase has no second parent, so main verifies everything.

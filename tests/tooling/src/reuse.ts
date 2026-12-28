@@ -23,9 +23,9 @@ const artifactsSchema = z.object({
 
 interface Tested {
   readonly repository: string;
-  /** The last commit of the pull request that was merged. */
+  /** The last commit of the pull request. */
   readonly head: string;
-  /** The content of the commit on main. */
+  /** The content of the candidate of the merge, or of the commit on main. */
   readonly tree: string;
   /** The kind of runner, such as `ubuntu24`. */
   readonly image: string;
@@ -36,7 +36,7 @@ export const nameProof = ({ tree, image }: Pick<Tested, "tree" | "image">): stri
   `full-verification-${tree}-${image}`;
 
 /**
- * Finds the run that verified exactly this content completely before the merge. The same tree means the same sources, the same
+ * Finds the run that verified exactly this content completely for the pull request. The same tree means the same sources, the same
  * dependencies and the same workflow. Every doubt gives nothing, and then everything runs again.
  */
 // [impl:fast-verification/fr-012#1]

@@ -166,14 +166,19 @@ describe("The plan of a pull request", { timeout: 120_000 }, () => {
     }
   });
 
-  it("follows a shared package and the support of the tests to everything that relies on them", async () => {
+  it("has every suite after a change of a shared package, which affects most of them", async () => {
     await repository.propose({ [SHARED]: "// Another line" });
-    const shared = namesOf((await repository.plan("affected")).groups);
-    expect(shared).toEqual(
-      expect.arrayContaining(["e2e meteor-rush", "e2e dungeon-run", "integration 1 of 3"]),
-    );
+    const { base, groups, summary } = await repository.plan("affected");
+    expect(base).toBe("");
+    expect(summary).toMatch(/needs \d+ suites and gets all\. (\d+) of \1 suites/);
+    expect(groups).toEqual((await repository.plan("full")).groups);
+  });
+
+  it("follows the support of the tests to everything that relies on it", async () => {
     await repository.propose({ [SUPPORT]: "// Another line" });
-    const support = namesOf((await repository.plan("affected")).groups);
+    const { base, groups } = await repository.plan("affected");
+    expect(base).toBe(repository.base);
+    const support = namesOf(groups);
     expect(support.filter((name) => name.startsWith("e2e"))).toHaveLength(6);
   });
 
@@ -181,7 +186,9 @@ describe("The plan of a pull request", { timeout: 120_000 }, () => {
     "is complete after a change of %s",
     async (file) => {
       await repository.propose({ [file]: file.endsWith(".json") ? "" : "# Another line" });
-      const { groups, summary } = await repository.plan("affected");
+      const { base, groups, summary } = await repository.plan("affected");
+      // Then the verdict judges everything, and nothing has to run again when the draft becomes ready.
+      expect(base).toBe("");
       const { groups: all } = await repository.plan("full");
       expect(groups).toEqual(all);
       expect(summary).toContain(`Everything counts because of "${file} changed`);

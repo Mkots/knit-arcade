@@ -57,6 +57,7 @@ A contributor marks a draft as ready. Everything that runs automatically runs fo
 1. **Given** a draft with a passed verdict, **When** it is marked as ready, **Then** the complete verification runs, and only its verdict has the name that a merge needs.
 2. **Given** a ready pull request, **When** the contributor pushes again, **Then** the complete verification runs again for the new candidate.
 3. **Given** a complete verification, **When** its content is merged unchanged, **Then** main repeats only the global checks and refers to that run.
+4. **Given** a draft whose change needed every suite, **When** it is marked as ready without another change, **Then** only the global checks run again and refer to that run.
 
 ---
 
@@ -81,6 +82,7 @@ The owner starts Nightly when its result is worth hours of runners. Nobody and n
 - The browser is not installed, or a variable names another one: the run stops with the reason (FR-004).
 - The interface of GitHub gives no durations: the verdict stays the same (FR-006).
 - The base of a draft is not known: everything that runs automatically runs, and the verdict judges everything (FR-008).
+- A draft affects most suites, but not all: everything runs, so that nothing has to run again when it becomes ready (FR-008, FR-012).
 - A change affects no test: the global checks run, and the verdict still checks the links of all requirements (FR-008).
 - A requirement was removed or got a new revision: its tests are affected (FR-008).
 - Specknit cannot say how to run a suite, or its plan has another version: the run fails (FR-009).
@@ -159,7 +161,7 @@ Needs: impl, test
 `req:fast-verification/fr-008#2`
 
 For a draft, exactly the suites MUST run that Specknit plans for the change since its base, each of them as a whole. The verdict MUST judge what the change since the
-same base affects. If the base is not known, everything that runs automatically MUST run and be judged. The summary MUST say why everything runs.
+same base affects. If the base is not known, or if the plan has more than half of all suites, everything that runs automatically MUST run and be judged. The summary MUST say why everything runs.
 
 Needs: impl, test, test:fast-verification/fr-008-base
 
@@ -184,8 +186,8 @@ Needs: impl, test
 
 `req:fast-verification/fr-011#1`
 
-Every push to a pull request that is no draft, and marking a draft as ready, MUST start the complete automatic verification of the candidate of the merge. Only this
-verdict and the one on main may have the name `Specification and gate`. The verdict on a draft MUST have another name that says that it is partial.
+Every push to a pull request that is no draft, and marking a draft as ready, MUST start the complete automatic verification of the candidate of the merge, except in the case
+of `req:fast-verification/fr-012`. Only this verdict and the one on main may have the name `Specification and gate`. The verdict on a draft MUST have another name that says that it is partial.
 
 Needs: impl, test
 
@@ -193,8 +195,8 @@ Needs: impl, test
 
 `req:fast-verification/fr-012#1`
 
-A commit on main MUST be verified completely, unless a run of its pull request did so successfully within the last 24 hours, in this repository, for the same content of all files and on the same kind of
-runner. Then only the global checks MUST run again, and the verdict MUST name that run. No report of a test may be taken over, and every doubt MUST lead to the complete verification.
+A ready pull request and a commit on main MUST be verified completely, unless a run of the same pull request did so successfully within the last 24 hours, in this repository, for the same content of all
+files and on the same kind of runner. The run of a draft only counts if its plan had every suite and its verdict judged every requirement. Then only the global checks MUST run again, and the verdict MUST name that run. No report of a test may be taken over, and every doubt MUST lead to the complete verification.
 
 Needs: impl, test, test:fast-verification/fr-012-doubt
 

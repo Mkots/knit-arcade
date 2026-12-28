@@ -17,9 +17,9 @@ seven nights took 2160. Specknit 0.7 can plan which suites a change needs, as a 
 
 This changes three points of [ADR-0038](0038-verify-each-pull-request-completely-on-parallel-runners.md): that every run executes every suite, that all jobs start at once, and that the affected scope is only advice.
 
-- **A draft** runs the suites that Specknit plans for its change, each as a whole, and gets a verdict on what the change affects. Its name says that it is partial.
-- **A ready pull request** runs everything that is automatic, after each push and when a draft becomes ready. Only this verdict has the name `Specification and gate`.
-- **main** repeats only the global checks if the pull request has verified exactly the same content on the same kind of runner within 24 hours. Any doubt leads to the complete verification. No report is taken over.
+- **A draft** runs the suites that Specknit plans for its change, each as a whole, and gets a verdict on what the change affects. Its name says that it is partial. If the change needs more than half of the suites, all of them run, which costs little more and spares the next run.
+- **A ready pull request** runs everything that is automatic, after each push and when a draft becomes ready. Only its verdict has the name `Specification and gate`.
+- **A ready pull request and main** repeat only the global checks if a run of the same pull request has completely verified exactly the same content on the same kind of runner within 24 hours. Any doubt leads to the complete verification. No report is taken over.
 - **Nightly** has everything else: thousands of generated cases, real leases, more devices, the full simulation and laboratory. Only the owner starts it. No merge and no release needs it.
 - A plan that is not certain stops the run. The gate finds out by itself what a change affects, so a plan that lost something cannot pass.
 - The tests in a browser are divided by their domain: the platform, the CMS and each game.

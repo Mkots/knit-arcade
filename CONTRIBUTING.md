@@ -92,8 +92,8 @@ belongs to no package, such as `pnpm-lock.yaml` or `turbo.json`, needs the full 
 
 | State | What CI runs | Verdict |
 |---|---|---|
-| Draft | Global checks, and the suites that Specknit plans for the change | `Affected tests only (draft)`, which never allows a merge |
-| Ready for review | Everything that is automatic, after each push | `Specification and gate` |
+| Draft | Global checks, and the suites that Specknit plans for the change, or all if these are more than half | `Affected tests only (draft)`, which never allows a merge |
+| Ready for review | Everything that is automatic, after each push. Not again if all suites had passed in the draft, and nothing changed since | `Specification and gate` |
 | Merged | Global checks. The tests only if the content differs from what the pull request verified | `Specification and gate`, which a release needs |
 
 Open a pull request as a draft, and mark it as ready when it is finished. The summary of the job `Plan` says which suites run and why. A plan that is not certain fails, and nothing is left out quietly.

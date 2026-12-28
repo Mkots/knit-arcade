@@ -2,8 +2,8 @@
  * Decides what a run of CI has to test, and divides it between runners. Only tests that run automatically are in a plan. What
  * takes hours is no part of it, whatever a change affects.
  *
- * A draft gets the tests that its changes affect. Everything else gets all of them, except a commit on main whose content a
- * pull request has verified completely.
+ * A draft gets the tests that its changes affect. Everything else gets all of them, unless a run of the same pull request has
+ * verified the same content completely.
  */
 import { execFile } from "node:child_process";
 import { appendFile } from "node:fs/promises";
@@ -79,13 +79,18 @@ async function decide(): Promise<Decision> {
     if (base === undefined) {
       return { plan: await planAll(), reason: "The base is not known" };
     }
-    const plan = readPlan(await askSpecknit(base), { isFull: false });
-    return { base, plan, reason: `What changed since ${base}, scope ${plan.scope}` };
+    const answer = await askSpecknit(base);
+    const plan = readPlan(answer, { isFull: false });
+    const reason = `What changed since ${base}, scope ${plan.scope}`;
+    // Without a base, the verdict judges everything as well, so nothing has to run again when this draft becomes ready.
+    if (plan.scope === "full") return { plan: readPlan(answer, { isFull: true }), reason };
+    const { selected, total } = plan.suites;
+    if (selected * 2 <= total) return { base, plan, reason };
+    // They need nearly all runners anyway, so the others cost little.
+    return { plan: await planAll(), reason: `${reason}, needs ${selected} suites and gets all` };
   }
-  if (environment.MODE === "main") {
-    const proof = await findProofOfMerge();
-    if (proof !== undefined) return { proof, reason: `The same content has passed in ${proof}` };
-  }
+  const proof = await findProofOfContent();
+  if (proof !== undefined) return { proof, reason: `The same content has passed in ${proof}` };
   return { plan: await planAll(), reason: "The complete automatic verification" };
 }
 
@@ -93,10 +98,13 @@ async function request(path: string): Promise<unknown> {
   return JSON.parse((await run("gh", ["api", path], { maxBuffer })).stdout);
 }
 
-async function findProofOfMerge(): Promise<string | undefined> {
+async function findProofOfContent(): Promise<string | undefined> {
   const head = await findCommit("HEAD^2");
   if (head === undefined) return undefined;
-  if ((await git("diff", "--name-only", "HEAD^1", "HEAD", "--", PIER)) !== "") return undefined;
+  if (environment.MODE === "main") {
+    const image = await git("diff", "--name-only", "HEAD^1", "HEAD", "--", PIER);
+    if (image !== "") return undefined;
+  }
   const tested = {
     repository: environment.GITHUB_REPOSITORY,
     head,
@@ -124,7 +132,7 @@ const lines = [
   `${reason}. ${plan?.suites.selected ?? 0} of ${plan?.suites.total ?? "all"} suites on ${groups.length} runners.`,
   "",
   // Compared with the first commit, everything has changed.
-  ...(base === "" ? [] : (plan?.fallback ?? [])).map(
+  ...(environment.MODE === "affected" ? (plan?.fallback ?? []) : []).map(
     (cause) => `- Everything counts because of ${JSON.stringify(cause)}`,
   ),
   ...groups.map(({ name, units }) => `- **${name}**: ${units.map(({ id }) => id).join(", ")}`),
