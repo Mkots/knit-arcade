@@ -13,6 +13,8 @@ A tool with Commander, Zod, `fetch` and `FormData` was built with tsdown 0.23.12
 | Proxy and certificates | `--use-env-proxy` and `--use-system-ca` have to be built in with `execArgv`. Tested through the proxy of a cloud session |
 | macOS | A file that was built on Linux is not signed, and Apple silicon refuses to start it. It has to be built or signed on macOS |
 
+The job of the release ran as a trial on runners for macOS on Apple silicon, Linux x64 and Linux arm64 ([run](https://github.com/Mkots/knit-arcade/actions/runs/52388420439)). Each file started on its platform.
+
 **Decision**: build each file on a runner of its own platform, start it there, and attach it afterwards.
 
 ## Tokens

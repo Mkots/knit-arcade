@@ -126,6 +126,9 @@ jobs:
           ref: ${{ needs.plan.outputs.commit }}
           persist-credentials: false
       - uses: ./.github/actions/setup
+        with:
+          # No other release could read it, and on macOS it takes longer to save than the installation.
+          cache: "false"
       - run: pnpm --filter @knit-arcade/cms-cli build:executable
         env:
           KNIT_CMS_VERSION: ${{ env.VERSION }}
