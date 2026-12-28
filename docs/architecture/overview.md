@@ -45,6 +45,8 @@ beads. Without a ticket, the Game Server offers a demo that nobody else hears of
 | `apps/web` | Rendering, navigation, state of the interface, hosting frames, its own runtime configuration | Business rules, access to the stores |
 | `apps/api` | Business rules, authority over data, health | Rendering |
 | `apps/game-server` | The rules and the result of every game, one process for each | Players, prices, stores, the meaning of a result |
+| `apps/cms` | Drafts, administrators, roles, tokens and schedules, see [below](#the-cms) | Data of the platform, which it only reaches through the API |
+| `apps/cms-cli` | The commands of `knit-cms`, a client of the CMS in one executable file | Rules about content |
 | `apps/game-demo` | One game alone on the computer of a developer | Being part of a release |
 | `apps/game-sandbox` | Stand-in for a game in development and tests | Being a game |
 | `packages/contracts` | Schemas of the HTTP API that web and API share | Logic |
@@ -73,6 +75,7 @@ flowchart TD
   web[apps/web] --> contracts & host[game-host] & protocol[game-protocol] & ui & reports[error-reports]
   api[apps/api] --> contracts & database & protocol & reports & tickets[game-tickets]
   cms[apps/cms] --> contracts & reports
+  cli[apps/cms-cli] --> contracts
   rules[apps/game-server] --> contracts & reports & tickets & play[play-protocol] & module[game-module] & modules
   demo[apps/game-demo] --> host & rules
   sandbox[apps/game-sandbox] --> sdk[game-sdk] & reports
@@ -214,10 +217,16 @@ that names the person and their permissions, and the API checks it again. [The c
 | Accounts, roles, sign-in, and `requires`, the access control of everything | `apps/cms/src/administrators` |
 | Documents of all kinds, their versions, publications and schedules | `apps/cms/src/documents`, `apps/cms/src/publications` |
 | The text of a page: what the editor offers, and its conversion into the blocks of the contract and back | `apps/cms/src/documents/rich-text-field.ts`, `apps/cms/src/documents/rich-text.ts` |
+| Access tokens: their strategy with the closed list of addresses, their endpoints and their page | `apps/cms/src/access-tokens` |
+| Documents as JSON and the description of the kinds, for programs | `apps/cms/src/documents/draft-endpoints.ts`, `apps/cms/src/documents/describe-kinds.ts` |
 | Pages for players, tournaments, switches and the audit | `apps/cms/src/views` |
 | Endpoints behind these pages, and the client of the API | `apps/cms/src/platform` |
 
 A kind with a preview has a button for it beside "Publish". The platform stores the saved version for ten minutes and answers with the address, see [the preview of drafts](../../specs/024-lobby-content/contracts/http-api.md).
+
+Programs use the CMS with a personal access token, and only reach documents, publications and pictures. A token has the permissions that both it and its owner have at the
+moment of the request, and an address that is not on the list treats it as nobody. [`knit-cms`](../cms-cli.md) is such a program. It shares only the schemas in
+`packages/contracts` with the CMS, see [the contract](../../specs/029-cms-cli/contracts/cms-api.md).
 
 Nobody can register. `pnpm --filter @knit-arcade/cms administrator:create` creates the first administrator and prints a link for the password, and refuses if an administrator exists. In production it is a [command of the operator](../infrastructure/deployment.md#the-first-release-of-the-cms).
 All others are invited in the panel. There are two audits, one in each schema, because an entry is written in the transaction of what it describes. The CMS never writes a reason about a player.

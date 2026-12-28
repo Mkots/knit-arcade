@@ -7,6 +7,7 @@
 | Whoever may write to `main` or publish a release | Change production through the workflows |
 | The token of Pier, and the administrator of the panel | Everything on the server, and read all credentials |
 | `root` over SSH | The same. Only for preparation and emergencies, never for a deployment |
+| A token of the CMS | Edit and publish documents and pictures, as far as it and its owner may. Never players, balances or administrators |
 | Pull requests | Nothing. They get no secret and no access to the environment `production` |
 
 Each container has only what it needs: no root rights in our own images, a read-only file system for web and API, no capabilities where the
@@ -67,6 +68,9 @@ By hand:
 - **`POSTGRES_ADMIN_PASSWORD`** and **`STORAGE_ADMIN_*`**: no procedure has been tested. Nobody can use them from outside, because the
   database is private and the console of the storage is off, but the S3 interface accepts the administrator. If one of them leaks, make a
   backup, copy it to another place, and provision the stack again with an empty volume.
+
+Access tokens of the CMS begin with `knitcms_`. Administrators create and revoke them in the panel, they expire after at most 90 days, and the database only has their SHA-256. What
+to do after a leak is in [the guide](../cms-cli.md#a-token-has-leaked).
 
 A leaked credential is replaced first and investigated afterwards.
 

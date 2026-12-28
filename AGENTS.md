@@ -24,6 +24,9 @@ For every coding agent in this repository. People read [CONTRIBUTING.md](CONTRIB
 
 The end-to-end tests use Google Chrome. Outside of CI, `CHROMIUM_PATH` can name another installed browser.
 
+Content of the CMS is changed with [`knit-cms`](docs/cms-cli.md) and a token from `KNIT_CMS_TOKEN`, never through the database.
+Publishing changes what players see, so ask first.
+
 ## Rules that are easy to miss
 
 - A tag `[impl:…]` or `[test:…]` exists exactly once, directly above code or a test that really does what the requirement says.
