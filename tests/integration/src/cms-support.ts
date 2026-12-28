@@ -135,6 +135,7 @@ export async function startEnvironment(options: EnvironmentOptions) {
     ASSETS_BUCKET: storage.bucket,
     ASSETS_ACCESS_KEY: storage.accessKey,
     ASSETS_SECRET_KEY: storage.secretKey,
+    MEDIA_PUBLIC_URL: `${storage.endpoint}/${storage.bucket}`,
     LOG_LEVEL: "silent",
   });
   await migrateCms(settings);
@@ -185,6 +186,8 @@ export async function startEnvironment(options: EnvironmentOptions) {
     get payload() {
       return cms.payload;
     },
+    /** What a program that knows the address of the CMS reaches. */
+    fetch: async (...request: Parameters<typeof fetch>) => cms.handle(new Request(...request)),
     deliverDue: async () => cms.deliverDue(),
     removeOldEntries: async () => cms.removeOldEntries(),
     /** A process that starts after another one ended. */

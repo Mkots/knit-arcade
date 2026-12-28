@@ -120,6 +120,8 @@ describe("The definitions of the stacks", () => {
     const address = new URL(
       z.string().parse(environments.get("api.yaml: api")?.["MEDIA_PUBLIC_URL"]),
     );
+    for (const id of ["cms.yaml: cms", "cms-migrations.yaml: migrate"])
+      expect(environments.get(id)?.["MEDIA_PUBLIC_URL"]).toBe(address.href);
     const bucket = z.string().parse(environments.get("cms.yaml: cms")?.["ASSETS_BUCKET"]);
     expect(PUBLIC_NAMES).toContain(address.hostname);
     expect(address.pathname).toBe(`/${bucket}`);

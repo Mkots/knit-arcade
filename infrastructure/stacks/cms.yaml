@@ -17,6 +17,7 @@ services:
       ASSETS_BUCKET: knit-arcade-assets
       ASSETS_ACCESS_KEY: ${STORAGE_CMS_USER}
       ASSETS_SECRET_KEY: ${STORAGE_CMS_PASSWORD}
+      MEDIA_PUBLIC_URL: https://s3.knit-arcade.win/knit-arcade-assets
       SENTRY_DSN: https://${ERRORS_CMS_KEY}@errors.knit-arcade.win/5
       SENTRY_ENVIRONMENT: production
     ports:

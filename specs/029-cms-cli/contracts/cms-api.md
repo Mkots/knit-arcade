@@ -55,7 +55,7 @@ A document that does not fit is answered with 400, and `errors[0].data.reasons` 
 
 | Request | Answer |
 |---|---|
-| `POST /pictures?depth=0`, multipart with `file` and `_payload` | 201 `{ doc }`. `_payload` is JSON with `alt` or `decorative`, and `uploadKey` |
+| `POST /pictures?depth=0`, multipart with `file` and `_payload` | 201 `{ doc }`, whose `publicUrl` is the address for players. `url` needs a sign-in. `_payload` is JSON with `alt` or `decorative`, and `uploadKey` |
 | `GET /pictures?where[uploadKey][equals]=…` | The picture of one upload |
 | `GET /pictures`, `GET /pictures/:id`, `PATCH /pictures/:id`, `DELETE /pictures/:id` | As in the panel |
 

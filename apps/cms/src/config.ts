@@ -81,7 +81,7 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
     },
     collections: [
       ...kinds.map((kind) => createDocumentCollection(kind, delivery)),
-      createPictures(delivery.clock),
+      createPictures({ clock: delivery.clock, mediaUrl: values.mediaUrl }),
       publications,
       createAdministrators({
         clock: delivery.clock,

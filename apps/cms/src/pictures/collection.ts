@@ -33,9 +33,21 @@ export function storedPath({ prefix, _objectKey, filename }: z.infer<typeof stor
   return `${prefix}/${_objectKey}/${filename}`;
 }
 
+function publicUrl(picture: unknown, mediaUrl: string): string | null {
+  // A request can leave out the fields that the address needs.
+  const { data } = storedSchema.safeParse(picture);
+  return data === undefined ? null : `${mediaUrl}/${storedPath(data)}`;
+}
+
 const editsContent = requires("content.edit");
 
-export function createPictures(clock: () => Date): CollectionConfig {
+interface PicturesOptions {
+  readonly clock: () => Date;
+  /** The public address of the bucket. */
+  readonly mediaUrl: string;
+}
+
+export function createPictures({ clock, mediaUrl }: PicturesOptions): CollectionConfig {
   return {
     slug: "pictures",
     admin: {
@@ -88,6 +100,15 @@ export function createPictures(clock: () => Date): CollectionConfig {
         admin: { hidden: true },
         hooks: { beforeDuplicate: [() => null] },
         validate: checkKey,
+      },
+      {
+        // `url` of Payload needs a sign-in. This is the address that players load.
+        name: "publicUrl",
+        type: "text",
+        virtual: true,
+        access: { create: noForm, update: noForm },
+        admin: { hidden: true },
+        hooks: { afterRead: [({ siblingData }) => publicUrl(siblingData, mediaUrl)] },
       },
     ],
   };

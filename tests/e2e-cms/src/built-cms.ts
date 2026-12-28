@@ -32,6 +32,7 @@ export async function startBuiltCms({ origin, platform, privateKey, postgres }: 
     ASSETS_BUCKET: storage.bucket,
     ASSETS_ACCESS_KEY: storage.accessKey,
     ASSETS_SECRET_KEY: storage.secretKey,
+    MEDIA_PUBLIC_URL: `${storage.endpoint}/${storage.bucket}`,
     LOG_LEVEL: "warn",
   };
 

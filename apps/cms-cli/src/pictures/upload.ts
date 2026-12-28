@@ -53,7 +53,7 @@ export async function uploadPicture(
       schema: z.object({ doc: rowSchema }),
       look: "knit-cms picture list",
     });
-    return readPicture(doc, client.origin);
+    return readPicture(doc);
   } catch (error) {
     if (error instanceof LostAnswer) return findUpload(client, time, uploadKey, name);
     throw error;
@@ -80,7 +80,7 @@ async function findUpload(
       wasAnswered = true;
       const [row] = docs;
       // A CMS that does not know the key could answer with any picture.
-      if (row !== undefined && row.uploadKey === uploadKey) return readPicture(row, client.origin);
+      if (row !== undefined && row.uploadKey === uploadKey) return readPicture(row);
     } catch (error) {
       if (!(error instanceof CliError)) throw error;
     }

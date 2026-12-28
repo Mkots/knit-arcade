@@ -110,7 +110,7 @@ function addReading(picture: Command, { connect, report }: Context): void {
         pageSchema(rowSchema),
       );
       const value = {
-        pictures: answer.docs.map((row) => readPicture(row, client.origin)),
+        pictures: answer.docs.map((row) => readPicture(row)),
         page: answer.page,
         totalPages: answer.totalPages,
         total: answer.totalDocs,
@@ -139,7 +139,7 @@ function addReading(picture: Command, { connect, report }: Context): void {
     .action(async (id: string) => {
       const client = await connect();
       const row = await client.read(`/pictures/${id}?depth=0`, rowSchema);
-      const found = readPicture(row, client.origin);
+      const found = readPicture(row);
       report({ value: found, lines: describePicture(found) });
     });
 }
@@ -162,7 +162,7 @@ function addChanges(picture: Command, { connect, report }: Context): void {
       schema: z.object({ doc: rowSchema }),
       look: `knit-cms picture get ${id}`,
     });
-    const changed = readPicture(doc, client.origin);
+    const changed = readPicture(doc);
     report({ value: changed, lines: describePicture(changed) });
   });
 

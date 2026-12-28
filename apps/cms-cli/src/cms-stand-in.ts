@@ -61,7 +61,8 @@ export function createPublication(values: Readonly<Record<string, unknown>> = {}
 export function createRow(values: Readonly<Record<string, unknown>> = {}) {
   return {
     id: PICTURE,
-    url: "https://media.example/public/cms/x/a.webp",
+    url: "/api/pictures/file/a.webp",
+    publicUrl: "https://media.example/public/cms/x/a.webp",
     prefix: "public/cms",
     _objectKey: "x",
     filename: "a.webp",

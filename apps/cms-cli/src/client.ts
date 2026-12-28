@@ -83,7 +83,7 @@ export function createClient(access: Access): Client {
         throw new CliError("unavailable", `${origin} cannot be reached`);
       }
       const { status, body } = received;
-      if (!isSuccess(status)) throw readRefusal(origin, received);
+      if (!isSuccess(status)) throw await explainRefusal(access, received);
       const parsed = schema.safeParse(body);
       if (parsed.success) return parsed.data;
       throw new CliError(
@@ -111,7 +111,7 @@ export function createClient(access: Access): Client {
         throw new CliError("unavailable", `${origin} cannot be reached. Nothing was changed`);
       }
       if (isLost(received)) throw lost;
-      if (!isSuccess(received.status)) throw readRefusal(origin, received);
+      if (!isSuccess(received.status)) throw await explainRefusal(access, received);
       const parsed = schema.safeParse(received.body);
       if (!parsed.success) throw lost;
       return parsed.data;
@@ -176,6 +176,18 @@ function isNeverSent(error: unknown): boolean {
   // The proxy of the environment did not open the way to the CMS.
   if (error.message.startsWith("Proxy response")) return true;
   return isNeverSent(error.cause);
+}
+
+/** The CMS answers 403 to everybody whom it does not know, and only says at one address that a token is not valid. */
+async function explainRefusal(access: Access, received: Received): Promise<CliError> {
+  if (received.status !== 403) return readRefusal(access.origin, received);
+  const token = await exchange(
+    access,
+    "/access-tokens/current",
+    { method: "GET" },
+    REQUEST_SECONDS,
+  ).catch(() => undefined);
+  return readRefusal(access.origin, token?.status === 401 ? token : received);
 }
 
 function readRefusal(origin: string, { status, body }: Received): CliError {

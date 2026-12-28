@@ -3,7 +3,8 @@ import { z } from "zod";
 /** The row of a picture as Payload answers it. */
 export const rowSchema = z.object({
   id: z.string(),
-  url: z.string(),
+  /** The one of Payload, `url`, needs a sign-in. */
+  publicUrl: z.url(),
   width: z.number(),
   height: z.number(),
   filesize: z.number(),
@@ -29,10 +30,10 @@ export type Description =
   | { readonly alt: string; readonly decorative?: undefined }
   | { readonly decorative: true; readonly alt?: undefined };
 
-export function readPicture(row: z.infer<typeof rowSchema>, origin: string): Picture {
+export function readPicture(row: z.infer<typeof rowSchema>): Picture {
   return {
     id: row.id,
-    url: URL.parse(row.url, origin)?.href ?? row.url,
+    url: row.publicUrl,
     width: row.width,
     height: row.height,
     bytes: row.filesize,
