@@ -97,7 +97,8 @@ named in `infrastructure/operations/src/inventory.ts` as accepted, so the other 
 
 ### Sign-in and administrators
 
-- The collection `administrators` uses the accounts of Payload: `maxLoginAttempts` 5, `lockTime` 15 minutes, `tokenExpiration` 8 hours, `useSessions`, no API keys, and `removeTokenFromResponses`. The cookie is `Secure`,
+- The collection `administrators` uses the accounts of Payload: `maxLoginAttempts` 5, `lockTime` 15 minutes, `tokenExpiration` 8 hours, `useSessions`, no API keys of Payload, and `removeTokenFromResponses`.
+  Programs use the [access tokens](../029-cms-cli/plan.md#access-tokens) of ADR-0041. The cookie is `Secure`,
   `HttpOnly` and `SameSite=Strict` for the host only, and only the own origin is allowed for requests that change something. GraphQL is switched off.
 - Payload extends a sign-in session when it is refreshed. A hook refuses `refresh`, so 8 hours are the end.
 - Payload names a locked account. A hook for errors turns this, an unknown address, a wrong password and a deactivated account into one answer. A hook before the sign-in refuses everybody

@@ -112,6 +112,12 @@ task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
+source = "cms-cli"
+root = "apps/cms-cli"
+task = "test:unit"
+
+[[verify.reports]]
+runner = "specknit"
 source = "web"
 root = "apps/web"
 task = "test:unit"

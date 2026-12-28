@@ -39,6 +39,10 @@ name = "game-demo"
 patterns = ["apps/game-demo/**"]
 
 [[boundaries.zones]]
+name = "cms-cli"
+patterns = ["apps/cms-cli/**"]
+
+[[boundaries.zones]]
 name = "cms"
 patterns = ["apps/cms/**"]
 
@@ -144,6 +148,7 @@ from = "tests"
 allow = [
   "api",
   "cms",
+  "cms-cli",
   "contracts",
   "database",
   "game-protocol",
@@ -196,6 +201,11 @@ allow = ["game-host", "game-server"]
 [[boundaries.rules]]
 from = "cms"
 allow = ["contracts", "error-reports"]
+
+# It talks to the CMS, and knows nothing of its code.
+[[boundaries.rules]]
+from = "cms-cli"
+allow = ["contracts"]
 
 [[boundaries.rules]]
 from = "game-sandbox"
