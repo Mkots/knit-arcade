@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 
+import { PUBLIC_NAMES } from "@knit-arcade/operations";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
@@ -112,6 +113,16 @@ describe("The definitions of the stacks", () => {
       ({ service }) => addressSchema.parse(service.networks).data.ipv4_address,
     );
     expect(new Set(addresses).size).toBe(others.length);
+  });
+
+  it("give pictures an address that has a route and names the bucket of the CMS", () => {
+    const environments = new Map(services.map(({ id, service }) => [id, service.environment]));
+    const address = new URL(
+      z.string().parse(environments.get("api.yaml: api")?.["MEDIA_PUBLIC_URL"]),
+    );
+    const bucket = z.string().parse(environments.get("cms.yaml: cms")?.["ASSETS_BUCKET"]);
+    expect(PUBLIC_NAMES).toContain(address.hostname);
+    expect(address.pathname).toBe(`/${bucket}`);
   });
 
   it("bind the port of the API for other processes to the network without a way out", async () => {
