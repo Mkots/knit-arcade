@@ -22,7 +22,7 @@ The interface of `knit-cms` for people and programs. The requirements are in the
 | `picture list [--limit <n>] [--page <n>]`, `picture get <id>` | Read pictures |
 | `picture update <id> (--alt <text> \| --decorative)`, `picture delete <id>` | Change or delete one |
 
-Everywhere: `--json`, `--help`, `--version`. `<path>` of a document has either the document itself, or the whole answer of `doc get`, recognized by its `document` and `version`.
+Everywhere: `--json` and `--help`. `knit-cms --version` shows the version of the tool, and after a command `--version` is that of a document. `<path>` of a document has either the document itself, or the whole answer of `doc get`, recognized by its `document` and `version`.
 
 A manifest is a list, with paths relative to it:
 
@@ -40,7 +40,8 @@ A manifest is a list, with paths relative to it:
 
 ## Output with `--json`
 
-One value on the standard output, and a line break. A failure is `{ "error": { "code", "message", "reasons"?, "latest"?, "publication"? } }`. `reasons` has `{ field, code, message }`.
+One value on the standard output, and a line break. A failure is `{ "error": { "code", "message", "reasons"?, "latest"?, "publication"? } }`. `reasons` has `{ field, code, message }`, `latest` has
+`{ version, savedAt, savedBy }`, and `publication` is an identifier. `--help` gives `{ "help" }`, and `--version` gives `{ "version" }`.
 
 | Command | Value |
 |---|---|
@@ -70,4 +71,7 @@ One value on the standard output, and a line break. A failure is `{ "error": { "
 | 7 | `unavailable` | The CMS or the platform cannot be reached, and nothing was changed |
 | 8 | `unknown_result` | It may have happened. Look before you repeat it |
 
-If only some pictures of a manifest failed, the exit code is that of the first failure.
+If only some pictures of a manifest failed, the exit code is that of the first failure. After a missing right or while the CMS cannot be reached, the pictures that are left are not tried, and each
+has an error that says so.
+
+A schedule of an incomplete document is refused like a publication, with the exit code 6. The CMS answers it with success, so the tool reads the state of the last publication.
