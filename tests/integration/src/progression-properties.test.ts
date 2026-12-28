@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { startProgression, type TestProgression } from "./progression-setup.ts";
 import { findBreaches } from "./properties/invariants.ts";
 
-const SEQUENCES = 1000;
+const SEQUENCES = 200;
 /** Players at the same time. */
 const AT_ONCE = 10;
 const SEASONS = ["2027-01", "2027-02"] as const;
@@ -105,9 +105,9 @@ async function play(sequence: readonly Award[]): Promise<void> {
   expect(await findBreaches(platform.database, [player])).toEqual([]);
 }
 
-// [test:progression/sc-002#1]
+// [test:progression/sc-002#2]
 it(
-  `${SEQUENCES} generated sequences of awards end with the sum of the distinct ones and one reward for each level`,
+  "Generated sequences of awards end with the sum of the distinct ones and one reward for each level",
   { timeout: timeLimit(1_800_000) },
   async () => {
     const sequence = array(award, { minLength: 1, maxLength: 30, size: "max" });

@@ -1,8 +1,8 @@
+import { API, GATEWAY_KEY } from "@knit-arcade/browser/addresses";
+import { menuButton, open, PARTS, SMALL } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
 
-import { API, GATEWAY_KEY } from "./addresses.ts";
 import { answer, content, failure } from "./sections.ts";
-import { menuButton, open, PARTS, SMALL } from "./shell.ts";
 
 const UNTRANSLATED = "Your choices stay in this browser. They do not belong to an account.";
 

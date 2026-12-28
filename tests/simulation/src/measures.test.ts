@@ -112,7 +112,8 @@ describe("A measure", () => {
   });
 });
 
-describe("A simulation", () => {
+// Takes less than a second, and much longer while all suites run at the same time.
+describe("A simulation", { timeout: 30_000 }, () => {
   // [test:platform-quality/fr-019#1]
   it("shows every measure with its limit, and fails with a payout that is far too high", () => {
     const job = { seed: 1, players: 100, seasons: 1, judgedFrom: 0 };

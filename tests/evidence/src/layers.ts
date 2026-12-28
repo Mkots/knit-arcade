@@ -1,4 +1,4 @@
-/** The layers that leave a file, because their complete runs are too long for each commit. */
+/** The layers that leave a file, because their complete runs are too long for each commit. Only the owner starts them, and no release needs them. */
 export const HEAVY_LAYERS = ["property", "pages", "simulation", "load"] as const;
 export type HeavyLayer = (typeof HEAVY_LAYERS)[number];
 
@@ -8,7 +8,7 @@ type Layer =
   /** A result counts until one of the paths changes. They are patterns of Git. */
   | { readonly title: string; readonly name: HeavyLayer; readonly paths: readonly string[] };
 
-/** What a release needs, in the order of the specification. */
+/** All layers, in the order of the specification. */
 export const LAYERS: readonly Layer[] = [
   { title: "Unit", command: "test:unit" },
   {

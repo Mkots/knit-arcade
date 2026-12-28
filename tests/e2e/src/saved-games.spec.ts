@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { createGame, publish } from "@knit-arcade/browser/games";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow, showEverything } from "@knit-arcade/browser/shell";
 import type { Locator, Page } from "@playwright/test";
-
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { createGame, publish } from "./games.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow, showEverything } from "./shell.ts";
 
 // Each project publishes games of its own.
 const suffix = randomUUID().slice(0, 8);

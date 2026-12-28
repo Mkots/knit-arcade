@@ -34,4 +34,4 @@ Needs game-sessions, wallet, game-storage and game-integration.
 pnpm test:e2e
 ```
 
-Expected: `tests/e2e/src/dungeon-run/` passes in `desktop` and `phone`.
+Expected: `tests/e2e-dungeon-run/src/` passes in `desktop` and `phone`.

@@ -1,11 +1,17 @@
 import { randomUUID } from "node:crypto";
 
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { WEB } from "@knit-arcade/browser/addresses";
+import {
+  createNetwork,
+  expect,
+  registerPlayer,
+  sendCredentials,
+  test,
+} from "@knit-arcade/browser/player";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { WEB } from "./addresses.ts";
 import { waitForLink } from "./mailbox.ts";
-import { createNetwork, expect, registerPlayer, sendCredentials, test } from "./player.ts";
 
 const NEW_PASSWORD = `goat ${randomUUID()}`;
 

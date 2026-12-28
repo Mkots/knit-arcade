@@ -3,10 +3,9 @@ import { once } from "node:events";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 
+import { GATEWAY_KEY, OWN_API, OWN_WEB, PLAY, SANDBOX } from "@knit-arcade/browser/addresses";
+import { REGISTRY_FILE } from "@knit-arcade/browser/registry";
 import { expect } from "@playwright/test";
-
-import { GATEWAY_KEY, OWN_API, OWN_WEB, PLAY, SANDBOX } from "./addresses.ts";
-import { REGISTRY_FILE } from "./registry.ts";
 
 const application = fileURLToPath(new URL("../../../apps/web/", import.meta.url));
 

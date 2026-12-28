@@ -407,17 +407,17 @@ Needs: test
 
 #### SC-002: No value from repetition
 
-`req:game-sessions/sc-002#1`
+`req:game-sessions/sc-002#2`
 
-In 1000 generated sequences of starts, purchases, results, failures and cancellations that are repeated, reordered and sent at the same time, every session that ended has exactly one end, and each balance equals the starting balance minus the spend plus the payouts of settled sessions.
+In every generated sequence of starts, purchases, results, failures and cancellations that are repeated, reordered and sent at the same time, at least 200 in an automatic run and 5000 in the complete run of [028 platform-quality](../028-platform-quality/spec.md#fr-001-layers-and-their-moments), every session that ended has exactly one end, and each balance equals the starting balance minus the spend plus the payouts of settled sessions.
 
 Needs: test
 
 #### SC-003: Result at the end of a game
 
-`req:game-sessions/sc-003#1`
+`req:game-sessions/sc-003#2`
 
-A player sees the settled result with the payout within 3 seconds after the game has ended, in 95 of 100 sessions while platform and Game Server are available.
+A player sees the settled result with the payout within 3 seconds after the game has ended, in 95 of 100 sessions while platform and Game Server are available. An automatic run measures 10 sessions, of which at most one may be later, and a run that the owner starts 100 sessions.
 
 Needs: test
 

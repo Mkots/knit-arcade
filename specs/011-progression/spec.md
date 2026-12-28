@@ -311,9 +311,9 @@ Needs: test
 
 #### SC-002: Same result in any order
 
-`req:progression/sc-002#1`
+`req:progression/sc-002#2`
 
-For 1000 generated sequences of awards with repetitions, in any order and partly at the same time, the XP is the sum of the distinct awards, and every reached level has exactly one reward.
+For every generated sequence of awards with repetitions, in any order and partly at the same time, at least 200 in an automatic run and 5000 in the complete run of [028 platform-quality](../028-platform-quality/spec.md#fr-001-layers-and-their-moments), the XP is the sum of the distinct awards, and every reached level has exactly one reward.
 
 Needs: test
 

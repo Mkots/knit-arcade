@@ -9,8 +9,8 @@ const findFiles = async () =>
   (await readdir(new URL(".", import.meta.url))).filter((name) => name.endsWith(".test.ts"));
 
 describe("The runners of these tests", () => {
-  // [test:fast-verification/fr-001#1]
-  it.each([1, 6, 20])("have every file exactly once if there are %i", async (count) => {
+  // [test:fast-verification/fr-001#2]
+  it.each([1, 5, 20])("have every file exactly once if there are %i", async (count) => {
     const files = await findFiles();
     const parts = divide([...files, "unknown.test.ts"], count);
     expect(parts).toHaveLength(count);
@@ -19,7 +19,7 @@ describe("The runners of these tests", () => {
 
   it("agree on the files of each one, in whatever order they find them", async () => {
     const files = await findFiles();
-    expect(divide(files.toReversed(), 6)).toEqual(divide(files, 6));
+    expect(divide(files.toReversed(), 5)).toEqual(divide(files, 5));
   });
 
   it("do not start two of the longest files together", () => {

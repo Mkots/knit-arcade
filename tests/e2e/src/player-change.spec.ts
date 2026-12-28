@@ -1,6 +1,4 @@
-import type { BrowserContext, Page } from "@playwright/test";
-
-import { WEB } from "./addresses.ts";
+import { WEB } from "@knit-arcade/browser/addresses";
 import {
   createEmail,
   createNetwork,
@@ -8,7 +6,8 @@ import {
   registerPlayer,
   sendCredentials,
   test,
-} from "./player.ts";
+} from "@knit-arcade/browser/player";
+import type { BrowserContext, Page } from "@playwright/test";
 
 const signOutHere = (page: Page) =>
   page.getByRole("button", { name: "Sign out on this device" }).click();

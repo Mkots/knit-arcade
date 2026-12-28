@@ -1,7 +1,5 @@
-import type { Page } from "@playwright/test";
-
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { WEB } from "./addresses.ts";
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { WEB } from "@knit-arcade/browser/addresses";
 import {
   createEmail,
   createNetwork,
@@ -12,7 +10,8 @@ import {
   registerPlayer,
   sendCredentials,
   test,
-} from "./player.ts";
+} from "@knit-arcade/browser/player";
+import type { Page } from "@playwright/test";
 
 const REGISTER = `${WEB}/api/v1/auth/register`;
 

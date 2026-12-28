@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { stripVTControlCharacters } from "node:util";
 
-import { run } from "@knit-arcade/operations";
+import { run } from "@knit-arcade/operations/run";
 import { z } from "zod";
 
 import { SERVICE_NAMES } from "./conditions.ts";

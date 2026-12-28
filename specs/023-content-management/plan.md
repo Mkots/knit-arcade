@@ -306,7 +306,7 @@ packages/contracts/src/
 └── settings-document.ts
 packages/database/src/migrations/<next>-administration.ts
 infrastructure/stacks/cms.yaml, infrastructure/stacks/cms-migrations.yaml, infrastructure/stacks/data.yaml, infrastructure/stacks/api.yaml, infrastructure/stacks/storage.yaml
-tests/contract/src/, tests/integration/src/, tests/e2e/src/cms/, tests/infrastructure/src/
+tests/contract/src/, tests/integration/src/, tests/e2e-cms/src/, tests/infrastructure/src/
 ```
 
 `apps/cms` may import `contracts` and `error-reports` only. No other part may import `apps/cms` except `tests`, and no package outside of it may depend on Payload.

@@ -113,17 +113,27 @@
       "cache": false
     },
     "test:integration": {
-      "passThroughEnv": ["SHARD"],
       "cache": false
     },
     "test:infrastructure": {
       "dependsOn": ["^build"],
-      "passThroughEnv": ["SHARD"],
       "cache": false
     },
     "test:e2e": {
       "dependsOn": ["^build"],
-      "passThroughEnv": ["SHARD"],
+      "cache": false
+    },
+    // Only the owner starts these, see .github/workflows/nightly.yml.
+    "quality:browser": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "quality:deployments": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "quality:recovery": {
+      "dependsOn": ["^build", "@knit-arcade/game-server#build"],
       "cache": false
     }
   }

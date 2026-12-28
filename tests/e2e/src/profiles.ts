@@ -3,13 +3,12 @@ import { readFile } from "node:fs/promises";
 
 import { settledSessions } from "@knit-arcade/api/game-sessions";
 import { rebuildStatistics } from "@knit-arcade/api/player-profile";
+import { DATABASE_FILE, SANDBOX } from "@knit-arcade/browser/addresses";
+import { expect } from "@knit-arcade/browser/player";
 import type { PublicProfile } from "@knit-arcade/contracts";
 import { createDatabase } from "@knit-arcade/database";
 import type { Page } from "@playwright/test";
 import { pino } from "pino";
-
-import { DATABASE_FILE, SANDBOX } from "./addresses.ts";
-import { expect } from "./player.ts";
 
 const describeItem = (place: string, width: number, height: number) => ({
   name: `Best ${place}`,

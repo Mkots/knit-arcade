@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { availableParallelism, cpus, totalmem } from "node:os";
 import { join } from "node:path";
 
-import type { Run } from "@knit-arcade/operations";
+import type { Run } from "@knit-arcade/operations/run";
 import { z } from "zod";
 
 import { HEAVY_LAYERS, type HeavyLayer } from "./layers.ts";

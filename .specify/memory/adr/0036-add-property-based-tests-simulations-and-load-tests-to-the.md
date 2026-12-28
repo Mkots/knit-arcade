@@ -19,7 +19,7 @@
 - **Load**: a program in `tests/load` that plays real sessions through web, Platform API and Game Server with the play protocol.
 - **Pages**: `lighthouse` with the Chromium of Playwright, against a production build with fixed data.
 - **Real visits**: `web-vitals` in the web application, with daily counts in the Platform API.
-- Properties run with every pull request, and so do small runs that only prove that the other tools work. Full simulations and page measurements run at night, the full load test on demand before a release, and none of them on the production server.
+- Properties run with every pull request, and so do small runs that only prove that the other tools work. Full simulations and page measurements run when the owner starts them (at night until [ADR-0040](0040-verify-drafts-by-impact-and-merges-completely.md)), the full load test on demand before a release, and none of them on the production server.
 
 ## Alternatives
 

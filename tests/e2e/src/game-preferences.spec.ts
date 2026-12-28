@@ -1,9 +1,9 @@
+import { expect, test } from "@knit-arcade/browser/player";
+import { PLAYABLE } from "@knit-arcade/browser/registry";
+import { storePreferences } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
 
 import { gameIn, standInForGameServer } from "./play-stand-ins.ts";
-import { expect, test } from "./player.ts";
-import { PLAYABLE } from "./registry.ts";
-import { storePreferences } from "./shell.ts";
 
 const told = (page: Page) => gameIn(page).getByLabel("Preferences of the visitor");
 const describePreferences = (preferences: object): string => JSON.stringify(preferences);

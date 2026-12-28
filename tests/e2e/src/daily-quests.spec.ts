@@ -1,8 +1,10 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { storePastSession } from "@knit-arcade/browser/past-sessions";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow, showEverything } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { calm, disturb } from "./api-proxy.ts";
-import { storePastSession } from "./past-sessions.ts";
 import {
   beReady,
   gameIn,
@@ -10,10 +12,8 @@ import {
   standInForGameServer,
   standInForPlatform,
 } from "./play-stand-ins.ts";
-import { expect, registerPlayer, test } from "./player.ts";
 import { answerQuests, describeQuests, MEDIUM, questCard, QUESTS, quests } from "./quests.ts";
 import { answerCalendar, describeCalendar, goToRewards } from "./rewards.ts";
-import { open, readOverflow, showEverything } from "./shell.ts";
 
 const HARD = "Reach a performance of 500 in one game of your choice";
 

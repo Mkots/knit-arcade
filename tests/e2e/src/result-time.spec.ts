@@ -1,13 +1,11 @@
-import type { Page } from "@playwright/test";
-
-import { COUNTER, PLAY } from "./addresses.ts";
-import { startCounterServers } from "./counter/servers.ts";
-import { createGame, publish } from "./games.ts";
-import { createNetwork, expect, registerPlayer, test } from "./player.ts";
-import { open } from "./shell.ts";
+import { COUNTER, PLAY } from "@knit-arcade/browser/addresses";
+import { startCounterServers } from "@knit-arcade/browser/counter/servers";
+import { createGame, publish } from "@knit-arcade/browser/games";
+import { createNetwork, expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open } from "@knit-arcade/browser/shell";
+import type { Browser, Page } from "@playwright/test";
 
 const LIMIT_MS = 3000;
-const PLAYERS = 10;
 /** As many as the platform lets one player start within a minute. */
 const SESSIONS_EACH = 10;
 
@@ -109,30 +107,34 @@ test("A player wins a paid game, and the result names the payout and each new ti
 });
 
 // [test:achievements/fr-016-late#1]
-test("The settlement is processed 12 seconds after it was stored", async ({ page }) => {
-  let questions = 0;
-  // For as long as the page asks, the platform does not know of any tier.
-  await page.route("**/api/v1/achievements?gameSessionId=*", (route) => {
-    questions += 1;
-    return route.fulfill({ json: { achievements: [] } });
-  });
-  await registerPlayer(page);
-  await win(page);
-  await expect.poll(() => questions, { timeout: 12_000 }).toBe(5);
-  await page.unroute("**/api/v1/achievements?gameSessionId=*");
-  // Nobody asks any more, so the page never says anything about it.
-  const late = page.waitForRequest(/gameSessionId=/, { timeout: 4000 }).then(
-    () => "asked",
-    () => "quiet",
-  );
-  expect(await late).toBe("quiet");
-  await expect(page.getByRole("main")).toContainText("Won75 beads");
-  await expect(page.getByRole("main")).not.toContainText("Steady Hands");
-  await open(page, "/rewards");
-  await expect(page.getByRole("region", { name: "Achievements" })).toContainText(
-    "All three tiers are yours.",
-  );
-});
+test(
+  "The settlement is processed 12 seconds after it was stored",
+  { tag: "@desktop" },
+  async ({ page }) => {
+    let questions = 0;
+    // For as long as the page asks, the platform does not know of any tier.
+    await page.route("**/api/v1/achievements?gameSessionId=*", (route) => {
+      questions += 1;
+      return route.fulfill({ json: { achievements: [] } });
+    });
+    await registerPlayer(page);
+    await win(page);
+    await expect.poll(() => questions, { timeout: 12_000 }).toBe(5);
+    await page.unroute("**/api/v1/achievements?gameSessionId=*");
+    // Nobody asks any more, so the page never says anything about it.
+    const late = page.waitForRequest(/gameSessionId=/, { timeout: 4000 }).then(
+      () => "asked",
+      () => "quiet",
+    );
+    expect(await late).toBe("quiet");
+    await expect(page.getByRole("main")).toContainText("Won75 beads");
+    await expect(page.getByRole("main")).not.toContainText("Steady Hands");
+    await open(page, "/rewards");
+    await expect(page.getByRole("region", { name: "Achievements" })).toContainText(
+      "All three tiers are yours.",
+    );
+  },
+);
 
 /** Plays one session as the page of a player does, and returns the milliseconds from its end to the settled result. */
 async function measure(page: Page): Promise<number> {
@@ -183,12 +185,11 @@ async function measure(page: Page): Promise<number> {
   );
 }
 
-// [test:game-sessions/sc-003#1]
-test("The settled result appears within 3 seconds in 95 of 100 sessions", async ({ browser }) => {
-  test.setTimeout(300_000);
+/** Returns the times of 10 sessions for each player, one after the other, so that the machine is not measured. */
+async function measureSessions(browser: Browser, players: number): Promise<number[]> {
   const times: number[] = [];
-  for (let player = 0; player < PLAYERS; player += 1) {
-    // oxlint-disable eslint/no-await-in-loop -- one player after the other, so that the machine is not measured
+  for (let player = 0; player < players; player += 1) {
+    // oxlint-disable eslint/no-await-in-loop -- one player after the other
     const context = await browser.newContext({ extraHTTPHeaders: createNetwork() });
     const page = await context.newPage();
     await registerPlayer(page);
@@ -196,6 +197,23 @@ test("The settled result appears within 3 seconds in 95 of 100 sessions", async 
     await context.close();
     // oxlint-enable eslint/no-await-in-loop
   }
+  return times;
+}
+
+const countInTime = (times: readonly number[]): number =>
+  times.filter((time) => time <= LIMIT_MS).length;
+
+// [test:game-sessions/sc-003#2]
+test("The settled result appears within 3 seconds", { tag: "@desktop" }, async ({ browser }) => {
+  const times = await measureSessions(browser, 1);
+  expect(times).toHaveLength(SESSIONS_EACH);
+  // One slow session of ten is still possible if 95 of 100 are fast. The manual run counts 100.
+  expect(countInTime(times)).toBeGreaterThanOrEqual(SESSIONS_EACH - 1);
+});
+
+test("and in 95 of 100 sessions", { tag: "@manual" }, async ({ browser }) => {
+  test.setTimeout(300_000);
+  const times = await measureSessions(browser, 10);
   expect(times).toHaveLength(100);
-  expect(times.filter((time) => time <= LIMIT_MS).length).toBeGreaterThanOrEqual(95);
+  expect(countInTime(times)).toBeGreaterThanOrEqual(95);
 });

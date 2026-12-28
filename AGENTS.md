@@ -38,5 +38,8 @@ The end-to-end tests use Google Chrome. Outside of CI, `CHROMIUM_PATH` can name 
 - Do not edit [generated files](CONTRIBUTING.md#generated-files).
 - Real money, business rules in the browser, and code of games in the platform are out of the question.
 - Production only changes through `pnpm infra:<operation>` or a release, never over SSH. See [the runbook](docs/infrastructure/deployment.md).
+- Open a pull request as a draft, and mark it as ready only when it is finished: each push to a ready one costs the complete verification.
+- Never start or repeat the workflow Nightly, by no means and for no reason, unless the owner asks for exactly this. A missing or outdated result of it is no reason, and
+  no merge or release needs it. The same holds for its campaigns `pnpm quality:…`, except on your own machine for a test that you change.
 - Ask before you push, publish or deploy.
 - Say what you did not verify.

@@ -1,7 +1,6 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { CATALOG } from "@knit-arcade/browser/addresses";
 import { expect, test } from "@playwright/test";
-
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { CATALOG } from "./addresses.ts";
 
 // [test:engineering-foundation/fr-008#1]
 test.describe("The button in the component catalog", () => {

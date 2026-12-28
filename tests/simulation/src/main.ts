@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { startResult } from "@knit-arcade/evidence";
-import { run } from "@knit-arcade/operations";
+import { run } from "@knit-arcade/operations/run";
 
 import { CONTINUE_GAIN, DEFEAT_BELOW } from "./profiles.ts";
 import { playReferenceGames } from "./reference-games.ts";

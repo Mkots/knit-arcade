@@ -1,0 +1,24 @@
+{
+  "name": "@knit-arcade/e2e-meteor-rush-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test:e2e": "playwright test",
+    "quality:browser": "playwright test --config manual.config.ts"
+  },
+  "devDependencies": {
+    "@knit-arcade/api": "workspace:*",
+    "@knit-arcade/browser": "workspace:*",
+    "@knit-arcade/game-protocol": "workspace:*",
+    "@knit-arcade/meteor-rush": "workspace:*",
+    "@knit-arcade/meteor-rush-server": "workspace:*",
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@knit-arcade/web": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  }
+}

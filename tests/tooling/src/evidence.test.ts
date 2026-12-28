@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 
 import { startResult } from "@knit-arcade/evidence";
-import { run, type Run } from "@knit-arcade/operations";
+import { run, type Run } from "@knit-arcade/operations/run";
 import { describe, expect, it } from "vitest";
 
 import { findPackages, read, root, runTool } from "./repository.ts";
@@ -29,16 +29,22 @@ async function readSuite(directory: string): Promise<Suite> {
   for await (const path of glob(`${directory}/{vitest,playwright}.config.ts`, { cwd: root })) {
     const content = await read(path);
     const source = /sourceId: "(.+?)"/.exec(content)?.[1];
-    const projects = content.matchAll(/\{ name: "(.+?)", use: /g).map(([, name = ""]) => name);
-    if (source !== undefined) return { source, directory, projects: projects.toArray() };
+    if (source !== undefined) return { source, directory, projects: [] };
   }
-  return { source: undefined, directory, projects: [] };
+  // The suites with a browser share their configuration, and only say in what they differ.
+  const suite = await read(`${directory}/suite.ts`).catch(() => "");
+  const source = /source: "(.+?)"/.exec(suite)?.[1];
+  const devices = /devices: \[(.+?)\]/.exec(suite)?.[1] ?? '"desktop", "phone"';
+  const projects = devices.matchAll(/"(.+?)"/g).map(([, name = ""]) => name);
+  return { source, directory, projects: source === undefined ? [] : projects.toArray() };
 }
 
 /** The suites that Specknit expects a report from. */
 async function readDeclaredSuites(): Promise<Suite[]> {
   return (await read("specknit.toml"))
-    .matchAll(/^source = "(.+)"\nroot = "(.+)"(?:\nprojects = \[(.+)\])?$/gm)
+    .matchAll(
+      /^source = "(.+)"\nroot = "(.+)"\ntask = ".+"(?:\nshards = \d+)?(?:\nprojects = \[(.+)\])?$/gm,
+    )
     .map(([, source, directory = "", projects = ""]) => ({
       source,
       directory,
@@ -73,7 +79,7 @@ describe("The evidence", () => {
 });
 
 const HEAVY = ["property", "pages", "simulation", "load"] as const;
-const COMMANDS = ["test:unit", "test:contract", "test:integration", "test:e2e", "quality:scripts"];
+const COMMANDS = ["test:unit", "test:contract", "test:integration", "test:e2e"];
 
 const readClock = () => new Date("2030-01-31T02:17:00.000Z");
 
@@ -95,7 +101,9 @@ async function createRepository(checks: unknown[] = [{ conclusion: "success" }])
   await git("git", ["init", "--quiet"]);
   const first = await commit({
     ".gitignore": "reports/\nbin/\n",
-    ".github/workflows/ci.yml": COMMANDS.map((command) => `run: pnpm ${command}\n`).join(""),
+    ".github/workflows/ci.yml":
+      "run: node tests/tooling/src/plan-run.ts\nrun: pnpm quality:scripts\n",
+    "specknit.toml": COMMANDS.map((command) => `task = "${command}"\n`).join(""),
     "apps/game-server/src/main.ts": "first",
     "games/meteor-rush/server/src/index.ts": "first",
     "docs/overview.md": "first",
@@ -143,7 +151,7 @@ const find = (lines: readonly string[], layer: string) =>
   lines.find((line) => line.includes(`  ${layer}: `));
 
 describe("The evidence for a release", () => {
-  // [test:platform-quality/fr-001#1]
+  // [test:platform-quality/fr-001#2]
   it("is complete if each layer has a passed result for the commit", async () => {
     await using repository = await createRepository();
     await repository.passAll();
@@ -162,20 +170,21 @@ describe("The evidence for a release", () => {
     expect(exitCode).toBe(0);
   });
 
-  // [test:platform-quality/fr-001-missing#1]
-  it("fails if a run stopped without a report, or never began", async () => {
+  // [test:platform-quality/fr-001-missing#2]
+  it("shows a run that stopped without a report or never began, and does not need it", async () => {
     await using repository = await createRepository();
     await repository.passAll();
     await repository.start("simulation");
     await rm(join(repository.path, "reports/quality/load.json"));
     const { exitCode, lines } = await repository.ask(repository.first);
-    expect(find(lines, "Simulation")).toMatch(/^failed .+no result exists.+did not end$/);
-    expect(find(lines, "Load")).toMatch(/^missing .+no complete run left a result$/);
+    expect(find(lines, "Simulation")).toMatch(/^failed .+no result exists.+did not end\./);
+    expect(find(lines, "Load")).toMatch(/^missing .+no complete run left a result\./);
+    expect(find(lines, "Load")).toContain("No release needs it, the owner decides");
     expect(lines.filter((line) => line.startsWith("passed"))).toHaveLength(7);
-    expect(exitCode).toBe(1);
+    expect(exitCode).toBe(0);
   });
 
-  // [test:platform-quality/fr-001-outdated#1]
+  // [test:platform-quality/fr-001-outdated#2]
   it("does not count a result after something that it checked has changed", async () => {
     await using repository = await createRepository([]);
     await repository.passAll();
@@ -186,6 +195,8 @@ describe("The evidence for a release", () => {
     const { exitCode, lines } = await repository.ask("HEAD");
     expect(find(lines, "Load")).toMatch(/^outdated .+apps\/game-server\/src\/main\.ts changed/);
     expect(find(lines, "Simulation")).toMatch(/^passed/);
+    // CI did not run for this commit, and that is what a release needs.
+    expect(find(lines, "Unit")).toMatch(/^missing/);
     expect(exitCode).toBe(1);
 
     await repository.commit({ "games/meteor-rush/server/src/index.ts": "second" });
@@ -217,7 +228,7 @@ describe("The evidence for a release", () => {
     )("passed", []);
     const { lines } = await repository.ask("HEAD");
     expect(find(lines, "Load")).toMatch(/^missing/);
-    expect(find(lines, "Simulation")).toMatch(/^missing .+no commit has$/);
+    expect(find(lines, "Simulation")).toMatch(/^missing .+no commit has\./);
   });
 
   it("takes the parts of a run for a complete one only if all of them passed on one commit", async () => {
@@ -232,13 +243,13 @@ describe("The evidence for a release", () => {
     await (
       await startPart(3)
     )("passed", []);
-    expect(await judge()).toMatch(/^missing .+no complete run left a result$/);
+    expect(await judge()).toMatch(/^missing .+no complete run left a result\./);
 
     const finish = await startPart(2);
-    expect(await judge()).toMatch(/^failed .+did not end$/);
+    expect(await judge()).toMatch(/^failed .+did not end\./);
     const measure = { name: "test:integration", value: 1, unit: "exit code", limit: 0 };
     await finish("failed", [{ ...measure, met: false }]);
-    expect(await judge()).toMatch(/^failed .+failed: test:integration$/);
+    expect(await judge()).toMatch(/^failed .+failed: test:integration\./);
     await finish("passed", []);
     expect(await judge()).toMatch(/^passed/);
 
@@ -258,8 +269,8 @@ describe("The evidence for a release", () => {
     )("failed", [{ ...measure, met: false }]);
     await writeFile(join(repository.path, "reports/quality/pages.json"), '{"verdict":"passed"}');
     const { lines } = await repository.ask("HEAD");
-    expect(find(lines, "Load")).toMatch(/^failed .+failed: start of a session$/);
-    expect(find(lines, "Page laboratory")).toMatch(/^failed .+cannot be read$/);
+    expect(find(lines, "Load")).toMatch(/^failed .+failed: start of a session\./);
+    expect(find(lines, "Page laboratory")).toMatch(/^failed .+cannot be read\./);
   });
 
   it.each([
@@ -275,10 +286,14 @@ describe("The evidence for a release", () => {
 
   it("does not take a layer for passed that the workflow does not run", async () => {
     await using repository = await createRepository();
+    const plan = "run: node tests/tooling/src/plan-run.ts\n";
     const commit = await repository.commit({
-      ".github/workflows/ci.yml": "# quality:scripts comes later\nrun: pnpm test:unit\n",
+      ".github/workflows/ci.yml": `# quality:scripts comes later\n${plan}`,
+      "specknit.toml": '# task = "test:e2e"\ntask = "test:unit"\n',
     });
     const { lines } = await repository.ask(commit);
     expect(find(lines, "Script size")).toMatch(/^missing .+does not run quality:scripts yet$/);
+    expect(find(lines, "End to end")).toMatch(/^missing .+does not run test:e2e yet$/);
+    expect(find(lines, "Unit")).not.toContain("does not run");
   });
 });

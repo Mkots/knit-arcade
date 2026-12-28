@@ -319,7 +319,7 @@ apps/web/src/
 ├── texts/                   # shell.ts, errors.ts, settings.ts, and one file for each area
 └── routes/                  # __root.tsx, settings.tsx, test.parts.tsx, pages that are not open yet
 tests/tooling/src/texts.test.ts
-tests/e2e/src/shell-*.spec.ts, api-proxy.ts
+tests/e2e/src/shell-*.spec.ts, tests/browser/src/api-proxy.ts
 ```
 
 **Structure Decision**: Parts without texts and data go to `packages/ui`, because pages of other features use them. Everything that knows routes, texts or

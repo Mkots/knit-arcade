@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
 
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { OWN_WEB } from "@knit-arcade/browser/addresses";
+import { createGame, publish, showPictures } from "@knit-arcade/browser/games";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { comeBack, readOverflow, showEverything } from "@knit-arcade/browser/shell";
 import type { Wallet } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { OWN_WEB } from "./addresses.ts";
 import {
   answerLobby,
   answerSite,
@@ -13,12 +16,9 @@ import {
   publishContent,
 } from "./content.ts";
 import { giveXp } from "./experience.ts";
-import { createGame, publish, showPictures } from "./games.ts";
 import { broken, startOwnWeb } from "./own-web.ts";
-import { expect, registerPlayer, test } from "./player.ts";
 import { describeQuests } from "./quests.ts";
 import { describeCalendar } from "./rewards.ts";
-import { comeBack, readOverflow, showEverything } from "./shell.ts";
 
 const LOBBY = `${OWN_WEB}/`;
 /** The session of nobody. The stand-in answers for whom the test wants. */
@@ -532,42 +532,44 @@ test("The tournaments answer after 5 seconds", async ({ page }) => {
 });
 
 // [test:lobby-content/fr-014#1]
-test("The backend is down: a guest sees the last content with a remark, and a player the built-in banner with a message", async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  const remark = page.getByText("what you see here may be out of date");
-  // Without the tournaments, the page would never be complete.
-  const answers = { ...answerLobby(["For guests"], ["Hats"]), "/v1/tournaments": NO_TOURNAMENTS };
-  await using web = await startOwnWeb(answers);
-  // Not with the page, whose browser would keep what it got for a minute.
-  await fetch(LOBBY);
-  web.answer(undefined);
-  await expect(async () => {
-    const response = await fetch(LOBBY);
-    expect(response.status).toBe(200);
-    expect(response.headers.get("cache-control")).toBe("private, no-store");
-  }).toPass({ timeout: 40_000 });
+test(
+  "The backend is down: a guest sees the last content with a remark, and a player the built-in banner with a message",
+  { tag: "@desktop" },
+  async ({ page }) => {
+    test.setTimeout(90_000);
+    const remark = page.getByText("what you see here may be out of date");
+    // Without the tournaments, the page would never be complete.
+    const answers = { ...answerLobby(["For guests"], ["Hats"]), "/v1/tournaments": NO_TOURNAMENTS };
+    await using web = await startOwnWeb(answers);
+    // Not with the page, whose browser would keep what it got for a minute.
+    await fetch(LOBBY);
+    web.answer(undefined);
+    await expect(async () => {
+      const response = await fetch(LOBBY);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+    }).toPass({ timeout: 40_000 });
 
-  await page.goto(LOBBY);
-  await expect(bannerTitles(page)).toHaveText(["For guests"]);
-  await expect(section(page, "More from the arcade")).toContainText("Hats");
-  await expect(remark).toBeVisible();
+    await page.goto(LOBBY);
+    await expect(bannerTitles(page)).toHaveText(["For guests"]);
+    await expect(section(page, "More from the arcade")).toContainText("Hats");
+    await expect(remark).toBeVisible();
 
-  const { name, value } = SESSION;
-  const setSession = (cookie: string) => page.setExtraHTTPHeaders({ cookie });
-  await setSession(`${name}=${value}`);
-  await page.goto(LOBBY);
-  await expect(builtIn(page)).toBeVisible();
-  await expect(page.locator("main")).not.toContainText("For guests");
-  await expect(announcements(page)).toContainText("cannot show what belongs to you right now");
-  // The games follow their own rules.
-  await expect(section(page, "All games")).toContainText("Yarn Chase");
+    const { name, value } = SESSION;
+    const setSession = (cookie: string) => page.setExtraHTTPHeaders({ cookie });
+    await setSession(`${name}=${value}`);
+    await page.goto(LOBBY);
+    await expect(builtIn(page)).toBeVisible();
+    await expect(page.locator("main")).not.toContainText("For guests");
+    await expect(announcements(page)).toContainText("cannot show what belongs to you right now");
+    // The games follow their own rules.
+    await expect(section(page, "All games")).toContainText("Yarn Chase");
 
-  web.answer(answerLobby(["Back again"]));
-  await announcements(page).getByRole("button", { name: "Try again" }).click();
-  await expect(bannerTitles(page)).toHaveText(["Back again"]);
-});
+    web.answer(answerLobby(["Back again"]));
+    await announcements(page).getByRole("button", { name: "Try again" }).click();
+    await expect(bannerTitles(page)).toHaveText(["Back again"]);
+  },
+);
 
 test("The backend is down and nothing was kept", async ({ page }) => {
   await using _ = await startOwnWeb(undefined);
@@ -656,25 +658,26 @@ test("Four of five promo tiles are shown, and without any the section is left ou
 });
 
 // [test:lobby-content/sc-002#1]
-test("A new banner reaches players at the next load and guests within 90 seconds without a restart", async ({
-  page,
-  playwright,
-}) => {
-  test.setTimeout(120_000);
-  const guest = await playwright.request.newContext();
-  const loadAsGuest = async () =>
-    (await guest.get(new URL("/", test.info().project.use.baseURL).href)).text();
-  await loadAsGuest();
-  await registerPlayer(page);
-  await using _ = await publishContent({
-    kind: "banner",
-    document: describeBanner("Fresh from the needles"),
-  });
-  await page.goto("/");
-  await expect(bannerTitles(page)).toHaveText(["Fresh from the needles"]);
-  // A browser may keep the page for 60 seconds, so the server has 30, and some more for the request.
-  await expect(async () => {
-    expect(await loadAsGuest()).toContain("Fresh from the needles");
-  }).toPass({ timeout: 35_000 });
-  await guest.dispose();
-});
+test(
+  "A new banner reaches players at the next load and guests within 90 seconds without a restart",
+  { tag: "@desktop" },
+  async ({ page, playwright }) => {
+    test.setTimeout(120_000);
+    const guest = await playwright.request.newContext();
+    const loadAsGuest = async () =>
+      (await guest.get(new URL("/", test.info().project.use.baseURL).href)).text();
+    await loadAsGuest();
+    await registerPlayer(page);
+    await using _ = await publishContent({
+      kind: "banner",
+      document: describeBanner("Fresh from the needles"),
+    });
+    await page.goto("/");
+    await expect(bannerTitles(page)).toHaveText(["Fresh from the needles"]);
+    // A browser may keep the page for 60 seconds, so the server has 30, and some more for the request.
+    await expect(async () => {
+      expect(await loadAsGuest()).toContain("Fresh from the needles");
+    }).toPass({ timeout: 35_000 });
+    await guest.dispose();
+  },
+);

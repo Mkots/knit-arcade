@@ -1,9 +1,6 @@
-import { appearanceSchema, ownProfileSchema } from "@knit-arcade/contracts";
-import type { Page } from "@playwright/test";
-
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { WEB } from "./addresses.ts";
-import { calm, disturb } from "./api-proxy.ts";
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { WEB } from "@knit-arcade/browser/addresses";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
 import {
   createEmail,
   expect,
@@ -11,9 +8,12 @@ import {
   registerPlayer,
   sendCredentials,
   test,
-} from "./player.ts";
+} from "@knit-arcade/browser/player";
+import { open, readOverflow, showEverything } from "@knit-arcade/browser/shell";
+import { appearanceSchema, ownProfileSchema } from "@knit-arcade/contracts";
+import type { Page } from "@playwright/test";
+
 import { readNickname } from "./profiles.ts";
-import { open, readOverflow, showEverything } from "./shell.ts";
 
 const group = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
 const choice = (page: Page, name: string) => page.getByRole("radio", { name });

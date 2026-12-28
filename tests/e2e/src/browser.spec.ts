@@ -1,6 +1,5 @@
+import { chooseBrowser } from "@knit-arcade/browser/browser";
 import { expect, test } from "@playwright/test";
-
-import { chooseBrowser } from "./browser.ts";
 
 // [test:fast-verification/fr-004#1]
 test("The tests use the installed Google Chrome, and CI accepts no other browser", () => {

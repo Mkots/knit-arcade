@@ -2,17 +2,17 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 import { boundsOf, seasonBefore, seasonOf } from "@knit-arcade/api/seasons";
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { DATABASE_FILE } from "@knit-arcade/browser/addresses";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { changeWallet, describeStitches, giveBooster } from "@knit-arcade/browser/ledger";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow, showEverything, tabTo } from "@knit-arcade/browser/shell";
 import type { LoyaltyCause } from "@knit-arcade/contracts";
 import { createDatabase, type Database } from "@knit-arcade/database";
 import type { Locator, Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { DATABASE_FILE } from "./addresses.ts";
-import { calm, disturb } from "./api-proxy.ts";
-import { changeWallet, describeStitches, giveBooster } from "./ledger.ts";
 import { playSeasons, removePastSeasons } from "./past-seasons.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow, showEverything, tabTo } from "./shell.ts";
 
 const running = seasonOf(new Date());
 const last = seasonBefore(running);

@@ -1,7 +1,7 @@
 import { type VitalsMetric, vitalsReportSchema } from "@knit-arcade/contracts";
 import { createDatabase, type Database } from "@knit-arcade/database";
 import { reportVisits } from "@knit-arcade/jobs";
-import { describeVisits } from "@knit-arcade/operations";
+import { describeVisits } from "@knit-arcade/operations/web-vitals";
 import { migrate, startPostgres } from "@knit-arcade/test-services";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 

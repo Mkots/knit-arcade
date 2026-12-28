@@ -1,13 +1,13 @@
 import { randomBytes } from "node:crypto";
 
+import { WEB } from "@knit-arcade/browser/addresses";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { storePreferences } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
 
-import { WEB } from "./addresses.ts";
 import { describeBanner, publishContent } from "./content.ts";
 import { giveXp } from "./experience.ts";
-import { expect, registerPlayer, test } from "./player.ts";
 import { createSharedStore } from "./shared-store.ts";
-import { storePreferences } from "./shell.ts";
 
 const LOBBY = `${WEB}/`;
 const SESSION = "__Host-knit_session";
@@ -118,45 +118,47 @@ test("A guest loads the lobby, signs in and goes back within 60 seconds", async 
 });
 
 // [test:lobby-content/sc-001#1]
-test("A guest and two players get only their own lobby from one shared store in 300 requests", async ({
-  browser,
-}) => {
-  test.setTimeout(90_000);
-  // One player is at level 1 and the other one at level 3, and each level has a banner of its own.
-  await using _ = await publishContent(forPlayers, forLevel(1), forLevel(3));
-  const signUp = async (level: 1 | 3) => {
-    await using context = await browser.newContext();
-    const page = await context.newPage();
-    const email = await registerPlayer(page);
-    if (level === 3) await giveXp(email, ["session", 450]);
-    const nickname = await page.evaluate(async () => {
-      const answer: unknown = await (await fetch("/api/v1/account")).json();
-      return JSON.stringify(answer);
-    });
-    const cookies = await context.cookies();
-    return {
-      level,
-      name: /"nickname":"([^"]+)"/.exec(nickname)?.[1] ?? "",
-      headers: { cookie: cookies.map(({ name, value }) => `${name}=${value}`).join("; ") },
+test(
+  "A guest and two players get only their own lobby from one shared store in 300 requests",
+  { tag: "@desktop" },
+  async ({ browser }) => {
+    test.setTimeout(90_000);
+    // One player is at level 1 and the other one at level 3, and each level has a banner of its own.
+    await using _ = await publishContent(forPlayers, forLevel(1), forLevel(3));
+    const signUp = async (level: 1 | 3) => {
+      await using context = await browser.newContext();
+      const page = await context.newPage();
+      const email = await registerPlayer(page);
+      if (level === 3) await giveXp(email, ["session", 450]);
+      const nickname = await page.evaluate(async () => {
+        const answer: unknown = await (await fetch("/api/v1/account")).json();
+        return JSON.stringify(answer);
+      });
+      const cookies = await context.cookies();
+      return {
+        level,
+        name: /"nickname":"([^"]+)"/.exec(nickname)?.[1] ?? "",
+        headers: { cookie: cookies.map(({ name, value }) => `${name}=${value}`).join("; ") },
+      };
     };
-  };
-  const players = [await signUp(1), await signUp(3)];
-  const guest = { level: undefined, name: undefined, headers: {} };
-  const askStore = createSharedStore();
-  let fromStore = 0;
+    const players = [await signUp(1), await signUp(3)];
+    const guest = { level: undefined, name: undefined, headers: {} };
+    const askStore = createSharedStore();
+    let fromStore = 0;
 
-  for (let request = 0; request < 300; request++) {
-    // A fixed order in which everybody comes after everybody else.
-    const visitor = [guest, ...players][(request * 7 + Math.floor(request / 3)) % 3] ?? guest;
-    const { body, isFromStore } = await askStore(LOBBY, visitor.headers);
-    if (isFromStore) fromStore += 1;
-    expect(isFromStore && visitor !== guest).toBe(false);
-    expect(body.includes("Only for players")).toBe(visitor !== guest);
-    for (const { name, level } of players) {
-      expect(body.includes(name)).toBe(name === visitor.name);
-      expect(body.includes(`Only for level ${level}`)).toBe(level === visitor.level);
+    for (let request = 0; request < 300; request++) {
+      // A fixed order in which everybody comes after everybody else.
+      const visitor = [guest, ...players][(request * 7 + Math.floor(request / 3)) % 3] ?? guest;
+      const { body, isFromStore } = await askStore(LOBBY, visitor.headers);
+      if (isFromStore) fromStore += 1;
+      expect(isFromStore && visitor !== guest).toBe(false);
+      expect(body.includes("Only for players")).toBe(visitor !== guest);
+      for (const { name, level } of players) {
+        expect(body.includes(name)).toBe(name === visitor.name);
+        expect(body.includes(`Only for level ${level}`)).toBe(level === visitor.level);
+      }
     }
-  }
-  // Otherwise the store would have proved nothing.
-  expect(fromStore).toBeGreaterThan(50);
-});
+    // Otherwise the store would have proved nothing.
+    expect(fromStore).toBeGreaterThan(50);
+  },
+);

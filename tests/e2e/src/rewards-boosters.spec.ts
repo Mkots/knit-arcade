@@ -1,6 +1,6 @@
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
 import type { Page } from "@playwright/test";
 
-import { expect, registerPlayer, test } from "./player.ts";
 import { answerBoosters, describeBoosters, goToRewards } from "./rewards.ts";
 
 const boosters = (page: Page) => page.getByRole("region", { name: "Your boosters" });

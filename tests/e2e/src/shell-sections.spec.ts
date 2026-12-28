@@ -1,8 +1,8 @@
+import { TRACKER } from "@knit-arcade/browser/addresses";
+import { navigation, open, PARTS } from "@knit-arcade/browser/shell";
 import { expect, type Page, type Route, test } from "@playwright/test";
 
-import { TRACKER } from "./addresses.ts";
 import { answer, content, failure, retry, section } from "./sections.ts";
-import { navigation, open, PARTS } from "./shell.ts";
 
 /** Keeps a request until the test gives the answer. */
 function hold() {

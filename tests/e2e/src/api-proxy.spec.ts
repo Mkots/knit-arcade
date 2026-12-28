@@ -1,7 +1,6 @@
+import { API } from "@knit-arcade/browser/addresses";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
 import { expect, test } from "@playwright/test";
-
-import { API } from "./addresses.ts";
-import { calm, disturb } from "./api-proxy.ts";
 
 const ready = `${API}/health/ready`;
 const live = `${API}/health/live`;

@@ -7,7 +7,7 @@
 ## Summary
 
 Four additions to the suites that exist: properties for everything that moves value, a simulation that uses the functions of the platform, a program that plays 100 real sessions, and measurements of pages in a
-laboratory and at real visits. Pull requests get small runs that prove the tools. Full runs happen at night or on demand, and each leaves a file that says what was measured on which commit.
+laboratory and at real visits. Pull requests get small runs that prove the tools. Full runs happen when the owner starts them, and each leaves a file that says what was measured on which commit.
 
 It also corrects the health check of the backend container, so that a release does not need the ephemeral store.
 
@@ -65,10 +65,10 @@ Checked against version 1.0.0, which was in force until 2026-12-27. The load tes
 `tests/evidence/src/layers.ts` has the nine layers with the command or the paths that each one checks. `evidence.ts` judges them. `result.ts` writes and reads the [result files](data-model.md#file-reportsqualitylayerjson).
 `main.ts` is `pnpm quality:evidence --commit <commit>`:
 
-1. For unit, contract, integration, end to end and script size, it reads the result of the workflow CI for exactly this commit on `main`, with `gh`. A layer whose command the workflow does not contain yet is `missing`.
+1. For unit, contract, integration, end to end and script size, it reads the result of the workflow CI for exactly this commit on `main`, with `gh`. The commands are those of the workflow and the tasks in `specknit.toml`, from which it makes its plan. A layer whose command is in neither is `missing`.
 2. For property, page laboratory, simulation and load, it takes the latest file with `size: full`. If `git diff` between its commit and the asked one names a file below the paths of the layer, the layer is `outdated`, and the file is named.
 3. A layer without a file is `missing`. A file that is still `running`, `failed` or `invalid` is `failed`.
-4. It prints a line for each layer and exits with 0 only if all are `passed`.
+4. It prints a line for each layer and exits with 0 if the layers of step 1 are `passed`. The others inform the owner, and no release needs them.
 
 | Layer | Paths |
 |---|---|
@@ -77,14 +77,14 @@ Checked against version 1.0.0, which was in force until 2026-12-27. The load tes
 | Simulation | `apps/api/src/modules`, `apps/api/src/rules.ts`, `games/*/server`, `packages/game-module`, `tests/simulation` |
 | Load | `apps/api`, `apps/web`, `apps/game-server`, `games/*/server`, `packages`, `infrastructure/stacks`, `tests/load`, `pnpm-lock.yaml` |
 
-The case "The nightly simulation stopped without a report" ends in step 3, and "The Game Server changed after the last full load test" in step 2.
+The case "The complete simulation stopped without a report" ends in step 3, and "The Game Server changed after the last full load test" in step 2.
 
-The workflow `nightly.yml` runs at 02:17 UTC and on demand: all suites with 5000 cases for each property, the full simulation, the full laboratory and the small load test. It stores `reports/quality` as the artifact `quality`, also after a
+The workflow `nightly.yml` runs when the owner starts it: 5000 cases for each property, the full simulation, the full laboratory and the [checks that CI leaves out](../027-fast-verification/moved-checks.md). It stores `reports/quality` as the artifact `quality`, also after a
 failure. It gets no secret of production. GitHub shows a failed run, and nothing else sends an alarm.
 
 ### Properties
 
-`packages/properties` exports `checkProperty(name, { arbitrary, instant?, cases? }, check)`. It takes the number of cases from `PROPERTY_CASES` (200 by default), and `PROPERTY_SEED` and `PROPERTY_PATH` for a repetition. `check` gets the value and a clock that stands at a
+`packages/properties` exports `checkProperty(name, { arbitrary, instant?, cases? }, check)`. It takes the number of cases from `PROPERTY_CASES` (200 by default, 40 for the whole economy), and `PROPERTY_SEED` and `PROPERTY_PATH` for a repetition. `check` gets the value and a clock that stands at a
 generated or given instant. The clock is a function `() => Date` that moves only when the case moves it. `createClock(instant)` makes the same clock for other tests. A failure names the property, seed, path, instant and the shrunk value. The path does not contain which commands of a model ran, so for `fc.commands` the message also gives the seed and the number of cases, which repeat the whole search. The seed of a found defect becomes a normal example test beside the property.
 
 Pure rules, such as the payout, have their properties next to the code of their owner. Sequences are checked once, for all owners together, in `tests/integration/src/properties`:
@@ -95,7 +95,7 @@ Pure rules, such as the payout, have their properties next to the code of their 
 - `economy.property.test.ts` generates up to 50 commands for 2 to 4 players and runs them against PostgreSQL and Valkey in containers.
 
 Each case has its own accounts and its own two months, counted from the year 2030, because seasons and tournaments are finalized for everybody. So 200 cases can share a database. The expected time is about 50 seconds for 10 000 operations. For a
-nightly run with 5000 cases it is about 80 minutes, and the generated sequences of other features need as long, so five computers share the layer.
+run of the owner with 5000 cases it is about 80 minutes, and the generated sequences of other features need as long, so five computers share the layer.
 
 "A rule pays twice when a result is repeated" runs the same commands with a settlement that ignores its key, and expects a failure with a seed and at most 4 commands: register, start, settle, settle.
 

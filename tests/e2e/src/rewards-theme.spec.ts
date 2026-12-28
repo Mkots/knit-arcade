@@ -1,6 +1,7 @@
-import { SANDBOX } from "./addresses.ts";
-import { showPictures } from "./games.ts";
-import { expect, registerPlayer, test } from "./player.ts";
+import { SANDBOX } from "@knit-arcade/browser/addresses";
+import { showPictures } from "@knit-arcade/browser/games";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+
 import { answerCalendar, calendar, dayCard, describeCalendar, goToRewards } from "./rewards.ts";
 
 const createPicture = (name: string) => ({

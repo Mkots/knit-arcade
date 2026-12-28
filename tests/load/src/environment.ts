@@ -5,7 +5,7 @@ import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 
 import { createTicketKeys } from "@knit-arcade/game-tickets";
-import { run } from "@knit-arcade/operations";
+import { run } from "@knit-arcade/operations/run";
 import { refuseProduction } from "@knit-arcade/test-services";
 
 import {

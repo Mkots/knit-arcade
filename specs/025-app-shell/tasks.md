@@ -81,7 +81,7 @@ test, and FR-021 needs 023 and 024. The amendment 2.0.0 of the constitution is n
 ### Tests for User Story 2
 
 - [x] T022 [P] [US2] Test "A player with 1234567 beads opens a page on a phone" as `test:app-shell/fr-006-short` in apps/web/src/features/app-shell/short-number.test.ts. Include 99 999, 100 000 and 999 999 (`req:app-shell/fr-006#1`)
-- [x] T023 [P] [US2] Create a proxy before the API that lets chosen paths fail or wait in tests/e2e/src/api-proxy.ts, and start it in tests/e2e/playwright.config.ts
+- [x] T023 [P] [US2] Create a proxy before the API that lets chosen paths fail or wait in tests/browser/src/api-proxy.ts, and start it in tests/e2e/playwright.config.ts
 - [x] T024 [P] [US2] Test "A player sees both balances and the remaining time of a booster" as `test:app-shell/fr-006`, "A guest sees how to sign in and to create an account, and no balance" as `test:app-shell/fr-006-guest`, "A player opens a page while the wallet does not answer" as `test:app-shell/fr-006-unavailable`, "The clock of the device is 1 hour ahead and a booster ends in 2 hours" as `test:app-shell/fr-006-clock`, "A booster ends while the page stays open" as `test:app-shell/fr-006-ended` in tests/e2e/src/shell-account.spec.ts. Use the clock of Playwright and accounts made by the test, and follow both entries of the account menu (depends on T023) (`req:app-shell/fr-006#1` (tag))
 
 ### Implementation for User Story 2

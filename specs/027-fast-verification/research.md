@@ -35,6 +35,56 @@ to fail by its real limit.
 three. The [first run](https://github.com/Mkots/knit-arcade/actions/runs/52085602489) with this division took 204, with the longest part at 166 and 38 for the start and the work of the last job. The series
 above was not repeated, so whether the median still is below 180 is not known.
 
+## Fewer minutes for a merged change
+
+Measured and planned on 2026-12-28 for [issue 64](https://github.com/Mkots/knit-arcade/issues/64). Minutes are those of runners, with each job rounded up, as GitHub counts them.
+
+| Complete verification | Jobs | Minutes | Longest job, in seconds |
+|---|---:|---:|---:|
+| Before, [pull request](https://github.com/Mkots/knit-arcade/actions/runs/52337047801) and [main](https://github.com/Mkots/knit-arcade/actions/runs/52339867969) with the same content | 22 each | 121 and 120 | 611 |
+| [First run](https://github.com/Mkots/knit-arcade/actions/runs/52368082513) of the new workflow, all 39 suites | 19 | 87 | 679 |
+| The same content again, or a change of a text | 3 | 4 | 88 |
+
+**The last 22 merged pull requests**, planned again as drafts: a line was added to each file that they had changed, on a copy with the new workflow. "Before" takes the real number of runs of each, at 116 minutes, plus
+120 on main. "After" takes the same number of pushes to a draft, one run when it becomes ready, and 4 minutes on main. A cancelled run counts as a half. These are calculations with the durations of one run, and no measurements of 22 merges.
+
+| Pull request | Affected suites of 39 | Runs, and cancelled ones | Draft, one run | Before | After | Saved |
+|---|---:|---:|---:|---:|---:|---:|
+| 63 | 39 | 1 + 0 | 87 | 236 | 95 | 60 % |
+| 62 | 39 | 1 + 0 | 87 | 236 | 95 | 60 % |
+| 61 | 39 | 2 + 1 | 87 | 410 | 226 | 45 % |
+| 60 | 39 | 1 + 1 | 87 | 294 | 138 | 53 % |
+| 59 | 0 | 1 + 0 | 4 | 236 | 95 | 60 % |
+| 58 | 31 | 1 + 0 | 87 | 236 | 95 | 60 % |
+| 57 | 4 | 1 + 1 | 22 | 294 | 124 | 58 % |
+| 56 | 39 | 2 + 0 | 87 | 352 | 182 | 48 % |
+| 50 | 39 | 4 + 1 | 87 | 642 | 400 | 38 % |
+| 54 | 31 | 2 + 0 | 87 | 352 | 182 | 48 % |
+| 55 | 0 | 1 + 0 | 4 | 236 | 95 | 60 % |
+| 53 | 39 | 1 + 0 | 87 | 236 | 95 | 60 % |
+| 52 | 39 | 3 + 0 | 87 | 468 | 269 | 43 % |
+| 51 | 39 | 1 + 0 | 87 | 236 | 95 | 60 % |
+| 48 | 31 | 1 + 0 | 87 | 236 | 95 | 60 % |
+| 49 | 25 | 1 + 0 | 87 | 236 | 95 | 60 % |
+| 46 | 39 | 2 + 0 | 87 | 352 | 182 | 48 % |
+| 47 | 3 | 1 + 0 | 17 | 236 | 108 | 54 % |
+| 45 | 30 | 2 + 0 | 87 | 352 | 182 | 48 % |
+| 40 | 39 | 2 + 2 | 87 | 468 | 269 | 43 % |
+| 44 | 32 | 2 + 2 | 87 | 468 | 269 | 43 % |
+| 41 | 32 | 3 + 3 | 87 | 642 | 400 | 38 % |
+| **All** | | | | **7454** | **3785** | **49 %** |
+
+- **The goal of 60 percent is met for a change that is pushed once, and missed over all.** Each further push to a pull request that affects most suites costs 87 minutes. With 172 instead of 339 minutes for a merge, 36 are missing.
+- 11 of them changed `pnpm-lock.yaml`, `package.json`, a workflow or another file that belongs to no package, so Specknit falls back to everything. That is right, and these were unusual days: most of them built the CI and the infrastructure.
+- 7 others affect 25 to 32 suites, because requirements refer to each other across features, and Specknit follows these references. They get all suites.
+- 4 affect none or up to 4 suites. A change of the client of Meteor Rush needs 3.
+- What remains of a complete run: 29 minutes for the platform in a browser, 18 for the games and the CMS, 15 for the infrastructure, 15 for integration, 6 for the other tests, and 4 for the plan, the global checks and the verdict.
+- A complete run takes 751 seconds until the verdict, and 635 before, because fewer runners share the tests and the plan comes first. A draft for one game takes about 7 minutes, and one for a text less than 2.
+
+Nightly is not in the table. Its seven runs used 2160 minutes from 25 to 28 December. One was started by its schedule and six by hand. Now it uses none by itself.
+
+What could close the gap: fewer pushes, fewer references between requirements that do not need them, and a smaller part of the platform tests on a second device.
+
 ## Where the time went
 
 | Phase | Before | Now |
@@ -53,7 +103,7 @@ above was not repeated, so whether the median still is below 180 is not known.
 | Remote cache of Vercel | A build without any cache takes 4, and all type checks another 4. At most 3 per job to gain. Needs an account of the owner |
 | Image of Playwright | 17 to pull and 8 to install Google Chrome, against 0 on the runner |
 | Servers in memory | 12 against 14 for one server, 65 against 72 for three, with up to 9 GB of memory |
-| Selection of affected tests | 12 to 15 for its preparation, against 4 for the unit tests |
+| Selection of affected tests, on 2026-12-27 | 12 to 15 for its preparation, against 4 for the unit tests. Worth it since the tests take more than an hour |
 
 ## Affected scope
 

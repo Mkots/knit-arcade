@@ -1,8 +1,13 @@
+import { giveStitches, test } from "@knit-arcade/browser/items";
+import {
+  createEmail,
+  expect,
+  PASSWORD,
+  registerPlayer,
+  sendCredentials,
+} from "@knit-arcade/browser/player";
+import { open } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
-
-import { giveStitches, test } from "./items.ts";
-import { createEmail, expect, PASSWORD, registerPlayer, sendCredentials } from "./player.ts";
-import { open } from "./shell.ts";
 
 const group = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const card = (page: Page, name: string) =>

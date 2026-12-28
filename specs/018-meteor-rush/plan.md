@@ -206,7 +206,7 @@ All are original and made during the implementation: the three shapes, the backg
 | Property, the same suite | 1000 runs with random commands and continues, 1000 seeds with the player that knows the passages | `fast-check` prints seed and shortest failing sequence | No shared state |
 | Shared tests of modules from game-server | Repeatability, size of the view, range of the result, continue | Seeds of the kit | Own file `module.test.ts` |
 | Unit, `games/meteor-rush` | Commands after written events of keys and pointer, state after events of the SDK, texts | Clock as an argument | Pure functions, no browser |
-| End to end with a stand-in page | Size, pictures, focus, announcements, offers, sound, and each message that the game sends | `tests/e2e/src/host-stand-in.ts` speaks the game protocol and sends written views. The clock of Playwright moves time | One page for each test |
+| End to end with a stand-in page | Size, pictures, focus, announcements, offers, sound, and each message that the game sends | `tests/browser/src/host-stand-in.ts` speaks the game protocol and sends written views. The clock of Playwright moves time | One page for each test |
 | End to end alone | Demo with the real module: messages of the WebSocket show that the ship moves, until the result | A random seed. The test only relies on a result within 120 seconds. Without steering a run lasts about 20 seconds | Own process and ports, without web, API and stores |
 | End to end on the platform | Demo through the real page. A paid session with a continue once game-sessions and wallet exist | Entry in the file of games, own account for each test | As in the existing suite |
 
@@ -261,8 +261,8 @@ games/meteor-rush/
         ├── ship.ts, waves.ts, passage.ts, stars.ts, hits.ts
         ├── score.ts, continue.ts, view.ts
         └── reference-players.ts
-tests/e2e/src/host-stand-in.ts # stand-in page, shared with the other games
-tests/e2e/src/meteor-rush/   # browser tests
+tests/browser/src/host-stand-in.ts # stand-in page, shared with the other games
+tests/e2e-meteor-rush/src/   # browser tests
 infrastructure/stacks/meteor-rush.yaml
 ```
 

@@ -1,6 +1,14 @@
+import {
+  LARGE,
+  menuButton,
+  navigation,
+  open,
+  PAGES,
+  PARTS,
+  readOverflow,
+  SMALL,
+} from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
-
-import { LARGE, menuButton, navigation, open, PAGES, PARTS, readOverflow, SMALL } from "./shell.ts";
 
 const BAR = {
   Lobby: "/",

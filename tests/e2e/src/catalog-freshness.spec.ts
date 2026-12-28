@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { createGame, publish } from "@knit-arcade/browser/games";
 import { expect, type Page, test } from "@playwright/test";
-
-import { createGame, publish } from "./games.ts";
 
 /** The copy of the web application lives for 30 seconds. The rest is for the request. */
 const COPY_MS = 35_000;
@@ -18,7 +17,7 @@ async function waitForPage(page: Page, path: string, text: string): Promise<void
 }
 
 // [test:game-catalog/sc-001#1]
-test("A published change is visible within 90 seconds", async ({ page }) => {
+test("A published change is visible within 90 seconds", { tag: "@desktop" }, async ({ page }) => {
   test.setTimeout(4 * COPY_MS);
   const gameId = `fresh-${randomUUID().slice(0, 8)}`;
   const change = createGame(gameId, "Fresh Wool");

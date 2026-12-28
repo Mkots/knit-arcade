@@ -1,8 +1,8 @@
+import { API, WEB } from "@knit-arcade/browser/addresses";
+import { PLAYABLE } from "@knit-arcade/browser/registry";
 import { expect, type Page, test } from "@playwright/test";
 
-import { API, WEB } from "./addresses.ts";
 import { beReady, gameIn, standInForGameServer } from "./play-stand-ins.ts";
-import { PLAYABLE } from "./registry.ts";
 
 const status = (page: Page) => page.getByRole("main").locator("output");
 const press = (page: Page, name: string) => gameIn(page).getByRole("button", { name }).click();

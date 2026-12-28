@@ -121,8 +121,8 @@ An operator sees whether real visits meet the targets, without knowing anything 
 - A test runs a second before midnight in UTC or at the end of a month: the result does not change, because the test sets the time (FR-002).
 - Two suites run at the same time: neither sees data of the other (FR-003).
 - The same operation arrives 20 times at once: it has one effect, and all answers agree (FR-005).
-- A scheduled run was interrupted or left no report: it counts as failed, not as missing information (FR-001).
-- A release changes the Game Server after the last load test: the old result no longer counts (FR-001).
+- A complete run was interrupted or left no report: it counts as failed, not as missing information (FR-001).
+- A release changes the Game Server after the last load test: the old result is shown as outdated (FR-001).
 - The load generator itself is too slow: the run is invalid and neither passed nor failed (FR-011).
 - The load test gets the address of production: it refuses before the first request (FR-011).
 - A player of the load test is refused for a rule, for example because the balance is empty: the refusal is expected and no error, and the player goes on with the free refill (FR-006, FR-008).
@@ -148,22 +148,22 @@ An operator sees whether real visits meet the targets, without knowing anything 
 
 #### FR-001: Layers and their moments
 
-`req:platform-quality/fr-001#1`
+`req:platform-quality/fr-001#2`
 
-Every check MUST belong to one layer of this table and MUST run at its moments. One command MUST show for a commit the result of each layer that a release needs. A missing, interrupted or failed run MUST count as failed. A run on an
-earlier commit MUST only count while nothing that it checked has changed since.
+Every check MUST belong to one layer of this table and MUST run at its moments. One command MUST show for a commit the result of each layer. A missing, interrupted or failed run MUST be shown as such. A run on an
+earlier commit MUST only count while nothing that it checked has changed since. A release needs the automatic part of every layer. A complete run that only the owner starts informs them, and MUST NOT decide about a merge or a release.
 
-| Layer | Question | Pull request | Every night | Before a release |
-|---|---|---|---|---|
-| Unit | Does one rule calculate correctly? | yes | yes | yes |
-| Property | Does a rule hold for all inputs? | 200 cases each | 5000 cases each | result of the night |
-| Contract | Do both sides of an interface agree? | yes | yes | yes |
-| Integration | Does it work with the real stores, also at the same time? | yes | yes | yes |
-| End to end | Can a visitor do it on a desktop and on a phone? | yes | yes | yes |
-| Script size | Do scripts stay in their budget? | yes | yes | yes |
-| Page laboratory | Do pages stay in their budget? | small run | full run | result of the night |
-| Simulation | Does the economy stay in balance? | small run | full run | result of the night |
-| Load | Do 100 players fit? | small run | small run | full run |
+| Layer | Question | Automatically, complete before a merge | Only when the owner starts it |
+|---|---|---|---|
+| Unit | Does one rule calculate correctly? | yes | |
+| Property | Does a rule hold for all inputs? | 200 cases each, 40 of the whole economy | 5000 cases each |
+| Contract | Do both sides of an interface agree? | yes | |
+| Integration | Does it work with the real stores, also at the same time? | yes | |
+| End to end | Can a visitor do it on a desktop and on a phone? | yes | more devices and longer samples |
+| Script size | Do scripts stay in their budget? | yes | |
+| Page laboratory | Do pages stay in their budget? | small run | full run |
+| Simulation | Does the economy stay in balance? | small run | full run |
+| Load | Do 100 players fit? | small run | full run, and a small one with real leases |
 
 A small run only proves that the tool works. It MUST NOT be reported as evidence for the speed of pages, for capacity or for the balance of the economy.
 
@@ -508,5 +508,5 @@ Needs: test
 - Q: What happens if a limit of the economy fails? → A: The numbers are corrected by the procedure above, and the limits stay. (decided by the design, delegated by the owner)
 - Q: Which income from achievements is simulated? → A: The first set and as many time-limited achievements as a season may have, because that is the largest income that the rules allow. (decided by the design, delegated by the owner)
 - Q: Is there a limit for the concentration of prizes? → A: No. Three prizes for each tournament are a decision of the owner, so the share is only reported. The loss of regular players has a limit instead. (decided by the design, delegated by the owner)
-- Q: Does missing evidence stop a release by itself? → A: No. The command shows it, and the owner decides. The checks that a release needs stay those of 002. (decided by the design, delegated by the owner)
+- Q: Does missing evidence stop a release by itself? → A: No. The command shows it, and the owner decides. The checks that a release needs stay those of 002. (decided by the design, delegated by the owner, and confirmed by the owner in [issue 64](https://github.com/Mkots/knit-arcade/issues/64) on 2026-12-28)
 - Q: How many players does the simulation need? → A: 10 000 with 10 seeds, so that even the smallest profile has 200 players in each run. (decided by the design, delegated by the owner)

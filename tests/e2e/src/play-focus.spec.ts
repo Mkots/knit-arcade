@@ -1,7 +1,7 @@
+import { PLAYABLE } from "@knit-arcade/browser/registry";
 import { expect, type Page, test } from "@playwright/test";
 
 import { beReady, gameIn, standInForGameServer } from "./play-stand-ins.ts";
-import { PLAYABLE } from "./registry.ts";
 
 const isGameFocused = (page: Page): Promise<boolean> =>
   page.evaluate(() => document.activeElement?.tagName === "IFRAME");

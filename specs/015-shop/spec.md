@@ -330,9 +330,9 @@ Needs: test
 
 #### SC-002: Balance and collection agree
 
-`req:shop/sc-002#1`
+`req:shop/sc-002#2`
 
-After at least 1000 random sequences of purchases, grants, repetitions and publications, the sum of all debits for purchases is the sum of the prices of all bought items, the sum of all compensations is 500 stitches for each compensated grant, no balance is negative, and no item is owned twice.
+After every random sequence of purchases, grants, repetitions and publications, at least 200 in an automatic run and 5000 in the complete run of [028 platform-quality](../028-platform-quality/spec.md#fr-001-layers-and-their-moments), the sum of all debits for purchases is the sum of the prices of all bought items, the sum of all compensations is 500 stitches for each compensated grant, no balance is negative, and no item is owned twice.
 
 Needs: test
 

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { createDatabase } from "@knit-arcade/database";
-import { run } from "@knit-arcade/operations";
+import { run } from "@knit-arcade/operations/run";
 
 import { startReport } from "./conclude.ts";
 import { REFERENCE_PROCESSORS } from "./conditions.ts";

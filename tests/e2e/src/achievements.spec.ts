@@ -1,10 +1,10 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow, showEverything } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
 import { giveProgress, publishAchievement, REGULAR, WARMING_UP } from "./achievements.ts";
-import { calm, disturb } from "./api-proxy.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow, showEverything } from "./shell.ts";
 
 const section = (page: Page) =>
   page.getByRole("main").getByRole("region", { name: "Achievements", exact: true });

@@ -1,10 +1,6 @@
-import type { SessionProgress } from "@knit-arcade/contracts";
-import type { Page } from "@playwright/test";
-
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { calm, disturb } from "./api-proxy.ts";
-import { giveXp } from "./experience.ts";
-import { storePastSession } from "./past-sessions.ts";
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { storePastSession } from "@knit-arcade/browser/past-sessions";
 import {
   createEmail,
   expect,
@@ -12,8 +8,12 @@ import {
   registerPlayer,
   sendCredentials,
   test,
-} from "./player.ts";
-import { open, readOverflow, showEverything } from "./shell.ts";
+} from "@knit-arcade/browser/player";
+import { open, readOverflow, showEverything } from "@knit-arcade/browser/shell";
+import type { SessionProgress } from "@knit-arcade/contracts";
+import type { Page } from "@playwright/test";
+
+import { giveXp } from "./experience.ts";
 
 const progress = (page: Page) => page.getByRole("region", { name: "This season" });
 const group = (page: Page, range: string) =>

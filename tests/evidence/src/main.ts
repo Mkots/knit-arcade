@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 
-import { run } from "@knit-arcade/operations";
+import { run } from "@knit-arcade/operations/run";
 
 import { judgeLayers } from "./evidence.ts";
 
@@ -9,7 +9,9 @@ const options = ["rev-parse", "--verify", "--end-of-options", `${values.commit}^
 const commit = await run("git", options);
 
 const layers = await judgeLayers(commit, { directory: "reports/quality", run });
-for (const { state, title, reason } of layers) {
-  console.log(`${state.padEnd(8)}  ${title}: ${reason}`);
+for (const { state, title, reason, isNeeded } of layers) {
+  const note = isNeeded || state === "passed" ? "" : ". No release needs it, the owner decides";
+  console.log(`${state.padEnd(8)}  ${title}: ${reason}${note}`);
 }
-if (layers.some(({ state }) => state !== "passed")) process.exitCode = 1;
+// What only the owner starts informs, and never blocks.
+if (layers.some(({ state, isNeeded }) => isNeeded && state !== "passed")) process.exitCode = 1;

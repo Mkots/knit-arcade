@@ -1,7 +1,7 @@
+import { open, PARTS } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
 
 import { answer } from "./sections.ts";
-import { open, PARTS } from "./shell.ts";
 
 interface Movement {
   readonly milliseconds: number;

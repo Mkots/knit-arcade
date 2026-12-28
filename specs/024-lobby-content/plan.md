@@ -193,7 +193,7 @@ Valkey is not used. If the web application restarts, only its copies are lost. A
 | Integration | Answers of the Platform API after publications, two at the same time, previews | PostgreSQL in a container, one schema for each file, documents from a builder | The API gets a clock that the test sets |
 | End to end | What a visitor sees with and without scripts, on both projects, with one part stopped or slow | Published through the module with the test key, unique slugs for each test | Clock of the API set by its test process. The age of kept copies is not tested here |
 
-`tests/e2e/src/api-proxy.ts` of app-shell stands between the web application and the API. A test tells it to delay, refuse or pass requests by path. `tests/e2e/src/shared-store.ts` is a small proxy that keeps responses exactly as their headers allow, including `Vary`. It proves that the headers are right, and not only that they are there.
+`tests/browser/src/api-proxy.ts` of app-shell stands between the web application and the API. A test tells it to delay, refuse or pass requests by path. `tests/e2e/src/shared-store.ts` is a small proxy that keeps responses exactly as their headers allow, including `Vary`. It proves that the headers are right, and not only that they are there.
 Tests remove their content afterwards, because one worker shares the database.
 
 SC-002 waits for real time, at most 90 seconds, by asking until the banner appears. SC-001 uses two accounts of player-identity with different levels; the requests alternate by a fixed seed.

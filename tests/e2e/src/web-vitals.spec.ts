@@ -1,8 +1,7 @@
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { openDatabase } from "@knit-arcade/browser/past-sessions";
+import { navigation, open } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
-
-import { calm, disturb } from "./api-proxy.ts";
-import { openDatabase } from "./past-sessions.ts";
-import { navigation, open } from "./shell.ts";
 
 type Counts = Readonly<Record<string, number>>;
 
@@ -30,7 +29,8 @@ async function openMeasured(page: Page, path: string): Promise<void> {
   await open(page, path);
   const script = (await loaded).url();
   // Resolves after the import of the application, which asked first.
-  await page.evaluate((url) => import(url).then(() => undefined), script);
+  // As a text, because it is the import of the page and none of this file.
+  await page.evaluate(`import(${JSON.stringify(script)}).then(() => undefined)`);
   await passFrames(page);
 }
 

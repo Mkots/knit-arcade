@@ -1,7 +1,6 @@
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { LARGE, open, PARTS } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
-
-import { expect, registerPlayer, test } from "./player.ts";
-import { LARGE, open, PARTS } from "./shell.ts";
 
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 const LIGHT = "rgb(251, 244, 230)";

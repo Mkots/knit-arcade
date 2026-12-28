@@ -1,6 +1,8 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { readOverflow, storePreferences } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
 import {
   beReady,
   gameIn,
@@ -8,8 +10,6 @@ import {
   standInForGameServer,
   standInForPlatform,
 } from "./play-stand-ins.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { readOverflow, storePreferences } from "./shell.ts";
 
 const STAKE = 10;
 /** The balance after the stake, and the price of a continue. */

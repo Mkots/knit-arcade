@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { PLAY, SANDBOX, WEB } from "@knit-arcade/browser/addresses";
+import { PLAYABLE } from "@knit-arcade/browser/registry";
 import { type GameSession, type Wallet, walletSchema } from "@knit-arcade/contracts";
 import {
   BYE_CLOSE_CODES,
@@ -16,9 +18,6 @@ import {
   type WebSocketRoute,
 } from "@playwright/test";
 import { z } from "zod";
-
-import { PLAY, SANDBOX, WEB } from "./addresses.ts";
-import { PLAYABLE } from "./registry.ts";
 
 type Welcome = Extract<ServerMessage, { type: "welcome" }>;
 type Answers = (message: ClientMessage) => readonly ServerMessage[] | undefined;

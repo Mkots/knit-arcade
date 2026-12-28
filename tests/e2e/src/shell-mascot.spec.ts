@@ -1,7 +1,7 @@
+import { open, PARTS } from "@knit-arcade/browser/shell";
 import { expect, type Locator, test } from "@playwright/test";
 
 import { answer, content, failure, section } from "./sections.ts";
-import { open, PARTS } from "./shell.ts";
 
 const picture = (place: Locator, mood: string) => place.locator(`img[src*="${mood}"]`);
 

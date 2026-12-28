@@ -1,6 +1,9 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { showPictures } from "@knit-arcade/browser/games";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
 import {
   answerAchievements,
   answerPlayer,
@@ -8,9 +11,6 @@ import {
   answerTournaments,
   ranking,
 } from "./game-stand-ins.ts";
-import { showPictures } from "./games.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow } from "./shell.ts";
 
 const PAGES = ["/games", "/games?category=puzzles", "/games/yarn-chase", "/games/old-scarf"];
 

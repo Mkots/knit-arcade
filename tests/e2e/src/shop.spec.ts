@@ -1,11 +1,11 @@
+import { OWN_WEB } from "@knit-arcade/browser/addresses";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { giveStitches, test } from "@knit-arcade/browser/items";
+import { createEmail, expect, registerPlayer, sendCredentials } from "@knit-arcade/browser/player";
+import { open } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
 
-import { OWN_WEB } from "./addresses.ts";
-import { calm, disturb } from "./api-proxy.ts";
-import { giveStitches, test } from "./items.ts";
 import { startOwnWeb } from "./own-web.ts";
-import { createEmail, expect, registerPlayer, sendCredentials } from "./player.ts";
-import { open } from "./shell.ts";
 
 const shop = (page: Page) => page.getByRole("region", { name: "For sale" });
 const names = (page: Page) => shop(page).getByRole("heading", { level: 3 });

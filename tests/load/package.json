@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "tsc",
     "test:quality": "vitest run",
-    "quality:load": "node src/main.ts"
+    "quality:load": "node src/main.ts",
+    "quality:recovery": "vitest run --config manual.config.ts"
   },
   "dependencies": {
     "@knit-arcade/api": "workspace:*",

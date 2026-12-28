@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
 
+import { SANDBOX, WEB } from "@knit-arcade/browser/addresses";
+import { registerGame } from "@knit-arcade/browser/registry";
 import { expect, type Frame, type Page, test } from "@playwright/test";
 import { z } from "zod";
-
-import { SANDBOX, WEB } from "./addresses.ts";
-import { registerGame } from "./registry.ts";
 
 const platformStatus = (page: Page) => page.getByRole("main").getByRole("status");
 const sandbox = (page: Page) => page.frameLocator('iframe[title="Game Sandbox"]');

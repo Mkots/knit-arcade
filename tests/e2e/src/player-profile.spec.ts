@@ -1,15 +1,15 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { OWN_WEB, WEB } from "@knit-arcade/browser/addresses";
+import { showPictures } from "@knit-arcade/browser/games";
+import { giveStitches } from "@knit-arcade/browser/items";
+import { leaveBeads } from "@knit-arcade/browser/ledger";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { OWN_WEB, WEB } from "./addresses.ts";
 import { answerSite } from "./content.ts";
-import { showPictures } from "./games.ts";
-import { giveStitches } from "./items.ts";
-import { leaveBeads } from "./ledger.ts";
 import { startOwnWeb } from "./own-web.ts";
-import { expect, registerPlayer, test } from "./player.ts";
 import { addSettledSession, answerProfile, readNickname } from "./profiles.ts";
-import { open, readOverflow } from "./shell.ts";
 
 const PLAYER = "WoollyFox0042";
 const OWN_PROFILE = `${OWN_WEB}/players/${PLAYER}`;

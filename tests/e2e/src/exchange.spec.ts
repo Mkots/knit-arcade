@@ -1,11 +1,10 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { giveStitches, test } from "@knit-arcade/browser/items";
+import { changeWallet, switchExchange } from "@knit-arcade/browser/ledger";
+import { expect, registerPlayer } from "@knit-arcade/browser/player";
+import { open, readOverflow } from "@knit-arcade/browser/shell";
 import type { Page, Route } from "@playwright/test";
-
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { calm, disturb } from "./api-proxy.ts";
-import { giveStitches, test } from "./items.ts";
-import { changeWallet, switchExchange } from "./ledger.ts";
-import { expect, registerPlayer } from "./player.ts";
-import { open, readOverflow } from "./shell.ts";
 
 const EXCHANGE = "**/api/v1/exchange";
 const QUOTE = "**/api/v1/exchange/quote?*";

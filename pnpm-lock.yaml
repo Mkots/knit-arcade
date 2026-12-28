@@ -193,11 +193,11 @@ catalogs:
       specifier: 5.1.1
       version: 5.1.1
     '@mkots/specknit-playwright':
-      specifier: 0.6.0
-      version: 0.6.0
+      specifier: 0.7.0
+      version: 0.7.0
     '@mkots/specknit-vitest':
-      specifier: 0.6.0
-      version: 0.6.0
+      specifier: 0.7.0
+      version: 0.7.0
     '@payloadcms/db-postgres':
       specifier: 4.0.0-beta.15
       version: 4.0.0-beta.15
@@ -337,8 +337,8 @@ catalogs:
       specifier: 0.35.5
       version: 0.35.5
     specknit:
-      specifier: 0.6.0
-      version: 0.6.0
+      specifier: 0.7.0
+      version: 0.7.0
     srvx:
       specifier: 1.0.11
       version: 1.0.11
@@ -433,7 +433,7 @@ importers:
         version: 7.1.2000
       specknit:
         specifier: 'catalog:'
-        version: 0.6.0
+        version: 0.7.0
       turbo:
         specifier: 'catalog:'
         version: 2.11.17
@@ -494,7 +494,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -576,7 +576,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -705,7 +705,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -781,7 +781,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -830,7 +830,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -858,7 +858,7 @@ importers:
         version: link:../../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -889,7 +889,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -917,7 +917,7 @@ importers:
         version: link:../../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -951,7 +951,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -982,7 +982,7 @@ importers:
         version: link:../../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1101,7 +1101,7 @@ importers:
         version: link:../typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1129,7 +1129,7 @@ importers:
         version: link:../typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -1151,7 +1151,7 @@ importers:
         version: link:../typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1179,7 +1179,7 @@ importers:
         version: link:../typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -1217,7 +1217,7 @@ importers:
         version: link:../typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1242,7 +1242,7 @@ importers:
         version: link:../typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -1267,7 +1267,7 @@ importers:
         version: link:../typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1297,7 +1297,7 @@ importers:
         version: 5.1.1(@swc/helpers@0.5.24)(@types/node@26.6.12)(@types/react@19.3.4)(jiti@2.7.0)(lightningcss@1.33.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(tsx@4.23.15)(typescript@7.1.2)(yaml@2.9.1)
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -1325,6 +1325,73 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  tests/browser:
+    dependencies:
+      '@axe-core/playwright':
+        specifier: 'catalog:'
+        version: 4.14.1(playwright-core@1.66.1)
+      '@knit-arcade/api':
+        specifier: workspace:*
+        version: link:../../apps/api
+      '@knit-arcade/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@knit-arcade/counter-game':
+        specifier: workspace:*
+        version: link:../counter-game
+      '@knit-arcade/database':
+        specifier: workspace:*
+        version: link:../../packages/database
+      '@knit-arcade/game-demo':
+        specifier: workspace:*
+        version: link:../../apps/game-demo
+      '@knit-arcade/game-module':
+        specifier: workspace:*
+        version: link:../../packages/game-module
+      '@knit-arcade/game-protocol':
+        specifier: workspace:*
+        version: link:../../packages/game-protocol
+      '@knit-arcade/game-server':
+        specifier: workspace:*
+        version: link:../../apps/game-server
+      '@knit-arcade/game-tickets':
+        specifier: workspace:*
+        version: link:../../packages/game-tickets
+      '@knit-arcade/test-services':
+        specifier: workspace:*
+        version: link:../services
+      '@knit-arcade/web':
+        specifier: workspace:*
+        version: link:../../apps/web
+      '@mkots/specknit-playwright':
+        specifier: 'catalog:'
+        version: 0.7.0(@playwright/test@1.66.1)
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.66.1
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.10
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   tests/contract:
     devDependencies:
@@ -1354,7 +1421,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1388,7 +1455,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1407,72 +1474,27 @@ importers:
 
   tests/e2e:
     devDependencies:
-      '@axe-core/playwright':
-        specifier: 'catalog:'
-        version: 4.14.1(playwright-core@1.66.1)
-      '@hono/node-server':
-        specifier: 'catalog:'
-        version: 2.2.0(hono@5.0.5)
       '@knit-arcade/api':
         specifier: workspace:*
         version: link:../../apps/api
-      '@knit-arcade/cms':
+      '@knit-arcade/browser':
         specifier: workspace:*
-        version: link:../../apps/cms
+        version: link:../browser
       '@knit-arcade/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@knit-arcade/counter-game':
-        specifier: workspace:*
-        version: link:../counter-game
       '@knit-arcade/database':
         specifier: workspace:*
         version: link:../../packages/database
-      '@knit-arcade/dungeon-run':
-        specifier: workspace:*
-        version: link:../../games/dungeon-run
-      '@knit-arcade/dungeon-run-server':
-        specifier: workspace:*
-        version: link:../../games/dungeon-run/server
-      '@knit-arcade/game-demo':
-        specifier: workspace:*
-        version: link:../../apps/game-demo
-      '@knit-arcade/game-module':
-        specifier: workspace:*
-        version: link:../../packages/game-module
-      '@knit-arcade/game-protocol':
-        specifier: workspace:*
-        version: link:../../packages/game-protocol
       '@knit-arcade/game-sandbox':
         specifier: workspace:*
         version: link:../../apps/game-sandbox
-      '@knit-arcade/game-server':
-        specifier: workspace:*
-        version: link:../../apps/game-server
-      '@knit-arcade/game-tickets':
-        specifier: workspace:*
-        version: link:../../packages/game-tickets
-      '@knit-arcade/memory-grid':
-        specifier: workspace:*
-        version: link:../../games/memory-grid
-      '@knit-arcade/memory-grid-server':
-        specifier: workspace:*
-        version: link:../../games/memory-grid/server
-      '@knit-arcade/meteor-rush':
-        specifier: workspace:*
-        version: link:../../games/meteor-rush
-      '@knit-arcade/meteor-rush-server':
-        specifier: workspace:*
-        version: link:../../games/meteor-rush/server
       '@knit-arcade/operations':
         specifier: workspace:*
         version: link:../../infrastructure/operations
       '@knit-arcade/play-protocol':
         specifier: workspace:*
         version: link:../../packages/play-protocol
-      '@knit-arcade/test-services':
-        specifier: workspace:*
-        version: link:../services
       '@knit-arcade/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
@@ -1482,9 +1504,6 @@ importers:
       '@knit-arcade/web':
         specifier: workspace:*
         version: link:../../apps/web
-      '@mkots/specknit-playwright':
-        specifier: 'catalog:'
-        version: 0.6.0(@playwright/test@1.66.1)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1
@@ -1500,9 +1519,156 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      vite:
+      zod:
         specifier: 'catalog:'
-        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+        version: 4.6.7
+
+  tests/e2e-cms:
+    devDependencies:
+      '@hono/node-server':
+        specifier: 'catalog:'
+        version: 2.2.0(hono@5.0.5)
+      '@knit-arcade/api':
+        specifier: workspace:*
+        version: link:../../apps/api
+      '@knit-arcade/browser':
+        specifier: workspace:*
+        version: link:../browser
+      '@knit-arcade/cms':
+        specifier: workspace:*
+        version: link:../../apps/cms
+      '@knit-arcade/database':
+        specifier: workspace:*
+        version: link:../../packages/database
+      '@knit-arcade/test-services':
+        specifier: workspace:*
+        version: link:../services
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@knit-arcade/web':
+        specifier: workspace:*
+        version: link:../../apps/web
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.66.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+
+  tests/e2e-dungeon-run:
+    devDependencies:
+      '@knit-arcade/api':
+        specifier: workspace:*
+        version: link:../../apps/api
+      '@knit-arcade/browser':
+        specifier: workspace:*
+        version: link:../browser
+      '@knit-arcade/dungeon-run':
+        specifier: workspace:*
+        version: link:../../games/dungeon-run
+      '@knit-arcade/dungeon-run-server':
+        specifier: workspace:*
+        version: link:../../games/dungeon-run/server
+      '@knit-arcade/game-module':
+        specifier: workspace:*
+        version: link:../../packages/game-module
+      '@knit-arcade/game-protocol':
+        specifier: workspace:*
+        version: link:../../packages/game-protocol
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@knit-arcade/web':
+        specifier: workspace:*
+        version: link:../../apps/web
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.66.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  tests/e2e-memory-grid:
+    devDependencies:
+      '@knit-arcade/api':
+        specifier: workspace:*
+        version: link:../../apps/api
+      '@knit-arcade/browser':
+        specifier: workspace:*
+        version: link:../browser
+      '@knit-arcade/game-protocol':
+        specifier: workspace:*
+        version: link:../../packages/game-protocol
+      '@knit-arcade/memory-grid':
+        specifier: workspace:*
+        version: link:../../games/memory-grid
+      '@knit-arcade/memory-grid-server':
+        specifier: workspace:*
+        version: link:../../games/memory-grid/server
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@knit-arcade/web':
+        specifier: workspace:*
+        version: link:../../apps/web
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.66.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+
+  tests/e2e-meteor-rush:
+    devDependencies:
+      '@knit-arcade/api':
+        specifier: workspace:*
+        version: link:../../apps/api
+      '@knit-arcade/browser':
+        specifier: workspace:*
+        version: link:../browser
+      '@knit-arcade/game-protocol':
+        specifier: workspace:*
+        version: link:../../packages/game-protocol
+      '@knit-arcade/meteor-rush':
+        specifier: workspace:*
+        version: link:../../games/meteor-rush
+      '@knit-arcade/meteor-rush-server':
+        specifier: workspace:*
+        version: link:../../games/meteor-rush/server
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@knit-arcade/web':
+        specifier: workspace:*
+        version: link:../../apps/web
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.66.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1557,7 +1723,7 @@ importers:
         version: link:../../apps/web
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1635,7 +1801,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1732,7 +1898,7 @@ importers:
         version: link:../../apps/web
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1790,7 +1956,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1885,7 +2051,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1912,7 +2078,7 @@ importers:
         version: link:../../packages/typescript-config
       '@mkots/specknit-vitest':
         specifier: 'catalog:'
-        version: 0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -3250,30 +3416,30 @@ packages:
       '@types/react': '>=16'
       react: '>=16'
 
-  '@mkots/specknit-darwin-arm64@0.6.0':
-    resolution: {integrity: sha512-DrqJ8AXH1nTVNlknSj1xbFdh/MbwhURl20DtLWZRJDl01Gj6rUr5FWR2m7T+L9xmMq+9QnObqn3a1fTtFZzJOw==}
+  '@mkots/specknit-darwin-arm64@0.7.0':
+    resolution: {integrity: sha512-tbTkTygv6PqDcajM5d6KzZvdYOim689LKCk1wRK+5ZguVhiFzD+ncaNiqONjcp+mPwcioUDpQJ5VTmxkm5C9pA==}
     cpu: [arm64]
     os: [darwin]
 
-  '@mkots/specknit-darwin-x64@0.6.0':
-    resolution: {integrity: sha512-d5cis80cQ/wVH6Xsx5ghZ1bALPr/MitFhwcpYGrNWgx/UhSFmQJOEzQxDmfizEhycXoIkb8RIkHlI5jljVjZVg==}
+  '@mkots/specknit-darwin-x64@0.7.0':
+    resolution: {integrity: sha512-QibDNTTXyVaJIXxUz3lwfX0mpZu57yJ6F64fUiXeJ53FvZVLtqZRn/8G5Y23+4ouS6aB4fUp212oVUMbu4TC+A==}
     cpu: [x64]
     os: [darwin]
 
-  '@mkots/specknit-linux-x64@0.6.0':
-    resolution: {integrity: sha512-XilsNnp6PeUUrjMP+0hqBplMHXsgtal1eWJf9yajd+YTuGvdRApB46jzpIMD2BEpd6zuBcnzm4os5/mjVgpOuA==}
+  '@mkots/specknit-linux-x64@0.7.0':
+    resolution: {integrity: sha512-buoX/kkFOqW01ANJPQ6yH+9OmTobawT4sVR3U4gm9q0NCemIFL2w2PGJWtWy8Oz6JUtDc4t1MhydezvoHQK7IA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@mkots/specknit-playwright@0.6.0':
-    resolution: {integrity: sha512-2kwQATJ1W+XxkaPtyg/s5mvwL1akUFfMHtoWbcxGt6EgLMRxjZfGL57YM/xCnUwu9UHgsPuDG9LxGIb8Ui9KhQ==}
+  '@mkots/specknit-playwright@0.7.0':
+    resolution: {integrity: sha512-zN0QrUIniCsbe763At/KDmLjYkYbAU/FsC8GyRAjcQ2XBwouUaL1kP3qJy+kwtkgw/NXrfN/IeTyfwe3lcUyRA==}
     engines: {node: '>=20'}
     peerDependencies:
       '@playwright/test': ^1.50.0
 
-  '@mkots/specknit-vitest@0.6.0':
-    resolution: {integrity: sha512-2naJmSsnJ7qgFtJNUQuBeI+S7IxvLxNUQEvzgyiptwzoJ8O0ulkiCXKjqKzNx3W3nIHeCuoJhKEM6QuJC0C/Mw==}
+  '@mkots/specknit-vitest@0.7.0':
+    resolution: {integrity: sha512-rh0S8BWgAFeGx2IkcLOmb128pBwD8Wh53CaLqjqO3B2Lll0Px3ho/rKffl0D1/CI7joKniueI8AW1gZTsCQQRw==}
     engines: {node: '>=20'}
     peerDependencies:
       vitest: ^4.1.0 || ^5.0.0
@@ -7598,8 +7764,8 @@ packages:
   space-separated-tokens@2.0.2:
     resolution: {integrity: sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q==}
 
-  specknit@0.6.0:
-    resolution: {integrity: sha512-7kk7Hwt+4fXdb5iRWF7h/p8aH9PwXvNT4hCFBFRQZmQQEVWl/dGY69BQIYYZqlvcF5pxjjW1tE3OhcIlOs5SDw==}
+  specknit@0.7.0:
+    resolution: {integrity: sha512-2plQdYwrGYo1kqx+xgjs7cCpmvnEi+ZfNQXgfLu4TvgPMxrkWQhJqa/xfCaIBYMcZANAMhYsP5N5e4jvcP/MYQ==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -9639,20 +9805,20 @@ snapshots:
       '@types/react': 19.3.4
       react: 19.3.1
 
-  '@mkots/specknit-darwin-arm64@0.6.0':
+  '@mkots/specknit-darwin-arm64@0.7.0':
     optional: true
 
-  '@mkots/specknit-darwin-x64@0.6.0':
+  '@mkots/specknit-darwin-x64@0.7.0':
     optional: true
 
-  '@mkots/specknit-linux-x64@0.6.0':
+  '@mkots/specknit-linux-x64@0.7.0':
     optional: true
 
-  '@mkots/specknit-playwright@0.6.0(@playwright/test@1.66.1)':
+  '@mkots/specknit-playwright@0.7.0(@playwright/test@1.66.1)':
     dependencies:
       '@playwright/test': 1.66.1
 
-  '@mkots/specknit-vitest@0.6.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))':
+  '@mkots/specknit-vitest@0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))':
     dependencies:
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
@@ -14146,11 +14312,11 @@ snapshots:
 
   space-separated-tokens@2.0.2: {}
 
-  specknit@0.6.0:
+  specknit@0.7.0:
     optionalDependencies:
-      '@mkots/specknit-darwin-arm64': 0.6.0
-      '@mkots/specknit-darwin-x64': 0.6.0
-      '@mkots/specknit-linux-x64': 0.6.0
+      '@mkots/specknit-darwin-arm64': 0.7.0
+      '@mkots/specknit-darwin-x64': 0.7.0
+      '@mkots/specknit-linux-x64': 0.7.0
 
   speedline-core@1.5.0:
     dependencies:

@@ -1,9 +1,15 @@
 import { randomUUID } from "node:crypto";
 
-import { calm, disturb } from "./api-proxy.ts";
-import { changeWallet, describeEntry, describeSession, describeStitches } from "./ledger.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { open } from "./shell.ts";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import {
+  changeWallet,
+  describeEntry,
+  describeSession,
+  describeStitches,
+} from "@knit-arcade/browser/ledger";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open } from "@knit-arcade/browser/shell";
+
 import { forgetTournaments, storeTournament } from "./tournament-data.ts";
 
 const REASON = "Payout was lost in the incident of 4 January";

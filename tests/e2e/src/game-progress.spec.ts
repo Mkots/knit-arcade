@@ -1,3 +1,5 @@
+import { expect, test } from "@knit-arcade/browser/player";
+import { PLAYABLE } from "@knit-arcade/browser/registry";
 import { achievementListSchema } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
@@ -8,9 +10,7 @@ import {
   standInForGameServer,
   standInForPlatform,
 } from "./play-stand-ins.ts";
-import { expect, test } from "./player.ts";
 import { answerQuests, describeQuests, MEDIUM } from "./quests.ts";
-import { PLAYABLE } from "./registry.ts";
 
 const TIERS = [
   { tier: "bronze", threshold: 10 },

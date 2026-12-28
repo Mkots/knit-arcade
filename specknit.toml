@@ -1,7 +1,8 @@
 # Settings of Specknit for the whole repository.
 #
 # Each source below is the `sourceId` of a Vitest or Playwright configuration. `specknit verify` and `specknit gate` refuse to
-# give a verdict while a report is missing. tests/tooling checks that this list is complete.
+# give a verdict while a report is missing. `task` is the script that writes the report, and `shards` the number of its parts. CI
+# takes its jobs from here, through the plan of `specknit tests`. tests/tooling checks that this list is complete.
 
 [gate]
 require_scenarios = true
@@ -11,140 +12,202 @@ require_scenarios = true
 runner = "specknit"
 source = "game-protocol"
 root = "packages/game-protocol"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "game-host"
 root = "packages/game-host"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "error-reports"
 root = "packages/error-reports"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "properties"
 root = "packages/properties"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "game-tickets"
 root = "packages/game-tickets"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "play-protocol"
 root = "packages/play-protocol"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "game-module"
 root = "packages/game-module"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "game-server"
 root = "apps/game-server"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "memory-grid"
 root = "games/memory-grid"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "memory-grid-server"
 root = "games/memory-grid/server"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "counter-game"
 root = "tests/counter-game"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "meteor-rush-server"
 root = "games/meteor-rush/server"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "meteor-rush"
 root = "games/meteor-rush"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "dungeon-run"
 root = "games/dungeon-run"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "dungeon-run-server"
 root = "games/dungeon-run/server"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "api"
 root = "apps/api"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "cms"
 root = "apps/cms"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "web"
 root = "apps/web"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "ui"
 root = "packages/ui"
+task = "test:unit"
 
 [[verify.reports]]
 runner = "specknit"
 source = "contract"
 root = "tests/contract"
+task = "test:contract"
 
 [[verify.reports]]
 runner = "specknit"
 source = "integration"
 root = "tests/integration"
+task = "test:integration"
+shards = 3
 
 [[verify.reports]]
 runner = "specknit"
 source = "infrastructure"
 root = "tests/infrastructure"
+task = "test:infrastructure"
+shards = 5
 
 [[verify.reports]]
 runner = "specknit"
 source = "tooling"
 root = "tests/tooling"
+task = "test:tooling"
 
 [[verify.reports]]
 runner = "specknit"
 source = "pages"
 root = "tests/pages"
+task = "test:quality"
 
 [[verify.reports]]
 runner = "specknit"
 source = "simulation"
 root = "tests/simulation"
+task = "test:quality"
 
 [[verify.reports]]
 runner = "specknit"
 source = "load"
 root = "tests/load"
+task = "test:quality"
 
 [[verify.reports]]
 runner = "specknit"
 source = "e2e"
 root = "tests/e2e"
+task = "test:e2e"
+shards = 3
+projects = ["desktop", "phone"]
+
+[[verify.reports]]
+runner = "specknit"
+source = "e2e-cms"
+root = "tests/e2e-cms"
+task = "test:e2e"
+projects = ["desktop"]
+
+[[verify.reports]]
+runner = "specknit"
+source = "e2e-meteor-rush"
+root = "tests/e2e-meteor-rush"
+task = "test:e2e"
+projects = ["desktop", "phone"]
+
+[[verify.reports]]
+runner = "specknit"
+source = "e2e-dungeon-run"
+root = "tests/e2e-dungeon-run"
+task = "test:e2e"
+projects = ["desktop", "phone"]
+
+[[verify.reports]]
+runner = "specknit"
+source = "e2e-memory-grid"
+root = "tests/e2e-memory-grid"
+task = "test:e2e"
 projects = ["desktop", "phone"]
 
 [profiles.ci.lint]
 fail_on = "warning"
+
+# The tests run in other jobs than the gate, so each report has to say what it tested.
+[profiles.ci.verify]
+require_fingerprint = true
 
 [profiles.ci.untraced]
 strict = false

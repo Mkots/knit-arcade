@@ -14,8 +14,8 @@ catalog:
   "@axe-core/playwright": 4.14.1
   "@hono/node-server": 2.2.0
   "@ladle/react": 5.1.1
-  "@mkots/specknit-playwright": 0.6.0
-  "@mkots/specknit-vitest": 0.6.0
+  "@mkots/specknit-playwright": 0.7.0
+  "@mkots/specknit-vitest": 0.7.0
   "@payloadcms/db-postgres": 4.0.0-beta.15
   "@payloadcms/richtext-lexical": 4.0.0-beta.15
   "@payloadcms/storage-s3": 4.0.0-beta.15
@@ -63,7 +63,7 @@ catalog:
   sentry: 0.50.0
   # The version that the transformer of Payload asks for.
   sharp: 0.35.5
-  specknit: 0.6.0
+  specknit: 0.7.0
   srvx: 1.0.11
   tailwindcss: 4.3.5
   testcontainers: 12.2.3
@@ -80,12 +80,12 @@ catalog:
 
 # pnpm refuses releases younger than a day. These are published by the owner of this repository.
 minimumReleaseAgeExclude:
-  - "@mkots/specknit-darwin-arm64@0.6.0"
-  - "@mkots/specknit-darwin-x64@0.6.0"
-  - "@mkots/specknit-linux-x64@0.6.0"
-  - "@mkots/specknit-playwright@0.6.0"
-  - "@mkots/specknit-vitest@0.6.0"
-  - specknit@0.6.0
+  - "@mkots/specknit-darwin-arm64@0.7.0"
+  - "@mkots/specknit-darwin-x64@0.7.0"
+  - "@mkots/specknit-linux-x64@0.7.0"
+  - "@mkots/specknit-playwright@0.7.0"
+  - "@mkots/specknit-vitest@0.7.0"
+  - specknit@0.7.0
 allowBuilds:
   "@swc/core": false
   cpu-features: false

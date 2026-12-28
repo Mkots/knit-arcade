@@ -141,8 +141,8 @@ Numbers of migrations are given when a task starts, because features share the l
 
 ## Phase 9: Polish
 
-- [x] T056 [P] Test "1000 generated sequences leave no value unexplained" as `test:game-sessions/sc-002` with fast-check in tests/integration/src/game-sessions/sequences.test.ts (`req:game-sessions/sc-002#1`) (tag)
-- [x] T057 [P] Test "The settled result appears within 3 seconds" as `test:game-sessions/sc-003` with 100 sessions of a bot through the browser API and the Game Server in tests/e2e/src/result-time.spec.ts (`req:game-sessions/sc-003#1`) (tag)
+- [x] T056 [P] Test "Generated sequences leave no value unexplained" as `test:game-sessions/sc-002` with fast-check in tests/integration/src/game-sessions/sequences.test.ts (`req:game-sessions/sc-002#2`) (tag)
+- [x] T057 [P] Test "The settled result appears within 3 seconds" as `test:game-sessions/sc-003` with 100 sessions of a bot through the browser API and the Game Server in tests/e2e/src/result-time.spec.ts (`req:game-sessions/sc-003#2`) (tag)
 - [x] T058 Test "The export contains all paid sessions of the player" as `test:game-sessions/fr-021`, "The player deletes the account while a session is open" as `test:game-sessions/fr-021-open` in tests/integration/src/game-sessions/account.test.ts (`req:game-sessions/fr-021#1`) (tag)
 - [x] T059 Add the export and the refusal of a deletion as an `AccountParticipant` in apps/api/src/modules/game-sessions/account-participant.ts, and pass it in apps/api/src/main.ts (`req:game-sessions/fr-021#1`) (tag)
 - [x] T060 Log starts, ends, refused reports and the numbers of the plan without accounts and balances in apps/api/src/modules/game-sessions/observe.ts and apps/api/src/modules/outbox/deliver.ts

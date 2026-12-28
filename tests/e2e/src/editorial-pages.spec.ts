@@ -1,8 +1,11 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { OWN_WEB, SANDBOX, WEB } from "@knit-arcade/browser/addresses";
+import { showPictures } from "@knit-arcade/browser/games";
+import { expect, test } from "@knit-arcade/browser/player";
+import { readOverflow } from "@knit-arcade/browser/shell";
 import type { EditorialPage } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { OWN_WEB, SANDBOX, WEB } from "./addresses.ts";
 import {
   answerLobby,
   answerSite,
@@ -11,10 +14,7 @@ import {
   describePage,
   describeTile,
 } from "./content.ts";
-import { showPictures } from "./games.ts";
 import { startOwnWeb } from "./own-web.ts";
-import { expect, test } from "./player.ts";
-import { readOverflow } from "./shell.ts";
 
 const footer = (page: Page) => page.getByRole("contentinfo");
 
