@@ -14,7 +14,7 @@
 - [ ] T003 [US1] Create the collection, the migration and the endpoints in apps/cms/src/access-tokens, and test them in tests/integration/src/cms-tokens.test.ts (`req:cms-cli/fr-001#1`, `req:cms-cli/fr-003#1`) (tag)
 - [ ] T004 [US1] Add the strategy with its closed list of addresses, and intersect the rights in apps/cms/src/administrators/permissions.ts (`req:cms-cli/fr-002#1`, `req:cms-cli/fr-004#1`) (tag)
 - [ ] T005 [US1] Name the token in the audit (`req:cms-cli/fr-005#1`) (tag)
-- [ ] T006 [P] [US1] Create the page for tokens in apps/cms/src/access-tokens, and test it in tests/e2e-cms (`req:cms-cli/fr-001#1`) (tag)
+- [X] T006 [P] [US1] Create the page for tokens in apps/cms/src/access-tokens, and test it in tests/e2e-cms (`req:cms-cli/fr-001#1`) (tag)
 
 ## Phase 3: User Story 2 - Publish content from a terminal (P1)
 
