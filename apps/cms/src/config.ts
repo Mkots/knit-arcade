@@ -14,6 +14,7 @@ import { createRoles } from "./administrators/roles.ts";
 import { PASSWORD_ITERATIONS } from "./administrators/sign-in.ts";
 import { auditEntries } from "./audit/collection.ts";
 import { createDocumentCollection } from "./documents/collection.ts";
+import { createKindEndpoints } from "./documents/describe-kinds.ts";
 import type { DocumentKind } from "./documents/kind.ts";
 import { achievements } from "./documents/kinds/achievements.ts";
 import { banners } from "./documents/kinds/banners.ts";
@@ -91,7 +92,7 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
       createRoles(delivery.clock),
       auditEntries,
     ],
-    endpoints: createPlatformEndpoints(delivery),
+    endpoints: [...createPlatformEndpoints(delivery), ...createKindEndpoints(kinds)],
     auth: { passwordHashIterations: PASSWORD_ITERATIONS },
     hooks: { afterError: [({ error }) => reportFailure(error)] },
     cors: [],

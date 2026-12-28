@@ -55,9 +55,38 @@ export function pictureFields(name: string, label: string): Field[] {
   ];
 }
 
-/** The values of the fields for a picture of a document in force, which stays exactly as it is. */
+const referenceSchema = z.strictObject({ id: z.uuid() });
+
+const keptFileShape = {
+  path: z.string(),
+  width: z.number(),
+  height: z.number(),
+  type: z.string(),
+  bytes: z.number(),
+};
+const keptSchema = z
+  .strictObject({
+    ...keptFileShape,
+    small: z.strictObject(keptFileShape).nullable(),
+    alt: z.strictObject({ en: z.string() }).nullable(),
+  })
+  .partial()
+  .required({ path: true });
+
+/** What a draft can have as its picture: an upload, or the one that it was taken over with. */
+export const pictureDraftSchema = z.json().superRefine((value, context) => {
+  const isKept = rowSchema.safeParse(value).data?.["path"] !== undefined;
+  const { error } = (isKept ? keptSchema : referenceSchema).nullable().safeParse(value);
+  for (const issue of error?.issues ?? []) context.addIssue({ ...issue });
+});
+
+/**
+ * The values of the fields for a picture. One of a document in force stays exactly as it is, and one that is only named by
+ * its upload is chosen. The other field is emptied, because a save may replace an earlier picture.
+ */
 export function keepPicture(name: string, picture: JsonValue): Record<string, JsonValue> {
-  return { [keptName(name)]: picture };
+  const id = referenceSchema.safeParse(picture).data?.id ?? null;
+  return { [name]: id, [keptName(name)]: id === null ? picture : null };
 }
 
 const describeFile = (file: z.infer<typeof smallFileSchema>) => ({
@@ -68,17 +97,31 @@ const describeFile = (file: z.infer<typeof smallFileSchema>) => ({
   bytes: file.filesize,
 });
 
-/** The picture as a document carries it, filled from the stored file. */
-export function readPicture(
-  row: unknown,
-  name: string,
-): { readonly picture: JsonValue; readonly reasons: readonly Reason[] } {
+interface ReadPicture {
+  readonly picture: JsonValue;
+  readonly reasons: readonly Reason[];
+}
+
+/**
+ * The picture as a document carries it, filled from the stored file. Without the file, it has the identifier of the upload:
+ * in a row that was read alone, as for a draft, and after the picture of a text was deleted.
+ */
+export function readPicture(row: unknown, name: string): ReadPicture {
   const fields = rowSchema.parse(row);
   const chosen = fields[name];
   if (chosen === null || chosen === undefined)
     return { picture: z.json().parse(fields[keptName(name)] ?? null), reasons: [] };
 
-  const stored = pictureRowSchema.parse(chosen);
+  if (typeof chosen === "string")
+    return {
+      picture: { id: chosen },
+      reasons: [{ field: name, code: "required", message: "This picture does not exist any more" }],
+    };
+
+  return describeStored(pictureRowSchema.parse(chosen), name);
+}
+
+function describeStored(stored: z.infer<typeof pictureRowSchema>, name: string): ReadPicture {
   const small = stored.variants;
   const text = stored.alt?.en ?? "";
   const alt = stored.decorative === true || text === "" ? null : { en: text };

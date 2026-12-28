@@ -1,4 +1,9 @@
-import { ACHIEVEMENT_TIERS, achievementMetricSchema, type JsonValue } from "@knit-arcade/contracts";
+import {
+  ACHIEVEMENT_TIERS,
+  achievementMetricSchema,
+  type JsonValue,
+  achievementDocumentSchema,
+} from "@knit-arcade/contracts";
 import type { Condition } from "payload";
 import { z } from "zod";
 
@@ -20,6 +25,14 @@ const PERIODS = [
 ];
 
 const isWindow: Condition = (_data, siblings) => siblings?.["kind"] === "window";
+
+const dayDraft = z.string().nullish();
+const periodDraft = z
+  .discriminatedUnion("kind", [
+    z.strictObject({ kind: z.literal(["permanent", "season"]) }),
+    z.strictObject({ kind: z.literal("window"), startsOn: dayDraft, endsOn: dayDraft }),
+  ])
+  .nullable();
 
 const day = z
   .string()
@@ -62,7 +75,11 @@ const period: DocumentPart = {
     },
   ],
   read: (row, name) => ({ value: readPeriod(row[name]), reasons: [] }),
-  keep: (value, name) => ({ [name]: value }),
+  keep: (value, name) => {
+    const { kind = null, startsOn, endsOn } = periodSchema.parse(value ?? {});
+    return { [name]: { kind, startsOn, endsOn } };
+  },
+  draft: periodDraft,
 };
 
 export const achievements = createDocumentKind({
@@ -70,6 +87,7 @@ export const achievements = createDocumentKind({
   slug: "achievements",
   labels: { singular: "Achievement", plural: "Achievements" },
   title: "title",
+  schema: achievementDocumentSchema,
   parts: {
     title: localizedText({ label: "Title", description: "At most 60 characters" }),
     description: localizedText({

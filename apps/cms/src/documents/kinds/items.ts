@@ -10,6 +10,7 @@ export const items = createDocumentKind({
   slug: "items",
   labels: { singular: "Item", plural: "Items" },
   title: "name",
+  schema: itemDocumentSchema,
   parts: {
     name: localizedText({ label: "Name", description: "At most 40 characters" }),
     description: localizedText({

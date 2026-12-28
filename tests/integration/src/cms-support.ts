@@ -35,6 +35,8 @@ export const thingKind: DocumentKind = {
   slug: "things",
   labels: { singular: "Thing", plural: "Things" },
   title: "name",
+  schema: z.looseObject({}),
+  draft: z.looseObject({}),
   fields: [
     { name: "name", type: "text" },
     { name: "rarity", type: "select", options: ["common", "rare"] },

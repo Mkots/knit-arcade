@@ -1,3 +1,5 @@
+import { gameCategoryDocumentSchema } from "@knit-arcade/contracts";
+
 import { createDocumentKind } from "../kind.ts";
 import { integer, localizedText, text } from "../parts.ts";
 
@@ -6,6 +8,7 @@ export const gameCategories = createDocumentKind({
   slug: "game-categories",
   labels: { singular: "Game category", plural: "Game categories" },
   title: "name",
+  schema: gameCategoryDocumentSchema,
   parts: {
     categoryId: text({
       label: "Identifier",

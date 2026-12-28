@@ -14,6 +14,7 @@ import type { Delivery } from "../publications/deliver.ts";
 import { createPreviewEndpoints, hasPreview } from "../publications/preview.ts";
 import { createPublicationEndpoints } from "../publications/publish.ts";
 import { createScheduleEndpoints } from "../publications/schedule.ts";
+import { createDraftEndpoints } from "./draft-endpoints.ts";
 import type { DocumentKind } from "./kind.ts";
 import { createTakeOverEndpoint } from "./take-over.ts";
 import { raiseVersion, readBaseVersion } from "./version.ts";
@@ -52,6 +53,7 @@ export function createDocumentCollection(kind: DocumentKind, delivery: Delivery)
       afterChange: [auditSave(kind, delivery)],
     },
     endpoints: [
+      ...createDraftEndpoints(kind),
       ...createPublicationEndpoints(kind, delivery),
       ...createScheduleEndpoints(kind, delivery),
       ...createPreviewEndpoints(kind, delivery),
