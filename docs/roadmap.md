@@ -33,5 +33,6 @@ everything that blocks it, is in the [implementation graph](design/implementatio
 | [026-seasons](../specs/026-seasons/spec.md) | Monthly seasons and their closing | 007, 011, 016, 021 for the closing | built |
 | [027-fast-verification](../specs/027-fast-verification/spec.md) | Complete verification of a pull request in 3 minutes | 001, 002 | built |
 | [028-platform-quality](../specs/028-platform-quality/spec.md) | Capacity, budgets for pages, simulation of the economy, layers of tests | all | in progress |
+| [029-cms-cli](../specs/029-cms-cli/spec.md) | Access tokens for the CMS, and the command line `knit-cms` | 023 | built |
 
 The owner accepted the [records of the design](design/README.md#what-the-owner-decided) on 2026-12-27.

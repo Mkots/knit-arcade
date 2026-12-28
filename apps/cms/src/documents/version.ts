@@ -58,16 +58,33 @@ interface LatestSave {
   readonly namedByPlatform: number;
 }
 
+interface Named {
+  readonly kind: DefinitionKindName;
+  readonly slug: string;
+}
+
+const tableOf = ({ slug }: Pick<Named, "slug">) => sql.raw(`"cms"."${slug.replaceAll("-", "_")}"`);
+
 /** Waits for every other change of this document, and keeps them out until the transaction ends. */
 export async function lockDocument(
   req: PayloadRequest,
-  { kind, slug }: { readonly kind: DefinitionKindName; readonly slug: string },
+  kind: Named,
   id: string,
 ): Promise<LatestSave> {
-  const table = sql.raw(`"cms"."${slug.replaceAll("-", "_")}"`);
+  const table = tableOf(kind);
   const locked = await executeIn(req, sql`select id from ${table} where id = ${id} for update`);
   if (locked.length === 0) throw new APIError("This document does not exist", 404, null, true);
   // A statement of its own, because the first one sees the names and publications from before it waited.
+  return readLatest(req, kind, id);
+}
+
+/** Who saved the latest version of a document that exists. */
+export async function readLatest(
+  req: PayloadRequest,
+  { kind, slug }: Named,
+  id: string,
+): Promise<LatestSave> {
+  const table = tableOf({ slug });
   const rows = await executeIn(
     req,
     sql`
@@ -86,6 +103,13 @@ export async function lockDocument(
   };
 }
 
+/** Who was faster, for a program that has to tell it. */
+export const describeLatest = ({ version, savedAt, savedBy }: LatestSave) => ({
+  version,
+  savedAt: savedAt.toISOString(),
+  savedBy,
+});
+
 /** A save on top of an older version would undo the one of somebody else without a word. */
 // [impl:content-management/fr-008#1]
 function refuseOutdated(latest: LatestSave, base: unknown): void {
@@ -93,7 +117,8 @@ function refuseOutdated(latest: LatestSave, base: unknown): void {
   const time = latest.savedAt.toISOString().slice(0, 16).replace("T", " ");
   const message = `${latest.savedBy ?? "Somebody"} saved version ${latest.version} on ${time} UTC. Your changes are not saved yet.`;
   // Payload shows an error with a path at this field of the form.
-  throw new APIError(message, 409, { errors: [{ path: "version", message }] }, true);
+  const data = { errors: [{ path: "version", message }], latest: describeLatest(latest) };
+  throw new APIError(message, 409, data, true);
 }
 
 /** A document that is taken over starts with the version in force, and every other one with 1. */

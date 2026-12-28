@@ -1,4 +1,4 @@
-import { tournamentKindSchema } from "@knit-arcade/contracts";
+import { tournamentKindSchema, tournamentDocumentSchema } from "@knit-arcade/contracts";
 
 import { createDocumentKind } from "../kind.ts";
 import { choice, integer, localizedText, moment, picture, texts } from "../parts.ts";
@@ -8,6 +8,7 @@ export const tournaments = createDocumentKind({
   slug: "tournaments",
   labels: { singular: "Tournament", plural: "Tournaments" },
   title: "name",
+  schema: tournamentDocumentSchema,
   parts: {
     name: localizedText({ label: "Name", description: "At most 40 characters" }),
     description: localizedText({

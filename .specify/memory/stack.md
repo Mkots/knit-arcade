@@ -41,6 +41,7 @@ What the project uses today. Versions are in the linked files and are not repeat
 | Connection to the Game Server | WebSocket, with ws | [`ws`](../../apps/game-server/package.json) | [ADR-0026](adr/0026-run-game-rules-in-one-separate-game-server-with-a-worker-for.md) |
 | Smaller versions of pictures | Sharp, with the transformer of Payload | [`transformer-sharp`](../../apps/cms/package.json) | - |
 | Content management | Payload CMS, with TanStack Start, PostgreSQL and S3 | [`payload`](../../apps/cms/package.json) | [ADR-0029](adr/0029-manage-content-and-operations-with-payload-cms-4-in-its-own.md) |
+| Command-line tool of the CMS | Commander, in a single executable of Node.js | [`commander`](../../apps/cms-cli/package.json), [`exe`](../../apps/cms-cli/tsdown.config.ts) | [ADR-0041](adr/0041-give-programs-access-to-the-cms-with-personal-tokens-and-a.md) |
 
 ## Data
 

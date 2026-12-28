@@ -15,6 +15,7 @@
     "@hono/node-server": "catalog:",
     "@knit-arcade/api": "workspace:*",
     "@knit-arcade/cms": "workspace:*",
+    "@knit-arcade/cms-cli": "workspace:*",
     "@knit-arcade/contracts": "workspace:*",
     "@knit-arcade/counter-game": "workspace:*",
     "@knit-arcade/database": "workspace:*",

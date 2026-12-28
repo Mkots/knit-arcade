@@ -1,4 +1,4 @@
-import { ITEM_LEVELS } from "@knit-arcade/contracts";
+import { ITEM_LEVELS, levelTrackDocumentSchema } from "@knit-arcade/contracts";
 import { z } from "zod";
 
 import { createDocumentKind } from "../kind.ts";
@@ -7,7 +7,17 @@ import { type DocumentPart, text } from "../parts.ts";
 const fieldOf = (level: number) => `level${level}`;
 
 const rowSchema = z.record(z.string(), z.unknown()).nullish();
-const itemsSchema = z.array(z.object({ level: z.number(), itemId: z.string() }));
+const itemsSchema = z.array(z.object({ level: z.number(), itemId: z.string() })).nullish();
+const itemsDraft = z
+  .array(z.strictObject({ level: z.literal([...ITEM_LEVELS]), itemId: z.string().trim().min(1) }))
+  .superRefine((items, context) => {
+    for (const [index, { level }] of items.entries()) {
+      if (items.findIndex((item) => item.level === level) === index) continue;
+      const message = "This level has an item already";
+      context.addIssue({ code: "custom", path: [index, "level"], message });
+    }
+  })
+  .nullable();
 
 /** One field for each level, so that no level can be there twice. The platform names each one without an item. */
 const itemsOfLevels: DocumentPart = {
@@ -35,11 +45,14 @@ const itemsOfLevels: DocumentPart = {
     });
     return { value: items, reasons: [] };
   },
-  keep: (value, name) => ({
-    [name]: Object.fromEntries(
-      itemsSchema.parse(value).map(({ level, itemId }) => [fieldOf(level), itemId]),
-    ),
-  }),
+  keep: (value, name) => {
+    const items = itemsSchema.parse(value) ?? [];
+    const itemOf = (level: number) => items.find((item) => item.level === level)?.itemId ?? null;
+    return {
+      [name]: Object.fromEntries(ITEM_LEVELS.map((level) => [fieldOf(level), itemOf(level)])),
+    };
+  },
+  draft: itemsDraft,
 };
 
 export const levelTracks = createDocumentKind({
@@ -47,6 +60,7 @@ export const levelTracks = createDocumentKind({
   slug: "level-tracks",
   labels: { singular: "Level track", plural: "Level tracks" },
   title: "title",
+  schema: levelTrackDocumentSchema,
   parts: {
     title: text({
       label: "Title",

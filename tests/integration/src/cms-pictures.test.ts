@@ -166,6 +166,19 @@ describe("a picture", () => {
     form.set("_payload", "{}");
     expect((await mara.write("PATCH", `/pictures/${picture.id}`, form)).status).toBe(400);
 
+    const facts = { width: 1, height: 1, filesize: 1, mimeType: "image/webp", prefix: "other" };
+    const before = await mara.read(`/pictures/${picture.id}`);
+    const changed = await mara.write("PATCH", `/pictures/${picture.id}`, {
+      ...facts,
+      alt: "A cap",
+    });
+    expect(changed.status).toBe(200);
+    expect((await mara.read(`/pictures/${picture.id}`)).body).toEqual({
+      ...Object(before.body),
+      alt: "A cap",
+      updatedAt: expect.any(String),
+    });
+
     const support = await environment.signIn("Support");
     expect((await upload(support, createPng(8, 8))).status).toBe(403);
     expect((await support.write("DELETE", `/pictures/${picture.id}`)).status).toBe(403);

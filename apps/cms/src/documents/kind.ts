@@ -1,7 +1,8 @@
 import type { DefinitionKindName, JsonValue, Reason } from "@knit-arcade/contracts";
 import type { Field } from "payload";
+import type { z } from "zod";
 
-import { type DocumentParts, fieldsOf, keepParts, readParts, rowSchema } from "./parts.ts";
+import { type DocumentParts, draftOf, fieldsOf, keepParts, readParts, rowSchema } from "./parts.ts";
 
 /** How one kind of document is edited, and how its row becomes the document that the platform receives. */
 export interface DocumentKind {
@@ -14,9 +15,13 @@ export interface DocumentKind {
   readonly onlyId?: string;
   /** No field is `required`, because a draft can be incomplete. */
   readonly fields: readonly Field[];
-  /** `row` has every language of a text and the pictures that it refers to. */
+  /** The document that the platform accepts. */
+  readonly schema: z.ZodType;
+  /** What can be saved: every field has the right type, may be missing, and names a picture by its upload. */
+  readonly draft: z.ZodType;
+  /** `row` has every language of a text and the pictures that it refers to, or only their identifiers for a draft. */
   toDocument(row: unknown): DocumentDraft;
-  /** The values of the fields for a document that is in force. */
+  /** The values of the fields for a document that is in force or a draft. A field that is missing there has none. */
   fromDocument(document: unknown): Record<string, JsonValue>;
 }
 
@@ -27,7 +32,10 @@ interface DocumentDraft {
 }
 
 /** What the names of the fields, and the parts of the document behind them, say about a kind. */
-interface KindDescription extends Omit<DocumentKind, "fields" | "toDocument" | "fromDocument"> {
+interface KindDescription extends Omit<
+  DocumentKind,
+  "fields" | "draft" | "toDocument" | "fromDocument"
+> {
   /** In the order of the form, by the names of the fields in the document. */
   readonly parts: DocumentParts;
 }
@@ -37,7 +45,12 @@ export function createDocumentKind({ parts, ...rest }: KindDescription): Documen
   return {
     ...rest,
     fields: fieldsOf(parts),
+    draft: draftOf(parts),
     toDocument: (row) => readParts(parts, rowSchema.parse(row)),
-    fromDocument: (document) => keepParts(parts, rowSchema.parse(document)),
+    fromDocument: (document) => {
+      const given = rowSchema.parse(document);
+      const present = Object.entries(parts).filter(([name]) => given[name] !== undefined);
+      return keepParts(Object.fromEntries(present), given);
+    },
   };
 }

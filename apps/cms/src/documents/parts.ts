@@ -2,7 +2,7 @@ import type { JsonValue, Reason } from "@knit-arcade/contracts";
 import type { Field } from "payload";
 import { z } from "zod";
 
-import { keepPicture, pictureFields, readPicture } from "./picture-field.ts";
+import { keepPicture, pictureDraftSchema, pictureFields, readPicture } from "./picture-field.ts";
 
 export const rowSchema = z.record(z.string(), z.unknown());
 type Row = z.infer<typeof rowSchema>;
@@ -18,8 +18,10 @@ export interface DocumentPart {
   fields(name: string): Field[];
   /** Something empty is `null`, and the platform knows whether it may be missing. */
   read(row: Row, name: string): Read;
-  /** The values of the fields for a value that is in force. */
+  /** The values of the fields for a value of a document. They replace whatever was there, and `null` empties them. */
   keep(value: JsonValue, name: string): Record<string, JsonValue>;
+  /** What somebody can save as this value. It has the right type, and may be `null` or incomplete. */
+  readonly draft: z.ZodType;
 }
 
 export type DocumentParts = Readonly<Record<string, DocumentPart>>;
@@ -41,12 +43,14 @@ const fieldName = (name: string): string => (name === "id" ? "identifier" : name
 /** A part with one field, whose value is the one of the document. */
 function createPart(
   createField: (name: string) => Field,
+  draft: z.ZodType,
   read: (value: unknown) => JsonValue = (value) => z.json().parse(value ?? null),
 ): DocumentPart {
   return {
     fields: (name) => [createField(fieldName(name))],
     read: (row, name) => ({ value: read(row[fieldName(name)]), reasons: [] }),
     keep: (value, name) => ({ [fieldName(name)]: value }),
+    draft: draft.nullable(),
   };
 }
 
@@ -57,7 +61,20 @@ const textSchema = z
 const readText = (value: unknown) => textSchema.parse(value) || null;
 
 export const text = (description: Description): DocumentPart =>
-  createPart((name) => ({ name, type: "text", ...describe(description) }), readText);
+  createPart((name) => ({ name, type: "text", ...describe(description) }), z.string(), readText);
+
+/** A list of single values. Payload only empties it with a list. */
+function createList(
+  createField: (name: string) => Field,
+  entry: z.ZodType<JsonValue>,
+): DocumentPart {
+  const values = z.array(entry);
+  const read = (value: unknown) => values.parse(value ?? []);
+  return {
+    ...createPart(createField, values, read),
+    keep: (value, name) => ({ [name]: read(value) }),
+  };
+}
 
 /** A text in each language. `isLong` gives it several lines. */
 export function localizedText({
@@ -68,6 +85,7 @@ export function localizedText({
   return {
     ...createPart(
       (name) => (isLong ? { name, type: "textarea", ...field } : { name, type: "text", ...field }),
+      z.strictObject({ en: z.string().nullable() }),
       (value) => {
         const en = readText(z.object({ en: z.unknown() }).nullish().parse(value)?.en);
         return en === null ? null : { en };
@@ -81,30 +99,41 @@ export function localizedText({
 }
 
 export const integer = (description: Description): DocumentPart =>
-  createPart((name) => ({ name, type: "number", ...describe(description) }));
+  createPart((name) => ({ name, type: "number", ...describe(description) }), z.number());
+
+const isPossibleYear = (year: number) => year >= 1000 && year <= 9999;
 
 /** A point in time, which the form shows in the time zone of the person. */
 export const moment = ({ label, description }: Description): DocumentPart =>
-  createPart((name) => ({
-    name,
-    type: "date",
-    label,
-    admin: {
-      date: { pickerAppearance: "dayAndTime" },
-      ...(description === undefined ? {} : { description }),
-    },
-  }));
+  createPart(
+    (name) => ({
+      name,
+      type: "date",
+      label,
+      admin: {
+        date: { pickerAppearance: "dayAndTime" },
+        ...(description === undefined ? {} : { description }),
+      },
+    }),
+    // The database and the form know no other years.
+    z.iso
+      .datetime({ offset: true, abort: true })
+      .refine(
+        (value) => isPossibleYear(new Date(value).getUTCFullYear()),
+        "This year is not possible",
+      ),
+  );
 
 export const integers = (description: Description): DocumentPart =>
-  createPart(
+  createList(
     (name) => ({ name, type: "number", hasMany: true, ...describe(description) }),
-    (value) => z.array(z.number()).parse(value ?? []),
+    z.number(),
   );
 
 export const texts = (description: Description): DocumentPart =>
-  createPart(
+  createList(
     (name) => ({ name, type: "text", hasMany: true, ...describe(description) }),
-    (value) => z.array(z.string()).parse(value ?? []),
+    z.string(),
   );
 
 /** Something that is on or off, and never empty. */
@@ -114,16 +143,20 @@ export const toggle = ({
 }: Description & { readonly isOn: boolean }): DocumentPart =>
   createPart(
     (name) => ({ name, type: "checkbox", defaultValue: isOn, ...describe(description) }),
+    z.boolean(),
     (value) => value === true,
   );
 
 type Options = Description & { readonly options: readonly string[] };
 
 export const choice = ({ options, ...description }: Options): DocumentPart =>
-  createPart((name) => ({ name, type: "select", options: [...options], ...describe(description) }));
+  createPart(
+    (name) => ({ name, type: "select", options: [...options], ...describe(description) }),
+    z.enum(options),
+  );
 
 export const choices = ({ options, ...description }: Options): DocumentPart =>
-  createPart(
+  createList(
     (name) => ({
       name,
       type: "select",
@@ -131,7 +164,7 @@ export const choices = ({ options, ...description }: Options): DocumentPart =>
       options: [...options],
       ...describe(description),
     }),
-    (value) => z.array(z.string()).parse(value ?? []),
+    z.enum(options),
   );
 
 export const picture = ({ label }: Description): DocumentPart => ({
@@ -141,6 +174,7 @@ export const picture = ({ label }: Description): DocumentPart => ({
     return { value, reasons };
   },
   keep: (value, name) => keepPicture(name, value),
+  draft: pictureDraftSchema,
 });
 
 /** A picture that says nothing a text does not say. It never has a text alternative, whatever the upload says. */
@@ -150,8 +184,10 @@ export const decoration = ({ label }: Description): DocumentPart => {
     ...part,
     fields: (name) => pictureFields(name, `${label}, only as decoration`),
     read: (row, name) => {
-      const { value } = part.read(row, name);
-      return { value: value && { ...rowOf(value), alt: null }, reasons: [] };
+      const { value, reasons } = part.read(row, name);
+      // An upload that is only named has no text alternative here, and what is wrong with it stays.
+      if (value === null || "id" in rowOf(value)) return { value, reasons };
+      return { value: { ...rowOf(value), alt: null }, reasons: [] };
     },
   };
 };
@@ -166,6 +202,7 @@ export const group = (description: Description, parts: DocumentParts): DocumentP
     return { value: document, reasons: below(name, reasons) };
   },
   keep: (value, name) => ({ [name]: keepParts(parts, rowSchema.parse(value ?? {})) }),
+  draft: draftOf(parts).nullable(),
 });
 
 /** The same, but without any value it is left out as a whole. */
@@ -211,12 +248,19 @@ export const list = (description: Description, entry: DocumentPart): DocumentPar
         .parse(value ?? [])
         .map((one) => entry.keep(one, NAME)),
     }),
+    draft: z.array(entry.draft).nullable(),
   };
 };
 
 export function fieldsOf(parts: DocumentParts): Field[] {
   return Object.entries(parts).flatMap(([name, part]) => part.fields(name));
 }
+
+/** Knows every name and type, and does not mind if something is missing. */
+export const draftOf = (parts: DocumentParts) =>
+  z.strictObject(
+    Object.fromEntries(Object.entries(parts).map(([name, { draft }]) => [name, draft.optional()])),
+  );
 
 export function readParts(
   parts: DocumentParts,

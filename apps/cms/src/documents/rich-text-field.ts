@@ -15,7 +15,7 @@ import { z } from "zod";
 
 import type { DocumentPart } from "./parts.ts";
 import { pictureFields } from "./picture-field.ts";
-import { keepBlocks, LINK_TYPES, PICTURE, readBlocks } from "./rich-text.ts";
+import { blocksDraftSchema, keepBlocks, LINK_TYPES, PICTURE, readBlocks } from "./rich-text.ts";
 import { targetField } from "./target.ts";
 
 /** An incomplete link can be saved. The platform finds what is missing. */
@@ -102,7 +102,9 @@ export const richText = ({
       })),
     };
   },
-  keep: (value, name) => ({
-    [name]: keepBlocks(z.object({ en: z.unknown() }).parse(value).en),
-  }),
+  keep: (value, name) => {
+    const { en = null } = z.object({ en: z.unknown() }).nullish().parse(value) ?? {};
+    return { [name]: en === null ? null : keepBlocks(en) };
+  },
+  draft: z.strictObject({ en: blocksDraftSchema.nullable() }).nullable(),
 });

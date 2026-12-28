@@ -1,6 +1,11 @@
 name: Setup
 description: Installs the pinned tools and dependencies
 
+inputs:
+  cache:
+    description: Whether the store of pnpm is restored, and saved for later runs
+    default: "true"
+
 runs:
   using: composite
   steps:
@@ -9,10 +14,11 @@ runs:
     - id: store
       shell: bash
       run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - if: inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.store.outputs.path }}
-        key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-        restore-keys: pnpm-${{ runner.os }}-
+        key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: pnpm-${{ runner.os }}-${{ runner.arch }}-
     - shell: bash
       run: pnpm install --frozen-lockfile

@@ -270,6 +270,9 @@ catalogs:
     betterleaks:
       specifier: 2.0.3
       version: 2.0.3
+    commander:
+      specifier: 15.1.0
+      version: 15.1.0
     fallow:
       specifier: 4.0.0
       version: 4.0.0
@@ -592,6 +595,40 @@ importers:
       '@vitejs/plugin-rsc':
         specifier: 'catalog:'
         version: 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.12(tsx@4.23.15)(typescript@7.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  apps/cms-cli:
+    dependencies:
+      '@knit-arcade/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      commander:
+        specifier: 'catalog:'
+        version: 15.1.0
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@knit-arcade/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@mkots/specknit-vitest':
+        specifier: 'catalog:'
+        version: 0.7.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(msw@2.15.0(@types/node@26.6.12)(typescript@7.1.2))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
       tsdown:
         specifier: 'catalog:'
         version: 0.23.12(tsx@4.23.15)(typescript@7.1.2)
@@ -1694,6 +1731,9 @@ importers:
 
   tests/infrastructure:
     devDependencies:
+      '@knit-arcade/cms-cli':
+        specifier: workspace:*
+        version: link:../../apps/cms-cli
       '@knit-arcade/counter-game':
         specifier: workspace:*
         version: link:../counter-game
@@ -1760,6 +1800,9 @@ importers:
       '@knit-arcade/cms':
         specifier: workspace:*
         version: link:../../apps/cms
+      '@knit-arcade/cms-cli':
+        specifier: workspace:*
+        version: link:../../apps/cms-cli
       '@knit-arcade/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -5454,6 +5497,10 @@ packages:
 
   commander@15.0.0:
     resolution: {integrity: sha512-z67u4ZhzCL/Tydu1lJARtEZYWbWaN7oYLHbsuzocr6y4N6WZAagG3RQ4FW61V1/0+jImpj293XfrcYnd1qxtPg==}
+    engines: {node: '>=22.12.0'}
+
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
     engines: {node: '>=22.12.0'}
 
   commander@2.20.3:
@@ -11710,6 +11757,8 @@ snapshots:
   commander@12.1.0: {}
 
   commander@15.0.0: {}
+
+  commander@15.1.0: {}
 
   commander@2.20.3: {}
 

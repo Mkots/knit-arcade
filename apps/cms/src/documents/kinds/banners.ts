@@ -1,3 +1,5 @@
+import { bannerDocumentSchema } from "@knit-arcade/contracts";
+
 import { createDocumentKind } from "../kind.ts";
 import { group, localizedText, picture } from "../parts.ts";
 import { conditions } from "./announcement-parts.ts";
@@ -7,6 +9,7 @@ export const banners = createDocumentKind({
   slug: "banners",
   labels: { singular: "Banner", plural: "Banners" },
   title: "title",
+  schema: bannerDocumentSchema,
   parts: {
     title: localizedText({ label: "Title", description: "At most 60 characters" }),
     text: localizedText({ label: "Text", description: "At most 140 characters", isLong: true }),

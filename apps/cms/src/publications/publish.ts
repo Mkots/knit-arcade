@@ -4,18 +4,18 @@ import {
   DEFINITION_KINDS,
   definitionVersionSchema,
   type JsonValue,
-  LOCALES,
   type Reason,
 } from "@knit-arcade/contracts";
 import { sql } from "@payloadcms/db-postgres";
 import { APIError, type Endpoint, Forbidden, type PayloadRequest } from "payload";
 import { z } from "zod";
 
-import { actorOf } from "../administrators/permissions.ts";
+import { accessTokenOf, actorOf } from "../administrators/permissions.ts";
 import { type CmsAuditEntry, writeAuditEntry } from "../audit/collection.ts";
 import { executeIn } from "../database.ts";
 import type { DocumentKind } from "../documents/kind.ts";
-import { lockDocument } from "../documents/version.ts";
+import { readRow } from "../documents/read-row.ts";
+import { describeLatest, lockDocument } from "../documents/version.ts";
 import { sharePictures } from "../pictures/usage.ts";
 import type { Actor } from "../platform/proof.ts";
 import { inTransaction } from "../transaction.ts";
@@ -89,7 +89,7 @@ export async function readRequest<Body>(
 ): Promise<{ readonly id: string; readonly body: Body; readonly actor: Actor }> {
   const actor = actorOf(req);
   const id = z.uuid().safeParse(req.routeParams?.["id"]);
-  const body = schema.safeParse(await req.json?.());
+  const body = schema.safeParse(await req.json?.().catch(() => undefined));
   if (!id.success || !body.success) throw new APIError("Wrong request", 400, null, true);
   if (!actor.permissions.includes(DEFINITION_KINDS[kind.kind].publish)) {
     const target = { actor, id: id.data, at: clock() };
@@ -111,8 +111,10 @@ export async function enqueue(
   readonly isRefused: boolean;
 }> {
   const latest = await lockDocument(req, kind, id);
-  if (latest.version !== version)
-    throw new APIError(`Version ${latest.version} is the latest one by now`, 409, null, true);
+  if (latest.version !== version) {
+    const data = { latest: describeLatest(latest) };
+    throw new APIError(`Version ${latest.version} is the latest one by now`, 409, data, true);
+  }
   await sharePictures(req);
 
   const { document, reasons } =
@@ -135,6 +137,28 @@ export async function enqueue(
     isComplete && (await isTaken(req, kind, { id, version, operation }, document))
       ? await raise(req, kind, id, version)
       : version;
+  const sent = { id, version: sentVersion, operation, ...(dueAt === undefined ? {} : { dueAt }) };
+  const publication = await store(req, kind, sent, { document, reasons, now });
+  if (isComplete && dueAt === undefined) await auditRequest(req, kind, sent, now);
+  return { publication, version: sentVersion, isRefused: !isComplete };
+}
+
+/** With a reason against it, the publication is only a part of the history. */
+async function store(
+  req: PayloadRequest,
+  kind: DocumentKind,
+  { id, version, operation, dueAt }: Choice,
+  {
+    document,
+    reasons,
+    now,
+  }: {
+    readonly document: JsonValue;
+    readonly reasons: readonly Reason[];
+    readonly now: Date;
+  },
+): Promise<string> {
+  const isComplete = reasons.length === 0;
   const due = (dueAt ?? now).toISOString();
   const created = await req.payload.create({
     overrideAccess: true,
@@ -143,20 +167,36 @@ export async function enqueue(
       kind: kind.kind,
       documentId: id,
       operation,
-      version: sentVersion,
+      version,
       document: isComplete ? document : null,
       state: isComplete ? firstState(dueAt) : "refused",
       dueAt: due,
       nextAttemptAt: due,
       isScheduled: dueAt !== undefined,
       administrator: actorOf(req).id,
+      accessToken: accessTokenOf(req.user)?.id ?? null,
       ...(isComplete ? {} : { reasons, answeredAt: now.toISOString() }),
     },
     depth: 0,
     req,
   });
-  const publication = z.uuid().parse(created.id);
-  return { publication, version: sentVersion, isRefused: !isComplete };
+  return z.uuid().parse(created.id);
+}
+
+/** The platform records every publication, but knows no tokens. A schedule has an entry of its own. */
+async function auditRequest(
+  req: PayloadRequest,
+  kind: DocumentKind,
+  { id, version, operation }: Choice,
+  at: Date,
+): Promise<void> {
+  if (accessTokenOf(req.user) === undefined) return;
+  await auditPublication(
+    req,
+    kind,
+    { actor: actorOf(req), id, at },
+    { action: "publication.request", result: "done", details: { version, operation } },
+  );
 }
 
 function firstState(dueAt: Date | undefined): "waiting" | "scheduled" {
@@ -173,21 +213,8 @@ export async function readDraft(
   readonly document: JsonValue;
   readonly reasons: readonly Reason[];
 }> {
-  const { locale } = req;
-  try {
-    const row = await req.payload.findByID({
-      overrideAccess: true,
-      collection: kind.slug,
-      id,
-      depth: 1,
-      locale: "all",
-      req,
-    });
-    return { ...choiceSchema.parse(row), ...kind.toDocument(row) };
-  } finally {
-    // Payload changes the language of the request, which the next save would use.
-    req.locale = locale ?? LOCALES[0];
-  }
+  const row = await readRow(req, kind, id, { depth: 1, overrideAccess: true });
+  return { ...choiceSchema.parse(row), ...kind.toDocument(row) };
 }
 
 /** A version that was never sent makes room for the one that is published now. */

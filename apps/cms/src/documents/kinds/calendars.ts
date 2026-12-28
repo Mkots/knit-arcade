@@ -1,3 +1,5 @@
+import { calendarDocumentSchema } from "@knit-arcade/contracts";
+
 import { createDocumentKind } from "../kind.ts";
 import { decoration, group, integer, list, localizedText, text } from "../parts.ts";
 
@@ -6,6 +8,7 @@ export const calendars = createDocumentKind({
   slug: "calendars",
   labels: { singular: "Reward calendar", plural: "Reward calendars" },
   title: "month",
+  schema: calendarDocumentSchema,
   parts: {
     month: text({
       label: "Month",

@@ -1,3 +1,5 @@
+import { pageDocumentSchema } from "@knit-arcade/contracts";
+
 import { createDocumentKind } from "../kind.ts";
 import { localizedText, text } from "../parts.ts";
 import { richText } from "../rich-text-field.ts";
@@ -7,6 +9,7 @@ export const pages = createDocumentKind({
   slug: "pages",
   labels: { singular: "Page", plural: "Pages" },
   title: "title",
+  schema: pageDocumentSchema,
   parts: {
     slug: text({
       label: "Address",

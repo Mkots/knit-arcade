@@ -8,11 +8,11 @@ import {
   PERMISSIONS,
 } from "@knit-arcade/contracts";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { z } from "zod";
 
 import {
   createPng,
   type Environment,
+  listEndpoints,
   type Person,
   readCmsAudit,
   readId,
@@ -74,6 +74,12 @@ const onDocuments = (slug: string, edit: Permission, publish: Permission): Actio
     name: `save ${slug}`,
     needs: edit,
     send: async (person) => person.save(slug, unknown, { version: 1 }),
+  },
+  {
+    name: `save a draft of ${slug}`,
+    needs: edit,
+    send: async (person) =>
+      person.write("POST", `/${slug}/${unknown}/draft`, { version: 1, document: {} }),
   },
   ...["publish", "schedule"].map((action) => ({
     name: `${action} ${slug}`,
@@ -272,38 +278,13 @@ it("needs exactly the permission of the table for each action, and knows no othe
   expect(await findAllowed(callAs([]), directActions)).toEqual([]);
 });
 
-const endpointSchema = z.object({ path: z.string(), method: z.string() });
-
-const readEndpoints = (prefix: string, found: unknown, id: string) =>
-  z
-    .array(endpointSchema)
-    .parse(found === false ? [] : found)
-    .map(({ path, method }) => ({
-      name: `${method} ${prefix}${path}`,
-      method: method.toUpperCase(),
-      path: `${prefix}${path}`.replaceAll(/:[a-z]+\??/gi, id),
-    }));
-
-/** Every address of the CMS except the one to sign out, also those that Payload adds, for a record that exists. */
-async function listEndpoints() {
-  const { payload } = environment;
-  const ofCollections = payload.config.collections.map(async ({ slug, endpoints }) => {
-    const { docs } = await payload.find({ overrideAccess: true, collection: slug, limit: 1 });
-    return readEndpoints(`/${slug}`, endpoints, String(docs[0]?.id ?? unknown));
-  });
-  const found = [
-    ...readEndpoints("", payload.config.endpoints, unknown),
-    ...(await Promise.all(ofCollections)).flat(),
-  ];
-  // The person has to stay signed in for all others.
-  return found.filter(({ path }) => !path.endsWith("/logout"));
-}
-
 /** Sends something to each address, and names those that did not refuse it. */
 async function findOpen(cookie: string): Promise<string[]> {
   const open: string[] = [];
   /* oxlint-disable eslint/no-await-in-loop -- one after the other, so that a failure names its address */
-  for (const { name, method, path } of await listEndpoints()) {
+  for (const { name, method, path } of await listEndpoints(environment)) {
+    // The person has to stay signed in for all others.
+    if (path.endsWith("/logout")) continue;
     // Without a condition, Payload refuses to change many records before it looks at the permission.
     const { status } = await environment.send(`${path}?where[id][exists]=true`, {
       method,
@@ -352,11 +333,19 @@ it("has no address that does more without a permission than show documents", asy
   const reading = documents.flatMap((slug) => [
     `get /${slug}/`,
     `get /${slug}/:id`,
+    `get /${slug}/:id/draft`,
     `get /${slug}/count`,
     `get /${slug}/versions`,
   ]);
   const own = ["get /administrators/", "get /administrators/:id", "get /administrators/count"];
-  const known = new Set([...reading, ...own, "get /platform/switches"]);
+  const tokens = ["get /access-tokens/", "get /access-tokens/:id", "get /access-tokens/count"];
+  const known = new Set([
+    ...reading,
+    ...own,
+    ...tokens,
+    "get /document-kinds",
+    "get /platform/switches",
+  ]);
   const open = await findOpen(noah.cookie);
   expect(open).toContain("get /achievements/:id");
   expect(

@@ -3,13 +3,14 @@ import { randomBytes } from "node:crypto";
 import {
   APIError,
   type CollectionAfterChangeHook,
+  type CollectionBeforeChangeHook,
   type CollectionBeforeDeleteHook,
   type CollectionBeforeOperationHook,
   type CollectionConfig,
 } from "payload";
 import { z } from "zod";
 
-import { actorOf, requires, signedIn } from "../administrators/permissions.ts";
+import { actorOf, noForm, requires, signedIn } from "../administrators/permissions.ts";
 import { writeAuditEntry } from "../audit/collection.ts";
 import { inspectPicture } from "./inspect.ts";
 import { findUsage } from "./usage.ts";
@@ -32,9 +33,23 @@ export function storedPath({ prefix, _objectKey, filename }: z.infer<typeof stor
   return `${prefix}/${_objectKey}/${filename}`;
 }
 
+function publicUrl(picture: unknown, mediaUrl: string): string | null {
+  // A request can leave out the fields that the address needs.
+  const { data } = storedSchema.safeParse(picture);
+  return data === undefined ? null : `${mediaUrl}/${storedPath(data)}`;
+}
+
+const descriptionSchema = z.object({ alt: z.unknown(), decorative: z.unknown() }).partial();
+
 const editsContent = requires("content.edit");
 
-export function createPictures(clock: () => Date): CollectionConfig {
+interface PicturesOptions {
+  readonly clock: () => Date;
+  /** The public address of the bucket. */
+  readonly mediaUrl: string;
+}
+
+export function createPictures({ clock, mediaUrl }: PicturesOptions): CollectionConfig {
   return {
     slug: "pictures",
     admin: {
@@ -59,7 +74,8 @@ export function createPictures(clock: () => Date): CollectionConfig {
       delete: editsContent,
     },
     hooks: {
-      beforeOperation: [checkUpload],
+      beforeOperation: [checkUpload, keepFacts],
+      beforeChange: [refuseUsedKey],
       afterChange: [auditUpload(clock)],
       beforeDelete: [refuseUsedPicture(clock)],
     },
@@ -76,6 +92,25 @@ export function createPictures(clock: () => Date): CollectionConfig {
         type: "checkbox",
         label: "Only decoration, without a meaning",
         defaultValue: false,
+      },
+      {
+        // Chosen by a program for each upload, which finds the picture with it if the answer was lost.
+        name: "uploadKey",
+        type: "text",
+        unique: true,
+        access: { update: noForm },
+        admin: { hidden: true },
+        hooks: { beforeDuplicate: [() => null], beforeValidate: [toLowerCase] },
+        validate: checkKey,
+      },
+      {
+        // `url` of Payload needs a sign-in. This is the address that players load.
+        name: "publicUrl",
+        type: "text",
+        virtual: true,
+        access: { create: noForm, update: noForm },
+        admin: { hidden: true },
+        hooks: { afterRead: [({ siblingData }) => publicUrl(siblingData, mediaUrl)] },
       },
     ],
   };
@@ -95,6 +130,33 @@ const checkUpload: CollectionBeforeOperationHook = ({ operation, req }) => {
     throw new APIError("A picture has at most 4096 pixels on each side", 400, null, true);
   file.name = `${randomBytes(16).toString("hex")}.${facts.ending}`;
   file.mimetype = facts.type;
+};
+
+/** The database compares the letters, so one key would have several spellings. */
+const toLowerCase = ({ value }: { readonly value?: unknown }): unknown =>
+  typeof value === "string" ? value.toLowerCase() : value;
+
+/** The size and the place of a file come from the file, and published documents repeat them. A request only changes the description. */
+const keepFacts: CollectionBeforeOperationHook = ({ args, operation }) =>
+  operation === "update" ? { ...args, data: descriptionSchema.parse(args.data) } : args;
+
+function checkKey(value: unknown): true | string {
+  if (value === undefined || value === null) return true;
+  return z.uuid().safeParse(value).success || "A key of an upload is a UUID";
+}
+
+/** Before the file is stored. Two requests at the same moment are left to the index, which undoes the second one. */
+const refuseUsedKey: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
+  const key = z.object({ uploadKey: z.uuid() }).safeParse(data);
+  if (operation !== "create" || !key.success) return;
+  const { totalDocs } = await req.payload.count({
+    overrideAccess: true,
+    collection: "pictures",
+    where: { uploadKey: { equals: key.data.uploadKey } },
+    req,
+  });
+  if (totalDocs > 0)
+    throw new APIError("A picture was uploaded with this key already", 409, null, true);
 };
 
 function auditUpload(clock: () => Date): CollectionAfterChangeHook {

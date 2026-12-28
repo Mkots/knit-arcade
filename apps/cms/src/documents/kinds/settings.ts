@@ -1,4 +1,4 @@
-import { SETTINGS_ID } from "@knit-arcade/contracts";
+import { SETTINGS_ID, settingsDocumentSchema } from "@knit-arcade/contracts";
 
 import { createDocumentKind } from "../kind.ts";
 import { localizedText, picture, text } from "../parts.ts";
@@ -8,6 +8,7 @@ export const settings = createDocumentKind({
   slug: "settings",
   labels: { singular: "Global settings", plural: "Global settings" },
   onlyId: SETTINGS_ID,
+  schema: settingsDocumentSchema,
   parts: {
     contactEmail: text({
       label: "Contact address",

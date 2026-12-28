@@ -24,11 +24,15 @@ export function createTakeOverEndpoint(kind: DocumentKind, delivery: Delivery): 
       const actor = actorOf(req);
       if (!actor.permissions.includes(DEFINITION_KINDS[kind.kind].edit)) throw new Forbidden(req.t);
 
+      // All of them first, so that a platform which stops answering leaves nothing half done.
+      const definitions = await readAll(kind, delivery, actor);
       let takenOver = 0;
-      for await (const definition of readAll(kind, delivery, actor)) {
+      for (const definition of definitions) {
         // A withdrawn document has no content that a draft could start with.
+        /* oxlint-disable eslint/no-await-in-loop -- each document has its own transaction */
         if (definition.document === null || (await exists(req, kind, definition.id))) continue;
         await takeOver(req, kind, definition);
+        /* oxlint-enable eslint/no-await-in-loop */
         takenOver += 1;
       }
       return Response.json({ takenOver });
@@ -36,16 +40,16 @@ export function createTakeOverEndpoint(kind: DocumentKind, delivery: Delivery): 
   };
 }
 
-async function* readAll(
+async function readAll(
   kind: DocumentKind,
   { platform }: Pick<Delivery, "platform">,
   actor: Actor,
   after: string | null = null,
-): AsyncGenerator<Definition> {
+): Promise<readonly Definition[]> {
   const page = await platform.readInForce(kind.kind, { after }, actor);
   if (page === undefined) throw new APIError("The platform does not answer", 503, null, true);
-  yield* page.entries;
-  if (page.next !== null) yield* readAll(kind, { platform }, actor, page.next);
+  if (page.next === null) return page.entries;
+  return [...page.entries, ...(await readAll(kind, { platform }, actor, page.next))];
 }
 
 async function exists(req: PayloadRequest, { slug }: DocumentKind, id: string): Promise<boolean> {

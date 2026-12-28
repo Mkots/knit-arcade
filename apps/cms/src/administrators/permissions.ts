@@ -1,4 +1,9 @@
-import { type Permission, PERMISSIONS, permissionSchema } from "@knit-arcade/contracts";
+import {
+  type Permission,
+  PERMISSIONS,
+  permissionSchema,
+  TOKEN_PERMISSIONS,
+} from "@knit-arcade/contracts";
 import { type Access, type FieldAccess, Forbidden, type PayloadRequest } from "payload";
 import { z } from "zod";
 
@@ -9,23 +14,49 @@ export const roleSchema = z.object({
   permissions: z.array(permissionSchema).nullish(),
 });
 
+/** The token of a program, which its sign-in adds to the account of the administrator. */
+export const accessTokenSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  permissions: z.array(permissionSchema),
+  expiresAt: z.iso.datetime(),
+});
+type AccessToken = z.infer<typeof accessTokenSchema>;
+
 const activeSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   state: z.literal("active"),
   roles: z.array(roleSchema).nullish(),
+  accessToken: accessTokenSchema.optional(),
 });
 
 /**
  * The person and what they may do at this moment, from the account with its roles. Nobody but an active administrator
- * may do anything, so an old sign-in is worth nothing after a deactivation.
+ * may do anything, so an old sign-in is worth nothing after a deactivation. A token only ever takes permissions away.
  */
+// [impl:cms-cli/fr-002#1]
 export function readActor(user: unknown): Actor | undefined {
   const parsed = activeSchema.safeParse(user);
   if (!parsed.success) return undefined;
-  const { id, name, roles } = parsed.data;
+  const { id, name, roles, accessToken } = parsed.data;
   const granted = new Set((roles ?? []).flatMap(permissionsOf));
-  return { id, name, permissions: PERMISSIONS.filter((permission) => granted.has(permission)) };
+  const permissions = PERMISSIONS.filter(
+    (permission) =>
+      granted.has(permission) && (accessToken === undefined || allows(accessToken, permission)),
+  );
+  return { id, name, permissions };
+}
+
+const tokenPermissions: ReadonlySet<Permission> = new Set(TOKEN_PERMISSIONS);
+
+/** Whatever is stored, a token never gets a permission that nobody can choose for one. */
+const allows = ({ permissions }: AccessToken, permission: Permission): boolean =>
+  tokenPermissions.has(permission) && permissions.includes(permission);
+
+/** The token that a request was sent with, or nothing if a person signed in. */
+export function accessTokenOf(user: unknown): AccessToken | undefined {
+  return z.object({ accessToken: accessTokenSchema }).safeParse(user).data?.accessToken;
 }
 
 /** Owner always has everything, also a permission that did not exist when the role was created. */
@@ -46,6 +77,19 @@ export function requires(
 
 /** The access control of documents and drafts, which every signed-in administrator may read. */
 export const signedIn: Access = ({ req }) => readActor(req.user) !== undefined;
+
+/**
+ * Everybody sees what belongs to them, by the field that names its administrator, and only those who manage administrators
+ * the rest. A token sees nothing of it.
+ */
+export function ownOnly(field: "id" | "administrator"): Access {
+  const managesAdministrators = requires("administrators.manage");
+  return ({ req }) => {
+    const actor = readActor(req.user);
+    if (actor === undefined || accessTokenOf(req.user) !== undefined) return false;
+    return managesAdministrators({ req }) || { [field]: { equals: actor.id } };
+  };
+}
 
 /** For what only the CMS itself does. */
 export const nobody: Access = () => false;

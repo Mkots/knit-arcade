@@ -212,7 +212,11 @@ describe("a preview", () => {
     const undescribed = await preview(mara, "pages", id, 2);
     expect(undescribed.status).toBe(422);
     expect(readMessage(undescribed)).toContain("blocks.en.0.picture.alt: ");
-    expect((await preview(mara, "pages", id, 1)).status).toBe(409);
+    expect(await preview(mara, "pages", id, 1)).toMatchObject({
+      status: 409,
+      body: { errors: [{ data: { latest: { version: 2, savedBy: expect.any(String) } } }] },
+    });
+    expect((await mara.write("POST", `/pages/${id}/preview`)).status).toBe(400);
   });
 
   it("needs the right to edit, a platform that answers, and a kind that visitors see as a page", async () => {

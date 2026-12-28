@@ -17,6 +17,7 @@ services:
       ASSETS_BUCKET: knit-arcade-assets
       ASSETS_ACCESS_KEY: ${STORAGE_CMS_USER}
       ASSETS_SECRET_KEY: ${STORAGE_CMS_PASSWORD}
+      MEDIA_PUBLIC_URL: https://s3.knit-arcade.win/knit-arcade-assets
     # Fixed, see api.yaml.
     networks:
       data: { ipv4_address: 10.87.10.15 }

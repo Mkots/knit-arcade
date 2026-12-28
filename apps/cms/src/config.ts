@@ -8,11 +8,13 @@ import { sharpTransformer } from "@payloadcms/transformer-sharp";
 import { buildConfig, type SanitizedConfig } from "payload";
 import sharp from "sharp";
 
+import { createAccessTokens } from "./access-tokens/collection.ts";
 import { ADMINISTRATORS, createAdministrators } from "./administrators/administrators.ts";
 import { createRoles } from "./administrators/roles.ts";
 import { PASSWORD_ITERATIONS } from "./administrators/sign-in.ts";
 import { auditEntries } from "./audit/collection.ts";
 import { createDocumentCollection } from "./documents/collection.ts";
+import { createKindEndpoints } from "./documents/describe-kinds.ts";
 import type { DocumentKind } from "./documents/kind.ts";
 import { achievements } from "./documents/kinds/achievements.ts";
 import { banners } from "./documents/kinds/banners.ts";
@@ -79,13 +81,18 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
     },
     collections: [
       ...kinds.map((kind) => createDocumentCollection(kind, delivery)),
-      createPictures(delivery.clock),
+      createPictures({ clock: delivery.clock, mediaUrl: values.mediaUrl }),
       publications,
-      createAdministrators({ clock: delivery.clock, origin: values.origin }),
+      createAdministrators({
+        clock: delivery.clock,
+        origin: values.origin,
+        kinds: kinds.map(({ slug }) => slug),
+      }),
+      createAccessTokens(delivery.clock),
       createRoles(delivery.clock),
       auditEntries,
     ],
-    endpoints: createPlatformEndpoints(delivery),
+    endpoints: [...createPlatformEndpoints(delivery), ...createKindEndpoints(kinds)],
     auth: { passwordHashIterations: PASSWORD_ITERATIONS },
     hooks: { afterError: [({ error }) => reportFailure(error)] },
     cors: [],

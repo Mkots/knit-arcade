@@ -63,6 +63,7 @@ decisions](.specify/memory/stack.md).
 | Path | Content |
 |---|---|
 | `apps/web`, `apps/api` | The platform |
+| `apps/cms`, `apps/cms-cli` | The content management, and [its command-line tool](docs/cms-cli.md) for agents and scripts |
 | `apps/game-sandbox` | A stand-in for a game, for development and tests |
 | `games/` | [The future games](games/README.md) |
 | `packages/contracts`, `packages/database`, `packages/ui` | HTTP schemas, database access, design system |

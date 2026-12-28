@@ -9,6 +9,7 @@
     "quality:deployments": "vitest run --config manual.config.ts"
   },
   "devDependencies": {
+    "@knit-arcade/cms-cli": "workspace:*",
     "@knit-arcade/counter-game": "workspace:*",
     "@knit-arcade/game-sandbox": "workspace:*",
     "@knit-arcade/game-server": "workspace:*",

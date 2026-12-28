@@ -35,6 +35,8 @@ export const thingKind: DocumentKind = {
   slug: "things",
   labels: { singular: "Thing", plural: "Things" },
   title: "name",
+  schema: z.looseObject({}),
+  draft: z.looseObject({}),
   fields: [
     { name: "name", type: "text" },
     { name: "rarity", type: "select", options: ["common", "rare"] },
@@ -133,6 +135,7 @@ export async function startEnvironment(options: EnvironmentOptions) {
     ASSETS_BUCKET: storage.bucket,
     ASSETS_ACCESS_KEY: storage.accessKey,
     ASSETS_SECRET_KEY: storage.secretKey,
+    MEDIA_PUBLIC_URL: `${storage.endpoint}/${storage.bucket}`,
     LOG_LEVEL: "silent",
   });
   await migrateCms(settings);
@@ -149,7 +152,7 @@ export async function startEnvironment(options: EnvironmentOptions) {
   /** A request to the CMS as a browser on one of its pages sends it. */
   const send = async (
     path: string,
-    { method = "GET", body, cookie = "", key }: SendOptions = {},
+    { method = "GET", body, cookie = "", key, headers = {} }: SendOptions = {},
   ) => {
     const response = await cms.handle(
       new Request(`${ORIGIN}/api${path}`, {
@@ -161,6 +164,7 @@ export async function startEnvironment(options: EnvironmentOptions) {
           ...(body === undefined || body instanceof FormData
             ? {}
             : { "content-type": "application/json" }),
+          ...headers,
         },
         ...(body === undefined
           ? {}
@@ -182,6 +186,8 @@ export async function startEnvironment(options: EnvironmentOptions) {
     get payload() {
       return cms.payload;
     },
+    /** What a program that knows the address of the CMS reaches. */
+    fetch: async (...request: Parameters<typeof fetch>) => cms.handle(new Request(...request)),
     deliverDue: async () => cms.deliverDue(),
     removeOldEntries: async () => cms.removeOldEntries(),
     /** A process that starts after another one ended. */
@@ -205,6 +211,7 @@ interface SendOptions {
   readonly cookie?: string;
   /** Of a command to the platform. */
   readonly key?: string;
+  readonly headers?: Readonly<Record<string, string>>;
 }
 
 type Send = (
@@ -273,6 +280,30 @@ export function createPerson(send: Send, { id, name, cookie }: SignedIn) {
 
 export type Person = ReturnType<typeof createPerson>;
 export type Environment = Awaited<ReturnType<typeof startEnvironment>>;
+
+const endpointSchema = z.object({ path: z.string(), method: z.string() });
+
+const readEndpoints = (prefix: string, found: unknown, id: string) =>
+  z
+    .array(endpointSchema)
+    .parse(found === false ? [] : found)
+    .map(({ path, method }) => ({
+      name: `${method} ${prefix}${path}`,
+      method: method.toUpperCase(),
+      path: `${prefix}${path}`.replaceAll(/:[a-z]+\??/gi, id),
+    }));
+
+/** Every address of the CMS, also those that Payload adds, for a record that exists. */
+export async function listEndpoints({ payload }: Pick<Environment, "payload">) {
+  const ofCollections = payload.config.collections.map(async ({ slug, endpoints }) => {
+    const { docs } = await payload.find({ overrideAccess: true, collection: slug, limit: 1 });
+    return readEndpoints(`/${slug}`, endpoints, String(docs[0]?.id ?? randomUUID()));
+  });
+  return [
+    ...readEndpoints("", payload.config.endpoints, randomUUID()),
+    ...(await Promise.all(ofCollections)).flat(),
+  ];
+}
 
 const savedSchema = z.object({ doc: z.object({ id: z.string(), version: z.number() }) });
 
@@ -382,6 +413,7 @@ interface UploadOptions {
   readonly type?: string;
   readonly alt?: string;
   readonly decorative?: boolean;
+  readonly uploadKey?: string;
 }
 
 const pictureSchema = z.object({

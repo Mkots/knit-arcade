@@ -20,6 +20,7 @@ const environmentSchema = z.object({
   ASSETS_BUCKET: z.string().min(1),
   ASSETS_ACCESS_KEY: z.string().min(1),
   ASSETS_SECRET_KEY: z.string().min(1),
+  MEDIA_PUBLIC_URL: z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "silent"]).default("info"),
   ...reportVariables,
 });
@@ -37,6 +38,8 @@ export interface CmsSettings {
     readonly accessKey: string;
     readonly secretKey: string;
   };
+  /** The address in front of the path of a picture, for everybody. */
+  readonly mediaUrl: string;
   readonly logLevel: string;
   readonly reports: ReportSettings | undefined;
 }
@@ -62,6 +65,7 @@ export function readSettings(
       accessKey: data.ASSETS_ACCESS_KEY,
       secretKey: data.ASSETS_SECRET_KEY,
     },
+    mediaUrl: data.MEDIA_PUBLIC_URL,
     logLevel: data.LOG_LEVEL,
     reports: readReportSettings(data),
   };
