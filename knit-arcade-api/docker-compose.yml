@@ -1,0 +1,86 @@
+# The backend. The migrations of the same image ran before, in a stack of their own.
+services:
+  # [impl:production-infrastructure/fr-008#1]
+  api:
+    image: "ghcr.io/mkots/knit-arcade-api@sha256:45bfdb11e2042c38608255f09cc33f34d99306ff8cf7fa75c607f3af95b04fcc"
+    env_file: []
+    # The proxy of Pier finds the service by this name.
+    container_name: pier-knit-arcade-api-api-1
+    environment:
+      API_PORT: "4000"
+      # Only this network reaches the port for other processes. It has no public route.
+      INTERNAL_HOST: 10.87.11.2
+      INTERNAL_PORT: "4001"
+      TICKET_KEY_ID: "1"
+      TICKET_PRIVATE_KEY: ${TICKET_PRIVATE_KEY}
+      # The CMS signs with the other half of this key, by the identifier that cms.yaml gives it.
+      ADMIN_PROOF_PUBLIC_KEYS: '{"cms-1":"${ADMIN_PROOF_PUBLIC_KEY}"}'
+      GAME_SERVER_CREDENTIAL: ${GAME_SERVER_CREDENTIAL}
+      DATABASE_URL: postgres://knit_api:${POSTGRES_API_PASSWORD}@10.87.10.2:5432/knit_arcade
+      GATEWAY_KEY: ${GATEWAY_KEY}
+      # The owner adds both to the environment of this stack. Without them, emails wait and are given up.
+      MAIL_FROM: ${MAIL_FROM:-}
+      SENTRY_DSN: https://${ERRORS_API_KEY}@errors.knit-arcade.win/2
+      SENTRY_ENVIRONMENT: production
+      SMTP_URL: ${SMTP_URL:-}
+      VALKEY_URL: redis://:${VALKEY_PASSWORD}@10.87.10.3:6379
+      WEB_ORIGIN: https://knit-arcade.win
+      # The web application checks the origin again before it opens a game, so its list has to change together with this one.
+      TRUSTED_GAME_ORIGINS: https://sandbox.knit-arcade.win,https://memory.knit-arcade.win,https://meteor.knit-arcade.win,https://dungeon.knit-arcade.win
+      MEDIA_PUBLIC_URL: https://assets.knit-arcade.win
+    ports:
+      - "127.0.0.1:18082:4000"
+    # A free address could be the one of a store that is down, which could then never start again.
+    networks:
+      data: { ipv4_address: 10.87.10.10 }
+      internal: { ipv4_address: 10.87.11.2 }
+    # Without the ephemeral store, the API still serves and can be released.
+    # [impl:platform-quality/fr-022#1]
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --output-document=/dev/null
+        - http://127.0.0.1:4000/health/serving
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    read_only: true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+    mem_limit: 384m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    env_file: []
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+networks:
+  # Pier removes external networks of other stacks, except in this form on one line, here and at the services.
+  data: { name: knit-arcade-data, external: true }
+  # The other processes of the platform join it to reach the internal port of the API.
+  internal:
+    name: knit-arcade-internal
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.87.11.0/24
