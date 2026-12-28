@@ -51,7 +51,7 @@ Decided with this feature: [ADR-0041](../../.specify/memory/adr/0041-give-progra
 - **Strategy** in `administrators.auth.strategies`: reads `Authorization: Bearer knitcms_…`, refuses every path that is not on its list, finds the hash, checks expiry, revocation and the state of the owner, and returns the
   account with its roles and with `accessToken: { id, name, permissions }`. It notes the last use at most every 5 minutes.
 - `readActor` intersects the permissions of the roles with those of `accessToken`. Every check of a permission goes through it already, so there is one place for the rule.
-- The list has the endpoint `current`, `/document-kinds`, the collections of documents, `/pictures` and `/publications`.
+- The list in `reach.ts` names each request with its method and path, not only the collections, so an endpoint that Payload or a feature adds to a collection stays out of reach.
 
 `writeAuditEntry` adds the token of the request to `details`. New actions: `token.create`, `token.revoke`, and `publication.request`, which is only written for a request with a token, because the platform records every
 publication but does not know tokens. `publications.accessToken` names the token for the count at a revocation. The right at the time of a scheduled publication is that of the administrator.

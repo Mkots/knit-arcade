@@ -3,13 +3,14 @@ import { randomBytes } from "node:crypto";
 import {
   APIError,
   type CollectionAfterChangeHook,
+  type CollectionBeforeChangeHook,
   type CollectionBeforeDeleteHook,
   type CollectionBeforeOperationHook,
   type CollectionConfig,
 } from "payload";
 import { z } from "zod";
 
-import { actorOf, requires, signedIn } from "../administrators/permissions.ts";
+import { actorOf, noForm, requires, signedIn } from "../administrators/permissions.ts";
 import { writeAuditEntry } from "../audit/collection.ts";
 import { inspectPicture } from "./inspect.ts";
 import { findUsage } from "./usage.ts";
@@ -60,6 +61,7 @@ export function createPictures(clock: () => Date): CollectionConfig {
     },
     hooks: {
       beforeOperation: [checkUpload],
+      beforeChange: [refuseUsedKey],
       afterChange: [auditUpload(clock)],
       beforeDelete: [refuseUsedPicture(clock)],
     },
@@ -76,6 +78,16 @@ export function createPictures(clock: () => Date): CollectionConfig {
         type: "checkbox",
         label: "Only decoration, without a meaning",
         defaultValue: false,
+      },
+      {
+        // Chosen by a program for each upload, which finds the picture with it if the answer was lost.
+        name: "uploadKey",
+        type: "text",
+        unique: true,
+        access: { update: noForm },
+        admin: { hidden: true },
+        hooks: { beforeDuplicate: [() => null] },
+        validate: checkKey,
       },
     ],
   };
@@ -95,6 +107,25 @@ const checkUpload: CollectionBeforeOperationHook = ({ operation, req }) => {
     throw new APIError("A picture has at most 4096 pixels on each side", 400, null, true);
   file.name = `${randomBytes(16).toString("hex")}.${facts.ending}`;
   file.mimetype = facts.type;
+};
+
+function checkKey(value: unknown): true | string {
+  if (value === undefined || value === null) return true;
+  return z.uuid().safeParse(value).success || "A key of an upload is a UUID";
+}
+
+/** Before the file is stored. Two requests at the same moment are left to the index, which undoes the second one. */
+const refuseUsedKey: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
+  const key = z.object({ uploadKey: z.uuid() }).safeParse(data);
+  if (operation !== "create" || !key.success) return;
+  const { totalDocs } = await req.payload.count({
+    overrideAccess: true,
+    collection: "pictures",
+    where: { uploadKey: { equals: key.data.uploadKey } },
+    req,
+  });
+  if (totalDocs > 0)
+    throw new APIError("A picture was uploaded with this key already", 409, null, true);
 };
 
 function auditUpload(clock: () => Date): CollectionAfterChangeHook {

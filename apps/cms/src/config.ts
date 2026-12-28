@@ -8,6 +8,7 @@ import { sharpTransformer } from "@payloadcms/transformer-sharp";
 import { buildConfig, type SanitizedConfig } from "payload";
 import sharp from "sharp";
 
+import { createAccessTokens } from "./access-tokens/collection.ts";
 import { ADMINISTRATORS, createAdministrators } from "./administrators/administrators.ts";
 import { createRoles } from "./administrators/roles.ts";
 import { PASSWORD_ITERATIONS } from "./administrators/sign-in.ts";
@@ -81,7 +82,12 @@ export async function createConfig(options: CmsOptions): Promise<SanitizedConfig
       ...kinds.map((kind) => createDocumentCollection(kind, delivery)),
       createPictures(delivery.clock),
       publications,
-      createAdministrators({ clock: delivery.clock, origin: values.origin }),
+      createAdministrators({
+        clock: delivery.clock,
+        origin: values.origin,
+        kinds: kinds.map(({ slug }) => slug),
+      }),
+      createAccessTokens(delivery.clock),
       createRoles(delivery.clock),
       auditEntries,
     ],

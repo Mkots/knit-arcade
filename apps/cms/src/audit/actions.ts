@@ -3,6 +3,7 @@ export const CMS_AUDIT_ACTIONS = [
   "document.save",
   "picture.upload",
   "picture.delete",
+  "publication.request",
   "publication.refuse",
   "schedule.create",
   "schedule.cancel",
@@ -20,4 +21,6 @@ export const CMS_AUDIT_ACTIONS = [
   "role.create",
   "role.change",
   "role.delete",
+  "token.create",
+  "token.revoke",
 ] as const;
