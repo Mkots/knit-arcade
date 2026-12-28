@@ -105,9 +105,13 @@ async function createRepository(checks: unknown[] = [{ conclusion: "success" }])
   const answer = `case "$*" in *--commit=${first}*) echo '${JSON.stringify(checks)}' ;; *) echo '[]' ;; esac`;
   await writeFile(join(path, "bin/gh"), `#!/bin/sh\n${answer}\n`, { mode: 0o755 });
 
-  const start = (layer: (typeof HEAVY)[number], size: "small" | "full" = "full") =>
+  const start = (
+    layer: (typeof HEAVY)[number],
+    size: "small" | "full" = "full",
+    part?: { readonly number: number; readonly of: number },
+  ) =>
     startResult(
-      { layer, size, seeds: [1] },
+      { layer, size, seeds: [1], ...(part !== undefined && { part }) },
       { directory: join(path, "reports/quality"), run: git, now: readClock },
     );
   return {
@@ -214,6 +218,35 @@ describe("The evidence for a release", () => {
     const { lines } = await repository.ask("HEAD");
     expect(find(lines, "Load")).toMatch(/^missing/);
     expect(find(lines, "Simulation")).toMatch(/^missing .+no commit has$/);
+  });
+
+  it("takes the parts of a run for a complete one only if all of them passed on one commit", async () => {
+    await using repository = await createRepository();
+    await repository.passAll();
+    await rm(join(repository.path, "reports/quality/property.json"));
+    const startPart = (number: number) => repository.start("property", "full", { number, of: 3 });
+    const judge = async () => find((await repository.ask("HEAD")).lines, "Property");
+    await (
+      await startPart(1)
+    )("passed", []);
+    await (
+      await startPart(3)
+    )("passed", []);
+    expect(await judge()).toMatch(/^missing .+no complete run left a result$/);
+
+    const finish = await startPart(2);
+    expect(await judge()).toMatch(/^failed .+did not end$/);
+    const measure = { name: "test:integration", value: 1, unit: "exit code", limit: 0 };
+    await finish("failed", [{ ...measure, met: false }]);
+    expect(await judge()).toMatch(/^failed .+failed: test:integration$/);
+    await finish("passed", []);
+    expect(await judge()).toMatch(/^passed/);
+
+    await repository.commit({ "docs/overview.md": "second" });
+    await (
+      await startPart(2)
+    )("passed", []);
+    expect(await judge()).toMatch(/^missing/);
   });
 
   it("names the limits that a run broke, and a file that is no result", async () => {

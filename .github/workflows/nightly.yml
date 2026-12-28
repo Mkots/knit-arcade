@@ -22,15 +22,29 @@ jobs:
   quality:
     name: Quality (${{ matrix.name }})
     runs-on: ubuntu-latest
-    # The most that GitHub gives. The properties need most of it.
+    # The most that GitHub gives. A part of the properties needs about two hours.
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
         include:
           # The unit and the integration tests, with 5000 cases of each property.
-          - name: property
+          # One computer would need more than six hours, so five share them.
+          - name: property 1 of 5
             tasks: quality:properties
+            part: 1/5
+          - name: property 2 of 5
+            tasks: quality:properties
+            part: 2/5
+          - name: property 3 of 5
+            tasks: quality:properties
+            part: 3/5
+          - name: property 4 of 5
+            tasks: quality:properties
+            part: 4/5
+          - name: property 5 of 5
+            tasks: quality:properties
+            part: 5/5
           - name: simulation
             tasks: quality:simulation
           - name: pages
@@ -40,9 +54,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: for task in $TASKS; do pnpm "$task"; done
+      - run: for task in $TASKS; do pnpm "$task" ${PART:+"--part=$PART"}; done
         env:
           TASKS: ${{ matrix.tasks }}
+          PART: ${{ matrix.part }}
       # Also after a failure, so that the evidence shows it.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -73,6 +88,14 @@ jobs:
       - run: for task in $TASKS; do pnpm "$task"; done
         env:
           TASKS: ${{ matrix.tasks }}
+      # What the browser showed when an end-to-end test failed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() && matrix.name == 'end to end' }}
+        with:
+          name: playwright-report
+          path: |
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
 
   evidence:
     name: Evidence
@@ -86,6 +109,7 @@ jobs:
           pattern: quality-*
           path: reports/quality/
           merge-multiple: true
+      - run: jq --raw-output '[input_filename, .verdict, .commit, .startedAt, .endedAt] | @tsv' reports/quality/*.json
       # One artifact with a fixed name, for `gh run download --name quality`.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

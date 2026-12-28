@@ -1,5 +1,3 @@
-import { randomInt } from "node:crypto";
-
 import { expect, type Page, test } from "@playwright/test";
 
 import { calm, disturb } from "./api-proxy.ts";
@@ -71,11 +69,6 @@ function recordMessages(page: Page): string[] {
   return messages;
 }
 
-test.beforeEach(async ({ context }) => {
-  // An address of its own, because all other tests share the limit of one.
-  const address = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
-  await context.setExtraHTTPHeaders({ "x-forwarded-for": address });
-});
 test.afterEach(calm);
 
 // [test:platform-quality/fr-014#1]

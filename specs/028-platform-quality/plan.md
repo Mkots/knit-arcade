@@ -95,7 +95,7 @@ Pure rules, such as the payout, have their properties next to the code of their 
 - `economy.property.test.ts` generates up to 50 commands for 2 to 4 players and runs them against PostgreSQL and Valkey in containers.
 
 Each case has its own accounts and its own two months, counted from the year 2030, because seasons and tournaments are finalized for everybody. So 200 cases can share a database. The expected time is about 50 seconds for 10 000 operations. For a
-nightly run with 5000 cases it is about 20 minutes.
+nightly run with 5000 cases it is about 80 minutes, and the generated sequences of other features need as long, so five computers share the layer.
 
 "A rule pays twice when a result is repeated" runs the same commands with a settlement that ignores its key, and expects a failure with a seed and at most 4 commands: register, start, settle, settle.
 

@@ -137,7 +137,7 @@ stays with that feature.
 - [x] T055 [P] Add the new technologies to .specify/memory/stack.md, and the packages to docs/architecture/overview.md
 - [ ] T056 Follow quickstart.md, and measure how much longer the checks of a pull request take
 - [x] T057 Run the full load test on the reference environment. It passed at commit `caf6a68`, and the operator adds its report to the first release
-- [ ] T058 Run `pnpm verify`, `specknit lint` and `specknit trace` until each exits 0
+- [x] T058 Run `pnpm verify`, `specknit lint` and `specknit trace` until each exits 0
 
 ## Dependencies
 
