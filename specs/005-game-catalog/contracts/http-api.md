@@ -23,8 +23,8 @@ Exactly the offered games, in the order in which they are shown, and the categor
       "shortDescription": "Dodge the meteors and collect stars for two minutes.",
       "categoryId": "arcade",
       "cover": {
-        "landscape": { "url": "https://assets.knit-arcade.win/public/cms/a1.webp", "width": 1200, "height": 675, "alt": null },
-        "square": { "url": "https://assets.knit-arcade.win/public/cms/a2.webp", "width": 600, "height": 600, "alt": null }
+        "landscape": { "url": "https://s3.knit-arcade.win/knit-arcade-assets/public/cms/a1.webp", "width": 1200, "height": 675, "alt": null },
+        "square": { "url": "https://s3.knit-arcade.win/knit-arcade-assets/public/cms/a2.webp", "width": 600, "height": 600, "alt": null }
       },
       "updatedAt": "2027-01-10T09:00:00.000Z"
     }
@@ -56,8 +56,8 @@ An offered game, status 200:
     "controls": "Move with the arrow keys, the mouse or a finger.",
     "category": { "id": "arcade", "name": "Arcade" },
     "cover": {
-      "landscape": { "url": "https://assets.knit-arcade.win/public/cms/a1.webp", "width": 1200, "height": 675, "alt": null },
-      "square": { "url": "https://assets.knit-arcade.win/public/cms/a2.webp", "width": 600, "height": 600, "alt": null }
+      "landscape": { "url": "https://s3.knit-arcade.win/knit-arcade-assets/public/cms/a1.webp", "width": 1200, "height": 675, "alt": null },
+      "square": { "url": "https://s3.knit-arcade.win/knit-arcade-assets/public/cms/a2.webp", "width": 600, "height": 600, "alt": null }
     },
     "screenshots": [],
     "inputs": ["keyboard", "mouse", "touch"],

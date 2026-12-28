@@ -38,8 +38,8 @@ Each entry has `id`, `title`, `text`, for a banner also `button` and `pictures`,
       "id": "7d0c5a0e-6f0f-4d43-9e0b-0d2f1c7f3a11",
       "title": "Welcome to the arcade", "text": "Pick a game and start knitting.", "button": "See the games",
       "pictures": {
-        "phone": { "url": "https://assets.knit-arcade.win/public/cms/77aa-phone.webp", "width": 800, "height": 600, "alt": null },
-        "desktop": { "url": "https://assets.knit-arcade.win/public/cms/77aa-desktop.webp", "width": 1920, "height": 640, "alt": null }
+        "phone": { "url": "https://s3.knit-arcade.win/knit-arcade-assets/public/cms/77aa-phone.webp", "width": 800, "height": 600, "alt": null },
+        "desktop": { "url": "https://s3.knit-arcade.win/knit-arcade-assets/public/cms/77aa-desktop.webp", "width": 1920, "height": 640, "alt": null }
       },
       "target": { "kind": "place", "path": "/games" }
     }
