@@ -1,4 +1,4 @@
-import { questKindSchema } from "@knit-arcade/contracts";
+import { questKindSchema, questTemplateDocumentSchema } from "@knit-arcade/contracts";
 
 import { createDocumentKind } from "../kind.ts";
 import { choice, localizedText, toggle } from "../parts.ts";
@@ -8,6 +8,7 @@ export const questTemplates = createDocumentKind({
   slug: "quest-templates",
   labels: { singular: "Quest template", plural: "Quest templates" },
   title: "text",
+  schema: questTemplateDocumentSchema,
   parts: {
     kind: choice({
       label: "Kind",

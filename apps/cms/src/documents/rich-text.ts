@@ -1,8 +1,8 @@
 import type { JsonValue, Reason } from "@knit-arcade/contracts";
 import { z } from "zod";
 
-import { keepPicture, readPicture } from "./picture-field.ts";
-import { keepTarget, readTarget } from "./target.ts";
+import { keepPicture, pictureDraftSchema, readPicture } from "./picture-field.ts";
+import { keepTarget, readTarget, targetDraftSchema } from "./target.ts";
 
 /** The names of the block and its field for a picture between the paragraphs. */
 export const PICTURE = "picture";
@@ -128,28 +128,45 @@ function readLink(node: Node): Piece {
     : { href: fields.url ?? "" };
 }
 
-const pieceSchema = z.object({
-  text: z.string(),
-  bold: z.boolean().default(false),
-  italic: z.boolean().default(false),
-  target: z.json().optional(),
-  href: z.string().optional(),
-});
+const pieceSchema = z
+  .strictObject({
+    text: z.string(),
+    bold: z.boolean().default(false),
+    italic: z.boolean().default(false),
+    target: targetDraftSchema.optional(),
+    href: z.string().optional(),
+  })
+  .refine(({ target, href }) => target === undefined || href === undefined, {
+    path: ["href"],
+    error: "A link has only one target",
+  });
 const contentSchema = z.array(pieceSchema);
-const blocksSchema = z.array(
+/** The blocks that the editor can show. They can be incomplete, and nothing in them would get lost. */
+export const blocksDraftSchema = z.array(
   z.discriminatedUnion("kind", [
-    z.object({ kind: z.literal("heading"), level: z.number(), content: contentSchema }),
-    z.object({ kind: z.literal("paragraph"), content: contentSchema }),
-    z.object({ kind: z.literal("list"), ordered: z.boolean(), items: z.array(contentSchema) }),
-    z.object({ kind: z.literal("picture"), picture: z.json() }),
+    z.strictObject({
+      kind: z.literal("heading"),
+      level: z.literal([2, 3]),
+      content: contentSchema,
+    }),
+    z.strictObject({ kind: z.literal("paragraph"), content: contentSchema }),
+    z.strictObject({
+      kind: z.literal("list"),
+      ordered: z.boolean(),
+      items: z.array(contentSchema),
+    }),
+    z.strictObject({
+      kind: z.literal("picture"),
+      picture: pictureDraftSchema,
+    }),
   ]),
 );
 
 type JsonObject = Record<string, JsonValue>;
 
-/** The state of the editor for the blocks of a document in force. */
+/** The state of the editor for the blocks of a document. */
 export function keepBlocks(blocks: unknown): JsonValue {
-  const children = blocksSchema.parse(blocks).map((block, index): JsonObject => {
+  const children = blocksDraftSchema.parse(blocks).map((block, index): JsonObject => {
     switch (block.kind) {
       case "heading":
         return createElement("heading", keepContent(block.content), { tag: `h${block.level}` });

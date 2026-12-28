@@ -86,6 +86,13 @@ export async function lockDocument(
   };
 }
 
+/** Who was faster, for a program that has to tell it. */
+export const describeLatest = ({ version, savedAt, savedBy }: LatestSave) => ({
+  version,
+  savedAt: savedAt.toISOString(),
+  savedBy,
+});
+
 /** A save on top of an older version would undo the one of somebody else without a word. */
 // [impl:content-management/fr-008#1]
 function refuseOutdated(latest: LatestSave, base: unknown): void {
@@ -93,7 +100,8 @@ function refuseOutdated(latest: LatestSave, base: unknown): void {
   const time = latest.savedAt.toISOString().slice(0, 16).replace("T", " ");
   const message = `${latest.savedBy ?? "Somebody"} saved version ${latest.version} on ${time} UTC. Your changes are not saved yet.`;
   // Payload shows an error with a path at this field of the form.
-  throw new APIError(message, 409, { errors: [{ path: "version", message }] }, true);
+  const data = { errors: [{ path: "version", message }], latest: describeLatest(latest) };
+  throw new APIError(message, 409, data, true);
 }
 
 /** A document that is taken over starts with the version in force, and every other one with 1. */

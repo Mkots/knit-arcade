@@ -103,6 +103,14 @@ describe("the text of the editor", () => {
   });
 });
 
+it("says that the picture of a text was deleted", () => {
+  const block = { type: "block", fields: { blockType: "picture", picture: "wool" } };
+  expect(read(block)).toMatchObject({
+    blocks: [{ kind: "picture", picture: { id: "wool" } }],
+    reasons: [{ field: "0.picture", code: "required" }],
+  });
+});
+
 it("Blocks in force come back from the editor as they were", () => {
   const blocks = [
     { kind: "heading", level: 2, content: [{ text: "Title" }] },

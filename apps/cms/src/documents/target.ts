@@ -58,16 +58,30 @@ export function readTarget(row: unknown): JsonValue {
   return { kind, id: (kind === "place" ? place : identifier) || null };
 }
 
-/** The values of the fields for a target of a document in force. */
+const PLACE_NAMES: readonly string[] = PLACES;
+
+export const targetDraftSchema = z
+  .strictObject({ kind: z.enum(KINDS.map(({ value }) => value)), id: z.string().nullish() })
+  .refine(({ kind, id }) => kind !== "place" || !id || PLACE_NAMES.includes(id), {
+    path: ["id"],
+    error: `Must be one of ${PLACES.join(", ")}`,
+  })
+  .nullable();
+
+/** The values of the fields for a target. Those that it does not need are emptied. */
 export function keepTarget(target: unknown): Record<string, JsonValue> {
-  const value = z.object({ kind: z.string(), id: z.string() }).nullish().parse(target);
-  if (!value) return {};
-  const { kind, id } = value;
-  return kind === "place" ? { kind, place: id } : { kind, identifier: id };
+  const value = z.object({ kind: z.string(), id: z.string().nullish() }).nullish().parse(target);
+  const { kind = null, id = null } = value ?? {};
+  return {
+    kind,
+    place: kind === "place" ? id : null,
+    identifier: kind === "place" ? null : id,
+  };
 }
 
 export const target = ({ label }: { readonly label: string }): DocumentPart => ({
   fields: (name) => [targetField(name, label)],
   read: (row, name) => ({ value: readTarget(row[name]), reasons: [] }),
   keep: (value, name) => ({ [name]: keepTarget(value) }),
+  draft: targetDraftSchema,
 });

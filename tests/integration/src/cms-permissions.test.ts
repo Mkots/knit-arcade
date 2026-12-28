@@ -75,6 +75,12 @@ const onDocuments = (slug: string, edit: Permission, publish: Permission): Actio
     needs: edit,
     send: async (person) => person.save(slug, unknown, { version: 1 }),
   },
+  {
+    name: `save a draft of ${slug}`,
+    needs: edit,
+    send: async (person) =>
+      person.write("POST", `/${slug}/${unknown}/draft`, { version: 1, document: {} }),
+  },
   ...["publish", "schedule"].map((action) => ({
     name: `${action} ${slug}`,
     needs: publish,
@@ -352,11 +358,12 @@ it("has no address that does more without a permission than show documents", asy
   const reading = documents.flatMap((slug) => [
     `get /${slug}/`,
     `get /${slug}/:id`,
+    `get /${slug}/:id/draft`,
     `get /${slug}/count`,
     `get /${slug}/versions`,
   ]);
   const own = ["get /administrators/", "get /administrators/:id", "get /administrators/count"];
-  const known = new Set([...reading, ...own, "get /platform/switches"]);
+  const known = new Set([...reading, ...own, "get /document-kinds", "get /platform/switches"]);
   const open = await findOpen(noah.cookie);
   expect(open).toContain("get /achievements/:id");
   expect(

@@ -1,4 +1,4 @@
-import { SEASON_THEMES } from "@knit-arcade/contracts";
+import { SEASON_THEMES, seasonDocumentSchema } from "@knit-arcade/contracts";
 
 import { createDocumentKind } from "../kind.ts";
 import { choice, localizedText, text } from "../parts.ts";
@@ -8,6 +8,7 @@ export const seasons = createDocumentKind({
   slug: "seasons",
   labels: { singular: "Season", plural: "Seasons" },
   title: "name",
+  schema: seasonDocumentSchema,
   parts: {
     seasonId: text({
       label: "Month",

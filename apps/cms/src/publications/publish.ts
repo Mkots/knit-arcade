@@ -4,7 +4,6 @@ import {
   DEFINITION_KINDS,
   definitionVersionSchema,
   type JsonValue,
-  LOCALES,
   type Reason,
 } from "@knit-arcade/contracts";
 import { sql } from "@payloadcms/db-postgres";
@@ -15,7 +14,8 @@ import { actorOf } from "../administrators/permissions.ts";
 import { type CmsAuditEntry, writeAuditEntry } from "../audit/collection.ts";
 import { executeIn } from "../database.ts";
 import type { DocumentKind } from "../documents/kind.ts";
-import { lockDocument } from "../documents/version.ts";
+import { readRow } from "../documents/read-row.ts";
+import { describeLatest, lockDocument } from "../documents/version.ts";
 import { sharePictures } from "../pictures/usage.ts";
 import type { Actor } from "../platform/proof.ts";
 import { inTransaction } from "../transaction.ts";
@@ -111,8 +111,10 @@ export async function enqueue(
   readonly isRefused: boolean;
 }> {
   const latest = await lockDocument(req, kind, id);
-  if (latest.version !== version)
-    throw new APIError(`Version ${latest.version} is the latest one by now`, 409, null, true);
+  if (latest.version !== version) {
+    const data = { latest: describeLatest(latest) };
+    throw new APIError(`Version ${latest.version} is the latest one by now`, 409, data, true);
+  }
   await sharePictures(req);
 
   const { document, reasons } =
@@ -173,21 +175,8 @@ export async function readDraft(
   readonly document: JsonValue;
   readonly reasons: readonly Reason[];
 }> {
-  const { locale } = req;
-  try {
-    const row = await req.payload.findByID({
-      overrideAccess: true,
-      collection: kind.slug,
-      id,
-      depth: 1,
-      locale: "all",
-      req,
-    });
-    return { ...choiceSchema.parse(row), ...kind.toDocument(row) };
-  } finally {
-    // Payload changes the language of the request, which the next save would use.
-    req.locale = locale ?? LOCALES[0];
-  }
+  const row = await readRow(req, kind, id, { depth: 1, overrideAccess: true });
+  return { ...choiceSchema.parse(row), ...kind.toDocument(row) };
 }
 
 /** A version that was never sent makes room for the one that is published now. */

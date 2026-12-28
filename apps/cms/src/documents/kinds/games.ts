@@ -21,6 +21,7 @@ export const games = createDocumentKind({
   slug: "games",
   labels: { singular: "Game", plural: "Games" },
   title: "title",
+  schema: gameDocumentSchema,
   parts: {
     gameId: text({
       label: "Identifier",
