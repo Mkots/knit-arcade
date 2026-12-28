@@ -74,30 +74,7 @@ export function Listing<Entry>(props: ListingProps<Entry>) {
         </Button>
       </form>
       {page !== undefined && page.entries.length > 0 && (
-        // The keyboard has to reach what is outside of the screen.
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        <section className="table" aria-label={`Table: ${title}`} tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                {columns.map((column) => (
-                  <th key={column.title} scope="col">
-                    {column.title}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {page.entries.map((entry) => (
-                <tr key={keyOf(entry)}>
-                  {columns.map((column) => (
-                    <td key={column.title}>{column.show(entry)}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+        <Table title={title} entries={page.entries} keyOf={keyOf} columns={columns} />
       )}
       <output>{describeState({ page, isLoading, problem, empty })}</output>
       {problem !== undefined && (
@@ -113,6 +90,42 @@ export function Listing<Entry>(props: ListingProps<Entry>) {
           Load older entries
         </Button>
       )}
+    </section>
+  );
+}
+
+interface TableProps<Entry> {
+  readonly title: string;
+  readonly entries: readonly Entry[];
+  readonly keyOf: (entry: Entry) => string;
+  readonly columns: readonly Column<Entry>[];
+}
+
+export function Table<Entry>({ title, entries, keyOf, columns }: TableProps<Entry>) {
+  return (
+    // The keyboard has to reach what is outside of the screen.
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    <section className="table" aria-label={`Table: ${title}`} tabIndex={0}>
+      <table>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column.title} scope="col">
+                {column.title}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((entry) => (
+            <tr key={keyOf(entry)}>
+              {columns.map((column) => (
+                <td key={column.title}>{column.show(entry)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </section>
   );
 }

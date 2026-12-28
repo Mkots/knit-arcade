@@ -14,6 +14,7 @@ export const PAGES = {
   tournaments: { label: "Cancel a tournament", path: "/tournaments", needs: "tournaments.cancel" },
   switches: { label: "Switches", path: "/switches" },
   audit: { label: "Audit", path: "/audit", needs: "audit.read" },
+  accessTokens: { label: "Access tokens", path: "/access-tokens" },
 } as const satisfies Readonly<Record<string, Page>>;
 
 export const mayOpen = ({ needs }: Page, permissions: readonly Permission[]): boolean =>
@@ -29,4 +30,9 @@ export const views = {
   },
   switches: { Component: "/views/pages.tsx#SwitchesPage", path: PAGES.switches.path, exact: true },
   audit: { Component: "/views/pages.tsx#AuditPage", path: PAGES.audit.path, exact: true },
+  accessTokens: {
+    Component: "/views/pages.tsx#AccessTokensPage",
+    path: PAGES.accessTokens.path,
+    exact: true,
+  },
 };

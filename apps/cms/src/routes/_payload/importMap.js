@@ -34,6 +34,7 @@ import { PlayersPage as PlayersPage_c0aebea7dfec838231c694d1b00a53c6 } from "../
 import { TournamentsPage as TournamentsPage_c0aebea7dfec838231c694d1b00a53c6 } from "../../views/pages.tsx";
 import { SwitchesPage as SwitchesPage_c0aebea7dfec838231c694d1b00a53c6 } from "../../views/pages.tsx";
 import { AuditPage as AuditPage_c0aebea7dfec838231c694d1b00a53c6 } from "../../views/pages.tsx";
+import { AccessTokensPage as AccessTokensPage_c0aebea7dfec838231c694d1b00a53c6 } from "../../views/pages.tsx";
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -73,6 +74,7 @@ export const importMap = {
   "/views/pages.tsx#TournamentsPage": TournamentsPage_c0aebea7dfec838231c694d1b00a53c6,
   "/views/pages.tsx#SwitchesPage": SwitchesPage_c0aebea7dfec838231c694d1b00a53c6,
   "/views/pages.tsx#AuditPage": AuditPage_c0aebea7dfec838231c694d1b00a53c6,
+  "/views/pages.tsx#AccessTokensPage": AccessTokensPage_c0aebea7dfec838231c694d1b00a53c6,
   "@payloadcms/ui/rsc#WelcomeWidget": WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionCards": CollectionCards_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionQueryWidget":

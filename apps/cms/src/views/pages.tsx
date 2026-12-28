@@ -4,6 +4,7 @@ import { DefaultTemplate } from "@payloadcms/ui/rsc";
 import type { AdminViewServerProps } from "payload";
 import type { ReactNode } from "react";
 
+import { AccessTokens } from "../access-tokens/page.tsx";
 import { readActor } from "../administrators/permissions.ts";
 import { Frame } from "../panel/frame.tsx";
 import { AuditTables } from "./audit.tsx";
@@ -29,6 +30,12 @@ export function SwitchesPage(props: AdminViewServerProps) {
 export function AuditPage(props: AdminViewServerProps) {
   const source = props.searchParams?.["source"] === "cms" ? "cms" : "platform";
   return renderPage(props, "audit", () => <AuditTables key={source} source={source} />);
+}
+
+export function AccessTokensPage(props: AdminViewServerProps) {
+  return renderPage(props, "accessTokens", (permissions) => (
+    <AccessTokens permissions={permissions} />
+  ));
 }
 
 /** Payload shows a page of our own to everybody, without its frame. The endpoints behind it check the permission again. */
