@@ -102,6 +102,70 @@ jobs:
           COMMIT: ${{ needs.plan.outputs.commit }}
           GH_TOKEN: ${{ github.token }}
 
+  # Nothing waits for the CLI, so a failure here keeps no release from production.
+  # [impl:cms-cli/fr-017#1]
+  cli:
+    name: Build the CLI for ${{ matrix.target.platform }}
+    needs: plan
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      # The others are kept for the next attempt.
+      fail-fast: false
+      matrix:
+        # Each file is built where it can be started. Only macOS can sign its own.
+        target:
+          - { platform: linux-x64, runner: ubuntu-latest }
+          - { platform: linux-arm64, runner: ubuntu-24.04-arm }
+          - { platform: macos-arm64, runner: macos-latest }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @knit-arcade/cms-cli build:executable
+        env:
+          KNIT_CMS_VERSION: ${{ env.VERSION }}
+      - run: pnpm exec node apps/cms-cli/scripts/check-executable.ts apps/cms-cli/dist/knit-cms "${VERSION#v}"
+      - run: tar -czf "$RUNNER_TEMP/knit-cms-$PLATFORM.tar.gz" -C apps/cms-cli/dist knit-cms
+        env:
+          PLATFORM: ${{ matrix.target.platform }}
+          # Otherwise, macOS can add a second file with its own attributes.
+          COPYFILE_DISABLE: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cli-${{ matrix.target.platform }}
+          path: ${{ runner.temp }}/knit-cms-${{ matrix.target.platform }}.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  cli-attach:
+    name: Attach the CLI
+    needs: cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - run: mkdir "$RUNNER_TEMP/cli"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: cli-*
+          path: ${{ runner.temp }}/cli/
+          merge-multiple: true
+      # A repeated run replaces what the one before has attached.
+      - run: |
+          cd "$RUNNER_TEMP/cli"
+          sha256sum knit-cms-*.tar.gz > knit-cms-checksums.txt
+          gh release upload "$VERSION" knit-cms-*.tar.gz knit-cms-checksums.txt --clobber
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+
   deploy:
     name: Deploy
     needs: [plan, manifest]

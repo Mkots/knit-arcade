@@ -84,7 +84,7 @@ The page `/admin/access-tokens` has a form, the value once with a button to copy
 
 ### Release
 
-`tsdown` builds the executable with the Node.js that runs it. `KNIT_CMS_VERSION` gives the version. `scripts/check-executable.ts` starts the file with an empty `PATH`. The job `Build the CLI` of `release.yml` runs on three
+`pnpm --filter @knit-arcade/cms-cli build:executable` builds `apps/cms-cli/dist/knit-cms` with the Node.js that runs it. It is no `build` of Turborepo, because nothing depends on it and each run would keep 154 MB in the cache. `KNIT_CMS_VERSION` gives the version. `scripts/check-executable.ts` starts the file with an empty environment. The job `Build the CLI` of `release.yml` runs on three
 runners, and the job after it attaches archives and checksums. The deployment does not wait for them.
 
 ## Project Structure

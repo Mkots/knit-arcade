@@ -44,6 +44,10 @@ Turborepo decides which images are built. All others are taken from the release 
 images that exist are not built twice, and applications that are current are not restarted. The workflow of an older release refuses
 to replace a newer one.
 
+Beside this, three runners build `knit-cms`, the [command line of the CMS](../../specs/029-cms-cli/spec.md), for Linux on x64 and arm64 and for macOS on Apple silicon. Each one starts its file, and then
+the release gets the archives `knit-cms-<platform>.tar.gz` and `knit-cms-checksums.txt`. The deployment does not wait for them. If only this fails, the release is in production nevertheless, and
+"Re-run failed jobs" attaches the files later.
+
 A failed check from outside does not return the release, because its cause is often a name, a certificate or another service. Read
 the result and decide.
 

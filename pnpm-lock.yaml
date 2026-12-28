@@ -1731,6 +1731,9 @@ importers:
 
   tests/infrastructure:
     devDependencies:
+      '@knit-arcade/cms-cli':
+        specifier: workspace:*
+        version: link:../../apps/cms-cli
       '@knit-arcade/counter-game':
         specifier: workspace:*
         version: link:../counter-game
