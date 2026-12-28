@@ -20,9 +20,9 @@
 
 - [ ] T007 [P] [US2] Read and save drafts as documents in apps/cms/src/documents/draft-endpoints.ts, and test them in tests/integration/src/cms-documents.test.ts (`req:cms-cli/fr-006#1`) (tag)
 - [ ] T008 [P] [US2] Describe the kinds in apps/cms/src/documents/describe-kinds.ts (`req:cms-cli/fr-007#1`) (tag)
-- [ ] T009 [P] [US2] Build client, sign-in and output of the tool in apps/cms-cli (`req:cms-cli/fr-008#1`, `req:cms-cli/fr-015#1`) (tag)
-- [ ] T010 [US2] Add the commands for documents and publications (`req:cms-cli/fr-009#1`, `req:cms-cli/fr-010#1`) (tag)
-- [ ] T011 [US2] Add the commands for pictures (`req:cms-cli/fr-011#1`, `req:cms-cli/fr-012#1`, `req:cms-cli/fr-013#1`, `req:cms-cli/fr-014#1`) (tag)
+- [X] T009 [P] [US2] Build client, sign-in and output of the tool in apps/cms-cli (`req:cms-cli/fr-008#1`, `req:cms-cli/fr-015#1`) (tag)
+- [X] T010 [US2] Add the commands for documents and publications (`req:cms-cli/fr-009#1`, `req:cms-cli/fr-010#1`) (tag)
+- [X] T011 [US2] Add the commands for pictures (`req:cms-cli/fr-011#1`, `req:cms-cli/fr-012#1`, `req:cms-cli/fr-013#1`, `req:cms-cli/fr-014#1`) (tag)
 - [ ] T012 [US2] Run the tool against the real CMS in tests/integration/src/cms-cli.test.ts (`req:cms-cli/sc-001#1`) (tag)
 
 ## Phase 4: User Story 3 - Install one file (P2)

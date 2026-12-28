@@ -59,4 +59,4 @@ A document that does not fit is answered with 400, and `errors[0].data.reasons` 
 | `GET /pictures?where[uploadKey][equals]=…` | The picture of one upload |
 | `GET /pictures`, `GET /pictures/:id`, `PATCH /pictures/:id`, `DELETE /pictures/:id` | As in the panel |
 
-`uploadKey` is a UUID that the sender chooses for each upload. It is unique, never changes, and is only there to find a picture whose answer was lost.
+`uploadKey` is a UUID that the sender chooses for each upload. It is unique, never changes, and is only there to find a picture whose answer was lost. The answer has it too, and `knit-cms` compares it.

@@ -78,7 +78,8 @@ The page `/admin/access-tokens` has a form, the value once with a button to copy
 | `run.ts` | `run(argv, environment)`: builds the program and turns failures into output and exit code. Everything outside comes in as an argument, so tests need no process |
 | `client.ts` | Requests, time limits, no redirects, failures as `CliError` |
 | `sign-in.ts` | Token and address from the environment or the settings |
-| `output.ts` | JSON or text |
+| `output.ts` | JSON or text, without tokens and control characters |
+| `pictures/` | One upload and the search for a lost one, and the list of several |
 | `commands/auth.ts`, `commands/documents.ts`, `commands/publications.ts`, `commands/pictures.ts` | One file for each group |
 
 ### Release
