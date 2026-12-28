@@ -22,7 +22,7 @@ Every check belongs to one layer. The table in [FR-001](../specs/028-platform-qu
 `pnpm test:quality` checks the tools themselves with small runs, also at night. The full load test needs a computer like the one of production, so somebody starts it before a release. A small run is never evidence for speed, capacity or balance.
 
 Every pull request runs [`ci.yml`](../.github/workflows/ci.yml). At 02:17 UTC, and whenever somebody starts it under Actions, [`nightly.yml`](../.github/workflows/nightly.yml) runs the
-long ones. GitHub shows a failed night, and nothing else sends an alarm.
+long ones. Five computers share the properties, because one would need more than six hours. GitHub shows a failed night, and nothing else sends an alarm.
 
 ## Rules of value
 

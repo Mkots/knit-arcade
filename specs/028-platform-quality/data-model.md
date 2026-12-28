@@ -42,12 +42,13 @@ ranges up to the target are at least `0.75 × n`, otherwise `missed`, and `not e
 
 ## File `reports/quality/<layer>.json`
 
-One for each heavy layer, validated when it is written and read. A new run replaces it. A small run writes `<layer>-small.json`, so it never takes the place of a full one. The directory `reports/` is not part of the repository.
+One for each heavy layer, validated when it is written and read. A new run replaces it. A small run writes `<layer>-small.json`, so it never takes the place of a full one. Several computers can share a run: each writes `<layer>-<number>-of-<count>.json`, and only all parts of one commit together are a complete run. The directory `reports/` is not part of the repository.
 
 | Field | Rule |
 |---|---|
 | `layer` | `property`, `pages`, `simulation` or `load`. The workflow CI judges the other layers of FR-001 |
 | `size` | `small` or `full`. Only `full` counts |
+| `part` | Optional `number` and `of`. The run has the worst verdict of its parts |
 | `commit` | 40 hexadecimal digits. A run on changed files that are not committed writes `dirty: true`, and never counts |
 | `startedAt`, `endedAt` | Instants. A file without `endedAt` is an interrupted run |
 | `verdict` | `running`, `passed`, `failed` or `invalid`. The file is written as `running` at the start |

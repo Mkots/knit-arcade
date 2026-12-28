@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { availableParallelism, cpus, totalmem } from "node:os";
 import { join } from "node:path";
 
@@ -24,6 +24,11 @@ const measureSchema = z.object({
 const resultSchema = z.object({
   layer: z.enum(HEAVY_LAYERS),
   size: z.enum(["small", "full"]),
+  /** Which part of a run that several computers share. All of them together are one complete run. */
+  part: z
+    .object({ number: z.int().positive(), of: z.int().positive() })
+    .refine(({ number, of }) => number <= of)
+    .optional(),
   commit: z.string().regex(/^[\da-f]{40}$/),
   dirty: z.boolean(),
   startedAt: z.iso.datetime(),
@@ -45,6 +50,7 @@ type Result = z.infer<typeof resultSchema>;
 type Limits = NonNullable<Result["environment"]["limits"]>;
 
 interface RunDescription extends Pick<Result, "layer" | "size" | "seeds"> {
+  readonly part?: Result["part"];
   readonly limits?: Limits;
 }
 
@@ -84,9 +90,10 @@ export async function startResult(
 }
 
 async function writeResult(directory: string, result: Result): Promise<void> {
-  const { layer, size } = result;
-  // A small run must not take the place of a complete one.
-  const path = join(directory, `${layer}${size === "full" ? "" : "-small"}.json`);
+  const { layer, size, part } = result;
+  // A small run must not take the place of a complete one, and neither must a part.
+  const name = `${layer}${size === "full" ? "" : "-small"}${part === undefined ? "" : `-${part.number}-of-${part.of}`}`;
+  const path = join(directory, `${name}.json`);
   await mkdir(directory, { recursive: true });
   // Nobody sees a file that is half written.
   await writeFile(`${path}.new`, `${JSON.stringify(resultSchema.parse(result), undefined, 2)}\n`);
@@ -98,17 +105,54 @@ export async function readResult(
   directory: string,
   layer: HeavyLayer,
 ): Promise<Result | "unreadable" | undefined> {
-  const content = await readFile(join(directory, `${layer}.json`), "utf8").catch(
-    (error: unknown) => {
-      if (error instanceof Error && "code" in error && error.code === "ENOENT") return undefined;
-      throw error;
-    },
+  const names = await readdir(directory).catch((error: unknown) => {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return [];
+    throw error;
+  });
+  const pattern = new RegExp(String.raw`^${layer}(-\d+-of-\d+)?\.json$`);
+  const results = await Promise.all(
+    names
+      .filter((name) => pattern.test(name))
+      .map(async (name) => parseResult(await readFile(join(directory, name), "utf8"), layer)),
   );
-  if (content === undefined) return undefined;
+  const readable = results.filter((result) => result !== "unreadable");
+  if (readable.length < results.length) return "unreadable";
+  const whole = readable.filter(({ part }) => part === undefined);
+  const joined = joinParts(readable.filter(({ part }) => part !== undefined));
+  return [...whole, ...(joined === undefined ? [] : [joined])]
+    .toSorted((one, other) => one.startedAt.localeCompare(other.startedAt))
+    .at(-1);
+}
+
+function parseResult(content: string, layer: HeavyLayer): Result | "unreadable" {
   try {
     const result = resultSchema.parse(JSON.parse(content));
     return result.layer === layer && result.size === "full" ? result : "unreadable";
   } catch {
     return "unreadable";
   }
+}
+
+/** One result for all parts of a run. Without each of them, or with parts of different commits, there is no complete run. */
+function joinParts(parts: readonly Result[]): Result | undefined {
+  const [first] = parts;
+  if (first?.part === undefined) return undefined;
+  const { commit, part } = first;
+  const numbers = new Set(parts.map((each) => each.part?.number));
+  const belongTogether = parts.every((each) => each.commit === commit && each.part?.of === part.of);
+  if (!belongTogether || numbers.size !== part.of) return undefined;
+  const verdicts = new Set(parts.map(({ verdict }) => verdict));
+  const worst = (["running", "failed", "invalid"] as const).find((each) => verdicts.has(each));
+  const starts = parts.map(({ startedAt }) => startedAt).toSorted();
+  const ends = parts.flatMap(({ endedAt }) => endedAt ?? []).toSorted();
+  const { endedAt: _, ...rest } = first;
+  return {
+    ...rest,
+    dirty: parts.some(({ dirty }) => dirty),
+    startedAt: starts[0] ?? first.startedAt,
+    ...(ends.length === parts.length && { endedAt: ends.at(-1) }),
+    verdict: worst ?? "passed",
+    seeds: parts.flatMap(({ seeds }) => seeds),
+    measures: parts.flatMap(({ measures }) => measures),
+  };
 }

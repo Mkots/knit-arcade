@@ -36,6 +36,7 @@ const jobSchema = z.object({
               name: z.string(),
               tasks: z.string().default("test:e2e"),
               shard: z.string().optional(),
+              part: z.string().optional(),
             }),
           )
           .optional(),
@@ -113,6 +114,13 @@ describe("The workflows", () => {
       (jobs[id]?.strategy?.matrix.include ?? []).flatMap(({ tasks }) => tasks.split(" "));
     const tasks = [...tasksOf("quality"), ...tasksOf("suites")];
     expect(tasks.filter((task) => !scripts.includes(task))).toEqual([]);
+    const parts = (jobs["quality"]?.strategy?.matrix.include ?? []).filter(({ tasks: own }) =>
+      own.split(" ").includes("quality:properties"),
+    );
+    // A missing part would leave properties that nobody checks with many cases.
+    expect(parts.map(({ part }) => part)).toEqual(
+      parts.map((_, index) => `${index + 1}/${parts.length}`),
+    );
     // The properties run with the unit and the integration tests.
     const suites = (await findPackages())
       .flatMap(({ scripts: own }) => Object.keys(own))
