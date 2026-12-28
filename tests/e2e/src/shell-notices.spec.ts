@@ -1,6 +1,5 @@
+import { navigation, open, PARTS } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
-
-import { navigation, open, PARTS } from "./shell.ts";
 
 /** The region that assistive technology announces. */
 const region = (page: Page) =>

@@ -1,11 +1,11 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { WEB } from "@knit-arcade/browser/addresses";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow, showEverything } from "@knit-arcade/browser/shell";
 import type { Locator, Page } from "@playwright/test";
 import { z } from "zod";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { WEB } from "./addresses.ts";
-import { calm, disturb } from "./api-proxy.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow, showEverything } from "./shell.ts";
 import {
   addRival,
   changePrice,

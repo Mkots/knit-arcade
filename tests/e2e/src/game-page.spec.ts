@@ -1,3 +1,6 @@
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { registerGame } from "@knit-arcade/browser/registry";
+import { open } from "@knit-arcade/browser/shell";
 import type { Locator, Page } from "@playwright/test";
 
 import {
@@ -8,9 +11,6 @@ import {
   answerTournaments,
   ranking,
 } from "./game-stand-ins.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { registerGame } from "./registry.ts";
-import { open } from "./shell.ts";
 
 const GAME = "/games/yarn-chase";
 const region = (page: Page, name: string): Locator =>

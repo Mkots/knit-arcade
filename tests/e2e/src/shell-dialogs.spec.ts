@@ -1,6 +1,5 @@
+import { open, PARTS } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
-
-import { open, PARTS } from "./shell.ts";
 
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Unravel the scarf?" });
 

@@ -1,7 +1,6 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { API, WEB } from "@knit-arcade/browser/addresses";
 import { expect, type Page, test } from "@playwright/test";
-
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { API, WEB } from "./addresses.ts";
 
 /** The frame of the page has regions for messages of its own. */
 const status = (page: Page) => page.getByRole("main").getByRole("status");

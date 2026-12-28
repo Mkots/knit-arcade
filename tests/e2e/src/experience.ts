@@ -2,10 +2,9 @@ import { randomUUID } from "node:crypto";
 
 import { createOutbox } from "@knit-arcade/api/outbox";
 import { createProgression } from "@knit-arcade/api/progression";
+import { changeWallet } from "@knit-arcade/browser/ledger";
 import { domainEventPayloads, type XpSource } from "@knit-arcade/contracts";
 import { pino } from "pino";
-
-import { changeWallet } from "./ledger.ts";
 
 const clock = (): Date => new Date();
 const unexpected = (): never => {

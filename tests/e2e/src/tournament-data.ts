@@ -1,9 +1,8 @@
 import { randomInt, randomUUID } from "node:crypto";
 
+import { openDatabase, storePastSession } from "@knit-arcade/browser/past-sessions";
 import type { Tournament } from "@knit-arcade/contracts";
 import type { Database } from "@knit-arcade/database";
-
-import { openDatabase, storePastSession } from "./past-sessions.ts";
 
 const MINUTE = 60_000;
 /** The list shows ended ones for 30 days. */

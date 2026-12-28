@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 
+import { SANDBOX } from "@knit-arcade/browser/addresses";
+import { createGame, publish } from "@knit-arcade/browser/games";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { PLAYABLE } from "@knit-arcade/browser/registry";
 import type { GameSession } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
-import { SANDBOX } from "./addresses.ts";
-import { createGame, publish } from "./games.ts";
 import {
   beReady,
   gameIn,
@@ -13,8 +15,6 @@ import {
   standInForGameServer,
   standInForPlatform,
 } from "./play-stand-ins.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { PLAYABLE } from "./registry.ts";
 
 const status = (page: Page) => page.getByRole("main").locator("output");
 const press = (page: Page, name: string) => gameIn(page).getByRole("button", { name }).click();

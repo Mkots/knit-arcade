@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 
+import { OWN_WEB, WEB } from "@knit-arcade/browser/addresses";
+import { expect, test } from "@knit-arcade/browser/player";
 import type { Page } from "@playwright/test";
 import { z } from "zod";
 
-import { OWN_WEB, WEB } from "./addresses.ts";
 import { answerLobby, answerSite, describePage, publishContent } from "./content.ts";
 import { startOwnWeb } from "./own-web.ts";
-import { expect, test } from "./player.ts";
 
 /** What a program finds in the head of the open page. */
 async function readHead(page: Page) {
@@ -127,7 +127,7 @@ test("Every answer that nobody may list says so", async ({ request }) => {
   for (const path of others) expect(await readRobots(path), path).toBe("noindex");
 });
 
-test("The site map and the rules for programs", async ({ request }) => {
+test("The site map and the rules for programs", { tag: "@desktop" }, async ({ request }) => {
   const rules = await request.get("/robots.txt");
   expect(rules.headers()["content-type"]).toBe("text/plain; charset=utf-8");
   expect(await rules.text()).toContain(`Sitemap: ${WEB}/sitemap.xml`);

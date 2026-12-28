@@ -1,12 +1,19 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { API, GATEWAY_KEY, OWN_WEB } from "@knit-arcade/browser/addresses";
+import { expect, test } from "@knit-arcade/browser/player";
+import {
+  navigation,
+  open,
+  PAGES,
+  PARTS,
+  readOverflow,
+  showEverything,
+} from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { API, GATEWAY_KEY, OWN_WEB } from "./addresses.ts";
 import { answerSite } from "./content.ts";
 import { broken, startOwnWeb } from "./own-web.ts";
-import { expect, test } from "./player.ts";
 import { answer, failure, section } from "./sections.ts";
-import { navigation, open, PAGES, PARTS, readOverflow, showEverything } from "./shell.ts";
 
 const NOTICE = "The arcade closes at <b>noon</b> for new wool.";
 const ADDRESS = "purl@example.com";

@@ -4,5 +4,5 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["src", "playwright.config.ts"]
+  "include": ["src", "*.ts"]
 }

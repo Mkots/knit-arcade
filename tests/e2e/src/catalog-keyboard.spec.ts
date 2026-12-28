@@ -1,6 +1,5 @@
+import { open } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
-
-import { open } from "./shell.ts";
 
 /** Moves the focus until it is on this link. */
 async function tabTo(page: Page, name: string): Promise<void> {

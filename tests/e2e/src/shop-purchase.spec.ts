@@ -1,9 +1,8 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { giveStitches, test } from "@knit-arcade/browser/items";
+import { expect, registerPlayer } from "@knit-arcade/browser/player";
+import { open, readOverflow } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
-
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { giveStitches, test } from "./items.ts";
-import { expect, registerPlayer } from "./player.ts";
-import { open, readOverflow } from "./shell.ts";
 
 const PURCHASE = "**/api/v1/shop/*/purchase";
 

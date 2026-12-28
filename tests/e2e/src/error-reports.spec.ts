@@ -1,9 +1,8 @@
 import { createServer, type Server } from "node:http";
 
+import { SANDBOX, TRACKER } from "@knit-arcade/browser/addresses";
+import { removeRegistry, resetRegistry } from "@knit-arcade/browser/registry";
 import { expect, test } from "@playwright/test";
-
-import { SANDBOX, TRACKER } from "./addresses.ts";
-import { removeRegistry, resetRegistry } from "./registry.ts";
 
 interface Report {
   /** The path has the number of the project. */

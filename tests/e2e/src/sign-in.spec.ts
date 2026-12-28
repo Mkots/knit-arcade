@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { SANDBOX, WEB } from "./addresses.ts";
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { SANDBOX, WEB } from "@knit-arcade/browser/addresses";
 import {
   createEmail,
   expect,
@@ -9,8 +9,8 @@ import {
   registerPlayer,
   sendCredentials,
   test,
-} from "./player.ts";
-import { showEverything } from "./shell.ts";
+} from "@knit-arcade/browser/player";
+import { showEverything } from "@knit-arcade/browser/shell";
 
 /** The sandbox under another host, as games have in production. Cookies do not tell ports of one host apart. */
 const GAME = SANDBOX.replace("localhost", "sandbox.localhost");

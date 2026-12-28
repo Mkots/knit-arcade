@@ -1,10 +1,9 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { changeWallet, describeStitches, leaveBeads } from "@knit-arcade/browser/ledger";
+import { expect, loseSession, PASSWORD, registerPlayer, test } from "@knit-arcade/browser/player";
+import { comeBack, open, readOverflow } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
-
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { calm, disturb } from "./api-proxy.ts";
-import { changeWallet, describeStitches, leaveBeads } from "./ledger.ts";
-import { expect, loseSession, PASSWORD, registerPlayer, test } from "./player.ts";
-import { comeBack, open, readOverflow } from "./shell.ts";
 
 const balance = (page: Page) => page.getByRole("region", { name: "Your balance" });
 const history = (page: Page) => page.getByRole("region", { name: "History" });

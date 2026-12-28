@@ -1,9 +1,9 @@
+import { OWN_WEB } from "@knit-arcade/browser/addresses";
+import { showPictures } from "@knit-arcade/browser/games";
+import { open } from "@knit-arcade/browser/shell";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { OWN_WEB } from "./addresses.ts";
-import { showPictures } from "./games.ts";
 import { startOwnWeb } from "./own-web.ts";
-import { open } from "./shell.ts";
 
 const main = (page: Page): Locator => page.locator("main");
 const filter = (page: Page): Locator => page.getByRole("navigation", { name: "Categories" });

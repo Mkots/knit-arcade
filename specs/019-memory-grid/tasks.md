@@ -34,12 +34,12 @@ wallet, no game session of the platform and no CMS.
 **Purpose**: What every story needs: the messages, the shell of the client and written views for the tests.
 
 - [X] T004 Write the schemas of command and view and the version of the module in games/memory-grid/server/src/messages.ts, after data-model.md `Command` and `View`
-- [X] T005 [P] Write views for the tests, from the start to each end, in tests/e2e/src/memory-grid/views.ts (depends on T004)
+- [X] T005 [P] Write views for the tests, from the start to each end, in tests/e2e-memory-grid/src/views.ts (depends on T004)
 - [X] T006 [P] Draw the eight motifs and the back of the cards as original SVG files in games/memory-grid/src/motifs/ and list them with their numbers in games/memory-grid/src/motifs.ts (depends on T004)
 - [X] T007 [P] Write the typed catalog with its fallback in games/memory-grid/src/texts/en.ts and games/memory-grid/src/texts/index.ts
 - [X] T008 Write the state of the client from the events of the SDK in games/memory-grid/src/client-state.ts, with tests in games/memory-grid/src/client-state.test.ts
 - [X] T009 Connect with the SDK, ask for the capabilities and report readiness in games/memory-grid/src/main.ts, with the layout in games/memory-grid/src/style.css
-- [X] T010 Build and serve the game for the browser tests in tests/e2e/playwright.config.ts and tests/e2e/src/addresses.ts, trust its origin there, and add it to tests/e2e/src/registry.ts and tests/e2e/package.json
+- [X] T010 Build and serve the game for the browser tests in tests/e2e/playwright.config.ts and tests/browser/src/addresses.ts, trust its origin there, and add it to tests/browser/src/registry.ts and tests/e2e/package.json
 
 **Checkpoint**: The client connects to the play page and says that it is loading.
 
@@ -56,8 +56,8 @@ wallet, no game session of the platform and no CMS.
 - [X] T015 [US1] Test "Card 6 is selected twice as the second card of a turn" (test:memory-grid/fr-003-double) and "Card 17 is requested" (test:memory-grid/fr-003-unknown) in games/memory-grid/server/src/refused.test.ts (`req:memory-grid/fr-003#1`)
 - [X] T016 [P] [US1] Test "No message shows the motif of a closed card, also after the end" (test:memory-grid/fr-004) on the bytes of each view and refusal in games/memory-grid/server/src/view.test.ts (`req:memory-grid/fr-004#1`) (tag)
 - [X] T017 [P] [US1] Test "The last pair is found after 9 mismatches" (test:memory-grid/fr-008) and each other number of mismatches in games/memory-grid/server/src/score.test.ts (`req:memory-grid/fr-008#1`) (tag)
-- [X] T018 [P] [US1] Test "A changed client cannot change the board, and the game only sends selections" (test:memory-grid/fr-010) and "The game says that it is loading until the first state arrives" (test:memory-grid/fr-010-loading) in tests/e2e/src/memory-grid/play.spec.ts (`req:memory-grid/fr-010#1`) (tag)
-- [X] T019 [P] [US1] Test "The eight motifs differ without colour in both themes" (test:memory-grid/fr-018) by comparing one-coloured pictures in tests/e2e/src/memory-grid/motifs.spec.ts (`req:memory-grid/fr-018#1`) (tag)
+- [X] T018 [P] [US1] Test "A changed client cannot change the board, and the game only sends selections" (test:memory-grid/fr-010) and "The game says that it is loading until the first state arrives" (test:memory-grid/fr-010-loading) in tests/e2e-memory-grid/src/play.spec.ts (`req:memory-grid/fr-010#1`) (tag)
+- [X] T019 [P] [US1] Test "The eight motifs differ without colour in both themes" (test:memory-grid/fr-018) by comparing one-coloured pictures in tests/e2e-memory-grid/src/motifs.spec.ts (`req:memory-grid/fr-018#1`) (tag)
 
 ### Implementation for User Story 1
 
@@ -94,9 +94,9 @@ wallet, no game session of the platform and no CMS.
 
 ### Tests for User Story 3
 
-- [X] T032 [P] [US3] Test "The whole board and the status fit into 320 by 480 pixels" (test:memory-grid/fr-011) in tests/e2e/src/memory-grid/small-screen.spec.ts (`req:memory-grid/fr-011#1`) (tag)
-- [X] T033 [P] [US3] Test "The board is played with arrow keys, Enter and Space" (test:memory-grid/fr-016) in tests/e2e/src/memory-grid/keyboard.spec.ts (`req:memory-grid/fr-016#1`) (tag)
-- [X] T034 [P] [US3] Test "Every change is announced, and every card has a name" (test:memory-grid/fr-017) in tests/e2e/src/memory-grid/screen-reader.spec.ts (`req:memory-grid/fr-017#1`) (tag)
+- [X] T032 [P] [US3] Test "The whole board and the status fit into 320 by 480 pixels" (test:memory-grid/fr-011) in tests/e2e-memory-grid/src/small-screen.spec.ts (`req:memory-grid/fr-011#1`) (tag)
+- [X] T033 [P] [US3] Test "The board is played with arrow keys, Enter and Space" (test:memory-grid/fr-016) in tests/e2e-memory-grid/src/keyboard.spec.ts (`req:memory-grid/fr-016#1`) (tag)
+- [X] T034 [P] [US3] Test "Every change is announced, and every card has a name" (test:memory-grid/fr-017) in tests/e2e-memory-grid/src/screen-reader.spec.ts (`req:memory-grid/fr-017#1`) (tag)
 
 ### Implementation for User Story 3
 
@@ -112,10 +112,10 @@ wallet, no game session of the platform and no CMS.
 
 ### Tests for User Story 4
 
-- [X] T038 [P] [US4] Test "The game is played alone while the platform is off" (test:memory-grid/fr-019) with a program that reads the names of the cards in tests/e2e/src/memory-grid/alone.spec.ts and tests/e2e/src/memory-grid/player.ts (`req:memory-grid/fr-019#1`) (tag)
-- [X] T039 [US4] Test "A whole attempt is completed with the keyboard, also at 320 pixels" (test:memory-grid/sc-001) in tests/e2e/src/memory-grid/alone.spec.ts (`req:memory-grid/sc-001#1`) (tag)
-- [X] T040 [P] [US4] Test "After a demo, another attempt starts without a purchase" (test:memory-grid/fr-013-demo) in tests/e2e/src/memory-grid/result.spec.ts (`req:memory-grid/fr-013#1`)
-- [X] T041 [P] [US4] Test "The connection of a paid attempt returns after 20 seconds" (test:memory-grid/fr-020), "The connection of a demo attempt is lost" (test:memory-grid/fr-020-demo) and "The game is opened without a page of the platform" (test:memory-grid/fr-020-alone) in tests/e2e/src/memory-grid/interruptions.spec.ts (`req:memory-grid/fr-020#1`) (tag)
+- [X] T038 [P] [US4] Test "The game is played alone while the platform is off" (test:memory-grid/fr-019) with a program that reads the names of the cards in tests/e2e-memory-grid/src/alone.spec.ts and tests/e2e-memory-grid/src/player.ts (`req:memory-grid/fr-019#1`) (tag)
+- [X] T039 [US4] Test "A whole attempt is completed with the keyboard, also at 320 pixels" (test:memory-grid/sc-001) in tests/e2e-memory-grid/src/alone.spec.ts (`req:memory-grid/sc-001#1`) (tag)
+- [X] T040 [P] [US4] Test "After a demo, another attempt starts without a purchase" (test:memory-grid/fr-013-demo) in tests/e2e-memory-grid/src/result.spec.ts (`req:memory-grid/fr-013#1`)
+- [X] T041 [P] [US4] Test "The connection of a paid attempt returns after 20 seconds" (test:memory-grid/fr-020), "The connection of a demo attempt is lost" (test:memory-grid/fr-020-demo) and "The game is opened without a page of the platform" (test:memory-grid/fr-020-alone) in tests/e2e-memory-grid/src/interruptions.spec.ts (`req:memory-grid/fr-020#1`) (tag)
 
 ### Implementation for User Story 4
 
@@ -124,7 +124,7 @@ wallet, no game session of the platform and no CMS.
 - [X] T044 [US4] Register the module in the registry of the Game Server in apps/game-server/src/registry.ts (depends on T031) (`req:memory-grid/fr-019#1`)
 - [X] T045 [US4] Add the command `demo` with the standalone host of game-server to games/memory-grid/package.json (`req:memory-grid/fr-019#1`) (tag)
 - [X] T046 [US4] Add the game to infrastructure/games/local.json and its origin to .env.example (depends on T010) (`req:memory-grid/fr-019#1`)
-- [X] T047 [US4] Test a whole demo as a guest through the real play page and the real Game Server, without a request about a session to the Platform API, in tests/e2e/src/memory-grid/platform-demo.spec.ts (`req:memory-grid/fr-019#1`)
+- [X] T047 [US4] Test a whole demo as a guest through the real play page and the real Game Server, without a request about a session to the Platform API, in tests/e2e-memory-grid/src/platform-demo.spec.ts (`req:memory-grid/fr-019#1`)
 
 **Checkpoint**: First delivery. A guest plays the game on the platform, and a developer plays it alone.
 
@@ -137,8 +137,8 @@ wallet, no game session of the platform and no CMS.
 - [X] T048 [P] [US5] Test "A confirmed continue allows three more mismatches and keeps the board" (test:memory-grid/fr-007) and "The second continue is used up by mismatch 16" (test:memory-grid/fr-007-twice) in games/memory-grid/server/src/continue.test.ts (`req:memory-grid/fr-007#1`) (tag)
 - [X] T049 [P] [US5] Test "The last pair is found after one continue and 12 mismatches" (test:memory-grid/fr-008-continue) in games/memory-grid/server/src/score.test.ts (`req:memory-grid/fr-008#1`)
 - [X] T050 [P] [US5] Test "The player ends the attempt with 5 found pairs while a continue is offered" (test:memory-grid/fr-009-offer) in apps/game-server/src/memory-grid.test.ts (`req:memory-grid/fr-009#1`)
-- [X] T051 [P] [US5] Test "The offer names the score, the three mismatches, the limit of 400 and the time left" (test:memory-grid/fr-012) in tests/e2e/src/memory-grid/offer.spec.ts (`req:memory-grid/fr-012#1`) (tag)
-- [X] T052 [P] [US5] Test "The result shows its parts, and an extra attempt deals a new board" (test:memory-grid/fr-013) and "A declined extra attempt is explained, and the result stays" (test:memory-grid/fr-013-declined) with each reason in tests/e2e/src/memory-grid/result.spec.ts (`req:memory-grid/fr-013#1`) (tag)
+- [X] T051 [P] [US5] Test "The offer names the score, the three mismatches, the limit of 400 and the time left" (test:memory-grid/fr-012) in tests/e2e-memory-grid/src/offer.spec.ts (`req:memory-grid/fr-012#1`) (tag)
+- [X] T052 [P] [US5] Test "The result shows its parts, and an extra attempt deals a new board" (test:memory-grid/fr-013) and "A declined extra attempt is explained, and the result stays" (test:memory-grid/fr-013-declined) with each reason in tests/e2e-memory-grid/src/result.spec.ts (`req:memory-grid/fr-013#1`) (tag)
 
 ### Implementation for User Story 5
 
@@ -155,9 +155,9 @@ wallet, no game session of the platform and no CMS.
 
 ### Tests for User Story 6
 
-- [X] T057 [P] [US6] Test "Quests and achievements show their progress and follow a change" (test:memory-grid/fr-014) in tests/e2e/src/memory-grid/progress.spec.ts (`req:memory-grid/fr-014#1`) (tag)
-- [X] T058 [US6] Test "No quest and no achievement belongs to the game" (test:memory-grid/fr-014-empty), "A guest reads that progress needs an account" (test:memory-grid/fr-014-guest) and "The list of progress fails during an attempt" (test:memory-grid/fr-014-failed) in tests/e2e/src/memory-grid/progress.spec.ts (`req:memory-grid/fr-014#1`)
-- [X] T059 [P] [US6] Test "Theme, sound and motion follow the platform during an attempt" (test:memory-grid/fr-015) and "The platform sets the language de" (test:memory-grid/fr-015-language) in tests/e2e/src/memory-grid/preferences.spec.ts (`req:memory-grid/fr-015#1`) (tag)
+- [X] T057 [P] [US6] Test "Quests and achievements show their progress and follow a change" (test:memory-grid/fr-014) in tests/e2e-memory-grid/src/progress.spec.ts (`req:memory-grid/fr-014#1`) (tag)
+- [X] T058 [US6] Test "No quest and no achievement belongs to the game" (test:memory-grid/fr-014-empty), "A guest reads that progress needs an account" (test:memory-grid/fr-014-guest) and "The list of progress fails during an attempt" (test:memory-grid/fr-014-failed) in tests/e2e-memory-grid/src/progress.spec.ts (`req:memory-grid/fr-014#1`)
+- [X] T059 [P] [US6] Test "Theme, sound and motion follow the platform during an attempt" (test:memory-grid/fr-015) and "The platform sets the language de" (test:memory-grid/fr-015-language) in tests/e2e-memory-grid/src/preferences.spec.ts (`req:memory-grid/fr-015#1`) (tag)
 
 ### Implementation for User Story 6
 
@@ -171,13 +171,13 @@ wallet, no game session of the platform and no CMS.
 
 - [X] T063 [P] Write the reference players with three levels in games/memory-grid/server/src/reference-players.ts, with tests in games/memory-grid/server/src/reference-players.test.ts, for the simulation and the load test of platform-quality
 - [X] T064 [P] Update games/README.md and docs/architecture/overview.md with the game, its server module and its command
-- [X] T065 [P] Test "The check for accessibility finds nothing in any view and theme" (test:memory-grid/sc-003) in tests/e2e/src/memory-grid/accessibility.spec.ts (`req:memory-grid/sc-003#1`) (tag)
+- [X] T065 [P] Test "The check for accessibility finds nothing in any view and theme" (test:memory-grid/sc-003) in tests/e2e-memory-grid/src/accessibility.spec.ts (`req:memory-grid/sc-003#1`) (tag)
 - [X] T066 [P] Test "Every generated attempt ends with exactly one correct result" (test:memory-grid/sc-002) with 1000 attempts through the Game Server in apps/game-server/src/memory-grid.test.ts (`req:memory-grid/sc-002#1`) (tag)
 - [X] T067 Correct what T065 and T066 find in games/memory-grid/src/ and games/memory-grid/server/src/ (`req:memory-grid/sc-002#1`, `req:memory-grid/sc-003#1`)
 - [X] T068 Define the static application in infrastructure/stacks/memory-grid.yaml, infrastructure/stacks/static.yaml, infrastructure/operations/src/inventory.ts and infrastructure/operations/src/build.ts, and its name in infrastructure/operations/src/smoke.ts, as docs/infrastructure/deployment.md describes
 - [X] T069 Add the game to infrastructure/games/production.json and its origin to infrastructure/stacks/web.yaml. Ask the owner before anything is deployed
 - [ ] T070 Listen to an attempt with a screen reader and walk through specs/019-memory-grid/quickstart.md, and report what was not checked
-- [X] T071 Test a paid session with one continue from the charge to the result in tests/e2e/src/memory-grid/paid.spec.ts, once game-sessions and wallet exist (`req:memory-grid/fr-007#1`)
+- [X] T071 Test a paid session with one continue from the charge to the result in tests/e2e-memory-grid/src/paid.spec.ts, once game-sessions and wallet exist (`req:memory-grid/fr-007#1`)
 - [ ] T072 Run `pnpm verify`, `pnpm exec specknit lint` and `pnpm exec specknit trace --feature memory-grid`, and expect all to pass
 
 ## Dependencies
@@ -200,7 +200,7 @@ game-catalog, and nothing that moves value.
 
 ## Notes
 
-- T005 and all browser tests except T038, T039 and T047 use `tests/e2e/src/memory-grid/host-stand-in.ts` instead of the play page, see the test strategy in plan.md.
+- T005 and all browser tests except T038, T039 and T047 use `tests/e2e-memory-grid/src/host-stand-in.ts` instead of the play page, see the test strategy in plan.md.
 - T045: a `package.json` cannot have a tag, so `impl:memory-grid/fr-019` stands at the line of the game in apps/game-server/src/registry.ts, which the command and the platform share.
 - T069: the definitions are complete, and nothing was deployed. After the merge, `memory.knit-arcade.win` needs `pnpm infra:bootstrap` and then a release.
 - T070 needs a person with a screen reader.

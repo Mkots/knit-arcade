@@ -1,15 +1,15 @@
 import { boundsOf, seasonBefore, seasonOf } from "@knit-arcade/api/seasons";
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { OWN_WEB, WEB } from "@knit-arcade/browser/addresses";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow, showEverything } from "@knit-arcade/browser/shell";
 import type { SeasonRanking } from "@knit-arcade/contracts";
 import type { Locator, Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { OWN_WEB, WEB } from "./addresses.ts";
-import { calm, disturb } from "./api-proxy.ts";
 import { answerSite } from "./content.ts";
 import { giveXp } from "./experience.ts";
 import { startOwnWeb } from "./own-web.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow, showEverything } from "./shell.ts";
 
 const running = seasonOf(new Date());
 const { endsAt } = boundsOf(running);

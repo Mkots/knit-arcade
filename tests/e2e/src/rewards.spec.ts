@@ -1,6 +1,14 @@
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { calm, disturb } from "./api-proxy.ts";
-import { createEmail, expect, registerPlayer, sendCredentials, test } from "./player.ts";
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import {
+  createEmail,
+  expect,
+  registerPlayer,
+  sendCredentials,
+  test,
+} from "@knit-arcade/browser/player";
+import { open, readOverflow } from "@knit-arcade/browser/shell";
+
 import {
   answerCalendar,
   calendar,
@@ -12,7 +20,6 @@ import {
   goToRewards,
   notice,
 } from "./rewards.ts";
-import { open, readOverflow } from "./shell.ts";
 
 // [test:daily-rewards/fr-010#1]
 test.describe("The calendar", () => {

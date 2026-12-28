@@ -1,3 +1,5 @@
+import { expect } from "@knit-arcade/browser/player";
+import { navigation } from "@knit-arcade/browser/shell";
 import {
   type Boosters,
   boostersSchema,
@@ -6,9 +8,6 @@ import {
   calendarSchema,
 } from "@knit-arcade/contracts";
 import type { Locator, Page } from "@playwright/test";
-
-import { expect } from "./player.ts";
-import { navigation } from "./shell.ts";
 
 export const CALENDAR = "**/api/v1/calendar?*";
 const BOOSTERS = "**/api/v1/boosters";

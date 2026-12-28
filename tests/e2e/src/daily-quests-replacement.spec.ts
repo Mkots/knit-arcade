@@ -1,9 +1,10 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { storePastSession } from "@knit-arcade/browser/past-sessions";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open } from "@knit-arcade/browser/shell";
 import { type Quests, questsSchema } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { storePastSession } from "./past-sessions.ts";
-import { expect, registerPlayer, test } from "./player.ts";
 import {
   answerQuests,
   describeQuests,
@@ -14,7 +15,6 @@ import {
   REPLACE,
 } from "./quests.ts";
 import { describeRefusal, goToRewards, notice } from "./rewards.ts";
-import { open } from "./shell.ts";
 
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Replace this quest?" });
 const confirmation = (page: Page) => dialog(page).getByRole("button", { name: "Replace it" });

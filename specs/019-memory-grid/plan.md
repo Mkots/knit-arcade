@@ -246,7 +246,7 @@ The client sends no error reports, because ADR-0014 only allows the SDK as a dep
 | Property, the same suite | Each generated attempt of commands, steps, continues and leaving | `fast-check` prints the seed and the shortest failing sequence | No shared state |
 | Shared tests of modules from game-server | Repeatability, size of the view, range of the result, continue | Seeds of the kit | Own suite `module.test.ts` |
 | Unit, `games/memory-grid` | Texts, announcements and the state of the client after events | Lists of events as data | Pure functions, no browser |
-| End to end with stand-ins | Board, focus, announcements, size, sound, purchases, progress and every message that the game sends | A page of the test on the origin of the platform, in `tests/e2e/src/memory-grid/host-stand-in.ts`. It checks each message with the schemas of the game protocol and answers with written views, so every answer to a purchase can be tested without the parts of the platform behind it. The clock of Playwright moves the time of the offer | One browser context for each test |
+| End to end with stand-ins | Board, focus, announcements, size, sound, purchases, progress and every message that the game sends | A page of the test on the origin of the platform, in `tests/e2e-memory-grid/src/host-stand-in.ts`. It checks each message with the schemas of the game protocol and answers with written views, so every answer to a purchase can be tested without the parts of the platform behind it. The clock of Playwright moves the time of the offer | One browser context for each test |
 | End to end alone | The demo with the real module, played by a program that reads the names of the cards | Any order of the cards. The program remembers everything, and in 100 000 calculated attempts of the design it never made more than 7 mismatches | An own process on own ports, without web, API and stores |
 | End to end on the platform | Demo and paid session through the real page and the real Game Server | Entry in the file of games. A paid session needs game-sessions | Own account for each test |
 
@@ -313,7 +313,7 @@ games/memory-grid/
         ├── result.ts
         ├── view.ts
         └── reference-players.ts
-tests/e2e/src/memory-grid/   # browser tests, with views.ts for written views and host-stand-in.ts for the page
+tests/e2e-memory-grid/src/   # browser tests, with views.ts for written views and host-stand-in.ts for the page
 infrastructure/stacks/memory-grid.yaml
 ```
 

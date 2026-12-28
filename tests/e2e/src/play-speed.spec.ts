@@ -1,19 +1,18 @@
-import { expect, test } from "@playwright/test";
+import { SANDBOX, WEB } from "@knit-arcade/browser/addresses";
+import { PLAYABLE } from "@knit-arcade/browser/registry";
+import { expect, type Page, test } from "@playwright/test";
 import { z } from "zod";
 
-import { SANDBOX, WEB } from "./addresses.ts";
 import { gameIn } from "./play-stand-ins.ts";
-import { PLAYABLE } from "./registry.ts";
 
-const SECONDS = 60;
-const COMMANDS = 10 * SECONDS;
-const STATES = 20 * SECONDS;
+const COMMANDS_IN_A_SECOND = 10;
+const STATES_IN_A_SECOND = 20;
 
 /**
  * Takes the place of the connection inside of the page, so that only the way through the page is measured. It sends 20 states
  * in a second, and keeps how long each command was on its way.
  */
-const SOCKET = `
+const createSocket = (states: number): string => `
   window.commandDelays = [];
   const now = () => performance.timeOrigin + performance.now();
   window.WebSocket = class extends EventTarget {
@@ -36,7 +35,7 @@ const SOCKET = `
       let serverSeq = 1;
       this.states = setInterval(() => {
         serverSeq += 1;
-        if (serverSeq > ${STATES + 1}) return clearInterval(this.states);
+        if (serverSeq > ${states + 1}) return clearInterval(this.states);
         this.tell({ type: "state", serverSeq, ack: 0, view: { sentAt: now() } });
       }, 50);
     }
@@ -51,10 +50,10 @@ function readShare(delays: readonly number[]): number {
   return delays.filter((delay) => delay <= 50).length / delays.length;
 }
 
-// [test:game-integration/sc-001#1]
-test("Messages are passed on within 50 milliseconds", async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.addInitScript({ content: SOCKET });
+async function expectSpeed(page: Page, seconds: number): Promise<void> {
+  const commands = COMMANDS_IN_A_SECOND * seconds;
+  const states = STATES_IN_A_SECOND * seconds;
+  await page.addInitScript({ content: createSocket(states) });
   await page.goto(`/play/${PLAYABLE}`);
   const ready = gameIn(page).getByRole("button", { name: "Be ready" });
   await expect(ready).toBeVisible();
@@ -62,14 +61,14 @@ test("Messages are passed on within 50 milliseconds", async ({ page }) => {
   if (game === undefined) throw new Error("There is no frame of the sandbox");
 
   const played = game.evaluate(
-    async ([platform, commands, states]) => {
+    async ([platform, sent, received]) => {
       const delays: number[] = [];
       const done = Promise.withResolvers<void>();
       window.addEventListener("message", ({ data }) => {
         const arrivedAt = performance.timeOrigin + performance.now();
         const sentAt = data.name === "play.state" ? data.payload.view.sentAt : 0;
         if (sentAt > 0) delays.push(arrivedAt - sentAt);
-        if (delays.length === states) done.resolve();
+        if (delays.length === received) done.resolve();
       });
       let seq = 0;
       const sending = setInterval(() => {
@@ -78,19 +77,29 @@ test("Messages are passed on within 50 milliseconds", async ({ page }) => {
         const payload = { seq, command: { sentAt } };
         const message = { protocol: "knit-arcade", version: 1, kind: "request", id: `c${seq}` };
         window.parent.postMessage({ ...message, method: "play.command", payload }, platform);
-        if (seq === commands) clearInterval(sending);
+        if (seq === sent) clearInterval(sending);
       }, 100);
       await done.promise;
       return delays;
     },
     // The first command waits 100 milliseconds, and until then the session runs.
-    [WEB, COMMANDS, STATES] as const,
+    [WEB, commands, states] as const,
   );
   await ready.click();
   const stateDelays = await played;
-  await expect.poll(() => page.evaluate("window.commandDelays.length")).toBe(COMMANDS);
+  await expect.poll(() => page.evaluate("window.commandDelays.length")).toBe(commands);
   const commandDelays = z.array(z.number()).parse(await page.evaluate("window.commandDelays"));
 
-  expect(stateDelays).toHaveLength(STATES);
+  expect(stateDelays).toHaveLength(states);
   expect(readShare([...commandDelays, ...stateDelays])).toBeGreaterThanOrEqual(0.95);
+}
+
+// [test:game-integration/sc-001#2]
+test("Messages are passed on within 50 milliseconds", { tag: "@desktop" }, async ({ page }) => {
+  await expectSpeed(page, 10);
+});
+
+test("and also during a whole minute", { tag: "@manual" }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await expectSpeed(page, 60);
 });

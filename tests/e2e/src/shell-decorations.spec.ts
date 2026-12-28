@@ -1,6 +1,5 @@
+import { open, PARTS } from "@knit-arcade/browser/shell";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-
-import { open, PARTS } from "./shell.ts";
 
 const card = (page: Page) => page.locator("main .stitched.lift");
 const band = (page: Page) => page.locator(".knitted-band");

@@ -3,10 +3,10 @@ import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
-import { APPLICATION_NAMES } from "@knit-arcade/operations";
+import { APPLICATION_NAMES } from "@knit-arcade/operations/inventory";
 import { expect, test } from "@playwright/test";
 
-const DEMO = fileURLToPath(new URL("./counter/demo.ts", import.meta.url));
+const DEMO = fileURLToPath(new URL("@knit-arcade/browser/counter/demo", import.meta.url));
 const PAGE = "http://127.0.0.1:4110/";
 
 let demo: ChildProcess;

@@ -1,8 +1,8 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { open, PARTS, showEverything } from "@knit-arcade/browser/shell";
 import { expect, test } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
 import { answer, content, failure } from "./sections.ts";
-import { open, PARTS, showEverything } from "./shell.ts";
 
 // [test:app-shell/sc-001#1]
 test.describe("The shell has no violation of WCAG that an automated check finds", () => {

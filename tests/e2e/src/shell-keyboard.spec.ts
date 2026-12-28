@@ -1,6 +1,5 @@
+import { LARGE, menuButton, navigation, open, PARTS, SMALL } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
-
-import { LARGE, menuButton, navigation, open, PARTS, SMALL } from "./shell.ts";
 
 interface Focused {
   readonly name: string;

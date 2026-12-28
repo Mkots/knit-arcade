@@ -28,7 +28,7 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 - [x] T004 [P] Write the schemas of the commands and of the view and the version of the module in games/dungeon-run/server/src/messages.ts, as the data model says for `Command`, `View` and `Event`
 - [x] T005 [P] Write the types and constants of the data model for `Run`, `Floor` and `Monster` in games/dungeon-run/server/src/run.ts
 - [x] T006 [P] Write the search for distances around blocked cells in games/dungeon-run/server/src/distances.ts
-- [x] T007 [P] Write the stand-in page that speaks the game protocol, sends written events or runs the real module with a fixed seed, and records every message of the game, in tests/e2e/src/host-stand-in.ts for all games, tests/e2e/src/dungeon-run/game-page.ts and tests/e2e/src/dungeon-run/rules.ts, and start the client in tests/e2e/playwright.config.ts
+- [x] T007 [P] Write the stand-in page that speaks the game protocol, sends written events or runs the real module with a fixed seed, and records every message of the game, in tests/browser/src/host-stand-in.ts for all games, tests/e2e-dungeon-run/src/game-page.ts and tests/e2e-dungeon-run/src/rules.ts, and start the client in tests/e2e/playwright.config.ts
 
 ## Phase 3: User Story 1 - Play a run (P1)
 
@@ -56,12 +56,12 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 
 **Goal**: The run on the screen, in words, and with every kind of input. **Independent test**: finish the same run with each kind of input on the stand-in page.
 
-- [x] T025 [P] [US2] Test "Every action works with keys, pointer and buttons" (test:dungeon-run/fr-013), and the size of the buttons, in tests/e2e/src/dungeon-run/controls.spec.ts (`req:dungeon-run/fr-013#1`) (tag)
+- [x] T025 [P] [US2] Test "Every action works with keys, pointer and buttons" (test:dungeon-run/fr-013), and the size of the buttons, in tests/e2e-dungeon-run/src/controls.spec.ts (`req:dungeon-run/fr-013#1`) (tag)
 - [x] T026 [P] [US2] Test "A key is held down while the answer takes 1 second" (test:dungeon-run/fr-013-held) with written events in games/dungeon-run/src/controls.test.ts (`req:dungeon-run/fr-013#1`)
-- [x] T027 [P] [US2] Test "The whole game fits a width of 320 pixels" (test:dungeon-run/fr-014), "The game says that it is loading until the first state arrives" (test:dungeon-run/fr-014-loading), and both warnings at 30 turns and 60 seconds, in tests/e2e/src/dungeon-run/layout.spec.ts (`req:dungeon-run/fr-014#1`) (tag)
-- [x] T028 [P] [US2] Test "A turn is described once with the health that is left" (test:dungeon-run/fr-015), "The browser cannot draw the picture" (test:dungeon-run/fr-015-no-picture), with axe in both themes, in tests/e2e/src/dungeon-run/assistive.spec.ts (`req:dungeon-run/fr-015#1`) (tag)
-- [x] T029 [P] [US2] Test "Language, theme, sound and motion change during a run" (test:dungeon-run/fr-020), a language that does not exist, and the tutorial that is skipped and opened again, in tests/e2e/src/dungeon-run/preferences.spec.ts (`req:dungeon-run/fr-020#1`) (tag)
-- [x] T030 [P] [US2] Test "A run is finished with the keyboard only" (test:dungeon-run/sc-002), "A run is finished by touch only, and by texts and buttons only" (test:dungeon-run/sc-002) with the real module and a fixed seed in tests/e2e/src/dungeon-run/inputs.spec.ts (`req:dungeon-run/sc-002#1`) (tag)
+- [x] T027 [P] [US2] Test "The whole game fits a width of 320 pixels" (test:dungeon-run/fr-014), "The game says that it is loading until the first state arrives" (test:dungeon-run/fr-014-loading), and both warnings at 30 turns and 60 seconds, in tests/e2e-dungeon-run/src/layout.spec.ts (`req:dungeon-run/fr-014#1`) (tag)
+- [x] T028 [P] [US2] Test "A turn is described once with the health that is left" (test:dungeon-run/fr-015), "The browser cannot draw the picture" (test:dungeon-run/fr-015-no-picture), with axe in both themes, in tests/e2e-dungeon-run/src/assistive.spec.ts (`req:dungeon-run/fr-015#1`) (tag)
+- [x] T029 [P] [US2] Test "Language, theme, sound and motion change during a run" (test:dungeon-run/fr-020), a language that does not exist, and the tutorial that is skipped and opened again, in tests/e2e-dungeon-run/src/preferences.spec.ts (`req:dungeon-run/fr-020#1`) (tag)
+- [x] T030 [P] [US2] Test "A run is finished with the keyboard only" (test:dungeon-run/sc-002), "A run is finished by touch only, and by texts and buttons only" (test:dungeon-run/sc-002) with the real module and a fixed seed in tests/e2e-dungeon-run/src/inputs.spec.ts (`req:dungeon-run/sc-002#1`) (tag)
 - [x] T031 [P] [US2] Write the state of the client with loading, playing, paused and ended in games/dungeon-run/src/client-state.ts (`req:dungeon-run/fr-014#1`)
 - [x] T032 [P] [US2] Write the English catalog and its fallback in games/dungeon-run/src/texts/en.ts and games/dungeon-run/src/texts/index.ts (`req:dungeon-run/fr-020#1`)
 - [x] T033 [P] [US2] Draw the original pictures of the list in the specification in games/dungeon-run/src/pictures.ts, readable in both themes, and load them in games/dungeon-run/src/sprites.ts (`req:dungeon-run/fr-014#1`)
@@ -80,7 +80,7 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 
 - [x] T042 [P] [US3] Test "A bought continue gives 5 health on the same cell" (test:dungeon-run/fr-010), "A defeat with monsters or walls on all eight cells around the hero" (test:dungeon-run/fr-010-surrounded) in games/dungeon-run/server/src/continue.test.ts (`req:dungeon-run/fr-010#1`) (tag)
 - [x] T043 [P] [US3] Test "The player decides for 30 seconds after 599 seconds of play" (test:dungeon-run/fr-009-waiting) in games/dungeon-run/server/src/time.test.ts (`req:dungeon-run/fr-009#1`)
-- [x] T044 [P] [US3] Test "The end screen explains the score, and another attempt starts in the same frame" (test:dungeon-run/fr-019), "The platform declines a continue because of the balance" (test:dungeon-run/fr-019-declined), "The run ends because of a technical failure" (test:dungeon-run/fr-019-failed), "A guest starts another attempt without a purchase" (test:dungeon-run/fr-019-demo), "The player ends the run while a continue is offered on floor 3 with 3 chests" (test:dungeon-run/fr-019-offer-ended), and the question before leaving, in tests/e2e/src/dungeon-run/end.spec.ts (`req:dungeon-run/fr-019#1`) (tag)
+- [x] T044 [P] [US3] Test "The end screen explains the score, and another attempt starts in the same frame" (test:dungeon-run/fr-019), "The platform declines a continue because of the balance" (test:dungeon-run/fr-019-declined), "The run ends because of a technical failure" (test:dungeon-run/fr-019-failed), "A guest starts another attempt without a purchase" (test:dungeon-run/fr-019-demo), "The player ends the run while a continue is offered on floor 3 with 3 chests" (test:dungeon-run/fr-019-offer-ended), and the question before leaving, in tests/e2e-dungeon-run/src/end.spec.ts (`req:dungeon-run/fr-019#1`) (tag)
 - [x] T045 [US3] Let a run go on in games/dungeon-run/server/src/continue.ts and games/dungeon-run/server/src/index.ts (`req:dungeon-run/fr-010#1`) (tag)
 - [x] T046 [P] [US3] Show the offer of a continue and the answers of the platform in games/dungeon-run/src/offer.ts (`req:dungeon-run/fr-019#1`)
 - [x] T047 [P] [US3] Ask before leaving in games/dungeon-run/src/leaving.ts (`req:dungeon-run/fr-019#1`)
@@ -91,7 +91,7 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 
 **Goal**: The demo. **Independent test**: finish two runs with nothing else running.
 
-- [x] T050 [P] [US5] Test "The demo works while the platform is off" (test:dungeon-run/sc-003), where a request to any other address fails the test, in tests/e2e/src/dungeon-run/alone.spec.ts (`req:dungeon-run/sc-003#1`) (tag)
+- [x] T050 [P] [US5] Test "The demo works while the platform is off" (test:dungeon-run/sc-003), where a request to any other address fails the test, in tests/e2e-dungeon-run/src/alone.spec.ts (`req:dungeon-run/sc-003#1`) (tag)
 - [x] T051 [US5] Add the command `demo` to games/dungeon-run/package.json (`req:dungeon-run/sc-003#1`)
 
 ## Phase 7: User Story 4 - Come back (P3)
@@ -99,7 +99,7 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 **Goal**: Journal, quests and achievements. **Independent test**: finish a run, open the game again, and make saving fail.
 
 - [x] T052 [P] [US4] Test "The journal is there again after the next start" (test:dungeon-run/fr-016), "A player without a journal gets the defaults" (test:dungeon-run/fr-016-empty), "The journal names an unknown colour" (test:dungeon-run/fr-016-invalid), "The journal cannot be loaded or saved" (test:dungeon-run/fr-017), "The journal has format 2 and the game knows format 1" (test:dungeon-run/fr-017-newer), "Another device saved 3 runs in between" (test:dungeon-run/fr-017-conflict) with a stand-in for the connection in games/dungeon-run/src/journal.test.ts (`req:dungeon-run/fr-016#1`, `req:dungeon-run/fr-017#1`) (tag)
-- [x] T053 [P] [US4] Test "A quest that this run completed is shown as completed" (test:dungeon-run/fr-018), "The platform names no quest and no achievement" (test:dungeon-run/fr-018-empty) in tests/e2e/src/dungeon-run/progress.spec.ts (`req:dungeon-run/fr-018#1`) (tag)
+- [x] T053 [P] [US4] Test "A quest that this run completed is shown as completed" (test:dungeon-run/fr-018), "The platform names no quest and no achievement" (test:dungeon-run/fr-018-empty) in tests/e2e-dungeon-run/src/progress.spec.ts (`req:dungeon-run/fr-018#1`) (tag)
 - [x] T054 [US4] Read and check the journal, and write its fields after a run, the tutorial and a new colour, in games/dungeon-run/src/journal.ts (`req:dungeon-run/fr-016#1`) (tag)
 - [x] T055 [US4] Join two journals and handle failures in games/dungeon-run/src/journal-saving.ts (`req:dungeon-run/fr-017#1`) (tag)
 - [x] T056 [US4] Show quests and achievements in games/dungeon-run/src/progress.ts (`req:dungeon-run/fr-018#1`) (tag)
@@ -112,7 +112,7 @@ platform-quality uses the reference players of Phase 8. They only need Phase 3, 
 - [x] T060 [P] Add the game with its capabilities to infrastructure/games/local.json, and its origin to `TRUSTED_GAME_ORIGINS` in .env.example
 - [x] T061 [P] Define the static application with the name `dungeon` in infrastructure/stacks/dungeon-run.yaml, infrastructure/stacks/static.yaml, infrastructure/operations/src/inventory.ts, infrastructure/operations/src/build.ts and infrastructure/operations/src/smoke.ts, as docs/infrastructure/deployment.md describes
 - [x] T062 [P] Update games/README.md, docs/architecture/overview.md and .specify/memory/stack.md with the game, its module, its command and PixiJS
-- [x] T063 Test a paid run with one continue, its result and an extra attempt in tests/e2e/src/dungeon-run/paid.spec.ts (`req:dungeon-run/fr-010#1`, `req:dungeon-run/fr-019#1`)
+- [x] T063 Test a paid run with one continue, its result and an extra attempt in tests/e2e-dungeon-run/src/paid.spec.ts (`req:dungeon-run/fr-010#1`, `req:dungeon-run/fr-019#1`)
 - [x] T067 Test in the same file that the journal is there again after a new start (`req:dungeon-run/fr-016#1`)
 - [x] T064 Add the game to infrastructure/games/production.json and its origin to infrastructure/stacks/web.yaml. Ask the owner before anything is deployed
 - [x] T065 Measure the size of the client and the time of a turn, walk through specs/020-dungeon-run/quickstart.md, and report what was not checked

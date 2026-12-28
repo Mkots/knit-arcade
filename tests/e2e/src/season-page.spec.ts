@@ -1,16 +1,16 @@
 import { readFile } from "node:fs/promises";
 
 import { boundsOf, seasonAfter, seasonBefore, seasonOf } from "@knit-arcade/api/seasons";
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { DATABASE_FILE, OWN_WEB, WEB } from "@knit-arcade/browser/addresses";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow, tabTo } from "@knit-arcade/browser/shell";
 import { createDatabase, type Database } from "@knit-arcade/database";
 import type { Locator, Page, Route } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { DATABASE_FILE, OWN_WEB, WEB } from "./addresses.ts";
 import { answerSite } from "./content.ts";
 import { startOwnWeb } from "./own-web.ts";
 import { playSeasons, removePastSeasons } from "./past-seasons.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow, tabTo } from "./shell.ts";
 
 const RESULTS = "**/api/v1/season/results?*";
 const running = seasonOf(new Date());

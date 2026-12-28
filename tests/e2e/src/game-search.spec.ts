@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
 
+import { SANDBOX, WEB } from "@knit-arcade/browser/addresses";
+import { createGame, publish } from "@knit-arcade/browser/games";
+import { expect, test } from "@knit-arcade/browser/player";
 import type { Page } from "@playwright/test";
-
-import { SANDBOX, WEB } from "./addresses.ts";
-import { createGame, publish } from "./games.ts";
-import { expect, test } from "./player.ts";
 
 const readAll = (page: Page, selector: string, attribute: string) =>
   page

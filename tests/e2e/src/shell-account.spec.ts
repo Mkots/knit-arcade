@@ -1,9 +1,13 @@
+import { calm, disturb } from "@knit-arcade/browser/api-proxy";
+import {
+  changeWallet,
+  describeSession,
+  describeStitches,
+  giveBooster,
+} from "@knit-arcade/browser/ledger";
+import { expect, followAccountMenu, registerPlayer, test } from "@knit-arcade/browser/player";
+import { comeBack, LARGE, open, readOverflow, SMALL } from "@knit-arcade/browser/shell";
 import type { Page } from "@playwright/test";
-
-import { calm, disturb } from "./api-proxy.ts";
-import { changeWallet, describeSession, describeStitches, giveBooster } from "./ledger.ts";
-import { expect, followAccountMenu, registerPlayer, test } from "./player.ts";
-import { comeBack, LARGE, open, readOverflow, SMALL } from "./shell.ts";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;

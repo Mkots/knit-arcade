@@ -1,7 +1,6 @@
+import { WEB } from "@knit-arcade/browser/addresses";
+import { storePreferences } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
-
-import { WEB } from "./addresses.ts";
-import { storePreferences } from "./shell.ts";
 
 const LIGHT = "rgb(251, 244, 230)";
 const DARK = "rgb(33, 25, 19)";

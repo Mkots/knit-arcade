@@ -1,7 +1,7 @@
+import { open, PARTS } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
 
 import { answer, content, retry, section } from "./sections.ts";
-import { open, PARTS } from "./shell.ts";
 
 const message = (page: Page) => page.getByRole("status").filter({ hasText: "connection is lost" });
 const action = (page: Page) => page.getByRole("button", { name: "Send an action" });

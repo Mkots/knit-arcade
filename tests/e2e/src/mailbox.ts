@@ -1,7 +1,6 @@
+import { MAILBOX, WEB } from "@knit-arcade/browser/addresses";
 import { expect } from "@playwright/test";
 import { z } from "zod";
-
-import { MAILBOX, WEB } from "./addresses.ts";
 
 const listSchema = z.object({ messages: z.array(z.object({ ID: z.string() })) });
 const messageSchema = z.object({ Text: z.string() });

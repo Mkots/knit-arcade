@@ -1,0 +1,26 @@
+{
+  "name": "@knit-arcade/e2e-cms-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test:e2e": "playwright test",
+    "cms": "node src/server.ts"
+  },
+  "devDependencies": {
+    "@hono/node-server": "catalog:",
+    "@knit-arcade/api": "workspace:*",
+    "@knit-arcade/browser": "workspace:*",
+    "@knit-arcade/cms": "workspace:*",
+    "@knit-arcade/database": "workspace:*",
+    "@knit-arcade/test-services": "workspace:*",
+    "@knit-arcade/typescript-config": "workspace:*",
+    "@knit-arcade/web": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "pino": "catalog:",
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  }
+}

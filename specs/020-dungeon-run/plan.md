@@ -197,7 +197,7 @@ The module writes nothing. Its `metrics` are stored with the result by game-sess
 | Generated, the same suite | 10 000 seeds for floors, 1000 runs for each reference player, random commands | Fixed seeds, or `fast-check` that prints seed and shortest sequence | No shared state |
 | Shared tests of modules from game-server | Repeatability, size of the view, range of the result, continue | Seeds of the kit | Own file `module.test.ts` |
 | Unit, `games/dungeon-run` | Client state, commands, descriptions, journal after written events and answers | A stand-in for the connection of the SDK. The clock is an argument | Pure functions, no browser |
-| End to end with a stand-in page | Size, focus, announcements, screens, and each message of the game | `tests/e2e/src/host-stand-in.ts` speaks the protocol with written events, or with the real module and a fixed seed. The clock of Playwright moves time | One page for each test |
+| End to end with a stand-in page | Size, focus, announcements, screens, and each message of the game | `tests/browser/src/host-stand-in.ts` speaks the protocol with written events, or with the real module and a fixed seed. The clock of Playwright moves time | One page for each test |
 | End to end alone | The demo to its end and a second run | A random seed. The test walks by the description, and only relies on an end | Own process and ports. Every request to another address fails the test |
 
 SC-002 uses the stand-in page with the real module and a fixed seed, and one list of actions: keyboard and mouse in the project `desktop`, touch and the buttons found by their names in the project `phone`. FR-020 is observed with a list of running animations, and with the texts after a change of
@@ -252,8 +252,8 @@ games/dungeon-run/
         ├── turn.ts, monsters.ts
         ├── score.ts, continue.ts, view.ts
         └── reference-players.ts
-tests/e2e/src/host-stand-in.ts # stand-in page, for all games
-tests/e2e/src/dungeon-run/   # browser tests
+tests/browser/src/host-stand-in.ts # stand-in page, for all games
+tests/e2e-dungeon-run/src/   # browser tests
 infrastructure/stacks/dungeon-run.yaml
 ```
 

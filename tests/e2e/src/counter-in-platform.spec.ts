@@ -1,6 +1,5 @@
+import { startCounterServers } from "@knit-arcade/browser/counter/servers";
 import { expect, test } from "@playwright/test";
-
-import { startCounterServers } from "./counter/servers.ts";
 
 let servers: Awaited<ReturnType<typeof startCounterServers>>;
 

@@ -1,7 +1,3 @@
-import type { Locator, Page } from "@playwright/test";
-import { z } from "zod";
-
-import { answerPlayer } from "./game-stand-ins.ts";
 import {
   createEmail,
   expect,
@@ -10,8 +6,12 @@ import {
   registerPlayer,
   sendCredentials,
   test,
-} from "./player.ts";
-import { open } from "./shell.ts";
+} from "@knit-arcade/browser/player";
+import { open } from "@knit-arcade/browser/shell";
+import type { Locator, Page } from "@playwright/test";
+import { z } from "zod";
+
+import { answerPlayer } from "./game-stand-ins.ts";
 
 const GAME = "/games/yarn-chase";
 const panel = (page: Page): Locator => page.getByRole("region", { name: "Play", exact: true });

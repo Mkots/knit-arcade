@@ -1,7 +1,7 @@
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
 import { receivedDaySchema } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
-import { expect, registerPlayer, test } from "./player.ts";
 import {
   answerCalendar,
   BUY_BACK,

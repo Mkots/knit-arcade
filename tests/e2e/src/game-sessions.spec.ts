@@ -1,8 +1,10 @@
+import { findAccessibilityViolations } from "@knit-arcade/browser/accessibility";
+import { storePastSession } from "@knit-arcade/browser/past-sessions";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
+import { open, readOverflow } from "@knit-arcade/browser/shell";
 import type { GameSession } from "@knit-arcade/contracts";
 import type { Page } from "@playwright/test";
 
-import { findAccessibilityViolations } from "./accessibility.ts";
-import { storePastSession } from "./past-sessions.ts";
 import {
   beReady,
   gameIn,
@@ -10,8 +12,6 @@ import {
   standInForGameServer,
   standInForPlatform,
 } from "./play-stand-ins.ts";
-import { expect, registerPlayer, test } from "./player.ts";
-import { open, readOverflow } from "./shell.ts";
 
 const list = (page: Page) => page.getByRole("region", { name: "Games that are over" });
 const entries = (page: Page) => list(page).getByRole("listitem");

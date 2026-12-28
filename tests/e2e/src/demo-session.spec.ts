@@ -1,9 +1,8 @@
+import { startCounterServers } from "@knit-arcade/browser/counter/servers";
+import { openDatabase } from "@knit-arcade/browser/past-sessions";
+import { expect, registerPlayer, test } from "@knit-arcade/browser/player";
 import type { Page } from "@playwright/test";
 import { sql } from "kysely";
-
-import { startCounterServers } from "./counter/servers.ts";
-import { openDatabase } from "./past-sessions.ts";
-import { expect, registerPlayer, test } from "./player.ts";
 
 let servers: Awaited<ReturnType<typeof startCounterServers>>;
 test.beforeEach(async () => {

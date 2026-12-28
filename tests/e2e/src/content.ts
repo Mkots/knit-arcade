@@ -2,12 +2,11 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 import { createContent } from "@knit-arcade/api/content";
+import { DATABASE_FILE, SANDBOX, WEB } from "@knit-arcade/browser/addresses";
+import { publish } from "@knit-arcade/browser/games";
 import type { Banner, LobbyContent, Site } from "@knit-arcade/contracts";
 import { createDatabase } from "@knit-arcade/database";
 import { pino } from "pino";
-
-import { DATABASE_FILE, SANDBOX, WEB } from "./addresses.ts";
-import { publish } from "./games.ts";
 
 type ContentKind = "banner" | "promotion" | "page";
 

@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 
+import { publish } from "@knit-arcade/browser/games";
+import { changeWallet } from "@knit-arcade/browser/ledger";
 import type { AchievementTier } from "@knit-arcade/contracts";
-
-import { publish } from "./games.ts";
-import { changeWallet } from "./ledger.ts";
 
 /** Of the first set, which the platform ships with. */
 export const WARMING_UP = "00000000-0000-7000-8012-000000000001";

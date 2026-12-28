@@ -1,6 +1,5 @@
+import { menuButton, open, PAGES, PARTS, readOverflow } from "@knit-arcade/browser/shell";
 import { expect, type Page, test } from "@playwright/test";
-
-import { menuButton, open, PAGES, PARTS, readOverflow } from "./shell.ts";
 
 const SIZES = [
   { name: "at 320 pixels", width: 320, height: 568, text: "100%" },
