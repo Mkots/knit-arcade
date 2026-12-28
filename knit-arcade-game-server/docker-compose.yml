@@ -1,0 +1,65 @@
+# The rules of all games. It knows no player and reaches no store, only the port of the API for other processes.
+services:
+  game-server:
+    image: "ghcr.io/mkots/knit-arcade-game-server@sha256:920f4ae72cf1dbbc46fded8edd7b75b642beac017e75dc0d1641453f617bb0fb"
+    env_file: []
+    # The proxy of Pier finds the service by this name.
+    container_name: pier-knit-arcade-game-server-game-server-1
+    environment:
+      GAME_SERVER_PORT: "4100"
+      PLATFORM_ORIGINS: https://knit-arcade.win
+      INTERNAL_API_URL: http://10.87.11.2:4001
+      GAME_SERVER_CREDENTIAL: ${GAME_SERVER_CREDENTIAL}
+      # The key has the identifier that the API gives it. The other half stays with the API.
+      TICKET_PUBLIC_KEYS: '{"1":"${TICKET_PUBLIC_KEY}"}'
+      SENTRY_DSN: https://${ERRORS_GAME_SERVER_KEY}@errors.knit-arcade.win/4
+      SENTRY_ENVIRONMENT: production
+    ports:
+      - "127.0.0.1:18084:4100"
+    # Pier adds the network of its proxy.
+    networks:
+      internal: { ipv4_address: 10.87.11.3 }
+    # Ready means that a game runs. The API may be down meanwhile.
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --output-document=/dev/null
+        - http://127.0.0.1:4100/health/ready
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    read_only: true
+    cap_drop:
+      - ALL
+    # Tells the platform about the end of every paid session.
+    stop_grace_period: 15s
+    # The server and one process for each game, see the plan of 022-game-server.
+    mem_limit: 512m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  ready:
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    env_file: []
+    network_mode: none
+    command:
+      - "true"
+    depends_on:
+      game-server:
+        condition: service_healthy
+    mem_limit: 16m
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "1"
+
+networks:
+  # The API creates it. Pier removes external networks of other stacks, except in this form on one line.
+  internal: { name: knit-arcade-internal, external: true }
