@@ -1,8 +1,18 @@
 import { execFile } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { glob, mkdtemp, rm } from "node:fs/promises";
+import {
+  glob,
+  mkdir,
+  mkdtemp,
+  mkdtempDisposable,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { promisify } from "node:util";
 
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -27,6 +37,7 @@ const stepSchema = z.object({
 const jobSchema = z.object({
   name: z.string(),
   needs: z.union([z.string(), z.array(z.string())]).optional(),
+  "runs-on": z.string(),
   permissions: permissionsSchema.optional(),
   concurrency: concurrencySchema.optional(),
   environment: z.union([z.string(), z.object({ name: z.string() })]).optional(),
@@ -41,6 +52,7 @@ const jobSchema = z.object({
             z.array(z.object({ name: z.string(), tasks: z.string(), part: z.string().optional() })),
           ])
           .optional(),
+        target: z.array(z.object({ platform: z.string(), runner: z.string() })).optional(),
       }),
     })
     .optional(),
@@ -163,6 +175,82 @@ describe("The workflows", () => {
       const unsafe = scripts.filter((script) => script.includes("${{"));
       expect(unsafe, path).toEqual([]);
     }
+  });
+});
+
+// [test:cms-cli/fr-017#1]
+describe("The CLI of a release", () => {
+  it("is built on each platform, and the deployment does not wait for it", async () => {
+    const { jobs } = await readWorkflow("release.yml");
+    const { cli, "cli-attach": attach } = jobs;
+    expect(cli?.strategy?.matrix.target).toEqual([
+      { platform: "linux-x64", runner: "ubuntu-latest" },
+      { platform: "linux-arm64", runner: "ubuntu-24.04-arm" },
+      { platform: "macos-arm64", runner: "macos-latest" },
+    ]);
+    expect(cli?.["runs-on"]).toBe("${{ matrix.target.runner }}");
+    expect(cli?.permissions).toEqual({ contents: "read" });
+    expect(attach?.permissions).toEqual({ contents: "write" });
+    expect([cli?.needs, attach?.needs]).toEqual(["plan", "cli"]);
+    // Only these two depend on the CLI. The deployment waits for others.
+    const waiting = Object.entries(jobs).filter(([, { needs = [] }]) =>
+      [needs].flat().some((id) => id.startsWith("cli")),
+    );
+    expect(waiting.map(([id]) => id)).toEqual(["cli-attach"]);
+  });
+
+  it("is started after the build and before anybody can get it", async () => {
+    const { cli } = (await readWorkflow("release.yml")).jobs;
+    const steps = cli?.steps ?? [];
+    const find = (text: string) =>
+      steps.findIndex(({ run = "", uses = "" }) => `${run}${uses}`.includes(text));
+    const order = ["build:executable", "check-executable.ts", "tar ", "actions/upload-artifact"];
+    const places = order.map(find);
+    expect(places).not.toContain(-1);
+    expect(places).toEqual(places.toSorted((a, b) => a - b));
+    expect(steps[places[0] ?? -1]?.env).toEqual({ KNIT_CMS_VERSION: "${{ env.VERSION }}" });
+    expect(steps[places[1] ?? -1]?.run).toMatch(
+      / apps\/cms-cli\/dist\/knit-cms "\$\{VERSION#v\}"$/,
+    );
+  });
+
+  it("is packed and attached with its checksums", async () => {
+    const { cli, "cli-attach": attach } = (await readWorkflow("release.yml")).jobs;
+    const pack = cli?.steps.find(({ run }) => run?.startsWith("tar "))?.run;
+    await using directory = await mkdtempDisposable(join(tmpdir(), "knit-arcade-cli-"));
+    const at = (path: string) => join(directory.path, path);
+    await mkdir(at("apps/cms-cli/dist"), { recursive: true });
+    await mkdir(at("cli"));
+    await writeFile(at("apps/cms-cli/dist/knit-cms"), "a program", { mode: 0o755 });
+    await writeFile(at("apps/cms-cli/dist/main.mjs"), "not for the archive");
+    // A stand-in for GitHub.
+    await writeFile(at("gh"), '#!/bin/sh\necho "$@" > "$RUNNER_TEMP/calls"\n', { mode: 0o755 });
+    const execute = async (script = "", variables = {}) => {
+      const env = {
+        PATH: `${directory.path}:${process.env["PATH"]}`,
+        RUNNER_TEMP: directory.path,
+        VERSION: "v1.2.3",
+        ...variables,
+      };
+      const options = { cwd: directory.path, env };
+      return (await promisify(execFile)("bash", ["-ec", script], options)).stdout;
+    };
+    const archives = [];
+    for (const { platform } of cli?.strategy?.matrix.target ?? []) {
+      const archive = `knit-cms-${platform}.tar.gz`;
+      await execute(pack, { PLATFORM: platform });
+      await rename(at(archive), at(`cli/${archive}`));
+      expect(await execute(`tar -tzf cli/${archive}`)).toBe("knit-cms\n");
+      archives.push(archive);
+    }
+    await execute(attach?.steps.at(-1)?.run);
+    const checked = await execute("cd cli && sha256sum --check knit-cms-checksums.txt");
+    expect(checked.trim().split("\n")).toEqual(
+      archives.toSorted().map((archive) => `${archive}: OK`),
+    );
+    expect((await readFile(at("calls"), "utf8")).trim()).toBe(
+      `release upload v1.2.3 ${archives.toSorted().join(" ")} knit-cms-checksums.txt --clobber`,
+    );
   });
 });
 

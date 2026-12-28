@@ -43,7 +43,7 @@ answer with 404 until a game exists.
 ## Stacks
 
 Each stack changes alone. A release never restarts the first four. The others are connected to the repository, and Pier deploys them from
-the tag `deploy/<version>` of a release.
+the tag `deploy/<version>` of a release. The CLI of the CMS, `knit-cms`, is no stack: a release only has it as [files to download](deployment.md#release).
 
 | Stack in Pier | Services that always run | Changed by |
 |---|---|---|

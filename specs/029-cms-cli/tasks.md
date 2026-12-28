@@ -27,8 +27,8 @@
 
 ## Phase 4: User Story 3 - Install one file (P2)
 
-- [ ] T013 [P] [US3] Build the executable, and test it without Node.js (`req:cms-cli/fr-016#1`) (tag)
-- [ ] T014 [US3] Build, start and attach the files in .github/workflows/release.yml (`req:cms-cli/fr-017#1`) (tag)
+- [X] T013 [P] [US3] Build the executable, and test it without Node.js (`req:cms-cli/fr-016#1`) (tag)
+- [X] T014 [US3] Build, start and attach the files in .github/workflows/release.yml (`req:cms-cli/fr-017#1`) (tag)
 
 ## Phase 5: Polish
 

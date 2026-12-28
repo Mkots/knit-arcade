@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/run.ts"
+    ".": "./src/run.ts",
+    "./check-executable": "./scripts/check-executable.ts"
   },
   "scripts": {
     "dev": "node src/main.ts",
-    "build": "tsdown",
+    "build:executable": "tsdown",
     "typecheck": "tsc",
     "test:unit": "vitest run"
   },
