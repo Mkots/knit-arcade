@@ -59,7 +59,9 @@ beads. Without a ticket, the Game Server offers a demo that nobody else hears of
 | `packages/ui` | Theme and shared components | Knowledge of features |
 | `packages/properties` | Generated cases of a rule, their repetition, and the clock of a test | Any rule |
 | `tests/services` | Containers with the stores of a suite, and the refusal of production | What a suite checks |
-| `tests/evidence` | Results of the long runs, and what a release needs | Running the suites of a pull request |
+| `tests/browser` | The platform, its helpers and the configuration for all tests in a browser | Any test |
+| `tests/e2e`, `tests/e2e-*` | Tests in a browser: the platform, the CMS, and one suite for each game | The rules of a game in detail |
+| `tests/evidence` | Results of the long runs, and what a release needs besides them | Running the suites of a pull request |
 | `tests/load` | Players and visitors for a copy of the platform, and the verdict about its capacity | Production |
 | `tests/simulation` | Seasons of simulated players with the rules of the platform, and the verdict about the economy | Changing a number of the economy |
 | `tests/pages` | Budgets of pages and scripts, and their measurement | Measuring real visits |

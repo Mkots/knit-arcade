@@ -1,6 +1,6 @@
 # Quickstart: Game Server
 
-The first command works as soon as the game and its module are in the repository. Until then, `node tests/e2e/src/counter/demo.ts` starts the counter
+The first command works as soon as the game and its module are in the repository. Until then, `node tests/browser/src/counter/demo.ts` starts the counter
 game of the tests in the same way.
 
 ## One game alone

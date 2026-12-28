@@ -38,8 +38,8 @@ The owner accepted the decision records that the [plan](plan.md#technical-contex
 - [x] T008 [P] Check banners and promo tiles and collect all reasons in apps/api/src/modules/content/check-document.ts (`req:lobby-content/fr-005#1`) (tag)
 - [x] T009 [P] Write the pure selection and order in apps/api/src/modules/content/select-content.ts (`req:lobby-content/fr-002#1`, `req:lobby-content/fr-003#1`) (tag)
 - [x] T010 Accept, replace and withdraw entries in apps/api/src/modules/content/publish.ts, read the lobby in apps/api/src/modules/content/read-lobby.ts, and answer `GET /v1/lobby` in apps/api/src/modules/content/routes.ts, mounted in apps/api/src/app.ts and apps/api/src/main.ts
-- [x] T011 [P] Write the helper that publishes and withdraws content of a test in tests/e2e/src/content.ts, with the clock of the API in tests/e2e/src/api-server.ts
-- [x] T012 [P] Use the proxy of app-shell in tests/e2e/src/api-proxy.ts, or create it if that feature is not there, so that a test can delay and refuse requests of the web application by path, and start it in tests/e2e/playwright.config.ts
+- [x] T011 [P] Write the helper that publishes and withdraws content of a test in tests/e2e/src/content.ts, with the clock of the API in tests/browser/src/api-server.ts
+- [x] T012 [P] Use the proxy of app-shell in tests/browser/src/api-proxy.ts, or create it if that feature is not there, so that a test can delay and refuse requests of the web application by path, and start it in tests/e2e/playwright.config.ts
 
 **Checkpoint**: a published banner is in the answer of `GET /v1/lobby`.
 

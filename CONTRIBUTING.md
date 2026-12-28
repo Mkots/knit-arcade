@@ -86,19 +86,31 @@ pnpm exec specknit gate --base origin/main            # The verdict on what chan
 ```
 
 If the base is not in your clone, fetch it first. Turborepo then takes every package as affected, and Specknit stops. A change of a file that
-belongs to no package, such as `pnpm-lock.yaml` or `turbo.json`, needs the full suite, and Specknit says so. CI shows the same in the summary of
-the static checks, and still runs everything.
+belongs to no package, such as `pnpm-lock.yaml` or `turbo.json`, needs the full suite, and Specknit says so.
+
+## Draft, ready, merged
+
+| State | What CI runs | Verdict |
+|---|---|---|
+| Draft | Global checks, and the suites that Specknit plans for the change | `Affected tests only (draft)`, which never allows a merge |
+| Ready for review | Everything that is automatic, after each push | `Specification and gate` |
+| Merged | Global checks. The tests only if the content differs from what the pull request verified | `Specification and gate`, which a release needs |
+
+Open a pull request as a draft, and mark it as ready when it is finished. The summary of the job `Plan` says which suites run and why. A plan that is not certain fails, and nothing is left out quietly.
+
+A new suite needs an entry in [`specknit.toml`](specknit.toml) with its `task`, and nothing in the workflow. A slow case that only repeats another one belongs to
+[the checks that only the owner starts](specs/027-fast-verification/moved-checks.md): a file in `campaigns/`, or the tag `@manual`, `@desktop` or `@phone` of a test in a browser. List it there with what protects its requirement.
 
 ## What runs besides CI
 
-[Quality](docs/quality.md) explains the layers of checks, the long runs at night, the evidence before a release, and how to repeat a failed property.
+[Quality](docs/quality.md) explains the layers of checks, the long runs that only the owner starts, the evidence before a release, and how to repeat a failed property.
 
 ## When CI is slow
 
 The summary of `Specification and gate` has the duration of each job, and the summary of each infrastructure job its slowest phases. If one of these
 jobs takes much longer than the others, update the durations in `tests/infrastructure/src/schedule.ts`.
 
-The verdict is `Specification and gate`. It fails if any other job did not succeed, so a rule for the branch needs only this one.
+The verdict is `Specification and gate`. It fails if any other job did not succeed, so a rule for the branch needs only this one, together with an up-to-date branch.
 
 ## Generated files
 
@@ -122,5 +134,5 @@ Never edit them by hand. A report of a test run is evidence, so it is never copi
 - [Conventional Commits](https://www.conventionalcommits.org), small enough to review.
 - Hooks check the format, the lint rules and secrets of staged files, and types and specification before a push. They are installed by
   `pnpm install`. CI repeats all of it.
-- Run `pnpm check` before you push, and `pnpm verify` before you ask for a merge.
+- Run `pnpm check` before you push, and `pnpm verify` before you ask for a merge. Work in a draft until then.
 - A pull request says which requirements it changes and what you did not verify.

@@ -8,7 +8,7 @@ with `no`, so that a reader knows that it was considered.
 
 | Scenario | Kind | Applies | Requirement | Contract | Tests | Projects | Reviewed |
 |----------|------|---------|-------------|----------|-------|----------|----------|
-| Every layer that a release needs has a passed result for the commit | success | yes | FR-001 |  | test:platform-quality/fr-001 | | no |
+| Every layer has a passed result for the commit | success | yes | FR-001 |  | test:platform-quality/fr-001 | | no |
 | A failed property is repeated with its seed and instant and fails in the same way | success | yes | FR-002 |  | test:platform-quality/fr-002 | | no |
 | Two suites run at the same time with the same names of players and do not see each other | concurrency | yes | FR-003 |  | test:platform-quality/fr-003 | | no |
 | Every property of value holds for all generated sequences | success | yes | FR-004 |  | test:platform-quality/fr-004 | | no |
@@ -32,7 +32,7 @@ with `no`, so that a reader knows that it was considered.
 | The backend is released and returned while the ephemeral store is down | success | yes | FR-022 | contracts/container-check.md | test:platform-quality/fr-022 | | no |
 | After a load run with burst and kill, sessions, ledger and balances agree | recovery | yes | SC-001 |  | test:platform-quality/sc-001 | | no |
 | Two simulations with the same seed have equal reports | success | yes | SC-002 |  | test:platform-quality/sc-002 | | no |
-| The nightly simulation stopped without a report | failure | yes | FR-001 |  | test:platform-quality/fr-001-missing | | no |
+| The complete simulation stopped without a report | failure | yes | FR-001 |  | test:platform-quality/fr-001-missing | | no |
 | The Game Server changed after the last full load test | validation | yes | FR-001 |  | test:platform-quality/fr-001-outdated | | no |
 | A rule pays twice when a result is repeated | failure | yes | FR-004 |  | test:platform-quality/fr-004-defect | | no |
 | A player of the load test has 5 beads left and starts a session | boundary | yes | FR-008 |  | test:platform-quality/fr-008-refusal | | no |

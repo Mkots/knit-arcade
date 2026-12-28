@@ -4,15 +4,14 @@
 
 ## Summary
 
-The infrastructure tests took 9.5 of the 10 minutes, because one runner started one server after the other. They are now divided between
-six runners and the end-to-end tests between eight (three until Meteor Rush and Dungeon Run came with whole games), every suite starts at once, and one small job judges all reports. The browser and the operating system of the test server are
-no longer installed in each run.
+Four things keep the time and the minutes of a run low. Suites are divided between runners by their duration or their domain. A draft runs only what Specknit plans for its change. A ready pull request runs everything once for
+each candidate, and main does not repeat it for the same content. What takes hours waits for the owner.
 
 ## Technical Context
 
 **Language/Version**: TypeScript 7 on Node.js 26, workflows of GitHub Actions, Bash for the summaries
 
-**Primary Dependencies**: Turborepo, Vitest, Playwright, Testcontainers, Specknit 0.6. No new one
+**Primary Dependencies**: Turborepo, Vitest, Playwright, Testcontainers, Specknit 0.7. No new one
 
 **Storage**: The cache of GitHub Actions
 
@@ -22,7 +21,7 @@ no longer installed in each run.
 
 **Project Type**: Tooling of the workspace
 
-**Performance Goals**: 3 minutes on a warm run, 5 minutes on a cold one
+**Performance Goals**: 60 percent fewer minutes of runners for a merged change, less than 10 minutes for a draft that changes one game
 
 **Constraints**: No weaker check, no cached result of a test, no write permission, no paid service
 
@@ -30,43 +29,79 @@ no longer installed in each run.
 Accepted: [ADR-0001](../../.specify/memory/adr/0001-use-one-pnpm-and-turborepo-monorepo-with-narrow-source.md),
 [ADR-0010](../../.specify/memory/adr/0010-test-in-four-layers-with-real-dependencies.md),
 [ADR-0012](../../.specify/memory/adr/0012-develop-from-specifications-with-specknit.md).
-Decided with this feature: [ADR-0038](../../.specify/memory/adr/0038-verify-each-pull-request-completely-on-parallel-runners.md)
+Decided with this feature: [ADR-0038](../../.specify/memory/adr/0038-verify-each-pull-request-completely-on-parallel-runners.md),
+[ADR-0040](../../.specify/memory/adr/0040-verify-drafts-by-impact-and-merges-completely.md)
 
-**Scale/Scope**: 13 jobs, 13 files with infrastructure tests that take more than 5 seconds
+**Scale/Scope**: 39 units on 16 runners in a complete run
 
 ## Constitution Check
 
 | Principle | Result |
 |---|---|
 | I. Specification First | Pass |
-| II. Verification Is Evidence | Pass. Every run executes every test. The parts of the divided suite must be complete and of one run, or the gate fails |
-| III. Modular by Capability | Pass. No new package |
+| II. Verification Is Evidence | Pass. Each unit runs as a whole and leaves a fresh report. The gate finds the affected requirements by itself. Main takes over no report |
+| III. Modular by Capability | Pass. `tests/browser` has the shared support of five suites, and none of their tests |
 | VI. Strict and Explicit TypeScript | Pass |
 | IV, V, VII | Not touched |
 
 ## Design
 
+### Modes
+
+| Event | Mode | Base | Name of the verdict |
+|---|---|---|---|
+| Push to a draft | Affected | First parent of the merge that Actions tests | `Affected tests only (draft)` |
+| Push to a ready pull request, or a draft becomes ready | Complete | none | `Specification and gate` |
+| Push to main | Complete, or a reference to the run that has verified the same content | none | `Specification and gate` |
+
 ### Jobs
 
 | Job | What it does | Waits for |
 |---|---|---|
-| Static checks | Types, lint, format, architecture, secrets, definitions, `specknit lint` and `trace`, affected scope | nothing |
-| Tests (unit), (contract), (integration) | One layer each. Contract includes the tooling tests | nothing |
-| Tests (infrastructure 1 to 6 of 6) | A part of the infrastructure tests each | nothing |
-| Build and end-to-end tests (1 to 8 of 8) | Production builds, and a part of the tests in Google Chrome each | nothing |
+| Plan | Decides about the mode, asks Specknit, and divides the units between runners | nothing |
+| Static checks | Types, lint, format, architecture, secrets, definitions, `specknit lint` and `trace`, builds, budgets of scripts | nothing |
+| Tests (…) | The units of one runner, one after the other or, for unit and contract tests, side by side | the plan |
 | Specification and gate | The gate over all reports, the durations, and the result of every job | all of them |
 
-`Specification and gate` fails if any other job did not succeed. It is the only check that a rule for the branch has to require, so
-the number of parts can change without a change of settings.
+The verdict is the only check that a rule for the branch has to require, so the plan can change without a change of settings.
 
-### Division of the infrastructure tests
+### Plan
+
+`tests/tooling/src/plan-run.ts` starts `specknit tests --base <base> --json`, and `plan.ts` reads its field `execution`. Another version, the state `unresolved`, a missing part or a contradiction ends the run.
+
+Specknit only plans for a comparison. For the complete run, the base is the first commit of the history, so every requirement is new, and `readPlan` insists on the scope `full` with all suites.
+
+`run-units.ts` gets the units of its runner as JSON in a variable, and starts each program with its arguments as they are. The workflow never puts a value into a script.
+
+Small suites share a runner, because its preparation takes 35 seconds. Suites with a browser never run side by side, because they use the same ports.
+
+### Verdict
+
+The gate gets a base only in a draft, from the event of GitHub itself. It selects the affected requirements again, and asks for the report of each suite that proves one of them. So it notices a unit that the plan or a job lost. The setting
+`require_fingerprint` makes it refuse a report that does not say which sources it is about.
+
+### The same content on main
+
+After everything has passed, the verdict on a ready pull request leaves an artifact named `full-verification-<tree>-<image>`. The plan on main looks for it in successful runs for the second parent of the merge. The tree is the hash
+of all files, so the workflow, the tests and all versions are the same. A change of the image of the test server always runs everything on main, because only main can store the image for all branches.
+
+A squash or a rebase has no second parent, so main verifies everything.
+
+### Nightly
+
+Every job has a condition of its own with `github.actor` and `github.triggering_actor`, because GitHub does not start a passed job again when somebody repeats another one. Refused runs have a group of their own, so they never displace a
+waiting run of the owner. Campaigns have their own configurations without the reporter of Specknit, so their results can never count as evidence. [What moved](moved-checks.md) lists them.
+
+### Division of the suites
 
 `tests/infrastructure/src/schedule.ts` knows roughly how long each file takes, and gives the longest one to the runner with the least work.
 Within a runner, files run at the same time, each with a server of its own. A file that is not in the list still runs. If a file grows,
 copy its duration from the summary of a run.
 
-The integration tests run on five runners. Their files are many and mostly short, so the division of Vitest by the names of the files is even
+The integration tests run on three runners. Their files are many and mostly short, so the division of Vitest by the names of the files is even
 enough.
+
+The tests in a browser are divided by domain into `tests/e2e` for the platform, `tests/e2e-cms`, and one suite for each game. Each has its own reports and starts only the games that it needs. `tests/browser` has what they share.
 
 ### Preparation of a server
 

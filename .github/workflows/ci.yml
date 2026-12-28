@@ -1,7 +1,9 @@
 name: CI
 
 on:
+  # A draft gets a fast answer for what it changes. Marking it as ready starts the complete verification.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -18,7 +20,34 @@ env:
   DO_NOT_TRACK: 1
 
 jobs:
-  # Nothing waits for another job except the verdict.
+  # Without a plan, nothing is left out: the run fails. It only has tests that run automatically.
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # For the runs of pull requests, after a merge.
+      actions: read
+      contents: read
+    outputs:
+      base: ${{ steps.plan.outputs.base }}
+      proof: ${{ steps.plan.outputs.proof }}
+      groups: ${{ steps.plan.outputs.groups }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The comparison needs the base and everything since then.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # [impl:fast-verification/fr-008#2]
+      - id: plan
+        run: node tests/tooling/src/plan-run.ts
+        env:
+          MODE: ${{ github.event_name == 'push' && 'main' || (github.event.pull_request.draft && 'affected' || 'full') }}
+          GH_TOKEN: ${{ github.token }}
+
+  # These run for every change, and start at once.
   static:
     name: Static checks
     runs-on: ubuntu-latest
@@ -26,24 +55,25 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The scan for secrets and the comparison with the base cover the history.
+          # The scan for secrets covers the history.
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup
+      # The builds in it are for the tests as well.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo/cache
-          key: turbo-types-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-types-${{ runner.os }}-
+          key: turbo-build-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-build-${{ runner.os }}-
       # All at the same time. Each one is reported, and one that fails stops no other one.
       - run: >-
           pnpm exec turbo run --continue
           typecheck lint format:check analyze secrets secrets:history infra:validate spec:lint spec:report
-      # [impl:fast-verification/fr-008#1]
-      - run: .github/scripts/affected.sh
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+      # No plan selects the budgets of the scripts, because they are no test of a requirement.
+      - run: pnpm build
+        if: ${{ !cancelled() }}
+      - run: pnpm quality:scripts
+        if: ${{ !cancelled() }}
       # The verdict needs this and nothing else of the installation.
       - run: .github/scripts/copy-specknit.sh reports/program
         if: ${{ !cancelled() }}
@@ -56,59 +86,22 @@ jobs:
 
   test:
     name: Tests (${{ matrix.name }})
+    needs: plan
+    # A change of a text affects no test, and what a pull request has verified completely needs no second run.
+    if: ${{ needs.plan.outputs.groups != '[]' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # The longest ones come first, in case runners are scarce. The gate fails if one of the parts is missing.
-          - name: infrastructure 1 of 6
-            tasks: test:infrastructure
-            shard: 1/6
-          - name: infrastructure 2 of 6
-            tasks: test:infrastructure
-            shard: 2/6
-          - name: infrastructure 3 of 6
-            tasks: test:infrastructure
-            shard: 3/6
-          - name: infrastructure 4 of 6
-            tasks: test:infrastructure
-            shard: 4/6
-          - name: infrastructure 5 of 6
-            tasks: test:infrastructure
-            shard: 5/6
-          - name: infrastructure 6 of 6
-            tasks: test:infrastructure
-            shard: 6/6
-          - name: integration 1 of 5
-            tasks: test:integration
-            shard: 1/5
-          - name: integration 2 of 5
-            tasks: test:integration
-            shard: 2/5
-          - name: integration 3 of 5
-            tasks: test:integration
-            shard: 3/5
-          - name: integration 4 of 5
-            tasks: test:integration
-            shard: 4/5
-          - name: integration 5 of 5
-            tasks: test:integration
-            shard: 5/5
-          - name: contract
-            tasks: test:contract test:tooling
-          - name: quality
-            tasks: test:quality
-          - name: unit
-            tasks: test:unit
+        include: ${{ fromJSON(needs.plan.outputs.groups) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # The operating system of the servers in the tests, without a state. Its name contains the hash of its sources.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: ${{ startsWith(matrix.name, 'infrastructure') }}
+        if: ${{ matrix.pier }}
         id: pier
         with:
           path: /tmp/pier.tar.zst
@@ -122,7 +115,7 @@ jobs:
       - uses: ./.github/actions/setup
       # Builds are restored if their inputs are the same. Tests never are.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: ${{ startsWith(matrix.name, 'infrastructure') || matrix.name == 'quality' }}
+        if: ${{ matrix.build }}
         with:
           path: .turbo/cache
           key: turbo-build-${{ runner.os }}-${{ github.sha }}
@@ -131,11 +124,15 @@ jobs:
         if: ${{ steps.pier.outputs.cache-hit == 'true' }}
         env:
           LOAD: ${{ steps.load.outputs.pid }}
-      - run: pnpm exec turbo run --continue ${{ matrix.tasks }}
+      # The runner has it already. The tests use no other browser.
+      - run: google-chrome --version | tee -a "$GITHUB_STEP_SUMMARY"
+        if: ${{ matrix.browser }}
+      # Starts each unit of the plan as it is, so that its report counts.
+      - run: node tests/tooling/src/run-units.ts
         env:
-          SHARD: ${{ matrix.shard }}
+          GROUP: ${{ toJSON(matrix) }}
       - run: docker images --format '{{.Repository}}:{{.Tag}}' knit-arcade-pier | xargs docker save | zstd -T0 --stdout > /tmp/pier.tar.zst
-        if: ${{ !cancelled() && startsWith(matrix.name, 'infrastructure') && steps.pier.outputs.cache-hit != 'true' }}
+        if: ${{ !cancelled() && matrix.pier && steps.pier.outputs.cache-hit != 'true' }}
       # Also after failed tests, because the gate needs to see them.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -144,69 +141,19 @@ jobs:
           path: .specknit/results/
           include-hidden-files: true
           if-no-files-found: error
-
-  e2e:
-    name: Build and end-to-end tests (${{ matrix.name }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: 1 of 8
-            shard: 1/8
-          - name: 2 of 8
-            shard: 2/8
-          - name: 3 of 8
-            shard: 3/8
-          - name: 4 of 8
-            shard: 4/8
-          - name: 5 of 8
-            shard: 5/8
-          - name: 6 of 8
-            shard: 6/8
-          - name: 7 of 8
-            shard: 7/8
-          - name: 8 of 8
-            shard: 8/8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      # Builds are restored if their inputs are the same. Tests never are.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .turbo/cache
-          key: turbo-build-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-build-${{ runner.os }}-
-      - run: pnpm build
-      # The runner has it already. The tests use no other browser.
-      - run: google-chrome --version | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: pnpm test:e2e
-        env:
-          SHARD: ${{ matrix.shard }}
-      # Each part has the same build, so one of them is enough.
-      - run: pnpm quality:scripts
-        if: ${{ !cancelled() && startsWith(matrix.shard, '1/') }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
-        with:
-          name: results-e2e ${{ matrix.name }}
-          path: .specknit/results/
-          include-hidden-files: true
-          if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
+        if: ${{ failure() && matrix.browser }}
         with:
           name: playwright-report ${{ matrix.name }}
           path: |
-            tests/e2e/playwright-report/
-            tests/e2e/test-results/
+            tests/e2e*/playwright-report/
+            tests/e2e*/test-results/
 
   specification:
-    name: Specification and gate
-    needs: [static, test, e2e]
+    # Only a complete verification has the name that a merge needs. GitHub does not merge a draft.
+    # [impl:fast-verification/fr-011#1]
+    name: ${{ github.event.pull_request.draft && 'Affected tests only (draft)' || 'Specification and gate' }}
+    needs: [plan, static, test]
     # Judges the results also after failed tests. A missing report is a failure, see specknit.toml.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -218,7 +165,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The gate finds out by itself what a draft affects.
+          fetch-depth: 0
           persist-credentials: false
+      # No report exists if nothing had to run. The gate knows which ones it needs.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: results-*
@@ -234,7 +184,16 @@ jobs:
           mv reports/program "$RUNNER_TEMP/program"
           chmod +x "$RUNNER_TEMP/program/specknit"
           echo "$RUNNER_TEMP/program" >> "$GITHUB_PATH"
-      - run: node tests/tooling/src/specification.ts gate --profile ci --html-report reports/gate.html
+      # Everything counts without a base, and only a draft has one.
+      - run: node tests/tooling/src/specification.ts gate --profile ci ${BASE:+--base "$BASE"} --html-report reports/gate.html
+        if: ${{ needs.plan.outputs.proof == '' }}
+        env:
+          BASE: ${{ github.event.pull_request.draft && needs.plan.outputs.base || '' }}
+      # The complete verification of this content was in the pull request. Its reports are not taken over.
+      - run: echo "This content was verified completely in $PROOF" | tee -a "$GITHUB_STEP_SUMMARY"
+        if: ${{ needs.plan.outputs.proof != '' }}
+        env:
+          PROOF: ${{ needs.plan.outputs.proof }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -248,4 +207,20 @@ jobs:
       # [impl:fast-verification/fr-002#1]
       # So this job alone tells whether a pull request is ready.
       - run: exit 1
-        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        if: >-
+          ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+          || needs.plan.result != 'success' || needs.static.result != 'success'
+          || (needs.test.result != 'success' && needs.plan.outputs.groups != '[]') }}
+      # After everything has passed, a merge of the same content does not have to repeat it.
+      - id: tested
+        run: |
+          echo "name=full-verification-$(git rev-parse 'HEAD^{tree}')-$ImageOS" >> "$GITHUB_OUTPUT"
+          git show --no-patch --format='%H%n%P' HEAD > "$RUNNER_TEMP/tested.txt"
+        if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ steps.tested.outputs.name != '' }}
+        with:
+          name: ${{ steps.tested.outputs.name }}
+          path: ${{ runner.temp }}/tested.txt
+          retention-days: 2
+          if-no-files-found: error

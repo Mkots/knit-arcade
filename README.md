@@ -83,7 +83,7 @@ decisions](.specify/memory/stack.md).
 | `pnpm format` | Formats everything |
 
 Integration, infrastructure and end-to-end tests start their own services in Docker. The infrastructure tests need privileged containers. The end-to-end tests need a browser once:
-`pnpm --filter @knit-arcade/e2e-tests browsers`.
+`pnpm --filter @knit-arcade/browser browsers`.
 
 ## From requirement to evidence
 
@@ -99,7 +99,7 @@ pnpm exec specknit query --help
 A specification can be [designed before it is built](CONTRIBUTING.md#take-a-designed-feature-into-implementation). Both commands leave out what it marks
 as not implemented, and the HTML reports of Specknit still list it.
 
-CI does the same for each pull request and keeps the HTML reports as the artifact `specknit-reports`. A missing or outdated report fails
+CI does the same for each pull request, for a draft only with what it affects, and keeps the HTML reports as the artifact `specknit-reports`. A missing or outdated report fails
 the gate. A passing gate says that the linked tests passed. It does not say that they are good tests, which is why people review them.
 
 ## Contribute

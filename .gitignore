@@ -162,6 +162,6 @@ vite.config.ts.timestamp-*
 .gortex/
 .claude/settings.local.json
 test-results/
-tests/e2e/.registry/
+tests/browser/.registry/
 playwright-report/
 reports/

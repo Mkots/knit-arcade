@@ -8,6 +8,8 @@
 
 **Supersedes** None
 
+**Superseded by** [ADR-0040](0040-verify-drafts-by-impact-and-merges-completely.md), for which suites run and when
+
 ## Context
 
 The full verification of a pull request took more than 10 minutes, of which the infrastructure tests on one runner took 9.5. The owner wants at

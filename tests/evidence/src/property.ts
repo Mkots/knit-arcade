@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { run } from "@knit-arcade/operations";
+import { run } from "@knit-arcade/operations/run";
 
 import { startResult } from "./result.ts";
 
@@ -64,15 +64,19 @@ function readPart(text: string | undefined) {
 
 /** One package after the other, so that the usual limits of time count for the tests that have no more cases than usual. */
 async function runSuite(suite: string): Promise<number> {
-  const child = spawn("pnpm", ["exec", "turbo", "run", suite, "--continue", "--concurrency=1"], {
+  const shard = part !== undefined && suite === "test:integration";
+  const options = [
+    "--continue",
+    "--concurrency=1",
+    ...(shard ? ["--", `--shard=${part.number}/${part.of}`] : []),
+  ];
+  const child = spawn("pnpm", ["exec", "turbo", "run", suite, ...options], {
     cwd: root,
     stdio: "inherit",
     env: {
       ...process.env,
       PROPERTY_CASES: String(cases),
       PROPERTY_SEED: String(seed),
-      ...(part !== undefined &&
-        suite === "test:integration" && { SHARD: `${part.number}/${part.of}` }),
     },
   });
   const [code] = await once(child, "exit");

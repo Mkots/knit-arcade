@@ -15,7 +15,7 @@
 - [X] T004 [US1] Divide the files by duration in tests/infrastructure/src/schedule.ts, and test it in schedule.test.ts (`req:fast-verification/fr-001#1`) (tag)
 - [X] T005 [US1] Start all jobs at once in .github/workflows/ci.yml, and replace only runs of the same pull request (`req:fast-verification/fr-003#1`, `req:fast-verification/fr-007#1`) (tag)
 - [X] T006 [P] [US1] Keep the image of the server in tests/infrastructure/src/pier/image.ts, and pull its images first in server.ts
-- [X] T007 [P] [US1] Use the installed Google Chrome in tests/e2e/src/browser.ts (`req:fast-verification/fr-004#1`) (tag)
+- [X] T007 [P] [US1] Use the installed Google Chrome in tests/browser/src/browser.ts (`req:fast-verification/fr-004#1`) (tag)
 - [X] T008 [P] [US1] Show the affected scope in .github/scripts/affected.sh (`req:fast-verification/fr-008#1`) (tag)
 
 ## Phase 3: User Story 2 - Trust a fast verdict (P1)

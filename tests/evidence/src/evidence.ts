@@ -1,7 +1,11 @@
-import { readChecks, type Run } from "@knit-arcade/operations";
+import { readChecks } from "@knit-arcade/operations/github";
+import type { Run } from "@knit-arcade/operations/run";
 
 import { type HeavyLayer, LAYERS } from "./layers.ts";
 import { readResult } from "./result.ts";
+
+/** What makes CI take its tests from the list of reports. */
+const PLAN = "tests/tooling/src/plan-run.ts";
 
 interface Judgement {
   readonly state: "passed" | "failed" | "missing" | "outdated";
@@ -14,26 +18,35 @@ interface Context {
   readonly run: Run;
 }
 
-/** Says for each layer that a release needs whether it has a passed result that counts for the commit. */
-// [impl:platform-quality/fr-001#1]
+/** Says for each layer whether it has a passed result that counts for the commit, and whether a release needs it. */
+// [impl:platform-quality/fr-001#2]
 export async function judgeLayers(
   commit: string,
   { directory, run }: Context,
-): Promise<(Judgement & { readonly title: string })[]> {
-  const [checks, workflow] = await Promise.all([
+): Promise<(Judgement & { readonly title: string; readonly isNeeded: boolean })[]> {
+  const [checks, commands] = await Promise.all([
     readChecks(commit, run),
-    run("git", ["show", `${commit}:.github/workflows/ci.yml`]),
+    readCommands(commit, run),
   ]);
-  const commands = workflow.replaceAll(/^\s*#.*$/gm, "");
   return Promise.all(
     LAYERS.map(async (layer) => {
       const { state, reason } =
         "command" in layer
           ? judgeChecks(checks, layer.command, commands)
           : await judgeResult(commit, layer, { directory, run });
-      return { title: layer.title, state, reason };
+      return { title: layer.title, state, reason, isNeeded: "command" in layer };
     }),
   );
+}
+
+/** What the workflow CI of this commit runs: its own commands, and those that its plan takes from the list of reports. */
+async function readCommands(commit: string, run: Run): Promise<string> {
+  const show = async (path: string): Promise<string> =>
+    (await run("git", ["show", `${commit}:${path}`])).replaceAll(/^\s*#.*$/gm, "");
+  const workflow = await show(".github/workflows/ci.yml");
+  if (!workflow.includes(PLAN)) return workflow;
+  const tasks = (await show("specknit.toml")).match(/^task = ".+"$/gm) ?? [];
+  return [workflow, ...tasks].join("\n");
 }
 
 /** A workflow that passed says nothing about a layer that it does not run. */

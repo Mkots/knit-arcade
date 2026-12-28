@@ -7,8 +7,8 @@ where each one stands. The tests of an accepted case are in `scenarios.md`, on a
 
 | Case | Requirement | Decision | Expected | Source | Reason | Decided by | Checked against |
 |------|-------------|----------|----------|--------|--------|------------|-----------------|
-| The nightly simulation stopped without a report | FR-001 | accepted | The command shows the layer as failed with the reason that no result exists, and ends with an error | spec.md#edge-cases | | | 1-329c894f |
-| The Game Server changed after the last full load test | FR-001 | accepted | The command shows the load layer as outdated, names a changed file, and ends with an error | spec.md#edge-cases | | | 1-329c894f |
+| The complete simulation stopped without a report | FR-001 | accepted | The command shows the layer as failed with the reason that no result exists, and that no release needs it | spec.md#edge-cases | | | 2-d96378b2 |
+| The Game Server changed after the last full load test | FR-001 | accepted | The command shows the load layer as outdated, and names a changed file | spec.md#edge-cases | | | 2-d96378b2 |
 | A rule pays twice when a result is repeated | FR-004 | accepted | The property fails and prints the seed and a sequence that only has the steps that are needed for the defect | spec.md#edge-cases | | | 1-9afdf8ba |
 | A player of the load test has 5 beads left and starts a session | FR-008 | accepted | The refusal is counted as expected and not as an error, and the player takes the refill and goes on | spec.md#edge-cases | | | 1-82beae58 |
 | The Game Server is killed 2 seconds after 10 stakes were charged | FR-010 | accepted | All 10 sessions are refunded within 150 seconds, and the 10 balances are as before the charge | spec.md#edge-cases | | | 1-8973deae |
