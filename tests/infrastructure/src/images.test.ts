@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { run } from "@knit-arcade/operations";
+import { findForbidden, run } from "@knit-arcade/operations";
 import { describe, expect, it } from "vitest";
 
 const repository = new URL("../../../", import.meta.url);
@@ -58,6 +58,23 @@ describe("The images of the applications", () => {
         );
       }
       expect(await read(`infrastructure/stacks/${name}.yaml`)).toMatch(/^ {4}read_only: true$/m);
+    },
+  );
+
+  // The image itself is only built for a release, which is too late to find this.
+  it.each(["api", "game-server", "cms", "web"])(
+    "give %s only packages that it needs in production",
+    async (name) => {
+      const directory = await mkdtemp(join(tmpdir(), "knit-packages-"));
+      try {
+        const words = ["deploy", "--prod", "--legacy", directory];
+        await run("pnpm", [`--filter=@knit-arcade/${name}`, ...words]);
+        const files = await readdir(join(directory, "node_modules"), { recursive: true });
+        expect(files.length).toBeGreaterThan(0);
+        expect(findForbidden(files.map((file) => `/app/node_modules/${file}`))).toEqual([]);
+      } finally {
+        await rm(directory, { recursive: true });
+      }
     },
   );
 
