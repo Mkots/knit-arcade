@@ -23,7 +23,12 @@ const tokenPermissionsSchema = z.array(z.enum(TOKEN_PERMISSIONS));
 
 /** The body of `POST /api/access-tokens/issue`. */
 export const tokenRequestSchema = z.strictObject({
-  name: z.string().trim().min(1).max(80),
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^\P{C}+$/u),
   days: z.int().min(1).max(TOKEN_DAYS.max).default(TOKEN_DAYS.default),
   permissions: tokenPermissionsSchema.min(1).transform((chosen) => [...new Set(chosen)]),
 });

@@ -162,10 +162,9 @@ function readBody(text: string): unknown {
 
 const isSuccess = (status: number) => status >= 200 && status < 300;
 
-/** The proxy in front of the CMS answered, and only 503 means that it did not pass the request on. */
-function isLost({ status, body }: Received): boolean {
-  if (status === 502 || status === 504) return true;
-  return status >= 500 && status !== 503 && !cmsErrorSchema.safeParse(body).success;
+/** Only 503 means that nothing happened. The CMS can fail after it saved or sent something, and so can the proxy in front of it. */
+function isLost({ status }: Received): boolean {
+  return status >= 500 && status !== 503;
 }
 
 /** Looks through the causes, because `fetch` hides the reason there. */
@@ -178,7 +177,7 @@ function isNeverSent(error: unknown): boolean {
   return isNeverSent(error.cause);
 }
 
-/** The CMS answers 403 to everybody whom it does not know, and only says at one address that a token is not valid. */
+/** The CMS answers 403 to everybody whom it does not know, and only says at one address that a token is not valid or cannot be checked. */
 async function explainRefusal(access: Access, received: Received): Promise<CliError> {
   if (received.status !== 403) return readRefusal(access.origin, received);
   const token = await exchange(
@@ -187,7 +186,10 @@ async function explainRefusal(access: Access, received: Received): Promise<CliEr
     { method: "GET" },
     REQUEST_SECONDS,
   ).catch(() => undefined);
-  return readRefusal(access.origin, token?.status === 401 ? token : received);
+  return readRefusal(
+    access.origin,
+    token?.status === 401 || token?.status === 503 ? token : received,
+  );
 }
 
 function readRefusal(origin: string, { status, body }: Received): CliError {

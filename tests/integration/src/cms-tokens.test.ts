@@ -306,10 +306,18 @@ describe("the end of a token", () => {
     pass(DAY);
     await environment.deliverDue();
 
-    const { scheduled } = revokedTokenSchema.parse((await revoke(mara, issued.id)).body);
-    expect(scheduled).toBe(1);
+    const countDue = async () =>
+      revokedTokenSchema.parse((await revoke(mara, issued.id)).body).scheduled;
+    expect(await countDue()).toBe(1);
     pass(DAY);
+    // One that is due and has no answer yet is sent again later.
+    environment.line.set("silent");
     await environment.deliverDue();
+    expect(await countDue()).toBe(1);
+    environment.line.set("open");
+    pass(60 * MINUTE);
+    await environment.deliverDue();
+    expect(await countDue()).toBe(0);
     expect((await readPublications(mara, id)).map(({ state }) => state)).toEqual([
       "accepted",
       "accepted",
@@ -369,7 +377,9 @@ describe("the reach of a token", () => {
     const reached: string[] = [];
     for (const { name, method, path } of endpoints) {
       const request = { method, ...(method === "GET" ? {} : { body: { name: "Changed" } }) };
-      const address = `${path.replace(/\/$/, "")}?where[id][exists]=true`;
+      // A description only exists for the name of a kind.
+      const existing = name.endsWith("/:name") ? "/document-kinds/things" : path;
+      const address = `${existing.replace(/\/$/, "")}?where[id][exists]=true`;
       const guest = await environment.send(address, request);
       const answer = await program.write(method, address, request.body);
       // To an address out of reach, the token makes no difference at all.
@@ -548,7 +558,8 @@ describe("a token in the audit", () => {
     const log = vi.spyOn(payload.logger, "error");
     await payload.db.pool.query("alter table cms.access_tokens rename column hash to moved");
     try {
-      expect(await readCurrent(createProgram({ token }))).toBe(401);
+      // Whoever has a valid token must not throw it away.
+      expect(await readCurrent(createProgram({ token }))).toBe(503);
       const failed = await askForToken(mara, { name: "Agent", permissions: ["content.edit"] });
       expect(failed.status).toBe(500);
       const lines = inspect(log.mock.calls, { depth: 10 });
@@ -581,6 +592,7 @@ describe("the key of an upload", () => {
 
     const count = await countPictures();
     expect((await send(uploadKey)).status).toBe(409);
+    expect((await send(uploadKey.toUpperCase())).status).toBe(409);
     expect((await send("not a key")).status).toBe(400);
     const key = randomUUID();
     const together = await Promise.all([send(key), send(key)]);

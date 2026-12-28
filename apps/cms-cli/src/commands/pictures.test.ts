@@ -101,6 +101,7 @@ describe("one picture", () => {
       brokenConnection(),
       new DOMException("Too late", "TimeoutError"),
       [504, "<html>"],
+      [500, refusal("Something went wrong.")],
     ] as const) {
       const desk = await createDesk({
         [UPLOAD]: lost,

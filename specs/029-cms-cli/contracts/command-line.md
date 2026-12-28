@@ -74,4 +74,6 @@ One value on the standard output, and a line break. A failure is `{ "error": { "
 If only some pictures of a manifest failed, the exit code is that of the first failure. After a missing right or while the CMS cannot be reached, the pictures that are left are not tried, and each
 has an error that says so.
 
+After a change that the CMS answers with 500, 502 or 504, the result is unknown, because it can fail after it saved or sent something.
+
 A schedule of an incomplete document is refused like a publication, with the exit code 6. The CMS answers it with success, so the tool reads the state of the last publication.

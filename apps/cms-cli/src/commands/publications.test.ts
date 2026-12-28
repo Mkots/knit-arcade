@@ -47,6 +47,7 @@ describe("publications", () => {
       [`POST /banners/${DOCUMENT}/withdraw`]: [200, withdrawn],
       [`POST /banners/${DOCUMENT}/schedule`]: [200, schedule],
       [`POST /banners/${DOCUMENT}/cancel`]: [200, { state: "cancelled" }],
+      [`GET /banners/${DOCUMENT}/draft`]: [200, DRAFT],
       [HISTORY]: [200, createPage([withdrawn, createPublication()])],
     });
 
@@ -172,8 +173,9 @@ describe("publications", () => {
     const status = ["doc", "status", "banners", DOCUMENT];
     const known = await createDesk({ [HISTORY]: [200, createPage([])], [draft]: [200, DRAFT] });
     expect(await known.ask(...status)).toEqual({ exitCode: 0, value: { publications: [] } });
+    // The list also has the publications of another kind.
     const unknown = await createDesk({
-      [HISTORY]: [200, createPage([])],
+      [HISTORY]: [200, createPage([createPublication()])],
       [draft]: [404, refusal("Not found")],
     });
     expect(await unknown.ask(...status)).toMatchObject({ exitCode: 4 });

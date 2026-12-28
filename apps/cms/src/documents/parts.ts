@@ -101,6 +101,8 @@ export function localizedText({
 export const integer = (description: Description): DocumentPart =>
   createPart((name) => ({ name, type: "number", ...describe(description) }), z.number());
 
+const isPossibleYear = (year: number) => year >= 1000 && year <= 9999;
+
 /** A point in time, which the form shows in the time zone of the person. */
 export const moment = ({ label, description }: Description): DocumentPart =>
   createPart(
@@ -113,7 +115,13 @@ export const moment = ({ label, description }: Description): DocumentPart =>
         ...(description === undefined ? {} : { description }),
       },
     }),
-    z.iso.datetime({ offset: true }),
+    // The database and the form know no other years.
+    z.iso
+      .datetime({ offset: true, abort: true })
+      .refine(
+        (value) => isPossibleYear(new Date(value).getUTCFullYear()),
+        "This year is not possible",
+      ),
   );
 
 export const integers = (description: Description): DocumentPart =>

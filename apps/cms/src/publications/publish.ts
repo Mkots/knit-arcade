@@ -89,7 +89,7 @@ export async function readRequest<Body>(
 ): Promise<{ readonly id: string; readonly body: Body; readonly actor: Actor }> {
   const actor = actorOf(req);
   const id = z.uuid().safeParse(req.routeParams?.["id"]);
-  const body = schema.safeParse(await req.json?.());
+  const body = schema.safeParse(await req.json?.().catch(() => undefined));
   if (!id.success || !body.success) throw new APIError("Wrong request", 400, null, true);
   if (!actor.permissions.includes(DEFINITION_KINDS[kind.kind].publish)) {
     const target = { actor, id: id.data, at: clock() };

@@ -32,8 +32,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T015 Write docs/cms-cli.md, and update README.md, docs/architecture/overview.md and docs/infrastructure
-- [ ] T016 Write scenarios.md and edges.md, and let somebody else review code and tests
+- [X] T015 Write docs/cms-cli.md, and update README.md, docs/architecture/overview.md and docs/infrastructure
+- [X] T016 Write scenarios.md and edges.md, and let somebody else review code and tests
 
 ## Dependencies
 

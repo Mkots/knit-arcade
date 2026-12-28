@@ -1,5 +1,5 @@
 import { sql } from "@payloadcms/db-postgres";
-import type { AuthStrategy, Payload } from "payload";
+import type { AuthStrategy, Payload, PayloadRequest } from "payload";
 import { z } from "zod";
 
 import { accessTokenSchema, readActor } from "../administrators/permissions.ts";
@@ -10,6 +10,11 @@ import { hashValue, readValue } from "./value.ts";
 const storedSchema = accessTokenSchema.extend({ administrator: z.uuid() });
 
 const NOTED_EVERY_MINUTES = 5;
+const NOT_CHECKED = "accessTokenNotChecked";
+
+/** Whether the store of the tokens failed. The request has nobody then, although its token may be valid. */
+export const wasNotChecked = ({ context }: Pick<PayloadRequest, "context">): boolean =>
+  context[NOT_CHECKED] === true;
 
 interface StrategyOptions {
   readonly clock: () => Date;
@@ -31,6 +36,7 @@ export function createTokenStrategy({ clock, kinds }: StrategyOptions): AuthStra
         // The error of a query contains the hash.
         const cause = error instanceof Error ? error.name : "unknown error";
         payload.logger.error({ cause }, "access token could not be checked");
+        if (req !== undefined) req.context[NOT_CHECKED] = true;
         return { user: null };
       }
     },

@@ -40,10 +40,10 @@ export function readAddress({ variables }: Pick<Settings, "variables">): string 
   return url.origin;
 }
 
-/** An unencrypted request to the own computer would leave it with the proxy of the environment. */
+/** Reads the variables like Node.js, where an empty `no_proxy` hides `NO_PROXY`. An unencrypted request to the own computer would leave it with the proxy of the environment. */
 function goesThroughProxy(variables: Settings["variables"], hostname: string): boolean {
   if (!(variables["http_proxy"] || variables["HTTP_PROXY"])) return false;
-  const direct = (variables["no_proxy"] || variables["NO_PROXY"] || "").split(/[\s,]+/);
+  const direct = (variables["no_proxy"] ?? variables["NO_PROXY"] ?? "").split(/[\s,]+/);
   return !["*", hostname, hostname.replace(/^\[|\]$/g, "")].some((name) => direct.includes(name));
 }
 
@@ -88,6 +88,8 @@ async function readHosts(settings: Settings): Promise<Hosts> {
   const path = join(findDirectory(settings), "hosts.json");
   let content: string;
   try {
+    // A restored copy can be readable for others.
+    await chmod(path, 0o600);
     content = await readFile(path, "utf8");
   } catch (error) {
     if (z.object({ code: z.literal("ENOENT") }).safeParse(error).success) return {};

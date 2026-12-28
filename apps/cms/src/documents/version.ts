@@ -58,16 +58,33 @@ interface LatestSave {
   readonly namedByPlatform: number;
 }
 
+interface Named {
+  readonly kind: DefinitionKindName;
+  readonly slug: string;
+}
+
+const tableOf = ({ slug }: Pick<Named, "slug">) => sql.raw(`"cms"."${slug.replaceAll("-", "_")}"`);
+
 /** Waits for every other change of this document, and keeps them out until the transaction ends. */
 export async function lockDocument(
   req: PayloadRequest,
-  { kind, slug }: { readonly kind: DefinitionKindName; readonly slug: string },
+  kind: Named,
   id: string,
 ): Promise<LatestSave> {
-  const table = sql.raw(`"cms"."${slug.replaceAll("-", "_")}"`);
+  const table = tableOf(kind);
   const locked = await executeIn(req, sql`select id from ${table} where id = ${id} for update`);
   if (locked.length === 0) throw new APIError("This document does not exist", 404, null, true);
   // A statement of its own, because the first one sees the names and publications from before it waited.
+  return readLatest(req, kind, id);
+}
+
+/** Who saved the latest version of a document that exists. */
+export async function readLatest(
+  req: PayloadRequest,
+  { kind, slug }: Named,
+  id: string,
+): Promise<LatestSave> {
+  const table = tableOf({ slug });
   const rows = await executeIn(
     req,
     sql`

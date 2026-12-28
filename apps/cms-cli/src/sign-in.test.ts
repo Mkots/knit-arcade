@@ -104,7 +104,10 @@ describe("sign-in", () => {
       KNIT_CMS_TOKEN: TOKEN,
       HTTP_PROXY: "http://proxy.example",
     };
-    expect((await desk.run(["auth", "status"], { variables: proxied })).exitCode).toBe(2);
+    // Node.js does not look at the second list if the first one exists.
+    const hidden = { ...proxied, no_proxy: "", NO_PROXY: "localhost" };
+    for (const variables of [proxied, hidden])
+      expect((await desk.run(["auth", "status"], { variables })).exitCode).toBe(2);
     expect(desk.requests).toHaveLength(sent);
 
     for (const own of ["http://localhost:3000", "http://127.0.0.1:3000", "http://[::1]:3000"]) {
@@ -124,6 +127,29 @@ describe("sign-in", () => {
     });
     expect(desk.requests).toHaveLength(1);
     expect(desk.requests[0]?.init.redirect).toBe("manual");
+  });
+
+  it("keeps settings to the user that were restored from a copy", async () => {
+    const desk = await createDesk(accepts, signedOut);
+    await desk.run(["auth", "login"], typed(TOKEN));
+    const settings = join(desk.directory, ".config", "knit-cms", "hosts.json");
+    await chmod(settings, 0o644);
+    expect((await desk.run(["auth", "status"])).exitCode).toBe(0);
+    expect((await stat(settings)).mode & 0o777).toBe(0o600);
+  });
+
+  it("tells a token that is not valid from a missing right and from a CMS that cannot check it", async () => {
+    for (const [status, exitCode, code] of [
+      [401, 3, "unauthorized"],
+      [503, 7, "unavailable"],
+      [200, 3, "forbidden"],
+    ] as const) {
+      const desk = await createDesk({
+        "GET /document-kinds": [403, refusal("No")],
+        "GET /access-tokens/current": [status, refusal("No")],
+      });
+      expect(await desk.ask("kinds")).toMatchObject({ exitCode, value: { error: { code } } });
+    }
   });
 
   // [test:cms-cli/fr-008-secret#1]

@@ -16,6 +16,7 @@ import { writeAuditEntry } from "../audit/collection.ts";
 import { executeIn } from "../database.ts";
 import type { Actor } from "../platform/proof.ts";
 import { inTransaction } from "../transaction.ts";
+import { wasNotChecked } from "./strategy.ts";
 import { createValue, hashValue } from "./value.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -70,6 +71,7 @@ export function createTokenEndpoints(clock: () => Date): Endpoint[] {
       method: "get",
       handler: (req) => {
         const token = accessTokenOf(req.user);
+        if (wasNotChecked(req)) throw new APIError("Tokens cannot be checked now", 503, null, true);
         if (token === undefined) throw new APIError("This token is not valid", 401, null, true);
         const { id, name, expiresAt } = token;
         const { permissions, ...administrator } = actorOf(req);
@@ -188,7 +190,8 @@ async function revoke(
   const rows = await executeIn(
     req,
     sql`
-      select count(*) from cms.publications where access_token_id = ${id} and state = 'scheduled'`,
+      select count(*) from cms.publications where access_token_id = ${id} and is_scheduled
+        and state in ('scheduled', 'sending')`,
   );
   return {
     id,

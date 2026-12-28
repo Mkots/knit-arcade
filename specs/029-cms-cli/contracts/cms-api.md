@@ -16,7 +16,7 @@ What `knit-cms` uses. The requirements are in the [specification](../spec.md). A
 | `POST /access-tokens/issue` with `{ name, days?, permissions }` | Signed in, never with a token | 201 `{ id, name, permissions, expiresAt, token }`. The only answer with the value |
 | `GET /access-tokens` | Signed in, never with a token | A page of Payload. Own tokens, and with `administrators.manage` all |
 | `POST /access-tokens/:id/revoke` | The same people | 200 `{ id, revokedAt, scheduled }`. `scheduled` counts publications that stay. Repeating it changes nothing |
-| `GET /access-tokens/current` | With a token | 200 `{ id, name, administrator: { id, name }, permissions, expiresAt }`. `permissions` are the effective ones. 401 without a valid token |
+| `GET /access-tokens/current` | With a token | 200 `{ id, name, administrator: { id, name }, permissions, expiresAt }`. `permissions` are the effective ones. 401 without a valid token, and 503 if it cannot be checked now |
 
 A request with a token only reaches the requests of this page, except `issue`, `revoke` and the list of tokens, and only with the paths as they are written here. Everywhere else it
 counts as not signed in, also with a filter or an order that looks into another collection, such as `where[administrator.email]`.

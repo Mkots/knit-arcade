@@ -102,6 +102,8 @@ async function readValues(
 ): Promise<Record<string, JsonValue>> {
   const { error } = kind.draft.safeParse(document);
   if (error !== undefined) throw refuseDocument(error.issues.flatMap(describeIssue));
+  const unusable = findUnusableTexts(document);
+  if (unusable.length > 0) throw refuseDocument(unusable);
   const missing = await findMissingPictures(req, document);
   if (missing.length > 0) throw refuseDocument(missing);
   return kind.fromDocument(document);
@@ -125,6 +127,24 @@ function describeIssue(issue: z.core.$ZodIssue): Reason[] {
       message: "This field does not exist",
     }));
   return [{ field: issue.path.join("."), code: "invalid_value", message: issue.message }];
+}
+
+/** PostgreSQL cannot store the character NUL, and would replace half of a surrogate pair without a word. */
+function findUnusableTexts(value: JsonValue, path: readonly string[] = []): Reason[] {
+  if (typeof value === "string")
+    return value.isWellFormed() && !value.includes("\0")
+      ? []
+      : [
+          {
+            field: path.join("."),
+            code: "invalid_value",
+            message: "This text has a character that cannot be stored",
+          },
+        ];
+  if (typeof value !== "object" || value === null) return [];
+  return Object.entries(value).flatMap(([name, inner]) =>
+    findUnusableTexts(inner, [...path, name]),
+  );
 }
 
 /** The database would only notice a wrong identifier outside of a text, and without a word about its place. */

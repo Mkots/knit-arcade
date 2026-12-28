@@ -39,6 +39,8 @@ function publicUrl(picture: unknown, mediaUrl: string): string | null {
   return data === undefined ? null : `${mediaUrl}/${storedPath(data)}`;
 }
 
+const descriptionSchema = z.object({ alt: z.unknown(), decorative: z.unknown() }).partial();
+
 const editsContent = requires("content.edit");
 
 interface PicturesOptions {
@@ -72,7 +74,7 @@ export function createPictures({ clock, mediaUrl }: PicturesOptions): Collection
       delete: editsContent,
     },
     hooks: {
-      beforeOperation: [checkUpload],
+      beforeOperation: [checkUpload, keepFacts],
       beforeChange: [refuseUsedKey],
       afterChange: [auditUpload(clock)],
       beforeDelete: [refuseUsedPicture(clock)],
@@ -98,7 +100,7 @@ export function createPictures({ clock, mediaUrl }: PicturesOptions): Collection
         unique: true,
         access: { update: noForm },
         admin: { hidden: true },
-        hooks: { beforeDuplicate: [() => null] },
+        hooks: { beforeDuplicate: [() => null], beforeValidate: [toLowerCase] },
         validate: checkKey,
       },
       {
@@ -129,6 +131,14 @@ const checkUpload: CollectionBeforeOperationHook = ({ operation, req }) => {
   file.name = `${randomBytes(16).toString("hex")}.${facts.ending}`;
   file.mimetype = facts.type;
 };
+
+/** The database compares the letters, so one key would have several spellings. */
+const toLowerCase = ({ value }: { readonly value?: unknown }): unknown =>
+  typeof value === "string" ? value.toLowerCase() : value;
+
+/** The size and the place of a file come from the file, and published documents repeat them. A request only changes the description. */
+const keepFacts: CollectionBeforeOperationHook = ({ args, operation }) =>
+  operation === "update" ? { ...args, data: descriptionSchema.parse(args.data) } : args;
 
 function checkKey(value: unknown): true | string {
   if (value === undefined || value === null) return true;

@@ -146,12 +146,12 @@ export function addPublicationCommands(doc: Command, context: Context, time: Tim
 }
 
 async function readHistory(client: Client, kind: string, id: string): Promise<Publication[]> {
+  // The list knows neither whether the document exists nor whether it is of this kind.
+  await client.read(`/${kind}/${id}/draft`, z.unknown());
   const { docs } = await client.read(
     `/publications?where[documentId][equals]=${id}&sort=-createdAt&depth=0&limit=${MOST_SHOWN}`,
     pageSchema(publicationSchema),
   );
-  // An empty list would look like a document that was never published, although there is none.
-  if (docs.length === 0) await client.read(`/${kind}/${id}/draft`, z.unknown());
   return docs;
 }
 
