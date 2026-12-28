@@ -81,13 +81,7 @@ function createColumns(
   return [
     { title: "Name", show: ({ name }) => name },
     ...(showsOwners ? [OWNER] : []),
-    { title: "Permissions", show: ({ permissions }) => permissions.join(", ") },
-    { title: "Created", show: ({ createdAt }) => showTime(createdAt) },
-    { title: "Expires", show: ({ expiresAt }) => showTime(expiresAt) },
-    {
-      title: "Last use",
-      show: ({ lastUsedAt }) => (typeof lastUsedAt === "string" ? showTime(lastUsedAt) : "Never"),
-    },
+    // Before the wide columns, so that nobody has to scroll to the button.
     { title: "State", show: (token) => describeState(token, now) },
     {
       title: "Action",
@@ -101,6 +95,13 @@ function createColumns(
             Revoke
           </Button>
         ),
+    },
+    { title: "Permissions", show: ({ permissions }) => permissions.join(", ") },
+    { title: "Created", show: ({ createdAt }) => showTime(createdAt) },
+    { title: "Expires", show: ({ expiresAt }) => showTime(expiresAt) },
+    {
+      title: "Last use",
+      show: ({ lastUsedAt }) => (typeof lastUsedAt === "string" ? showTime(lastUsedAt) : "Never"),
     },
   ];
 }

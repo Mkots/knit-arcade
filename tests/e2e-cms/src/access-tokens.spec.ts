@@ -16,7 +16,7 @@ test("An administrator creates a token, sees it once, and revokes it", async ({ 
   const form = page.getByRole("form", { name: "Create a token" });
   await expect(form.getByLabel("Lifetime in days")).toHaveValue("30");
   await expect(form.getByRole("checkbox")).toHaveCount(8);
-  await form.getByLabel("Name").fill(name);
+  await form.getByRole("textbox", { name: "Name" }).fill(name);
   await form.getByRole("button", { name: "Create" }).click();
   await expect(form.getByRole("alert")).toHaveText("Choose at least one permission.");
   await form.getByRole("checkbox", { name: "content.edit" }).check();
