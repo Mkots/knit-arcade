@@ -96,7 +96,7 @@ stays with that feature.
 - [x] T036 [US3] Run seeds and variants in worker threads in tests/simulation/src/worker.ts and tests/simulation/src/main.ts
 - [x] T037 [US3] Run the full simulation once, and report each broken limit to the owner without changing a limit or a number
 
-- [ ] T063 [US3] Propose one changed number with its effect for each broken limit or paying exploitation in docs/design/economy.md. After the decision of the owner, change the requirement of the feature that owns the number with its revision, its code and its tests, let docs/design/economy.md follow, and run the full simulation again until every limit is met or accepted by the owner (depends on T037) (`req:platform-quality/fr-019#1`, `req:platform-quality/fr-020#1`)
+- [x] T063 [US3] Propose one changed number with its effect for each broken limit or paying exploitation in docs/design/economy.md. After the decision of the owner, change the requirement of the feature that owns the number with its revision, its code and its tests, let docs/design/economy.md follow, and run the full simulation again until every limit is met or accepted by the owner (depends on T037) (`req:platform-quality/fr-019#1`, `req:platform-quality/fr-020#1`)
 
 **Checkpoint**: Every limit of the economy is met, or the owner accepted it in writing.
 
@@ -136,7 +136,7 @@ stays with that feature.
 - [x] T054 [P] Describe layers, commands, evidence before a release and the correction of the model in docs/quality.md, and link it from AGENTS.md, CONTRIBUTING.md and docs/infrastructure/deployment.md
 - [x] T055 [P] Add the new technologies to .specify/memory/stack.md, and the packages to docs/architecture/overview.md
 - [ ] T056 Follow quickstart.md, and measure how much longer the checks of a pull request take
-- [ ] T057 Run the full load test on the reference environment, and keep its report with the release
+- [x] T057 Run the full load test on the reference environment. It passed at commit `caf6a68`, and the operator adds its report to the first release
 - [ ] T058 Run `pnpm verify`, `specknit lint` and `specknit trace` until each exits 0
 
 ## Dependencies

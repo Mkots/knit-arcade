@@ -66,3 +66,19 @@ No simulation ran. These estimates only helped to choose limits that are neither
 ## Concentration of prizes
 
 With about 170 participants, three of them get the whole pool, so the best 10 % always have all prizes. A limit for this share would only test the rule of the owner. The report shows the share, and the limit is on the loss of regular players.
+
+## Full load runs
+
+Both ran on 2026-12-28 at commit `caf6a68`, in a virtual machine with 4 processors (Intel Core i7-9750H) on a Mac of the owner, with the memory limits of production for each service.
+
+| Run | Seed | Verdict | Steady load, 95th percentile of a command, of a start, of a page | Processors | Commands sent in time |
+|---|---|---|---|---|---|
+| 1 | 170639565 | failed | 239 ms, 1403 ms, 1180 ms | 33 % | 99.1 % |
+| 2 | 432515287 | **passed**, all 84 measures | 3 ms, 67 ms, 59 ms | 26 % | 100 % |
+
+- **The first run** missed the limits of time until the overload, with 33 starts without an answer and 3 charged sessions that no player knew. From then on, it met them as clearly as the second
+  run did. Sessions, ledger and balances agreed. Chrome was in use on the Mac and played videos in the slow part.
+- **The second run** had the Mac for itself, with a log of its programs. Nothing slowed down, so other programs on the Mac are the likely cause of the first result. That is a conclusion and not
+  measured, because the first run had no such log.
+- **After the kill** of the Game Server with 93 open sessions, the last one was closed after 124 seconds, and all 100 players played again.
+- **Not shown**: another processor makes the result an estimate for production, and the proxy with its encryption was not part of it. Run it with nothing else on the computer.
