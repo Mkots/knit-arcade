@@ -11,7 +11,7 @@ import { sql } from "@payloadcms/db-postgres";
 import { APIError, type Endpoint, Forbidden, type PayloadRequest } from "payload";
 import { z } from "zod";
 
-import { actorOf } from "../administrators/permissions.ts";
+import { accessTokenOf, actorOf } from "../administrators/permissions.ts";
 import { type CmsAuditEntry, writeAuditEntry } from "../audit/collection.ts";
 import { executeIn } from "../database.ts";
 import type { DocumentKind } from "../documents/kind.ts";
@@ -135,6 +135,28 @@ export async function enqueue(
     isComplete && (await isTaken(req, kind, { id, version, operation }, document))
       ? await raise(req, kind, id, version)
       : version;
+  const sent = { id, version: sentVersion, operation, ...(dueAt === undefined ? {} : { dueAt }) };
+  const publication = await store(req, kind, sent, { document, reasons, now });
+  if (isComplete && dueAt === undefined) await auditRequest(req, kind, sent, now);
+  return { publication, version: sentVersion, isRefused: !isComplete };
+}
+
+/** With a reason against it, the publication is only a part of the history. */
+async function store(
+  req: PayloadRequest,
+  kind: DocumentKind,
+  { id, version, operation, dueAt }: Choice,
+  {
+    document,
+    reasons,
+    now,
+  }: {
+    readonly document: JsonValue;
+    readonly reasons: readonly Reason[];
+    readonly now: Date;
+  },
+): Promise<string> {
+  const isComplete = reasons.length === 0;
   const due = (dueAt ?? now).toISOString();
   const created = await req.payload.create({
     overrideAccess: true,
@@ -143,20 +165,36 @@ export async function enqueue(
       kind: kind.kind,
       documentId: id,
       operation,
-      version: sentVersion,
+      version,
       document: isComplete ? document : null,
       state: isComplete ? firstState(dueAt) : "refused",
       dueAt: due,
       nextAttemptAt: due,
       isScheduled: dueAt !== undefined,
       administrator: actorOf(req).id,
+      accessToken: accessTokenOf(req.user)?.id ?? null,
       ...(isComplete ? {} : { reasons, answeredAt: now.toISOString() }),
     },
     depth: 0,
     req,
   });
-  const publication = z.uuid().parse(created.id);
-  return { publication, version: sentVersion, isRefused: !isComplete };
+  return z.uuid().parse(created.id);
+}
+
+/** The platform records every publication, but knows no tokens. A schedule has an entry of its own. */
+async function auditRequest(
+  req: PayloadRequest,
+  kind: DocumentKind,
+  { id, version, operation }: Choice,
+  at: Date,
+): Promise<void> {
+  if (accessTokenOf(req.user) === undefined) return;
+  await auditPublication(
+    req,
+    kind,
+    { actor: actorOf(req), id, at },
+    { action: "publication.request", result: "done", details: { version, operation } },
+  );
 }
 
 function firstState(dueAt: Date | undefined): "waiting" | "scheduled" {

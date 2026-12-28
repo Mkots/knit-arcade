@@ -1,7 +1,7 @@
 import type { JsonValue } from "@knit-arcade/contracts";
 import type { CollectionConfig, Payload, PayloadRequest } from "payload";
 
-import { nobody, requires } from "../administrators/permissions.ts";
+import { accessTokenOf, nobody, requires } from "../administrators/permissions.ts";
 import { CMS_AUDIT_ACTIONS } from "./actions.ts";
 
 export type CmsAuditAction = (typeof CMS_AUDIT_ACTIONS)[number];
@@ -19,6 +19,8 @@ export interface CmsAuditEntry {
   readonly result: string;
   /** Never a password, a link, a proof, or anything that names a player. */
   readonly details?: Readonly<Record<string, JsonValue>>;
+  /** The token behind the action. Without it, the one of the request. */
+  readonly accessToken?: { readonly id: string; readonly name: string } | undefined;
 }
 
 /** What administrators did in the CMS. What they did in the platform is in the audit of the platform. */
@@ -49,16 +51,21 @@ export const auditEntries: CollectionConfig = {
 };
 
 /** Writes an entry, in the transaction of the request if there is one, so both are saved or none. */
+// [impl:cms-cli/fr-005#1]
 export async function writeAuditEntry(
   { payload, req }: { readonly payload: Payload; readonly req?: PayloadRequest },
-  { at, administrator, details = {}, ...entry }: CmsAuditEntry,
+  { at, administrator, details = {}, accessToken, ...entry }: CmsAuditEntry,
 ): Promise<void> {
+  const token = accessToken ?? accessTokenOf(req?.user);
   await payload.create({
     overrideAccess: true,
     collection: "audit-entries",
     data: {
       ...entry,
-      details,
+      details:
+        token === undefined
+          ? details
+          : { ...details, accessToken: { id: token.id, name: token.name } },
       at: at.toISOString(),
       administrator: administrator?.id ?? null,
       name: administrator?.name ?? null,

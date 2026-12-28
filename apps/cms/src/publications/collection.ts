@@ -40,6 +40,8 @@ export const publications: CollectionConfig = {
     // Only a scheduled one is given up when the platform stays silent.
     { name: "isScheduled", type: "checkbox", required: true, defaultValue: false },
     { name: "administrator", type: "relationship", relationTo: "administrators", required: true },
+    // Empty if a person asked for it.
+    { name: "accessToken", type: "relationship", relationTo: "access-tokens" },
     // 0 until it was sent for the first time. After that, it may be in force although nobody answered.
     { name: "attempts", type: "number", required: true, defaultValue: 0 },
     { name: "nextAttemptAt", type: "date", required: true },

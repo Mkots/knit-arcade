@@ -10,7 +10,7 @@ import { z } from "zod";
 
 import { executeIn } from "../database.ts";
 import type { Actor } from "../platform/proof.ts";
-import { actorOf, permissionsOf, readActor, roleSchema } from "./permissions.ts";
+import { accessTokenOf, actorOf, permissionsOf, readActor, roleSchema } from "./permissions.ts";
 
 const countSchema = z.tuple([z.object({ count: z.coerce.number() })]);
 
@@ -47,9 +47,11 @@ export async function actUnderLock(req: PayloadRequest): Promise<Actor> {
     depth: 1,
     req,
   });
-  const actor = readActor(account);
-  if (actor === undefined || req.user === null) throw new Forbidden(req.t);
+  if (req.user === null) throw new Forbidden(req.t);
+  // The account does not know the token of the request, which has to keep limiting it.
   Object.assign(req.user, account);
+  const actor = readActor(req.user);
+  if (actor === undefined) throw new Forbidden(req.t);
   return actor;
 }
 
@@ -104,7 +106,8 @@ async function protectOwners(
 ): Promise<void> {
   const concernsOwner = before?.roles.some(isOwner) === true || after.roles.some(isOwner);
   if (!concernsOwner) return;
-  if (!ownerSchema.parse(req.user).roles.some(isOwner))
+  const isPerson = accessTokenOf(req.user) === undefined;
+  if (!isPerson || !ownerSchema.parse(req.user).roles.some(isOwner))
     throw new APIError("Only an owner may do this with an owner", 403, null, true);
 
   if (!isActiveOwner(before) || isActiveOwner(after)) return;

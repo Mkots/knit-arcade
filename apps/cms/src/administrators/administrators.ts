@@ -1,5 +1,6 @@
-import type { Access, CollectionConfig } from "payload";
+import type { CollectionConfig } from "payload";
 
+import { createTokenStrategy } from "../access-tokens/strategy.ts";
 import {
   activateWithPassword,
   auditAdministrator,
@@ -9,7 +10,7 @@ import {
   usePasswordLink,
 } from "./invitation.ts";
 import { changeOneByOne, protectRights } from "./owners.ts";
-import { noForm, nobody, readActor, requires } from "./permissions.ts";
+import { noForm, nobody, ownOnly, readActor, requires } from "./permissions.ts";
 import {
   auditSignIn,
   auditSignOut,
@@ -23,20 +24,19 @@ export const ADMINISTRATORS = "administrators";
 
 const managesAdministrators = requires("administrators.manage");
 
-/** Everybody sees their own account, and only those who manage administrators the others. */
-const readAccounts: Access = (args) => {
-  const actor = readActor(args.req.user);
-  if (actor === undefined) return false;
-  return managesAdministrators(args) || { id: { equals: actor.id } };
-};
-
 interface AdministratorsOptions {
   readonly clock: () => Date;
   /** The address of the CMS, for links. */
   readonly origin: string;
+  /** The collections of documents, which a token can reach. */
+  readonly kinds: readonly string[];
 }
 
-export function createAdministrators({ clock, origin }: AdministratorsOptions): CollectionConfig {
+export function createAdministrators({
+  clock,
+  origin,
+  kinds,
+}: AdministratorsOptions): CollectionConfig {
   return {
     slug: ADMINISTRATORS,
     admin: {
@@ -49,10 +49,10 @@ export function createAdministrators({ clock, origin }: AdministratorsOptions): 
     // Whoever is signed in could change the records about open forms, without any permission.
     lockDocuments: false,
     disableBulkEdit: true,
-    auth: signInRules,
+    auth: { ...signInRules, strategies: [createTokenStrategy({ clock, kinds })] },
     access: {
       admin: ({ req }) => readActor(req.user) !== undefined,
-      read: readAccounts,
+      read: ownOnly("id"),
       // An invitation has an endpoint of its own, because it answers with a link.
       create: nobody,
       update: managesAdministrators,

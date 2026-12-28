@@ -43,6 +43,8 @@ const claimedSchema = z
       due_at: z.coerce.date(),
       is_scheduled: z.boolean(),
       administrator_id: z.uuid(),
+      access_token_id: z.uuid().nullable(),
+      access_token_name: z.string().nullable(),
       attempts: z.coerce.number(),
       /** The highest version of the document that is in force, as far as the CMS knows. */
       accepted_version: z.coerce.number(),
@@ -222,6 +224,7 @@ async function claim(
           where other.kind = publication.kind and other.document_id = publication.document_id
             and other.state = 'sending' and other.id <> publication.id)
       returning id, kind, document_id, version, document, state, due_at, is_scheduled, administrator_id, attempts,
+        access_token_id, (select name from cms.access_tokens where id = publication.access_token_id) as access_token_name,
         coalesce((select max(accepted.version) from cms.publications accepted
           where accepted.kind = publication.kind and accepted.document_id = publication.document_id
             and accepted.state = 'accepted'), 0) as accepted_version`,
@@ -304,9 +307,11 @@ function readConflict(
 async function refuseUnsent(
   payload: Payload,
   { clock }: Delivery,
-  { id, kind, document_id: documentId, is_scheduled: isScheduled }: Publication,
+  publication: Publication,
   administrator: { readonly id: string; readonly name: string },
 ): Promise<void> {
+  const { id, kind, document_id: documentId, is_scheduled: isScheduled } = publication;
+  const { access_token_id: tokenId, access_token_name: tokenName } = publication;
   const answeredAt = clock();
   await finish(payload, id, { state: "refused", answeredAt, reasons: [FORBIDDEN] });
   await writeAuditEntry(
@@ -318,6 +323,9 @@ async function refuseUnsent(
       targetType: kind,
       targetId: documentId,
       result: FORBIDDEN.code,
+      ...(tokenId === null || tokenName === null
+        ? {}
+        : { accessToken: { id: tokenId, name: tokenName } }),
     },
   );
 }
