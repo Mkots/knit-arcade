@@ -86,6 +86,8 @@ it(
         expect(await readStatistics(players)).toEqual(expected);
         await platform.rebuild();
         expect(await readStatistics(players)).toEqual(expected);
+        // A rebuild is for all players, so those of earlier cases would make each case slower than the one before.
+        await Promise.all(players.map((id) => platform.close(id)));
       },
     );
   },
