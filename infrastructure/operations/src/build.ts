@@ -182,6 +182,13 @@ const FORBIDDEN = [
   { reason: "a development tool", pattern: /\/node_modules\/(typescript|vite|vitest|turbo)\// },
 ];
 
+/** Returns a sentence for each kind of file that must not be in an image. */
+export const findForbidden = (files: readonly string[]): string[] =>
+  FORBIDDEN.flatMap(({ reason, pattern }) => {
+    const found = files.find((file) => pattern.test(file));
+    return found === undefined ? [] : [`It has ${reason}: ${found}`];
+  });
+
 /** Tests the content of a built image. No image that fails is published. */
 // [impl:production-infrastructure/fr-009#1]
 export async function checkImage(image: string, commit: string, run: Run): Promise<void> {
@@ -194,10 +201,7 @@ export async function checkImage(image: string, commit: string, run: Run): Promi
   const find = ["/", "-xdev", "-type", "f", "-not", "-path", "/proc/*"];
   const container = ["run", "--rm", "--network=none", "--user=0", "--entrypoint=find", image];
   const files = (await run("docker", [...container, ...find])).split("\n");
-  for (const { reason, pattern } of FORBIDDEN) {
-    const found = files.find((file) => pattern.test(file));
-    if (found !== undefined) problems.push(`It has ${reason}: ${found}`);
-  }
+  problems.push(...findForbidden(files));
   if (problems.length > 0) throw new Error(`${image}\n${problems.join("\n")}`);
 }
 
