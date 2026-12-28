@@ -29,7 +29,7 @@ with `no`, so that a reader knows that it was considered.
 | The page waits for data while it is opened. It is rendered on the server with them | loading | no |  |  |  |  | no |
 | The result of a session names XP, booster, active day and the new level with its reward as text | success | yes | FR-020 | contracts/http-api.md | test:progression/fr-020 |  | no |
 | A reference month ends at level 19 with 900 beads, 3 items and 3 boosters | success | yes | SC-001 |  | test:progression/sc-001 |  | no |
-| 1000 generated sequences of awards end with the sum of the distinct ones and one reward for each level | property | yes | SC-002 |  | test:progression/sc-002 |  | no |
+| Generated sequences of awards end with the sum of the distinct ones and one reward for each level | property | yes | SC-002 |  | test:progression/sc-002 |  | no |
 | 200 XP in one award at level 1 | boundary | yes | FR-008 |  | test:progression/fr-008 | | no |
 | 97 350 XP and then 1000 more | boundary | yes | FR-008 |  | test:progression/fr-008-top | | no |
 | 1100 XP in one award at level 1 | boundary | yes | FR-011 |  | test:progression/fr-011-several | | no |

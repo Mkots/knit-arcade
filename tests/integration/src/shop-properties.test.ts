@@ -8,7 +8,7 @@ import { findBreaches } from "./properties/invariants.ts";
 import { describeItem, type PurchaseAnswer, startShop, type TestShop } from "./shop-support.ts";
 import { describeStitches } from "./wallet/fixture.ts";
 
-const SEQUENCES = 1000;
+const SEQUENCES = 200;
 const PRICES = { common: 1500, rare: 5000, epic: 15_000 } as const;
 const RARITIES = ["common", "common", "rare", "epic"] as const;
 
@@ -184,9 +184,9 @@ async function compare(player: string, expected: Expected): Promise<void> {
   expect(await findBreaches(platform.database, [player])).toEqual([]);
 }
 
-// [test:shop/sc-002#1]
+// [test:shop/sc-002#2]
 it(
-  `keeps balance and collection in agreement in ${SEQUENCES} random sequences`,
+  "keeps balance and collection in agreement in random sequences",
   { timeout: timeLimit(1_800_000) },
   async () => {
     const sequences = array(step, { minLength: 1, maxLength: 20, size: "max" });

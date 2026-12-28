@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { startResult } from "@knit-arcade/evidence";
-import { run } from "@knit-arcade/operations";
+import { run } from "@knit-arcade/operations/run";
 import { isListed } from "@knit-arcade/web/listing";
 import { PAGES } from "@knit-arcade/web/page-type";
 

@@ -208,7 +208,7 @@ simulation and the queries of 023 read totals from the tables. There is no metri
 |---|---|---|
 | Unit, `apps/api` | Thresholds, amounts, bundles, checks of a track | Pure functions, no clock |
 | Integration, `tests/integration` | Rows, balances, events and answers after calls of the module, also at the same time and with injected failures | Real PostgreSQL in a container, one for each file. Each test has its own accounts. The clock is an argument that the test sets. No waiting: concurrent calls are held at a barrier in a stand-in |
-| Properties, in the integration suite | SC-002: 1000 generated sequences with repetitions against a simple model in the test | `fast-check` with a printed seed. Sequences are bounded to 30 awards |
+| Properties, in the integration suite | SC-002: generated sequences with repetitions against a simple model in the test | `fast-check` with a printed seed. Sequences are bounded to 30 awards |
 | End to end, `tests/e2e` | The page and the result of a session in the browser, with axe, keyboard and phone | Accounts prepared through the modules. The failure is caused by a proxy in front of the API |
 
 While 014 and 015 do not exist, a stand-in that records calls in a table of the test implements `grantBundle`. It is replaced by the real modules before the

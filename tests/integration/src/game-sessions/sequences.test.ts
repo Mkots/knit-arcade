@@ -18,7 +18,7 @@ import { findBreaches } from "../properties/invariants.ts";
 import { SECOND } from "./fixture.ts";
 import { readGrants } from "./stand-ins.ts";
 
-const SEQUENCES = 1000;
+const SEQUENCES = 200;
 const AT_ONCE = 8;
 
 // With the real loyalty, because the rules compare its grants with the ledger.
@@ -176,9 +176,9 @@ async function expectExplained(player: string): Promise<number> {
   return sessions.length;
 }
 
-// [test:game-sessions/sc-002#1]
+// [test:game-sessions/sc-002#2]
 it(
-  `${SEQUENCES} generated sequences leave no value unexplained`,
+  "Generated sequences leave no value unexplained",
   { timeout: timeLimit(1_800_000) },
   async () => {
     const counts = { sequences: 0, sessions: 0 };

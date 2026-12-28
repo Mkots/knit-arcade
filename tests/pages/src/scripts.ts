@@ -1,3 +1,4 @@
+import { execFile } from "node:child_process";
 import { glob, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,6 +12,7 @@ import { SCRIPT_BUDGETS } from "./budgets.ts";
 
 const ROOT = "__root__";
 const compress = promisify(gzip);
+const run = promisify(execFile);
 
 /** The part of the build that tells the server which scripts belong to a route. */
 const manifestSchema = z.object({
@@ -24,7 +26,8 @@ const manifestSchema = z.object({
 });
 type Routes = z.infer<typeof manifestSchema>["routes"];
 
-const moduleSchema = z.object({ tsrStartManifest: z.custom<() => unknown>() });
+const PRINT_MANIFEST =
+  "const { tsrStartManifest } = await import(process.argv[1]); console.log(JSON.stringify(tsrStartManifest()));";
 
 interface PageScripts {
   readonly route: string;
@@ -69,10 +72,13 @@ async function readRoutes(directory: string): Promise<Routes> {
   if (file === undefined || others.length > 0) {
     throw new Error(`Expected one manifest in ${directory}. Run pnpm build first`);
   }
-  const { tsrStartManifest } = moduleSchema.parse(
-    await import(pathToFileURL(join(directory, file)).href),
-  );
-  return manifestSchema.parse(tsrStartManifest()).routes;
+  // A process of its own, because no import of this file may depend on what was built.
+  const options = ["--input-type=module", "--eval", PRINT_MANIFEST];
+  const { stdout } = await run(process.execPath, [
+    ...options,
+    pathToFileURL(join(directory, file)).href,
+  ]);
+  return manifestSchema.parse(JSON.parse(stdout)).routes;
 }
 
 /** The scripts of a route and of all routes around it. A page loads all of them before it reacts. */

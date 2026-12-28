@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { startServer, type Server } from "./pier/server.ts";
+import { startServer, type Server } from "../pier/server.ts";
 import {
   createOperator,
   createRelease,
@@ -9,8 +9,8 @@ import {
   runWithoutTag,
   summarize,
   WEB,
-} from "./platform.ts";
-import { buildStandIn } from "./stand-ins.ts";
+} from "../platform.ts";
+import { buildStandIn } from "../stand-ins.ts";
 
 describe("A release of the web application that fails on a stack without a tag", () => {
   let server: Server;

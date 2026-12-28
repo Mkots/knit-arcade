@@ -89,7 +89,7 @@ The owner accepted the decisions that [plan.md](./plan.md) names on 2026-12-27.
 ### Tests
 
 - [x] T026 [P] [US3] Test "A grant gives the item or 500 stitches" (`test:shop/fr-009`), "Repeat a grant that gave the item" (`test:shop/fr-009-given`), "Repeat a grant that was compensated" (`test:shop/fr-009-compensated`), "Grant an item of the starter set" (`test:shop/fr-009-starter`), "Grant an item that was never accepted" (`test:shop/fr-009-unknown`), "An owned item cannot be bought again" (`test:shop/fr-010`), "Commit a purchase before a simultaneous grant of the same item" (`test:shop/fr-010-bought`), "Commit a grant before a simultaneous purchase of the same item" (`test:shop/fr-010-granted`) in tests/integration/src/shop-grant.test.ts (`req:shop/fr-009#1`, `req:shop/fr-010#1`) (tag)
-- [x] T027 [P] [US3] Test "Balance and collection agree after random sequences" (`test:shop/sc-002`) in tests/integration/src/shop-properties.test.ts (`req:shop/sc-002#1`) (tag)
+- [x] T027 [P] [US3] Test "Balance and collection agree after random sequences" (`test:shop/sc-002`) in tests/integration/src/shop-properties.test.ts (`req:shop/sc-002#2`) (tag)
 
 ### Implementation
 

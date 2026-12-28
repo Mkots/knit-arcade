@@ -6,7 +6,7 @@ import { Schedule } from "./src/schedule.ts";
 
 export default defineConfig({
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/*.test.ts"],
     globalSetup: "./src/pier/image.ts",
     sequence: { sequencer: Schedule },
     // Most of the time, a server waits. More of them at once compete for the disk.

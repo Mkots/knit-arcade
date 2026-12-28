@@ -17,6 +17,8 @@ import {
 /** Each case has two months for itself, because seasons and tournaments end for everybody. */
 const MONTHS = 2;
 const FIRST_YEAR = 2030;
+/** Each case plays the whole economy, so a pull request has fewer of them than of other properties. */
+const SAMPLE = 40;
 /** After so many cases, the arcade begins anew. So its tables stay small, and its years stay possible. */
 const CASES_TOGETHER = 100;
 
@@ -61,10 +63,14 @@ async function play({ players, operations }: Case, settle: typeof settleOnce): P
 
 function checkEconomy(
   name: string,
-  length: number,
+  { length, cases: wanted }: { readonly length: number; readonly cases?: number },
   createSettle: () => typeof settleOnce,
 ): Promise<void> {
-  return checkProperty(name, { arbitrary: describeCourses(length) }, async (sequence, clock) => {
+  const options = {
+    arbitrary: describeCourses(length),
+    ...(wanted !== undefined && { cases: wanted }),
+  };
+  return checkProperty(name, options, async (sequence, clock) => {
     await startCase(clock());
     try {
       await play(sequence, createSettle());
@@ -79,7 +85,11 @@ function checkEconomy(
 describe("The properties of value", () => {
   // [test:platform-quality/fr-004#1]
   it("hold for all generated sequences", { timeout: timeLimit(1_800_000) }, async () => {
-    const checking = checkEconomy("properties of value", MOST_OPERATIONS, () => settleOnce);
+    const checking = checkEconomy(
+      "properties of value",
+      { length: MOST_OPERATIONS, cases: SAMPLE },
+      () => settleOnce,
+    );
     await expect(checking).resolves.toBeUndefined();
   });
 
@@ -89,7 +99,7 @@ describe("The properties of value", () => {
     { timeout: timeLimit(1_800_000) },
     async () => {
       // Short sequences are made shorter in less time.
-      const failing = checkEconomy("double payment", 12, createDefect);
+      const failing = checkEconomy("double payment", { length: 12 }, createDefect);
       const error: unknown = await failing.then(
         () => undefined,
         (failure: unknown) => failure,

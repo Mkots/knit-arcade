@@ -9,7 +9,7 @@ import {
   type TestRankings,
 } from "./leaderboards-setup.ts";
 
-const SEQUENCES = 1000;
+const SEQUENCES = 200;
 const PLAYERS = 6;
 
 let platform: TestRankings;
@@ -130,9 +130,9 @@ async function play(steps: readonly Step[], players: readonly string[]): Promise
   expect(entries.map(({ xp }) => xp)).toEqual(expected.map((id) => known.get(id)?.xp));
 }
 
-// [test:leaderboards/sc-002#1]
+// [test:leaderboards/sc-002#2]
 it(
-  `${SEQUENCES} generated sequences end with the order of the sorted lasting data`,
+  "Generated sequences end with the order of the sorted lasting data",
   { timeout: timeLimit(900_000) },
   async () => {
     const options = {

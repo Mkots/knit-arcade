@@ -293,9 +293,9 @@ Needs: test
 
 #### SC-002: Equal to the lasting data
 
-`req:leaderboards/sc-002#1`
+`req:leaderboards/sc-002#2`
 
-For 1000 generated sequences of awards, repetitions, blocks and rebuilds, the ranking has the same players in the same order as the sorted lasting data.
+For every generated sequence of awards, repetitions, blocks and rebuilds, at least 200 in an automatic run and 5000 in the complete run of [028 platform-quality](../028-platform-quality/spec.md#fr-001-layers-and-their-moments), the ranking has the same players in the same order as the sorted lasting data.
 
 Needs: test
 

@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./invariants": "./src/properties/invariants.ts"
+    "./invariants": "./src/properties/invariants.ts",
+    "./real-server": "./src/game-sessions/real-server.ts"
   },
   "scripts": {
     "typecheck": "tsc",
-    "test:integration": "vitest run ${SHARD:+--shard=$SHARD}"
+    "test:integration": "vitest run"
   },
   "devDependencies": {
     "@hono/node-server": "catalog:",

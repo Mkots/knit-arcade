@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
-    "test:infrastructure": "vitest run ${SHARD:+--shard=$SHARD}"
+    "test:infrastructure": "vitest run",
+    "quality:deployments": "vitest run --config manual.config.ts"
   },
   "devDependencies": {
     "@knit-arcade/counter-game": "workspace:*",

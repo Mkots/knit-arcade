@@ -1,7 +1,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
-import { PUBLIC_NAMES } from "@knit-arcade/operations";
+import { PUBLIC_NAMES } from "@knit-arcade/operations/inventory";
 
 /** The addresses of a name. Without an answer there are none. */
 type Resolve = (name: string) => Promise<readonly string[]>;

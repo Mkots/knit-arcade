@@ -4,19 +4,18 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { createDatabase } from "@knit-arcade/database";
 import { expect, it, vi } from "vitest";
 
-import { GAMES } from "./games.ts";
-import { readBeads } from "./overload.ts";
-import { startPopulation } from "./population.ts";
-import { registerPlayers } from "./prepare.ts";
-import { reconcile } from "./reconcile.ts";
-import { watchClosing } from "./recovery.ts";
-import { createAsk } from "./requests.ts";
-import { SMALL, startSmallEnvironment } from "./small-environment.ts";
+import { GAMES } from "../games.ts";
+import { readBeads } from "../overload.ts";
+import { startPopulation } from "../population.ts";
+import { registerPlayers } from "../prepare.ts";
+import { reconcile } from "../reconcile.ts";
+import { watchClosing } from "../recovery.ts";
+import { createAsk } from "../requests.ts";
+import { SMALL, startSmallEnvironment } from "../small-environment.ts";
 
 const PLAYERS = 10;
 const CLOSED_WITHIN_MS = 150_000;
 
-// [test:platform-quality/fr-010-charged#1]
 it("The Game Server is killed 2 seconds after 10 stakes were charged", async () => {
   await using environment = await startSmallEnvironment();
   const { web, gameServer } = SMALL;

@@ -16,7 +16,6 @@ const SECONDS: Readonly<Record<string, number>> = {
   "return-api": 117,
   rollback: 110,
   bootstrap: 102,
-  "return-untagged": 100,
   "return-web": 98,
   "without-store": 90,
   static: 50,
@@ -29,7 +28,7 @@ const OTHERS = 10;
 const estimate = (path: string) => SECONDS[basename(path, ".test.ts")] ?? OTHERS;
 
 /** Gives the longest file to the runner that has the least work so far, so every file belongs to exactly one runner. */
-// [impl:fast-verification/fr-001#1]
+// [impl:fast-verification/fr-001#2]
 export function divide(paths: readonly string[], count: number): string[][] {
   const runners = Array.from({ length: count }, () => ({ paths: [] as string[], seconds: 0 }));
   const sorted = paths.toSorted((a, b) => estimate(b) - estimate(a) || (a < b ? -1 : 1));

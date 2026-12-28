@@ -385,9 +385,9 @@ Needs: impl, test, test:game-integration/fr-021-closed
 
 #### SC-001: Fast relay
 
-`req:game-integration/sc-001#1`
+`req:game-integration/sc-001#2`
 
-With 10 commands and 20 states in a second over 60 seconds, the page passes at least 95 percent of all messages on within 50 milliseconds.
+With 10 commands and 20 states in a second, the page passes at least 95 percent of all messages on within 50 milliseconds. An automatic run measures 10 seconds, and a run that the owner starts 60 seconds.
 
 Needs: test
 

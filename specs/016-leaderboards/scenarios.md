@@ -26,7 +26,7 @@ with `no`, so that a reader knows that it was considered.
 | An export contains the best scores, a deletion removes them, and a late report does not bring them back | success | yes | FR-017 |  | test:leaderboards/fr-017 |  | no |
 | The season ranking may be listed with one address, and the ranking of a game or a season asked for by name may not | success | yes | FR-018 |  | test:leaderboards/fr-018 |  | no |
 | A ranking of 10 000 players is rebuilt within 30 seconds, without a wrong place meanwhile | performance | yes | SC-001 |  | test:leaderboards/sc-001 |  | no |
-| 1000 generated sequences end with the order of the sorted lasting data | property | yes | SC-002 |  | test:leaderboards/sc-002 |  | no |
+| Generated sequences end with the order of the sorted lasting data | property | yes | SC-002 |  | test:leaderboards/sc-002 |  | no |
 | Two players reach 500 XP in the same millisecond | boundary | yes | FR-001 |  | test:leaderboards/fr-001-tie | | no |
 | The own places 100 and 101 | boundary | yes | FR-003 | contracts/http-api.md | test:leaderboards/fr-003-border | | no |
 | The own place is the last of 130 | boundary | yes | FR-003 | contracts/http-api.md | test:leaderboards/fr-003-last | | no |

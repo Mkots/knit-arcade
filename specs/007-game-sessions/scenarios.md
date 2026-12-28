@@ -59,7 +59,7 @@ with `no`, so that a reader knows that it was considered.
 | A session is settled before the last season was closed | boundary | yes | FR-020 | contracts/http-api.md | test:game-sessions/fr-020-provisional |  | no |
 | The player deletes the account while a session is open | validation | yes | FR-021 |  | test:game-sessions/fr-021-open |  | no |
 | The Game Server is killed with 20 running sessions | recovery | yes | SC-001 | contracts/session-reports.md | test:game-sessions/sc-001 |  | no |
-| 1000 generated sequences leave no value unexplained | concurrency | yes | SC-002 |  | test:game-sessions/sc-002 |  | no |
+| Generated sequences leave no value unexplained | concurrency | yes | SC-002 |  | test:game-sessions/sc-002 |  | no |
 | The settled result appears within 3 seconds | success | yes | SC-003 | contracts/http-api.md | test:game-sessions/sc-003 |  | no |
 
 - **Applies**: `yes`, `no`, or `?` until it is decided.

@@ -4,7 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./github": "./src/github.ts",
+    "./inventory": "./src/inventory.ts",
+    "./run": "./src/run.ts",
+    "./web-vitals": "./src/web-vitals.ts"
   },
   "scripts": {
     "typecheck": "tsc",
