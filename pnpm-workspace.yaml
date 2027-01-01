@@ -28,7 +28,7 @@ catalog:
   "@sentry/node": 11.29.0
   "@sentry/react": 11.29.0
   "@tailwindcss/vite": 4.3.5
-  "@tanstack/react-query": 5.108.9
+  "@tanstack/react-query": 5.109.0
   "@tanstack/react-router": 1.172.1
   "@tanstack/react-start": 1.170.3
   "@testcontainers/postgresql": 12.2.3
