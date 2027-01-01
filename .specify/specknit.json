@@ -1,10 +1,10 @@
 {
-  "version": "0.6.0",
+  "version": "0.8.0",
   "agent": "claude",
   "files": {
     ".claude/skills/specknit-adr/SKILL.md": "c277e8624ef7e8f2e15abd696186653a864a581413281f799f18c23603f70b0f",
     ".claude/skills/specknit-analyze/SKILL.md": "c1a4cb2244bf1806396b00c2406f86136e7ff1c5669fafc490e5bad9c0c6b579",
-    ".claude/skills/specknit-auto/SKILL.md": "cb797d76a463319d7929005e779500bf9146e75811ac3a89c645b8701ba35d20",
+    ".claude/skills/specknit-auto/SKILL.md": "2b9f5ffa10ffb604bec6bec56686f2b0f214cb635a9ba43433e86a8229bec808",
     ".claude/skills/specknit-checklist/SKILL.md": "8b312a0a0adfb0108366f91c5fdd52f42925f8fbedbe2a92f1715bb6a5295251",
     ".claude/skills/specknit-clarify/SKILL.md": "cc07e8931f5329ce10b143344507defe946120ebcb2edfa9a1dbc67ff5914078",
     ".claude/skills/specknit-constitution/SKILL.md": "a81ba14b9b56d0ed3ef7290d880e05cb076654d055cb411ed200e4ac01a35570",
@@ -12,12 +12,12 @@
     ".claude/skills/specknit-discover/SKILL.md": "14bc92dd929587b2ea9a654749e5e71786e3fba0bcb89534b7b7eb1163848651",
     ".claude/skills/specknit-edges/SKILL.md": "8d799a1a0e779673fd485a0c9265983c9f4d1ddbdb149c6e83b011ff0ef0938d",
     ".claude/skills/specknit-extract/SKILL.md": "4573c662834fe4e906512be6bea535c3b63c4c444fbbadd20c46ac5fdbe1f9b4",
-    ".claude/skills/specknit-implement/SKILL.md": "eca5e636e51e9daac9924893f116d6288466e227e75bcd4a3d93cd25117b7275",
+    ".claude/skills/specknit-implement/SKILL.md": "6883129b4a78accc58c20a893b17f488c7b221857ad8bcfabd28cb6d9d3106f3",
     ".claude/skills/specknit-plan/SKILL.md": "417b35191213f1ad92c15699b59120ae675fec6eaf7b8e01e821701ac76ce5eb",
     ".claude/skills/specknit-review-tests/SKILL.md": "234992db9edb69799776edcd3cbbd55cb55d03a91befdd44ff3e177a9fbb5c6c",
     ".claude/skills/specknit-specify/SKILL.md": "c0ce33a2254c37bfe1f1ff985b7c81af22fd384c610e8424c019c250ef07825e",
     ".claude/skills/specknit-stack/SKILL.md": "444a143ae8bb143f99408eae24c082334f690a0a1e38a2e07ed927bd320f1588",
-    ".claude/skills/specknit-tasks/SKILL.md": "c858eb4edc5764778fd47e00f97b3ccdc4958310574e155a659874f19c360a47",
+    ".claude/skills/specknit-tasks/SKILL.md": "0935709b240ff5a491c91ccd3d60b790848690a7bb4a1a20f681e4fd93e0b4fe",
     ".specify/.gitignore": "f74b940922089878763d4cc23058f319c094df8f6ce1ab540cce6d3311d0f91c",
     ".specify/templates/adr-template.md": "c19b5ce2c7b1a948663bdfd4211967dad042c58dc93586fb129d609a60310b01",
     ".specify/templates/checklist-template.md": "67f699c7288fb5dace3c380f6abf3820872bb687ac54d83851b48b3a0cb10ddc",
@@ -29,7 +29,7 @@
     ".specify/templates/scenarios-template.md": "357c4e1103aa8fd698b6d0bc0aeab9854693ff42851a062309c679bd93e75227",
     ".specify/templates/spec-template.md": "1e1ec4c356f580e133f229b623c9bd1245097b89232f7e0fd09a7a9da73e8af9",
     ".specify/templates/stack-template.md": "5a5052f297e232ef2405356540b628e3084fff28dc6182c9e183e9c6fa291489",
-    ".specify/templates/tasks-template.md": "9584886a386c7d58bf7d132165325b00b00504efac1a51599a324314b7d26d9e"
+    ".specify/templates/tasks-template.md": "e35db9fc2f27fab0b204ba02e35a928db408e997b4f0bc117615f8e0b580a465"
   },
   "claude_md": "cb865641fe6cdab9bf164930285f0b9d7cfa509451af262ba61cfd0cec0148fa"
 }
