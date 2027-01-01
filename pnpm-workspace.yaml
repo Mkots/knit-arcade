@@ -61,7 +61,7 @@ catalog:
   pixi.js: 8.24.0
   react: 19.3.1
   react-dom: 19.3.1
-  sentry: 0.50.0
+  sentry: 4.9.0
   # The version that the transformer of Payload asks for.
   sharp: 0.35.5
   specknit: 0.7.0
