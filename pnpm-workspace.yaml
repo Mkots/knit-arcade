@@ -63,7 +63,7 @@ catalog:
   react-dom: 19.3.1
   sentry: 0.50.0
   # The version that the transformer of Payload asks for.
-  sharp: 0.35.5
+  sharp: 0.35.6
   specknit: 0.7.0
   srvx: 1.0.11
   tailwindcss: 4.3.5
