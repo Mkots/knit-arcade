@@ -55,6 +55,8 @@ test("The page for a used or expired link offers a new one", async ({ page, brow
   const visitor = await guest.newPage();
   await visitor.goto("/sign-in");
   await visitor.getByRole("link", { name: "Did you forget your password?" }).click();
+  // The form of the sign-in also asks for an email address.
+  await expect(submit(visitor)).toHaveText("Send the link");
   await requestReset(visitor, email);
   const link = await waitForLink(email, "/reset-password");
 
